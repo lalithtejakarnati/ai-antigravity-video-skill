@@ -109,11 +109,24 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "deep-dive",
-    "views": 0,
-    "likes": 0,
+    "views": 2,
+    "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T10:20:34.570086+00:00",
     "privacy": "public",
     "url": "https://youtu.be/rFHmAoNi1IM"
+  },
+  {
+    "video_id": "fnewN_F_lFI",
+    "title": "The Library of Alexandria: What Was Truly Lost in the Fire?",
+    "category_tag": "Category 3",
+    "format": "long",
+    "style": "inside-out",
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-23T10:42:52.260895+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/fnewN_F_lFI"
   }
 ]
