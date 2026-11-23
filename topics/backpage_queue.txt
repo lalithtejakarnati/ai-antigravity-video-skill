@@ -1,1 +1,19 @@
-[SHORT] Category 8: Did You Know Astronauts Lose Their Sense of Taste in Space?
+[SHORT] Category 3: The Tang Disaster: Why Rome Traded an Entire Province for Salt
+[SHORT] Category 4: The Bystander Illusion: Why Crowds Freeze in Emergencies
+[SHORT] Category 2: Enron's Mark-to-Market Accounting: How Imagined Profits Destroyed an Empire
+[SHORT] Category 3: The Dyatlov Pass Incident: What Really Happened on the Mountain of the Dead?
+[SHORT] Category 4: The Dark Forest Paradox: Why Extraterrestrial Civilizations Stay Silent
+[SHORT] Category 3: The Halifax Explosion of 1917: When Two Ships Collided in Harbor
+[SHORT] Category 4: The Baader-Meinhof Effect: Why You Suddenly Notice What You Just Learned
+[SHORT] Category 2: Theranos: The Silicon Valley Fraud That Fooled Generals and Presidents
+[SHORT] Category 3: The Antikythera Mechanism: A 2,000-Year-Old Analog Computer from Greece
+[SHORT] Category 8: Did You Know Apollo Astronauts Left Behind Laser Mirrors on the Moon?
+[SHORT] Category 4: The Dunning-Kruger Trap: Why Incompetence Breeds Supreme Confidence
+[SHORT] Category 2: How Blockbuster Laughed Netflix Out of the Boardroom for Fifty Million
+[SHORT] Category 3: The Lost Submarine USS Scorpion: What Cold War Records Finally Revealed
+[SHORT] Category 8: Did You Know Lightning Strikes the Earth Over One Hundred Times Every Second?
+[LONG] Category 3: The Bronze Age Collapse: Why Every Mediterranean Empire Fell in 50 Years
+[LONG] Category 2: How Nokia Built the Touchscreen 3 Years Before Apple and Lost Everything
+[LONG] Category 4: The Illusion of Control: The Psychological Anatomy of Systemic Catastrophes
+[LONG] Category 3: The Submerged Metropolis: Forensic Archaeology of the Lost City of Heracleion
+[LONG] Category 4: The Fermi Paradox Solved: What the Silence of the Universe Truly Means

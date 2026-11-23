@@ -12,7 +12,10 @@
     "watch_url": "https://youtu.be/VBiVzoT9DVw",
     "views": 5,
     "likes": 1,
-    "comments": 0
+    "comments": 0,
+    "duration": 706.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -27,7 +30,10 @@
     "watch_url": "https://youtu.be/q_TGVLUzLpg",
     "views": 11,
     "likes": 2,
-    "comments": 0
+    "comments": 0,
+    "duration": 46.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -40,9 +46,12 @@
     "published_at": "2026-11-22T16:45:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/TEs8-C3oatc",
-    "views": 24,
+    "views": 26,
     "likes": 0,
-    "comments": 0
+    "comments": 0,
+    "duration": 657.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -57,7 +66,10 @@
     "watch_url": "https://youtu.be/mxW3SksBSyw",
     "views": 9,
     "likes": 2,
-    "comments": 0
+    "comments": 0,
+    "duration": 50.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -72,7 +84,10 @@
     "watch_url": "https://youtu.be/5vSJyoejGJc",
     "views": 1324,
     "likes": 31,
-    "comments": 0
+    "comments": 0,
+    "duration": 49.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -83,11 +98,14 @@
     "aspect": "9:16",
     "voice": "en-US-AndrewNeural",
     "published_at": "2026-11-22T13:46:00.179092+00:00",
-    "privacy": "unlisted",
+    "privacy": "public",
     "watch_url": "https://youtu.be/qBjfIHMopDM",
-    "views": 1,
-    "likes": 0,
-    "comments": 0
+    "views": 45,
+    "likes": 1,
+    "comments": 0,
+    "duration": 27.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -95,13 +113,16 @@
     "category_tag": "Category 8",
     "style": "inside-out",
     "format": "short",
-    "views": 1,
-    "likes": 0,
+    "views": 32,
+    "likes": 1,
     "comments": 0,
     "published_at": "2026-11-22T14:45:31.978719+00:00",
-    "privacy": "unlisted",
+    "privacy": "public",
     "watch_url": "https://youtu.be/y7QYJHRbmfI",
-    "url": "https://youtu.be/y7QYJHRbmfI"
+    "url": "https://youtu.be/y7QYJHRbmfI",
+    "duration": 25.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -114,7 +135,10 @@
     "comments": 0,
     "published_at": "2026-11-23T10:20:34.570086+00:00",
     "privacy": "public",
-    "url": "https://youtu.be/rFHmAoNi1IM"
+    "url": "https://youtu.be/rFHmAoNi1IM",
+    "duration": 321.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -127,6 +151,26 @@
     "comments": 0,
     "published_at": "2026-11-23T10:42:52.260895+00:00",
     "privacy": "public",
-    "url": "https://youtu.be/fnewN_F_lFI"
+    "url": "https://youtu.be/fnewN_F_lFI",
+    "duration": 319.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+  },
+  {
+    "video_id": "tGKNm4hyZZo",
+    "title": "Did You Know Astronauts Lose Their Sense of Taste in Space? #shorts",
+    "category_tag": "Category 8",
+    "format": "short",
+    "style": "night-file",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 45.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-23T12:40:55.202644+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/tGKNm4hyZZo",
+    "analytics_snapshots": {}
   }
 ]
