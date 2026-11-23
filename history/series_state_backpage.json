@@ -1,0 +1,42 @@
+{
+  "series_number": 1,
+  "series_title": "The Hidden Psychology of Human Error",
+  "series_playlist_id": null,
+  "series_style": "stick-story",
+  "current_episode": 1,
+  "total_episodes": 5,
+  "episode_outline": [
+    {
+      "episode": 1,
+      "title": "The Tetris Effect: How Repetitive Stimuli Rewrite Brain Chemistry",
+      "display_title": "How Video Games Physically Alter Brain Chemistry",
+      "cliffhanger": "In episode two, we uncover how that very same cognitive rewiring causes high-performing engineering teams to normalize deadly design flaws."
+    },
+    {
+      "episode": 2,
+      "title": "The Normalization of Deviance: Why Smart Teams Ignore Catastrophe Warnings",
+      "display_title": "Why Smart People Ignore Obvious Warning Signs",
+      "cliffhanger": "In episode three, we follow this destructive psychological loop into modern corporate finance, where executives doubled down on a 200-billion-dollar disaster."
+    },
+    {
+      "episode": 3,
+      "title": "The Sunk Cost Fallacy: The $200 Billion Death Spiral of Industry Giants",
+      "display_title": "The Sunk Cost Trap: How Tech Giants Lost Billions",
+      "cliffhanger": "In episode four, declassified forensic records reveal how secondary audits and deceptive metrics blinded institutional investors to the impending collapse."
+    },
+    {
+      "episode": 4,
+      "title": "The Illusion of Control: Why Forensic Audits Miss Impending Collapse",
+      "display_title": "Why Forensic Audits Miss Impending Collapse",
+      "cliffhanger": "In our season finale, we assemble every forensic clue to reveal how civilization's greatest systems rot from within\u2014and how to recognize the warning signs."
+    },
+    {
+      "episode": 5,
+      "title": "The Complacency Paradox: How Civilization's Greatest Systems Fail from Within",
+      "display_title": "The Complacency Paradox: How Great Systems Fall",
+      "cliffhanger": "This concludes our five-part season on The Hidden Psychology of Human Error. Review all five episodes in the official series playlist."
+    }
+  ],
+  "tested_series_styles": [],
+  "finalized_winner_style": null
+}

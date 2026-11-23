@@ -1,0 +1,75 @@
+{
+  "channel_id": "promptlogic",
+  "channel_name": "Practical Tech & Career Lab",
+  "total_long_videos": 4,
+  "ranked_styles": [
+    "stick-story",
+    "deep-dive",
+    "inside-out",
+    "paper-atlas",
+    "night-file",
+    "tall-tale"
+  ],
+  "style_stats": {
+    "stick-story": {
+      "style": "stick-story",
+      "video_count": 2,
+      "total_views": 4,
+      "total_likes": 1,
+      "avg_views": 2.0,
+      "avg_likes": 0.5,
+      "score": 14,
+      "tested_in_history": true
+    },
+    "inside-out": {
+      "style": "inside-out",
+      "video_count": 1,
+      "total_views": 1,
+      "total_likes": 1,
+      "avg_views": 1.0,
+      "avg_likes": 1.0,
+      "score": 11,
+      "tested_in_history": true
+    },
+    "deep-dive": {
+      "style": "deep-dive",
+      "video_count": 1,
+      "total_views": 4,
+      "total_likes": 1,
+      "avg_views": 4.0,
+      "avg_likes": 1.0,
+      "score": 14,
+      "tested_in_history": true
+    },
+    "paper-atlas": {
+      "style": "paper-atlas",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "night-file": {
+      "style": "night-file",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "tall-tale": {
+      "style": "tall-tale",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    }
+  }
+}

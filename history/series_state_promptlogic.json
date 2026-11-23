@@ -1,0 +1,42 @@
+{
+  "series_number": 1,
+  "series_title": "The Autonomous Career & Systems Blueprint",
+  "series_playlist_id": null,
+  "series_style": "stick-story",
+  "current_episode": 1,
+  "total_episodes": 5,
+  "episode_outline": [
+    {
+      "episode": 1,
+      "title": "High-Speed Cognitive Systems: How Polyglots Master Languages in 90 Days",
+      "display_title": "How Polyglots Master New Skills in 90 Days",
+      "cliffhanger": "In episode two, we take this exact retention architecture and translate it into automated software infrastructure that runs your repetitive work on autopilot."
+    },
+    {
+      "episode": 2,
+      "title": "The Autonomous Task Engine: Decoupled Webhook Pipelines with Zero Maintenance",
+      "display_title": "Build Autonomous Pipelines on Autopilot",
+      "cliffhanger": "In episode three, we connect these automated pipelines directly into your personal balance sheet to build self-funding wealth architecture."
+    },
+    {
+      "episode": 3,
+      "title": "The Automated Balance Sheet: Index Fund Routing & Tax-Advantaged Compounding",
+      "display_title": "The Automated Wealth & Index Fund Pipeline",
+      "cliffhanger": "In episode four, we dive into high-throughput spreadsheet architecture, showing how modern data models eliminate manual financial tracking forever."
+    },
+    {
+      "episode": 4,
+      "title": "Modern Spreadsheet Architecture: Dynamic Vectors, XLOOKUP & Fast Models",
+      "display_title": "Stop Using VLOOKUP: Modern Spreadsheets",
+      "cliffhanger": "In our season finale, we assemble all four technical layers into the ultimate 10x career leverage framework that transforms your professional trajectory."
+    },
+    {
+      "episode": 5,
+      "title": "The 10x Career Leverage Framework: Codifying Your Stack into Systems",
+      "display_title": "The 10x Career Systems Playbook",
+      "cliffhanger": "This concludes our five-part season on The Autonomous Career & Systems Blueprint. Check out the complete series playlist for all five masterclasses."
+    }
+  ],
+  "tested_series_styles": [],
+  "finalized_winner_style": null
+}

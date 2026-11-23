@@ -14,7 +14,8 @@ import re
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 
-FH = Path(os.environ.get("FACELESS_HOME", Path.home() / ".faceless-shorts"))
+ROOT_DIR = Path(__file__).resolve().parent.parent
+HISTORY_DIR = ROOT_DIR / "history"
 SERIES_TOURNAMENT_STYLES = [
     "stick-story",
     "inside-out",
@@ -26,13 +27,13 @@ SERIES_TOURNAMENT_STYLES = [
 
 
 def get_series_state_path(channel_id: str) -> Path:
-    FH.mkdir(parents=True, exist_ok=True)
-    return FH / f"series_state_{channel_id}.json"
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    return HISTORY_DIR / f"series_state_{channel_id}.json"
 
 
 def get_series_leaderboard_path(channel_id: str) -> Path:
-    FH.mkdir(parents=True, exist_ok=True)
-    return FH / f"series_leaderboard_{channel_id}.json"
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    return HISTORY_DIR / f"series_leaderboard_{channel_id}.json"
 
 
 def load_series_state(channel_id: str) -> Optional[Dict[str, Any]]:

@@ -1,0 +1,75 @@
+{
+  "channel_id": "backpage",
+  "channel_name": "The Back Page",
+  "total_long_videos": 1,
+  "ranked_styles": [
+    "paper-atlas",
+    "stick-story",
+    "inside-out",
+    "deep-dive",
+    "night-file",
+    "tall-tale"
+  ],
+  "style_stats": {
+    "stick-story": {
+      "style": "stick-story",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "inside-out": {
+      "style": "inside-out",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "deep-dive": {
+      "style": "deep-dive",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "paper-atlas": {
+      "style": "paper-atlas",
+      "video_count": 1,
+      "total_views": 24,
+      "total_likes": 0,
+      "avg_views": 24.0,
+      "avg_likes": 0.0,
+      "score": 24,
+      "tested_in_history": true
+    },
+    "night-file": {
+      "style": "night-file",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    },
+    "tall-tale": {
+      "style": "tall-tale",
+      "video_count": 0,
+      "total_views": 0,
+      "total_likes": 0,
+      "avg_views": 0.0,
+      "avg_likes": 0.0,
+      "score": 0,
+      "tested_in_history": false
+    }
+  }
+}

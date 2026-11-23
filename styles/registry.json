@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "styles": [
+    {
+      "style_id": "deep-dive",
+      "style_name": "Deep Dive 3D",
+      "description": "Stylized 3D cinematic explainers with Three.js. Warm sunlit environments, glowing x-ray cutaways, macro anatomical journeys.",
+      "rendering_template": "styles/deep-dive/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "threejs",
+        "primary_palette": ["#4FD1E8", "#B8283A", "#F4F1EA"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "inside-out",
+      "style_name": "Inside Out",
+      "description": "Flat 2D vector x-ray explainers. Clean anatomical cross-sections, bold minimalist icons, yellow highlighted captions, zero text inside frames.",
+      "rendering_template": "styles/inside-out/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#E8B89A", "#E57A8A", "#4FD1E8", "#FFD43B"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "night-file",
+      "style_name": "Night File 3D",
+      "description": "Moody, dark 3D investigative scenes with single volumetric light sources. Evidence stamps, polaroids, typewriter captions, noir documentary atmosphere.",
+      "rendering_template": "styles/night-file/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "threejs",
+        "primary_palette": ["#0D0D11", "#E63946", "#F1FAEE"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "paper-atlas",
+      "style_name": "Paper Atlas",
+      "description": "Storybook historical cut-paper on aged parchment. Drop shadows, crimson routes, gold date ribbons, wax seals, geopolitical and historical maps.",
+      "rendering_template": "styles/paper-atlas/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#E8D8B8", "#B22222", "#D4AF37", "#1E2A38"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "stick-story",
+      "style_name": "Stick Story",
+      "description": "High-contrast minimalist stick figures with expressive eyes, illustrated rooms, gold numbered step cards, structured tutorial workflows.",
+      "rendering_template": "styles/stick-story/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0D1117", "#FFD700", "#58A6FF", "#3FB950"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "tall-tale",
+      "style_name": "Tall Tale 3D",
+      "description": "Flat 2D cartoon characters moving in a sunny, saturated 3D world. Expressive facial reactions, comedic and curious narrative arcs.",
+      "rendering_template": "styles/tall-tale/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage", "promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "threejs_hybrid",
+        "primary_palette": ["#FFCC00", "#FF6B6B", "#4D96FF", "#6BCB77"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    }
+  ]
+}

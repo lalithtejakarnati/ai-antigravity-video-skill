@@ -1,22 +1,33 @@
-"""Long-Form Video Script Generator (16:9, Minimum 10 to 15 Minutes).
+"""Long-Form Video Script Generator (16:9, Minimum 13 to 15+ Minutes).
 
 Strictly enforces:
-- Minimum word count: 1,450 words (minimum 10 minutes at ~140-145 wpm).
-- Target duration: 10 to 15 minutes (~1,500 to 2,000 words across 95–130 cuts).
-- Structure:
-  Act I:   The Hook, The Public Deception & The Core Paradox (~2 min / ~280-320 words)
-  Act II:  Foundations, Architectural Blueprint & Hidden History (~2.5-3 min / ~380-440 words)
-  Act III: Deep Breakdown & Step-by-Step System Mechanics (~3-3.5 min / ~420-500 words)
-  Act IV:  Compounding Vulnerabilities, Turning Points & Stress Tests (~3 min / ~400-460 words)
-  Act V:   The Strategic Playbook, Modern Paradigm Shift & Takeaways (~2 min / ~280-340 words)
+- Minimum duration: 13 minutes (780 seconds). Target: 15 to 18 minutes.
+- Minimum word count: 1,850 to 2,100 words across 130-180 distinct narrative cuts.
+- Structural Acts:
+  Act I:   The Hook, The Public Deception & The Core Paradox (~2.5 min / ~350 words)
+  Act II:  Foundations, Architectural Blueprint & Hidden History (~3 min / ~420 words)
+  Act III: Deep Breakdown & Step-by-Step System Mechanics (~3.5 min / ~490 words)
+  Act IV:  Compounding Vulnerabilities, Turning Points & Stress Tests (~3.5 min / ~490 words)
+  Act V:   The Strategic Playbook, Modern Paradigm Shift & Takeaways (~2.5 min / ~350 words)
 """
 import re
 
-MIN_LONG_WORDS = 425
-WORDS_PER_MINUTE = 142.0
+MIN_LONG_WORDS = 1850
+TARGET_LONG_WORDS = 2050
+WORDS_PER_MINUTE = 140.0
+MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
+
 
 def _wc(lines):
     return sum(len(l["text"].split()) for l in lines)
+
+
+def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.35, lead_outro=2.0) -> float:
+    """Accurately estimate speech runtime in seconds given script lines and pause timings."""
+    words = _wc(lines)
+    speech_seconds = (words / wpm) * 60.0
+    pause_seconds = len(lines) * avg_pause_per_line
+    return speech_seconds + pause_seconds + lead_outro
 
 def _expand_backpage(topic, current_lines, target_words=1550):
     expansion = [
@@ -73,18 +84,18 @@ def _expand_promptlogic(topic, current_lines, target_words=1550):
     return lines
 
 
-def _pad_to_target(lines, expander_func, topic, target=1850):
-    """Ensure script strictly satisfies the 11 to 15 minute runtime (~1,750-2,400 words)."""
-    if _wc(lines) > target + 150:
-        trimmed = []
-        cur_w = 0
-        for l in lines:
-            trimmed.append(l)
-            cur_w += len(l["text"].split())
-            if cur_w >= target:
-                break
-        return trimmed
-    return expander_func(topic, lines, target_words=target)
+def _pad_to_target(lines, expander_func, topic, target=TARGET_LONG_WORDS):
+    """Ensure script strictly satisfies the minimum 13 to 15+ minute runtime (~1,850-2,200 words / >=780s)."""
+    if _wc(lines) < target:
+        lines = expander_func(topic, lines, target_words=target)
+
+    # Double-check estimated duration meets minimum 780s (13 minutes)
+    est = estimate_script_duration(lines)
+    while est < MIN_LONG_DURATION_SECONDS:
+        lines = expander_func(topic, lines, target_words=_wc(lines) + 120)
+        est = estimate_script_duration(lines)
+
+    return lines
 
 
 def get_backpage_nokia_script():
@@ -420,7 +431,7 @@ def build_long_form_script(channel_config, topic_entry):
     topic_lower = topic.lower()
     series_info = topic_entry.get("series_info")
 
-    target_words = 1850 if series_info else 600
+    target_words = TARGET_LONG_WORDS
     if cid == "backpage":
         if "nokia" in topic_lower:
             raw_lines = get_backpage_nokia_script()
@@ -493,17 +504,23 @@ def build_long_form_script(channel_config, topic_entry):
         )
 
     total_words = _wc(lines)
-    est_duration_mins = total_words / WORDS_PER_MINUTE
-    target_label = "11 to 15 minutes" if series_info else "3 to 6 minutes"
+    est_duration_secs = estimate_script_duration(lines)
+    est_duration_mins = est_duration_secs / 60.0
 
     print(f"[{channel_config['name']}] Long-Form Script Verified:")
-    print(f"  Total Words: {total_words} words ({target_label} runtime target)")
+    print(f"  Total Words: {total_words} words (13 to 15+ minutes runtime target)")
     print(f"  Total Cuts:  {len(lines)} synchronized lines")
-    print(f"  Est Runtime: {est_duration_mins:.1f} minutes")
+    print(f"  Est Runtime: {est_duration_mins:.1f} minutes ({est_duration_secs:.1f} seconds)")
+
+    if est_duration_secs < MIN_LONG_DURATION_SECONDS:
+        raise ValueError(
+            f"Script duration estimation failure: {est_duration_secs:.1f}s is below the required 780.0s (13 minutes) minimum!"
+        )
 
     return {
         "lines": lines,
         "desc_blurb": desc_blurb,
         "total_words": total_words,
+        "est_duration_secs": est_duration_secs,
         "est_duration_mins": est_duration_mins,
     }

@@ -1,0 +1,146 @@
+name: Shorts Automation
+
+on:
+  schedule:
+    # 13:00 UTC = 18:30 IST (Runs The Back Page Shorts)
+    - cron: '0 13 * * *'
+    # 13:30 UTC = 19:00 IST (Runs Practical Tech & Career Lab Shorts)
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Target Channel'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - 'backpage'
+          - 'promptlogic'
+          - 'both'
+      style:
+        description: 'Visual Style (auto for experiment/winner-lock, or specific style)'
+        required: false
+        default: 'auto'
+      privacy:
+        description: 'YouTube Video Privacy (defaults to private for safe verification)'
+        required: false
+        default: 'private'
+        type: choice
+        options:
+          - 'private'
+          - 'unlisted'
+          - 'public'
+      dry_run:
+        description: 'Dry Run (build and test without uploading)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shorts-automation-${{ inputs.channel || github.event.schedule || 'scheduled' }}
+  cancel-in-progress: false
+
+jobs:
+  produce-shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install system dependencies (ffmpeg & Google Chrome)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          if ! command -v google-chrome &> /dev/null && ! command -v google-chrome-stable &> /dev/null; then
+            wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+            sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
+            rm -f google-chrome-stable_current_amd64.deb
+          fi
+          google-chrome --version || google-chrome-stable --version
+
+      - name: Install Node dependencies
+        run: |
+          npm install
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Reconstruct secrets and tokens
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLIENT_SECRETS_DATA: ${{ secrets.CLIENT_SECRETS_JSON || secrets.CLIENT_SECRETS }}
+          TOKEN_BACKPAGE_DATA: ${{ secrets.TOKEN_BACKPAGE_JSON || secrets.TOKEN_BACKPAGE }}
+          TOKEN_PROMPTLOGIC_DATA: ${{ secrets.TOKEN_PROMPTLOGIC_JSON || secrets.TOKEN_PROMPTLOGIC }}
+        run: |
+          mkdir -p tokens history topics
+          echo "GEMINI_API_KEY=${GEMINI_API_KEY}" > .env
+          echo "${CLIENT_SECRETS_DATA}" > client_secrets.json
+          echo "${TOKEN_BACKPAGE_DATA}" > tokens/token_backpage.json
+          echo "${TOKEN_PROMPTLOGIC_DATA}" > tokens/token_promptlogic.json
+          chmod 600 .env client_secrets.json tokens/*.json
+          echo "Secrets reconstructed successfully."
+
+      - name: Execute Shorts Production Pipeline
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "30 13 * * *" ]; then
+              TARGET_CHANNEL="promptlogic"
+            else
+              TARGET_CHANNEL="backpage"
+            fi
+            TARGET_STYLE="auto"
+            TARGET_PRIVACY="public"
+            DRY_RUN_FLAG=""
+          else
+            TARGET_CHANNEL="${{ github.event.inputs.channel }}"
+            TARGET_STYLE="${{ github.event.inputs.style || 'auto' }}"
+            TARGET_PRIVACY="${{ github.event.inputs.privacy || 'private' }}"
+            DRY_RUN_FLAG="${{ github.event.inputs.dry_run == true && '--dry-run' || '' }}"
+          fi
+
+          echo "=========================================================="
+          echo "PIPELINE: SHORTS AUTOMATION"
+          echo "TRIGGER: ${{ github.event_name }}"
+          echo "TARGET CHANNEL: $TARGET_CHANNEL"
+          echo "STYLE: $TARGET_STYLE | PRIVACY: $TARGET_PRIVACY"
+          echo "=========================================================="
+
+          python3 scripts/run_pipeline.py \
+            --channel "$TARGET_CHANNEL" \
+            --format short \
+            --style "$TARGET_STYLE" \
+            --privacy "$TARGET_PRIVACY" \
+            $DRY_RUN_FLAG
+
+      - name: Commit and push updated history, style state, and topics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history/ topics/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(shorts): update published history, style state, and queues [skip ci]"
+            git push origin main
+          else
+            echo "No changes in history/ or topics/ to commit."
+          fi

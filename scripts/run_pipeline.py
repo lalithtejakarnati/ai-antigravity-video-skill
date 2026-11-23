@@ -46,6 +46,24 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
+
+# Enhanced Style Registry, Experimentation, Quality Control, and Analytics Modules
+from scripts.style_registry import registry
+from scripts.experiment_engine import (
+    select_shorts_style,
+    select_longform_series_style,
+    load_winners_data,
+    lock_winner,
+    get_locked_winner,
+)
+from scripts.quality_check import (
+    validate_video_qa,
+    run_preflight_secrets_check,
+)
+from scripts.analytics_collector import (
+    sync_channel_analytics,
+    parse_iso8601_duration,
+)
 CHANNELS_DIR = ROOT / "channels"
 TOKENS_DIR = ROOT / "tokens"
 TOPICS_DIR = ROOT / "topics"
@@ -305,56 +323,21 @@ def save_history(channel_config, history_records):
 
 
 def sync_analytics(channel_config):
-    """Query YouTube Data API to update viewCount, likeCount, commentCount for all past videos."""
-    history = load_history(channel_config)
-    if not history:
-        return []
-
-    video_ids = [h.get("video_id") for h in history if h.get("video_id")]
-    if not video_ids:
-        return []
-
-    print(f"[{channel_config['name']}] Syncing analytics for {len(video_ids)} published videos...")
+    """Query YouTube Data API & Analytics to update stats and capture observation snapshots."""
     try:
         yt = get_youtube_service(channel_config)
-        # Batch in chunks of 50 (YouTube API limit)
-        stats_map = {}
-        for i in range(0, len(video_ids), 50):
-            batch = video_ids[i:i + 50]
-            res = yt.videos().list(part="status,statistics", id=",".join(batch)).execute()
-            for it in res.get("items", []):
-                vid = it["id"]
-                s = it.get("statistics", {})
-                st = it.get("status", {})
-                stats_map[vid] = {
-                    "views": int(s.get("viewCount", 0)),
-                    "likes": int(s.get("likeCount", 0)),
-                    "comments": int(s.get("commentCount", 0)),
-                    "privacy": st.get("privacyStatus", "public"),
-                }
-
-        updated = False
-        for h in history:
-            vid = h.get("video_id")
-            if vid in stats_map:
-                h["views"] = stats_map[vid]["views"]
-                h["likes"] = stats_map[vid]["likes"]
-                h["comments"] = stats_map[vid]["comments"]
-                h["privacy"] = stats_map[vid]["privacy"]
-                updated = True
-
-        if updated:
-            save_history(channel_config, history)
-
-        # Identify top 3 performing videos
+        sync_channel_analytics(channel_config, youtube_service=yt)
+        history = load_history(channel_config)
         sorted_history = sorted(history, key=lambda x: x.get("views", 0), reverse=True)
         top_3 = sorted_history[:3]
-        print(f"[{channel_config['name']}] Top Performing Content:")
-        for rank, item in enumerate(top_3, 1):
-            print(f"  #{rank}: {item.get('title')} ({item.get('views', 0):,} views, {item.get('likes', 0):,} likes)")
-
+        if top_3:
+            print(f"[{channel_config['name']}] Top Performing Content:")
+            for rank, item in enumerate(top_3, 1):
+                print(f"  #{rank}: {item.get('title')} ({item.get('views', 0):,} views, {item.get('likes', 0):,} likes)")
         return top_3
     except Exception as e:
+        print(f"Warning: Failed to sync analytics: {e}")
+        return []
         print(f"Warning: Failed to sync analytics: {e}")
         return []
 
@@ -430,97 +413,19 @@ def calculate_style_stats(history, format_type):
 
 
 def get_channel_style(channel_id, requested_style="auto", is_long=False, channel_config=None, random_seed=None):
-    """Explore-then-Exploit engine for automatic style selection per channel & format.
-
-    1. If requested_style != 'auto', use the requested style directly.
-    2. Exploration Phase: If any of the 6 styles has 0 published videos for channel + format,
-       pick the next untested style in order from style_state_<channel>.json so all 6 get tested fairly.
-    3. Exploitation Phase: Once all 6 styles have been tested:
-       score = avg_views * (1 + (avg_likes / max(avg_views, 1)) * 10)
-       - With 85% probability: select #1 highest-scoring style
-       - With 15% probability: randomly pick among the other 5 styles to test shifting preferences.
-    """
+    """Centralized style resolution using Style Registry and Experiment Engine."""
     if channel_config is None:
         channel_config = load_channel_config(channel_id)
     fmt = "long" if is_long else "short"
 
-    history = load_history(channel_config)
-    stats = calculate_style_stats(history, fmt)
-
-    if requested_style != "auto" and requested_style in ROTATING_STYLES:
-        print(f"[{channel_config['name']}] Manual Style Selected: '{requested_style}' (Format: {fmt.upper()})")
-        return requested_style
-
-    untested = [s for s in ROTATING_STYLES if stats[s]["untested"]]
-    state = load_style_state(channel_id)
-    idx_key = "long_index" if is_long else "shorts_index"
-    current_idx = state.get(idx_key, 0)
-
-    # Rank styles for display: tested styles by score desc, then untested styles in order
-    ranked_for_display = sorted(
-        ROTATING_STYLES,
-        key=lambda s: (stats[s]["count"] > 0, stats[s]["score"]),
-        reverse=True,
-    )
-
-    # Print all 6 style scores
-    print(f"\n[STYLE-AUTO] Style Scores ({channel_config['name']} · {fmt.upper()}):")
-    for r_idx, s in enumerate(ranked_for_display, 1):
-        info = stats[s]
-        if info["untested"]:
-            status_tag = "[UNTESTED]"
-        else:
-            status_tag = f"({info['count']} vids)"
-        print(
-            f"  #{r_idx} {s:<12} | Score: {info['score']:8.1f} | "
-            f"Avg Views: {info['avg_views']:7.1f} | Avg Likes: {info['avg_likes']:5.1f} "
-            f"({info['like_rate']*100:4.1f}% like rate) {status_tag}"
-        )
-
-    if untested:
-        # Exploration Phase: Pick the next untested style in order (starting from current_idx)
-        selected_style = None
-        for i in range(len(ROTATING_STYLES)):
-            candidate_idx = (current_idx + i) % len(ROTATING_STYLES)
-            candidate = ROTATING_STYLES[candidate_idx]
-            if candidate in untested:
-                selected_style = candidate
-                break
-        if not selected_style:
-            selected_style = untested[0]
-
-        cand_idx = ROTATING_STYLES.index(selected_style)
-        print(
-            f"[STYLE-AUTO] Exploration Phase: Untested styles remaining ({len(untested)}/6). "
-            f"Selected next untested '{selected_style}' (order index {cand_idx})\n"
-        )
-        return selected_style
+    if is_long:
+        chosen, mode, s_state = select_longform_series_style(channel_id, requested_style=requested_style)
+        print(f"[{channel_config['name']}] Long-Form Series Style Engine: '{chosen}' (Selection mode: {mode})")
+        return chosen
     else:
-        # Exploitation Phase (Once All 6 Styles Have Been Tested)
-        ranked = sorted(ROTATING_STYLES, key=lambda s: stats[s]["score"], reverse=True)
-        winner = ranked[0]
-        other_5 = ranked[1:]
-
-        rng = random.Random(random_seed) if random_seed is not None else random
-        roll = rng.random()
-
-        if roll < 0.85:
-            selected_style = winner
-            w_info = stats[winner]
-            print(
-                f"[STYLE-AUTO] Exploiting #1 winner '{winner}' "
-                f"(avg {w_info['avg_views']:,.0f} views, {w_info['like_rate']*100:.1f}% like rate)\n"
-            )
-        else:
-            selected_style = rng.choice(other_5)
-            s_info = stats[selected_style]
-            w_info = stats[winner]
-            print(
-                f"[STYLE-AUTO] 15% Exploration roll ({roll:.2f} >= 0.85): selected '{selected_style}' "
-                f"(avg {s_info['avg_views']:,.0f} views, {s_info['like_rate']*100:.1f}% like rate) "
-                f"among other 5 styles to test shifting preferences (winner was '{winner}')\n"
-            )
-        return selected_style
+        chosen, mode = select_shorts_style(channel_id, requested_style=requested_style)
+        print(f"[{channel_config['name']}] Short-Form Style Engine: '{chosen}' (Selection mode: {mode})")
+        return chosen
 
 
 def advance_channel_style(channel_id, is_long=False, selected_style=None):
@@ -1213,6 +1118,15 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     print(f"CHANNEL: {config['name']} ({config['handle']})")
     print("=" * 70)
 
+    # Preflight validation for secrets and credentials
+    pf_ok, pf_issues = run_preflight_secrets_check(channel_id)
+    if not pf_ok:
+        print(f"[{config['name']}] Preflight Secrets Validation Notice:", file=sys.stderr)
+        for issue in pf_issues:
+            print(f"  - {issue}", file=sys.stderr)
+        if not dry_run and not auth_only:
+            return None
+
     auth_info = verify_channel_auth(config, force_auth=force_auth)
     if not auth_info:
         print(f"Error: Authentication failed for {config['name']}", file=sys.stderr)
@@ -1338,6 +1252,23 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     # Step 3: Build & Render MP4 (Dual-Format)
     build_res = build_and_render_video(config, topic_entry, draft=draft, style=selected_style)
 
+    # Step 4: Quality Control Verification before Upload
+    if not dry_run:
+        qa_ok, qa_issues = validate_video_qa(
+            mp4_path=build_res["mp4_path"],
+            format_type="long" if is_long else "short",
+            channel_config=config,
+            style_id=selected_style,
+            series_info=series_info,
+            min_long_duration=780.0
+        )
+        if not qa_ok:
+            print(f"\n[{config['name']}] QUALITY AUDIT FAILED — Upload Blocked:", file=sys.stderr)
+            for issue in qa_issues:
+                print(f"  [QA VIOLATION] {issue}", file=sys.stderr)
+            return None
+        print(f"[{config['name']}] Quality Audit PASSED: Video integrity, audio, duration, and aspect ratio verified.")
+
     # Step 5: Upload to YouTube
     upload_res = upload_to_youtube(config, build_res, privacy=privacy, series_info=series_info)
 
@@ -1376,8 +1307,7 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             shutil.rmtree(p, ignore_errors=True)
             print(f"  ✓ Post-upload cleanup: removed temporary build directory {p.name}")
 
-    # Record in history with exact required schema:
-    # { "video_id", "title", "category_tag", "format", "views", "published_at", "url" }
+    # Record in history with complete schema:
     history = load_history(config)
     record = {
         "video_id": upload_res["video_id"],
@@ -1385,12 +1315,16 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         "category_tag": build_res["category_tag"],
         "format": build_res["format"],
         "style": selected_style,
+        "series_id": series_info.get("series_title") if series_info else None,
+        "episode_number": series_info.get("episode") if series_info else None,
+        "duration": build_res.get("est_duration_secs") or (45.0 if not is_long else 900.0),
         "views": 0,
         "likes": 0,
         "comments": 0,
         "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "privacy": privacy,
         "url": upload_res["watch_url"],
+        "analytics_snapshots": {},
     }
     history.append(record)
     save_history(config, history)
