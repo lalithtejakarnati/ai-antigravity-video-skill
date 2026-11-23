@@ -1,11 +1,6 @@
 name: Long-Form Series Automation
 
 on:
-  schedule:
-    # Mondays & Thursdays at 14:00 UTC = 19:30 IST (The Back Page 5-Episode Series)
-    - cron: '0 14 * * 1,4'
-    # Tuesdays & Fridays at 14:30 UTC = 20:00 IST (Practical Tech & Career Lab 5-Episode Series)
-    - cron: '30 14 * * 2,5'
   workflow_dispatch:
     inputs:
       channel:

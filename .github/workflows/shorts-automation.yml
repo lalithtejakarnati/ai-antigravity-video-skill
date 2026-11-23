@@ -1,11 +1,6 @@
 name: Shorts Automation
 
 on:
-  schedule:
-    # 13:00 UTC = 18:30 IST (Runs The Back Page Shorts)
-    - cron: '0 13 * * *'
-    # 13:30 UTC = 19:00 IST (Runs Practical Tech & Career Lab Shorts)
-    - cron: '30 13 * * *'
   workflow_dispatch:
     inputs:
       channel:
