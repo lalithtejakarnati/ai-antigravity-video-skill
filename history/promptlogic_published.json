@@ -14,7 +14,7 @@
     "url": "https://youtu.be/liu_Fh98Y2Q",
     "duration": 35.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -22,7 +22,7 @@
     "category_tag": "Category 2",
     "format": "short",
     "style": "deep-dive",
-    "views": 94,
+    "views": 102,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T03:15:29.221142+00:00",
@@ -31,7 +31,7 @@
     "url": "https://youtu.be/ITNlJaTnKW4",
     "duration": 57.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -39,7 +39,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "stick-story",
-    "views": 66,
+    "views": 68,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T03:42:03.724940+00:00",
@@ -48,7 +48,7 @@
     "url": "https://youtu.be/c5qmHLqqtfw",
     "duration": 51.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -65,7 +65,7 @@
     "url": "https://youtu.be/CrhkOED72tI",
     "duration": 216.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -73,15 +73,15 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "stick-story",
-    "views": 0,
+    "views": 1,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-23T04:59:45.147652+00:00",
-    "privacy": "unlisted",
+    "privacy": "public",
     "url": "https://youtu.be/m8uMEaKCQic",
     "duration": 234.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -89,7 +89,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "inside-out",
-    "views": 153,
+    "views": 155,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T05:07:14.798980+00:00",
@@ -97,7 +97,7 @@
     "url": "https://youtu.be/gyiYl_teNd4",
     "duration": 55.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -105,7 +105,7 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "inside-out",
-    "views": 5,
+    "views": 6,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T05:59:39.067898+00:00",
@@ -113,7 +113,7 @@
     "url": "https://youtu.be/RRc9HLoXKoM",
     "duration": 861.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -129,6 +129,23 @@
     "url": "https://youtu.be/Xu68uzjJLRM",
     "duration": 285.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
+    "last_analytics_sync": "2026-11-23T14:46:22.118572+00:00"
+  },
+  {
+    "video_id": "zTstNRBk1c8",
+    "title": "How Polyglots Master New Skills in 90 Days | The Autonomous Career & Systems Blueprint (Ep. 1/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "paint-dude",
+    "series_id": "The Autonomous Career & Systems Blueprint",
+    "episode_number": 1,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-23T15:09:23.748826+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/zTstNRBk1c8",
+    "analytics_snapshots": {}
   }
 ]

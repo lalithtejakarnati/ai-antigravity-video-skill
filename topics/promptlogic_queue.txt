@@ -1,0 +1,18 @@
+[SHORT] Category 1: The 3-Node n8n Workflow That Summarizes 50 Daily Emails Before Breakfast
+[SHORT] Category 1: Why Senior Engineers Stopped Using VLOOKUP and Switched to XLOOKUP
+[SHORT] Category 2: The High-Yield Savings Account Flywheel: Daily Compounding Explained
+[SHORT] Category 4: The Feynman Technique Accelerated: How to Master Hard Exam Concepts in 1 Hour
+[SHORT] Category 1: Claude Code CLI Workflow: How to Scaffold Production APIs in 5 Minutes
+[SHORT] Category 2: The Automated 3-Bucket Wealth Engine: Index Funds, Roth IRAs & Liquid Cash
+[SHORT] Category 4: The 10x Engineer's System: Transitioning from Manual Labor to Workflow Architecture
+[SHORT] Category 1: Webhook Ingestion Pipelines: Building Zero-Downtime Data Flow in Python
+[SHORT] Category 2: Stop Budgeting Manually: How Automated Sub-Accounts Route Paychecks on Payday
+[SHORT] Category 1: Git Rebase vs Merge Visualized: How Clean Commit Trees Prevent Production Bugs
+[SHORT] Category 1: SQLite with Python in 60 Seconds: Why You Do Not Always Need Postgres
+[SHORT] Category 2: The Backdoor Roth IRA Loophole: How High Earners Maximize Tax-Free Growth
+[SHORT] Category 4: How to Learn Any Programming Language in 14 Days: Syntax vs Concepts
+[SHORT] Category 1: Docker Containers Explained in 45 Seconds: Why It Works on My Machine Failed
+[SHORT] Category 2: The Rule of 72 Visualized: How Fast Your Money Actually Doubles
+[LONG] Category 4: The Autonomous Career Architecture: How Polyglots and Systems Thinkers Scale Leverage
+[LONG] Category 1: Production Automation Architectures: State Machines, Dead-Letter Queues & Resilient APIs
+[LONG] Category 2: Building Self-Funding Financial Architecture: Modern Index Fund Compounding Systems
