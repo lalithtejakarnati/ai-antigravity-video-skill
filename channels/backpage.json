@@ -1,0 +1,53 @@
+{
+  "id": "backpage",
+  "name": "The Back Page",
+  "handle": "@onthebackpage",
+  "channel_id": "UCnNlqx4Cu7OgNrpLAJ8iJRQ",
+  "category_id": "27",
+  "category_name": "Education",
+  "voice": "en-US-AndrewNeural",
+  "voice_speed": 0.96,
+  "gap": 0.45,
+  "lead": 0.45,
+  "outro": 0.95,
+  "token_path": "tokens/token_backpage.json",
+  "queue_path": "topics/backpage_queue.txt",
+  "history_path": "history/backpage_published.json",
+  "target_audience": "Curious, analytical viewers seeking thought-provoking animated deep dives into obscure history, psychology, and structural turning points.",
+  "allowed_categories": {
+    "Category 3": "History, Internet Mysteries, True Crime, Disasters, Mythology, Biographies",
+    "Category 4": "Psychology, Space, \"What If\" Science, Geopolitics, Book Summaries",
+    "Category 2": "Business Case Studies (e.g., \"How Nokia Lost Everything\")",
+    "Category 8": "Daily Facts / \"Did You Know?\" Shorts (standalone or cut from main explainer videos)"
+  },
+  "visual_style": {
+    "summary": "dark charcoal-slate (#1E2024) and warm amber (#E5A93C) editorial vector art with zero text",
+    "theme": "editorial-noir",
+    "colors": {
+      "bg": "#1E2024",
+      "surface": "#2A2E35",
+      "amber": "#E5A93C",
+      "cream": "#F4EBD9",
+      "crimson": "#B83A4B",
+      "cyan": "#4A90E2"
+    },
+    "rules": [
+      "Strict zero text on graphics (all verbal narrative is conveyed through voiceover and synchronized caption overlays).",
+      "Minimalist, elegant editorial vector silhouettes, maps, and geometric diagram frames.",
+      "High-contrast dramatic lighting between dark charcoal backgrounds and warm amber focal points."
+    ]
+  },
+  "default_style": "inside-out",
+  "supported_styles": ["inside-out", "paper-atlas", "night-file", "deep-dive"],
+  "tags": [
+    "thebackpage",
+    "education",
+    "history",
+    "psychology",
+    "mysteries",
+    "science",
+    "business",
+    "didyouknow",
+    "shorts"
+  ]
+}

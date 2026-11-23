@@ -1,0 +1,53 @@
+{
+  "id": "promptlogic",
+  "name": "Practical Tech & Career Lab",
+  "handle": "@promptlogiclab",
+  "category_id": "28",
+  "category_name": "Science & Technology",
+  "voice": "en-US-GuyNeural",
+  "voice_speed": 0.93,
+  "gap": 0.50,
+  "lead": 0.45,
+  "outro": 1.00,
+  "token_path": "tokens/token_promptlogic.json",
+  "queue_path": "topics/promptlogic_queue.txt",
+  "history_path": "history/promptlogic_published.json",
+  "target_audience": "High-RPM, search-driven tutorial & walkthrough viewers solving specific problems or building income, skills, and career leverage.",
+  "allowed_categories": {
+    "Category 1": "AI Tool Tutorials, No-Code/Automation, Excel/Sheets/Coding, App Comparisons, Laptop/Phone Tips",
+    "Category 2": "Personal Finance, Stock Basics, Resume/LinkedIn Tips",
+    "Category 4": "Exam Prep / Language Learning"
+  },
+  "visual_style": {
+    "summary": "clean dark-mode UI diagrams (#0D1117, #161B22, #58A6FF, #3FB950), workflow architecture cards, and minimal geometric icons with zero text",
+    "theme": "dark-mode-tech",
+    "colors": {
+      "bg": "#0D1117",
+      "surface": "#161B22",
+      "border": "#30363D",
+      "accent": "#58A6FF",
+      "mint": "#3FB950",
+      "purple": "#BC8CFF",
+      "amber": "#D29922"
+    },
+    "rules": [
+      "Strict zero text on graphics (all node labels, parameters, and flows are conveyed through clean wireframe cards, icons, arrows, and synchronized voice captions).",
+      "Clean modular architectural layout with smooth glowing connectors.",
+      "High-contrast developer dark-mode aesthetic with vibrant status beacons."
+    ]
+  },
+  "default_style": "inside-out",
+  "supported_styles": ["inside-out", "stick-story", "deep-dive"],
+  "tags": [
+    "promptlogiclab",
+    "aitools",
+    "automation",
+    "nocode",
+    "productivity",
+    "career",
+    "personalfinance",
+    "coding",
+    "examprep",
+    "shorts"
+  ]
+}
