@@ -147,5 +147,22 @@
     "privacy": "public",
     "url": "https://youtu.be/zTstNRBk1c8",
     "analytics_snapshots": {}
+  },
+  {
+    "video_id": "uNl2yGzARbI",
+    "title": "The Autonomous Task Engine: Decoupled Webhook Pipelines with Zero Maintenance",
+    "category_tag": "Category 1",
+    "format": "long",
+    "style": "paint-dude",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-23T15:11:23.580690+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/uNl2yGzARbI",
+    "analytics_snapshots": {}
   }
 ]
