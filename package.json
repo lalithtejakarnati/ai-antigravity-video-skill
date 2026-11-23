@@ -1,0 +1,14 @@
+{
+  "name": "ai-antigravity-video-skill",
+  "version": "1.0.0",
+  "description": "Multi-channel automated video creation and publishing engine",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "render": "node scripts/capture.mjs",
+    "test": "node scripts/capture.mjs check"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

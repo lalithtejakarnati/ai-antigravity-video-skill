@@ -56,11 +56,13 @@ def main():
     P = Path(a.project); S = json.loads((P / 'script.json').read_text())
     try:
         from faster_whisper import WhisperModel
-        import platform
-        use_mps = (platform.system() == 'Darwin' and (platform.processor() == 'arm' or platform.machine() == 'arm64'))
+        import platform, sys
+        is_darwin = sys.platform.startswith('darwin') or platform.system() == 'Darwin'
+        use_mps = is_darwin and (platform.processor() == 'arm' or platform.machine() in ('arm64', 'aarch64'))
         device = 'mps' if use_mps else 'cpu'
+        compute_type = 'float16' if use_mps else 'int8'
         try:
-            model = WhisperModel('small.en', device=device, compute_type='float16' if use_mps else 'int8')
+            model = WhisperModel('small.en', device=device, compute_type=compute_type)
         except Exception:
             model = WhisperModel('small.en', device='cpu', compute_type='int8')
     except Exception as e:

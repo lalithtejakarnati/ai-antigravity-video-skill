@@ -363,9 +363,18 @@ ROTATING_STYLES = ["deep-dive", "inside-out", "night-file", "paper-atlas", "stic
 
 
 def get_style_state_file(channel_id):
-    """Path to style_state_<channel>.json in ~/.faceless-shorts/."""
-    state_file = Path.home() / ".faceless-shorts" / f"style_state_{channel_id}.json"
-    state_file.parent.mkdir(parents=True, exist_ok=True)
+    """Path to style_state_<channel>.json stored inside history/ for versioning and CI.
+    Migrates any existing style_state from ~/.faceless-shorts/ if not present.
+    """
+    state_file = HISTORY_DIR / f"style_state_{channel_id}.json"
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    if not state_file.exists():
+        legacy_file = Path.home() / ".faceless-shorts" / f"style_state_{channel_id}.json"
+        if legacy_file.exists():
+            try:
+                state_file.write_text(legacy_file.read_text(encoding="utf-8"), encoding="utf-8")
+            except Exception:
+                pass
     return state_file
 
 
@@ -1168,16 +1177,21 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
 
 def git_commit_history(channel_id):
     """Commit and push updated history and topics to git if remote exists."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print("[git] Running in GitHub Actions CI; skipping local git commit.")
+        return
+
     history_file = f"history/{channel_id}_published.json"
     topic_file = f"topics/{channel_id}_queue.txt"
+    state_file = f"history/style_state_{channel_id}.json"
     try:
         check_git = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
                                    cwd=str(ROOT), capture_output=True, text=True)
         if check_git.returncode != 0:
             return
 
-        subprocess.run(["git", "add", history_file, topic_file], cwd=str(ROOT), check=True)
-        status = subprocess.run(["git", "status", "--porcelain", history_file, topic_file],
+        subprocess.run(["git", "add", history_file, topic_file, state_file], cwd=str(ROOT), check=True)
+        status = subprocess.run(["git", "status", "--porcelain", history_file, topic_file, state_file],
                                 cwd=str(ROOT), capture_output=True, text=True)
         if status.stdout.strip():
             msg = f"chore(publish): record {channel_id} published video & update queue [skip ci]"

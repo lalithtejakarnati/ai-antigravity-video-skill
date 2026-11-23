@@ -1,0 +1,18 @@
+# AI Antigravity Video Skill Dependencies
+numpy>=1.26.0
+scipy>=1.11.0
+pillow>=10.0.0
+tabulate>=0.9.0
+
+# Speech & Alignment
+edge-tts>=7.0.0
+faster-whisper>=1.0.0
+kokoro-onnx>=0.6.0
+
+# Google & YouTube APIs
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.2.0
+google-auth-httplib2>=0.2.0
+google-auth>=2.20.0
+google-genai>=0.1.0
+requests>=2.31.0
