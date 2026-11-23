@@ -11,7 +11,10 @@
     "published_at": "2026-11-22T16:19:21.070047+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/liu_Fh98Y2Q",
-    "url": "https://youtu.be/liu_Fh98Y2Q"
+    "url": "https://youtu.be/liu_Fh98Y2Q",
+    "duration": 35.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -19,13 +22,16 @@
     "category_tag": "Category 2",
     "format": "short",
     "style": "deep-dive",
-    "views": 99,
+    "views": 94,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T03:15:29.221142+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/ITNlJaTnKW4",
-    "url": "https://youtu.be/ITNlJaTnKW4"
+    "url": "https://youtu.be/ITNlJaTnKW4",
+    "duration": 57.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -33,13 +39,16 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "stick-story",
-    "views": 51,
+    "views": 66,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T03:42:03.724940+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/c5qmHLqqtfw",
-    "url": "https://youtu.be/c5qmHLqqtfw"
+    "url": "https://youtu.be/c5qmHLqqtfw",
+    "duration": 51.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -53,7 +62,10 @@
     "published_at": "2026-11-23T03:57:09.524998+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/CrhkOED72tI",
-    "url": "https://youtu.be/CrhkOED72tI"
+    "url": "https://youtu.be/CrhkOED72tI",
+    "duration": 216.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -66,7 +78,10 @@
     "comments": 0,
     "published_at": "2026-11-23T04:59:45.147652+00:00",
     "privacy": "unlisted",
-    "url": "https://youtu.be/m8uMEaKCQic"
+    "url": "https://youtu.be/m8uMEaKCQic",
+    "duration": 234.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -74,12 +89,15 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "inside-out",
-    "views": 127,
+    "views": 153,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T05:07:14.798980+00:00",
     "privacy": "public",
-    "url": "https://youtu.be/gyiYl_teNd4"
+    "url": "https://youtu.be/gyiYl_teNd4",
+    "duration": 55.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -92,7 +110,10 @@
     "comments": 0,
     "published_at": "2026-11-23T05:59:39.067898+00:00",
     "privacy": "public",
-    "url": "https://youtu.be/RRc9HLoXKoM"
+    "url": "https://youtu.be/RRc9HLoXKoM",
+    "duration": 861.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -105,6 +126,9 @@
     "comments": 0,
     "published_at": "2026-11-23T10:47:47.595572+00:00",
     "privacy": "public",
-    "url": "https://youtu.be/Xu68uzjJLRM"
+    "url": "https://youtu.be/Xu68uzjJLRM",
+    "duration": 285.0,
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T11:23:07.941525+00:00"
   }
 ]
