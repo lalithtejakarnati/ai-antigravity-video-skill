@@ -15,7 +15,7 @@
     "comments": 0,
     "duration": 706.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -33,7 +33,7 @@
     "comments": 0,
     "duration": 46.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -51,7 +51,7 @@
     "comments": 0,
     "duration": 657.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -69,7 +69,7 @@
     "comments": 0,
     "duration": 50.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -82,12 +82,12 @@
     "published_at": "2026-11-22T16:05:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/5vSJyoejGJc",
-    "views": 1324,
+    "views": 1331,
     "likes": 31,
     "comments": 0,
     "duration": 49.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -100,12 +100,20 @@
     "published_at": "2026-11-22T13:46:00.179092+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/qBjfIHMopDM",
-    "views": 45,
-    "likes": 1,
+    "views": 228,
+    "likes": 4,
     "comments": 0,
     "duration": 27.0,
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-23T14:00:10.095817+00:00",
+        "age_seconds": 87250,
+        "views": 207,
+        "likes": 3,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -113,8 +121,8 @@
     "category_tag": "Category 8",
     "style": "inside-out",
     "format": "short",
-    "views": 32,
-    "likes": 1,
+    "views": 89,
+    "likes": 2,
     "comments": 0,
     "published_at": "2026-11-22T14:45:31.978719+00:00",
     "privacy": "public",
@@ -122,7 +130,7 @@
     "url": "https://youtu.be/y7QYJHRbmfI",
     "duration": 25.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -138,7 +146,7 @@
     "url": "https://youtu.be/rFHmAoNi1IM",
     "duration": 321.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -154,7 +162,7 @@
     "url": "https://youtu.be/fnewN_F_lFI",
     "duration": 319.0,
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-23T12:39:38.495528+00:00"
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
   },
   {
     "video_id": "tGKNm4hyZZo",
@@ -164,13 +172,31 @@
     "style": "night-file",
     "series_id": null,
     "episode_number": null,
-    "duration": 45.0,
+    "duration": 52.0,
     "views": 0,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-23T12:40:55.202644+00:00",
     "privacy": "public",
     "url": "https://youtu.be/tGKNm4hyZZo",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-23T14:23:59.052059+00:00"
+  },
+  {
+    "video_id": "33cjN92aA6g",
+    "title": "How Video Games Physically Alter Brain Chemistry | The Hidden Psychology of Human Error (Ep. 1/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "block-story",
+    "series_id": "The Hidden Psychology of Human Error",
+    "episode_number": 1,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-23T14:46:19.186030+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/33cjN92aA6g",
     "analytics_snapshots": {}
   }
 ]

@@ -12,8 +12,5 @@
 [SHORT] Category 2: How Blockbuster Laughed Netflix Out of the Boardroom for Fifty Million
 [SHORT] Category 3: The Lost Submarine USS Scorpion: What Cold War Records Finally Revealed
 [SHORT] Category 8: Did You Know Lightning Strikes the Earth Over One Hundred Times Every Second?
-[LONG] Category 3: The Bronze Age Collapse: Why Every Mediterranean Empire Fell in 50 Years
-[LONG] Category 2: How Nokia Built the Touchscreen 3 Years Before Apple and Lost Everything
-[LONG] Category 4: The Illusion of Control: The Psychological Anatomy of Systemic Catastrophes
 [LONG] Category 3: The Submerged Metropolis: Forensic Archaeology of the Lost City of Heracleion
 [LONG] Category 4: The Fermi Paradox Solved: What the Silence of the Universe Truly Means
