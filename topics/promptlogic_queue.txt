@@ -12,6 +12,5 @@
 [SHORT] Category 4: How to Learn Any Programming Language in 14 Days: Syntax vs Concepts
 [SHORT] Category 1: Docker Containers Explained in 45 Seconds: Why It Works on My Machine Failed
 [SHORT] Category 2: The Rule of 72 Visualized: How Fast Your Money Actually Doubles
-[LONG] Category 4: The Autonomous Career Architecture: How Polyglots and Systems Thinkers Scale Leverage
 [LONG] Category 1: Production Automation Architectures: State Machines, Dead-Letter Queues & Resilient APIs
 [LONG] Category 2: Building Self-Funding Financial Architecture: Modern Index Fund Compounding Systems

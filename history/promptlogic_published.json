@@ -22,7 +22,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -47,7 +47,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -55,7 +55,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "stick-story",
-    "views": 99,
+    "views": 102,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T03:42:03.724940+00:00",
@@ -72,7 +72,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -97,7 +97,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -121,7 +121,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -129,7 +129,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "inside-out",
-    "views": 158,
+    "views": 159,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T05:07:14.798980+00:00",
@@ -145,7 +145,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -153,7 +153,7 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "inside-out",
-    "views": 18,
+    "views": 19,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T05:59:39.067898+00:00",
@@ -169,7 +169,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -184,8 +184,16 @@
     "privacy": "public",
     "url": "https://youtu.be/Xu68uzjJLRM",
     "duration": 285.0,
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-24T14:45:05.122736+00:00",
+        "age_seconds": 100638,
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "zTstNRBk1c8",
@@ -203,7 +211,7 @@
     "privacy": "public",
     "url": "https://youtu.be/zTstNRBk1c8",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "uNl2yGzARbI",
@@ -221,7 +229,7 @@
     "privacy": "public",
     "url": "https://youtu.be/uNl2yGzARbI",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:03:49.422875+00:00"
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
   },
   {
     "video_id": "ez-R6CO1s3U",
@@ -231,13 +239,31 @@
     "style": "paint-dude",
     "series_id": null,
     "episode_number": null,
-    "duration": 45.0,
-    "views": 0,
-    "likes": 0,
+    "duration": 52.0,
+    "views": 79,
+    "likes": 3,
     "comments": 0,
     "published_at": "2026-11-24T10:04:48.164840+00:00",
     "privacy": "public",
     "url": "https://youtu.be/ez-R6CO1s3U",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+  },
+  {
+    "video_id": "E2tPZdJc824",
+    "title": "The Autonomous Career Architecture: How Polyglots and Systems Thinkers Scale Leverage",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "paint-dude",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-24T15:00:03.011056+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/E2tPZdJc824",
     "analytics_snapshots": {}
   }
 ]
