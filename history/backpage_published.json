@@ -23,7 +23,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -36,8 +36,8 @@
     "published_at": "2026-11-22T16:20:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/q_TGVLUzLpg",
-    "views": 12,
-    "likes": 2,
+    "views": 1185,
+    "likes": 12,
     "comments": 0,
     "duration": 46.0,
     "analytics_snapshots": {
@@ -49,7 +49,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -75,7 +75,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -88,8 +88,8 @@
     "published_at": "2026-11-22T16:10:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/mxW3SksBSyw",
-    "views": 12,
-    "likes": 2,
+    "views": 157,
+    "likes": 5,
     "comments": 0,
     "duration": 50.0,
     "analytics_snapshots": {
@@ -101,7 +101,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -114,8 +114,8 @@
     "published_at": "2026-11-22T16:05:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/5vSJyoejGJc",
-    "views": 1436,
-    "likes": 36,
+    "views": 1444,
+    "likes": 37,
     "comments": 0,
     "duration": 49.0,
     "analytics_snapshots": {
@@ -127,7 +127,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -140,7 +140,7 @@
     "published_at": "2026-11-22T13:46:00.179092+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/qBjfIHMopDM",
-    "views": 413,
+    "views": 416,
     "likes": 4,
     "comments": 0,
     "duration": 27.0,
@@ -153,7 +153,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -161,7 +161,7 @@
     "category_tag": "Category 8",
     "style": "inside-out",
     "format": "short",
-    "views": 203,
+    "views": 206,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-22T14:45:31.978719+00:00",
@@ -178,7 +178,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -186,15 +186,23 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "deep-dive",
-    "views": 8,
+    "views": 10,
     "likes": 4,
     "comments": 0,
     "published_at": "2026-11-23T10:20:34.570086+00:00",
     "privacy": "public",
     "url": "https://youtu.be/rFHmAoNi1IM",
     "duration": 321.0,
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-24T14:00:04.956108+00:00",
+        "age_seconds": 99570,
+        "views": 10,
+        "likes": 4,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -209,8 +217,16 @@
     "privacy": "public",
     "url": "https://youtu.be/fnewN_F_lFI",
     "duration": 319.0,
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-24T14:00:04.956108+00:00",
+        "age_seconds": 98233,
+        "views": 0,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "tGKNm4hyZZo",
@@ -227,8 +243,16 @@
     "published_at": "2026-11-23T12:40:55.202644+00:00",
     "privacy": "public",
     "url": "https://youtu.be/tGKNm4hyZZo",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-24T14:00:04.956108+00:00",
+        "age_seconds": 91150,
+        "views": 2,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "33cjN92aA6g",
@@ -246,7 +270,7 @@
     "privacy": "public",
     "url": "https://youtu.be/33cjN92aA6g",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T10:01:43.312463+00:00"
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
   },
   {
     "video_id": "wTqgy5k0vac",
@@ -256,13 +280,31 @@
     "style": "block-story",
     "series_id": null,
     "episode_number": null,
-    "duration": 45.0,
-    "views": 0,
-    "likes": 0,
+    "duration": 56.0,
+    "views": 46,
+    "likes": 3,
     "comments": 0,
     "published_at": "2026-11-24T10:03:44.609706+00:00",
     "privacy": "public",
     "url": "https://youtu.be/wTqgy5k0vac",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-24T14:00:04.956108+00:00"
+  },
+  {
+    "video_id": "kUxbqy5-VBs",
+    "title": "The Submerged Metropolis: Forensic Archaeology of the Lost City of Heracleion",
+    "category_tag": "Category 3",
+    "format": "long",
+    "style": "block-story",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-24T14:14:37.000707+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/kUxbqy5-VBs",
     "analytics_snapshots": {}
   }
 ]
