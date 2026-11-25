@@ -22,7 +22,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -47,7 +47,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -72,7 +72,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -97,7 +97,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -121,7 +121,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -145,7 +145,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -169,7 +169,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -193,7 +193,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "zTstNRBk1c8",
@@ -219,7 +219,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "uNl2yGzARbI",
@@ -245,7 +245,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "ez-R6CO1s3U",
@@ -271,7 +271,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "E2tPZdJc824",
@@ -289,7 +289,7 @@
     "privacy": "public",
     "url": "https://youtu.be/E2tPZdJc824",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "TfoIZVcu__s",
@@ -300,14 +300,14 @@
     "series_id": null,
     "episode_number": null,
     "duration": 43.0,
-    "views": 7,
+    "views": 22,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-25T10:03:01.737577+00:00",
     "privacy": "public",
     "url": "https://youtu.be/TfoIZVcu__s",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-25T14:27:51.276914+00:00"
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
   },
   {
     "video_id": "O5NpkWKD6XA",
@@ -317,13 +317,31 @@
     "style": "paint-dude",
     "series_id": "The Autonomous Career & Systems Blueprint",
     "episode_number": 2,
-    "duration": 900.0,
+    "duration": 1039.0,
     "views": 0,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-25T14:44:43.341839+00:00",
     "privacy": "public",
     "url": "https://youtu.be/O5NpkWKD6XA",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-25T14:45:05.857042+00:00"
+  },
+  {
+    "video_id": "6aLwef9Tv10",
+    "title": "Building Self-Funding Financial Architecture: Modern Index Fund Compounding Systems",
+    "category_tag": "Category 2",
+    "format": "long",
+    "style": "paint-dude",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-25T15:03:06.072201+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/6aLwef9Tv10",
     "analytics_snapshots": {}
   }
 ]
