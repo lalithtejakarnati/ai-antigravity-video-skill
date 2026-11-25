@@ -1,4 +1,3 @@
-[SHORT] Category 1: Why Senior Engineers Stopped Using VLOOKUP and Switched to XLOOKUP
 [SHORT] Category 2: The High-Yield Savings Account Flywheel: Daily Compounding Explained
 [SHORT] Category 4: The Feynman Technique Accelerated: How to Master Hard Exam Concepts in 1 Hour
 [SHORT] Category 1: Claude Code CLI Workflow: How to Scaffold Production APIs in 5 Minutes

@@ -22,7 +22,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -30,7 +30,7 @@
     "category_tag": "Category 2",
     "format": "short",
     "style": "deep-dive",
-    "views": 103,
+    "views": 104,
     "likes": 4,
     "comments": 0,
     "published_at": "2026-11-23T03:15:29.221142+00:00",
@@ -47,7 +47,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -55,7 +55,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "stick-story",
-    "views": 102,
+    "views": 113,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T03:42:03.724940+00:00",
@@ -72,7 +72,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -97,7 +97,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -121,7 +121,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -129,7 +129,7 @@
     "category_tag": "Category 1",
     "format": "short",
     "style": "inside-out",
-    "views": 159,
+    "views": 161,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-23T05:07:14.798980+00:00",
@@ -145,7 +145,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -153,7 +153,7 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "inside-out",
-    "views": 19,
+    "views": 24,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T05:59:39.067898+00:00",
@@ -169,7 +169,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -193,7 +193,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "zTstNRBk1c8",
@@ -204,14 +204,22 @@
     "series_id": "The Autonomous Career & Systems Blueprint",
     "episode_number": 1,
     "duration": 1021.0,
-    "views": 11,
-    "likes": 0,
+    "views": 19,
+    "likes": 1,
     "comments": 0,
     "published_at": "2026-11-23T15:09:23.748826+00:00",
     "privacy": "public",
     "url": "https://youtu.be/zTstNRBk1c8",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-25T10:02:15.856169+00:00",
+        "age_seconds": 154372,
+        "views": 19,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "uNl2yGzARbI",
@@ -222,14 +230,22 @@
     "series_id": null,
     "episode_number": null,
     "duration": 1019.0,
-    "views": 5,
+    "views": 6,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-23T15:11:23.580690+00:00",
     "privacy": "public",
     "url": "https://youtu.be/uNl2yGzARbI",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-25T10:02:15.856169+00:00",
+        "age_seconds": 154252,
+        "views": 6,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "ez-R6CO1s3U",
@@ -240,14 +256,14 @@
     "series_id": null,
     "episode_number": null,
     "duration": 52.0,
-    "views": 79,
+    "views": 118,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-24T10:04:48.164840+00:00",
     "privacy": "public",
     "url": "https://youtu.be/ez-R6CO1s3U",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-24T14:45:05.122736+00:00"
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
   },
   {
     "video_id": "E2tPZdJc824",
@@ -257,13 +273,31 @@
     "style": "paint-dude",
     "series_id": null,
     "episode_number": null,
-    "duration": 900.0,
-    "views": 0,
+    "duration": 993.0,
+    "views": 11,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-24T15:00:03.011056+00:00",
     "privacy": "public",
     "url": "https://youtu.be/E2tPZdJc824",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-25T10:02:15.856169+00:00"
+  },
+  {
+    "video_id": "TfoIZVcu__s",
+    "title": "Why Senior Engineers Stopped Using VLOOKUP and Switched to XLOOKUP #shorts",
+    "category_tag": "Category 1",
+    "format": "short",
+    "style": "bento-ui",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 45.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-25T10:03:01.737577+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/TfoIZVcu__s",
     "analytics_snapshots": {}
   }
 ]
