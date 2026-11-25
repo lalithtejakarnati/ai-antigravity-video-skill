@@ -365,5 +365,22 @@
     "privacy": "public",
     "url": "https://youtu.be/4ZEjz9Ii6Ao",
     "analytics_snapshots": {}
+  },
+  {
+    "video_id": "C8As9UbRzRE",
+    "title": "The Fermi Paradox Solved: What the Silence of the Universe Truly Means",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "block-story",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-25T14:28:46.227245+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/C8As9UbRzRE",
+    "analytics_snapshots": {}
   }
 ]
