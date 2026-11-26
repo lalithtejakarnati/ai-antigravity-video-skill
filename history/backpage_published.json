@@ -30,7 +30,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -63,7 +63,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -96,7 +96,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -129,7 +129,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -142,7 +142,7 @@
     "published_at": "2026-11-22T16:05:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/5vSJyoejGJc",
-    "views": 1485,
+    "views": 1486,
     "likes": 37,
     "comments": 0,
     "duration": 49.0,
@@ -162,7 +162,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -195,7 +195,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -227,7 +227,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -249,9 +249,16 @@
         "views": 10,
         "likes": 4,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-26T14:00:09.358041+00:00",
+        "age_seconds": 272375,
+        "views": 10,
+        "likes": 4,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -273,9 +280,16 @@
         "views": 0,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-26T14:00:09.358041+00:00",
+        "age_seconds": 271037,
+        "views": 4,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "tGKNm4hyZZo",
@@ -299,9 +313,16 @@
         "views": 2,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-26T14:00:09.358041+00:00",
+        "age_seconds": 263954,
+        "views": 7,
+        "likes": 1,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "33cjN92aA6g",
@@ -312,7 +333,7 @@
     "series_id": "The Hidden Psychology of Human Error",
     "episode_number": 1,
     "duration": 919.0,
-    "views": 12,
+    "views": 13,
     "likes": 2,
     "comments": 0,
     "published_at": "2026-11-23T14:46:19.186030+00:00",
@@ -327,7 +348,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "wTqgy5k0vac",
@@ -353,7 +374,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "kUxbqy5-VBs",
@@ -379,7 +400,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "StOamsWgoEg",
@@ -390,7 +411,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 47.0,
-    "views": 217,
+    "views": 219,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-25T10:02:12.499272+00:00",
@@ -405,7 +426,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "4ZEjz9Ii6Ao",
@@ -423,7 +444,7 @@
     "privacy": "public",
     "url": "https://youtu.be/4ZEjz9Ii6Ao",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "C8As9UbRzRE",
@@ -434,14 +455,14 @@
     "series_id": null,
     "episode_number": null,
     "duration": 887.0,
-    "views": 6,
+    "views": 7,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-25T14:28:46.227245+00:00",
     "privacy": "public",
     "url": "https://youtu.be/C8As9UbRzRE",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-26T10:18:22.232333+00:00"
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
   },
   {
     "video_id": "7HAfLGHO2ag",
@@ -451,13 +472,31 @@
     "style": "cutout-collage",
     "series_id": null,
     "episode_number": null,
-    "duration": 45.0,
-    "views": 0,
+    "duration": 48.0,
+    "views": 22,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-26T10:20:30.456069+00:00",
     "privacy": "public",
     "url": "https://youtu.be/7HAfLGHO2ag",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-26T14:00:26.838225+00:00"
+  },
+  {
+    "video_id": "r3iMyr-nWbQ",
+    "title": "The Sunk Cost Trap: How Tech Giants Lost Billions | The Hidden Psychology of Human Error (Ep. 3/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "block-story",
+    "series_id": "The Hidden Psychology of Human Error",
+    "episode_number": 3,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-26T14:34:05.483016+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/r3iMyr-nWbQ",
     "analytics_snapshots": {}
   }
 ]
