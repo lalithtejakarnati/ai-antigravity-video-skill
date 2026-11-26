@@ -29,7 +29,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -61,7 +61,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -93,7 +93,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -125,7 +125,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -156,7 +156,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -187,7 +187,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -218,7 +218,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -240,9 +240,16 @@
         "views": 1,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-26T14:34:09.007742+00:00",
+        "age_seconds": 272781,
+        "views": 1,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "zTstNRBk1c8",
@@ -268,7 +275,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "uNl2yGzARbI",
@@ -294,7 +301,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "ez-R6CO1s3U",
@@ -320,7 +327,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "E2tPZdJc824",
@@ -346,7 +353,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "TfoIZVcu__s",
@@ -372,7 +379,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "O5NpkWKD6XA",
@@ -383,14 +390,22 @@
     "series_id": "The Autonomous Career & Systems Blueprint",
     "episode_number": 2,
     "duration": 1039.0,
-    "views": 16,
+    "views": 18,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-25T14:44:43.341839+00:00",
     "privacy": "public",
     "url": "https://youtu.be/O5NpkWKD6XA",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-26T14:45:06.993747+00:00",
+        "age_seconds": 86424,
+        "views": 18,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "6aLwef9Tv10",
@@ -401,14 +416,14 @@
     "series_id": null,
     "episode_number": null,
     "duration": 972.0,
-    "views": 1,
+    "views": 4,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-25T15:03:06.072201+00:00",
     "privacy": "public",
     "url": "https://youtu.be/6aLwef9Tv10",
     "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-26T10:20:36.214224+00:00"
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
   },
   {
     "video_id": "ZWH4JpSjiAQ",
@@ -418,13 +433,31 @@
     "style": "primate-econ",
     "series_id": null,
     "episode_number": null,
-    "duration": 45.0,
-    "views": 0,
-    "likes": 0,
+    "duration": 59.0,
+    "views": 459,
+    "likes": 3,
     "comments": 0,
     "published_at": "2026-11-26T10:22:33.854199+00:00",
     "privacy": "public",
     "url": "https://youtu.be/ZWH4JpSjiAQ",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-26T14:45:06.993747+00:00"
+  },
+  {
+    "video_id": "wZAk_35x6AY",
+    "title": "The Automated Wealth & Index Fund Pipeline | The Autonomous Career & Systems Blueprint (Ep. 3/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "paint-dude",
+    "series_id": "The Autonomous Career & Systems Blueprint",
+    "episode_number": 3,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-26T14:57:28.998447+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/wZAk_35x6AY",
     "analytics_snapshots": {}
   }
 ]
