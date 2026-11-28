@@ -30,7 +30,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -43,7 +43,7 @@
     "published_at": "2026-11-22T16:20:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/q_TGVLUzLpg",
-    "views": 1205,
+    "views": 1206,
     "likes": 13,
     "comments": 0,
     "duration": 46.0,
@@ -63,7 +63,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -96,7 +96,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -129,7 +129,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -142,7 +142,7 @@
     "published_at": "2026-11-22T16:05:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/5vSJyoejGJc",
-    "views": 1488,
+    "views": 1490,
     "likes": 37,
     "comments": 0,
     "duration": 49.0,
@@ -162,7 +162,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -175,7 +175,7 @@
     "published_at": "2026-11-22T13:46:00.179092+00:00",
     "privacy": "public",
     "watch_url": "https://youtu.be/qBjfIHMopDM",
-    "views": 443,
+    "views": 444,
     "likes": 6,
     "comments": 0,
     "duration": 27.0,
@@ -195,7 +195,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -227,7 +227,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -235,7 +235,7 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "deep-dive",
-    "views": 10,
+    "views": 11,
     "likes": 4,
     "comments": 0,
     "published_at": "2026-11-23T10:20:34.570086+00:00",
@@ -258,7 +258,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -266,7 +266,7 @@
     "category_tag": "Category 3",
     "format": "long",
     "style": "inside-out",
-    "views": 4,
+    "views": 5,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-23T10:42:52.260895+00:00",
@@ -289,7 +289,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "tGKNm4hyZZo",
@@ -322,7 +322,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "33cjN92aA6g",
@@ -355,7 +355,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "wTqgy5k0vac",
@@ -388,7 +388,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "kUxbqy5-VBs",
@@ -412,9 +412,16 @@
         "views": 3,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-28T10:38:49.682738+00:00",
+        "age_seconds": 332653,
+        "views": 3,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "StOamsWgoEg",
@@ -425,7 +432,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 47.0,
-    "views": 220,
+    "views": 222,
     "likes": 3,
     "comments": 0,
     "published_at": "2026-11-25T10:02:12.499272+00:00",
@@ -438,9 +445,16 @@
         "views": 217,
         "likes": 3,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-28T10:38:49.682738+00:00",
+        "age_seconds": 261397,
+        "views": 222,
+        "likes": 3,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "4ZEjz9Ii6Ao",
@@ -466,7 +480,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "C8As9UbRzRE",
@@ -477,7 +491,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 887.0,
-    "views": 9,
+    "views": 11,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-25T14:28:46.227245+00:00",
@@ -492,7 +506,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "7HAfLGHO2ag",
@@ -518,7 +532,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "r3iMyr-nWbQ",
@@ -535,8 +549,16 @@
     "published_at": "2026-11-26T14:34:05.483016+00:00",
     "privacy": "public",
     "url": "https://youtu.be/r3iMyr-nWbQ",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-28T10:38:49.682738+00:00",
+        "age_seconds": 158684,
+        "views": 2,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "ysS01zo0h3Q",
@@ -547,14 +569,22 @@
     "series_id": null,
     "episode_number": null,
     "duration": 57.0,
-    "views": 4,
+    "views": 19,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-27T10:02:18.427426+00:00",
     "privacy": "public",
     "url": "https://youtu.be/ysS01zo0h3Q",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-27T14:00:41.111542+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-28T10:38:49.682738+00:00",
+        "age_seconds": 88591,
+        "views": 19,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
   },
   {
     "video_id": "dEuj6xcAW2Y",
@@ -564,13 +594,31 @@
     "style": "block-story",
     "series_id": "The Hidden Psychology of Human Error",
     "episode_number": 4,
-    "duration": 900.0,
-    "views": 0,
+    "duration": 854.0,
+    "views": 4,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-27T15:09:51.547186+00:00",
     "privacy": "public",
     "url": "https://youtu.be/dEuj6xcAW2Y",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-28T10:38:49.682738+00:00"
+  },
+  {
+    "video_id": "yXkfO569_r4",
+    "title": "The Dark Forest Paradox: Why Extraterrestrial Civilizations Stay Silent #shorts",
+    "category_tag": "Category 4",
+    "format": "short",
+    "style": "one-take",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 45.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-28T10:43:31.329293+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/yXkfO569_r4",
     "analytics_snapshots": {}
   }
 ]
