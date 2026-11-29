@@ -30,7 +30,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "q_TGVLUzLpg",
@@ -63,7 +63,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "TEs8-C3oatc",
@@ -76,7 +76,7 @@
     "published_at": "2026-11-22T16:45:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/TEs8-C3oatc",
-    "views": 31,
+    "views": 32,
     "likes": 0,
     "comments": 0,
     "duration": 657.0,
@@ -96,7 +96,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "mxW3SksBSyw",
@@ -129,7 +129,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "5vSJyoejGJc",
@@ -162,7 +162,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "qBjfIHMopDM",
@@ -193,9 +193,16 @@
         "views": 435,
         "likes": 6,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 605647,
+        "views": 444,
+        "likes": 6,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "y7QYJHRbmfI",
@@ -227,7 +234,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "rFHmAoNi1IM",
@@ -235,7 +242,7 @@
     "category_tag": "Category 4",
     "format": "long",
     "style": "deep-dive",
-    "views": 11,
+    "views": 12,
     "likes": 4,
     "comments": 0,
     "published_at": "2026-11-23T10:20:34.570086+00:00",
@@ -258,7 +265,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "fnewN_F_lFI",
@@ -289,7 +296,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "tGKNm4hyZZo",
@@ -322,7 +329,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "33cjN92aA6g",
@@ -355,7 +362,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "wTqgy5k0vac",
@@ -388,7 +395,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "kUxbqy5-VBs",
@@ -421,7 +428,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "StOamsWgoEg",
@@ -454,7 +461,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "4ZEjz9Ii6Ao",
@@ -465,7 +472,7 @@
     "series_id": "The Hidden Psychology of Human Error",
     "episode_number": 2,
     "duration": 914.0,
-    "views": 4,
+    "views": 5,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-25T14:27:41.371244+00:00",
@@ -478,9 +485,16 @@
         "views": 4,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 343946,
+        "views": 5,
+        "likes": 1,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "C8As9UbRzRE",
@@ -504,9 +518,16 @@
         "views": 7,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 343881,
+        "views": 11,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "7HAfLGHO2ag",
@@ -530,9 +551,16 @@
         "views": 38,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 272377,
+        "views": 40,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "r3iMyr-nWbQ",
@@ -558,7 +586,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "ysS01zo0h3Q",
@@ -569,7 +597,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 57.0,
-    "views": 21,
+    "views": 28,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-27T10:02:18.427426+00:00",
@@ -584,7 +612,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "dEuj6xcAW2Y",
@@ -595,14 +623,22 @@
     "series_id": "The Hidden Psychology of Human Error",
     "episode_number": 4,
     "duration": 854.0,
-    "views": 7,
+    "views": 8,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-27T15:09:51.547186+00:00",
     "privacy": "public",
     "url": "https://youtu.be/dEuj6xcAW2Y",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 168616,
+        "views": 8,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "yXkfO569_r4",
@@ -613,14 +649,22 @@
     "series_id": null,
     "episode_number": null,
     "duration": 57.0,
-    "views": 44,
+    "views": 121,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-28T10:43:31.329293+00:00",
     "privacy": "public",
     "url": "https://youtu.be/yXkfO569_r4",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-11-28T14:00:25.177992+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-11-29T14:00:07.468711+00:00",
+        "age_seconds": 98196,
+        "views": 121,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "tX1isvarzwI",
@@ -630,14 +674,15 @@
     "style": "block-story",
     "series_id": null,
     "episode_number": null,
-    "duration": 900.0,
-    "views": 0,
+    "duration": 836.0,
+    "views": 3,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-28T15:06:48.691561+00:00",
     "privacy": "public",
     "url": "https://youtu.be/tX1isvarzwI",
-    "analytics_snapshots": {}
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
   },
   {
     "video_id": "f-HWEbQWbPI",
@@ -647,13 +692,31 @@
     "style": "block-story",
     "series_id": "The Hidden Psychology of Human Error",
     "episode_number": 5,
-    "duration": 900.0,
-    "views": 0,
+    "duration": 855.0,
+    "views": 3,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-28T15:26:52.714515+00:00",
     "privacy": "public",
     "url": "https://youtu.be/f-HWEbQWbPI",
+    "analytics_snapshots": {},
+    "last_analytics_sync": "2026-11-29T14:00:07.468711+00:00"
+  },
+  {
+    "video_id": "FnU28OM7WCE",
+    "title": "The Baader-Meinhof Phenomenon: Why New Words Suddenly Appear Everywhere",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "stick-story",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-29T15:11:59.226965+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/FnU28OM7WCE",
     "analytics_snapshots": {}
   }
 ]
