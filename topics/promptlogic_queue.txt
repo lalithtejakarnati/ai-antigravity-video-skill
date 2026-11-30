@@ -1,4 +1,3 @@
-[SHORT] Category 4: The 10x Engineer's System: Transitioning from Manual Labor to Workflow Architecture
 [SHORT] Category 1: Webhook Ingestion Pipelines: Building Zero-Downtime Data Flow in Python
 [SHORT] Category 2: Stop Budgeting Manually: How Automated Sub-Accounts Route Paychecks on Payday
 [SHORT] Category 1: Git Rebase vs Merge Visualized: How Clean Commit Trees Prevent Production Bugs
