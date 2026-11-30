@@ -866,5 +866,22 @@
     "privacy": "public",
     "url": "https://youtu.be/lgAa3E0cEY0",
     "analytics_snapshots": {}
+  },
+  {
+    "video_id": "5W3ExgbY06Q",
+    "title": "Build an Event-Driven | Zero-Overhead Systems: 5 Production Automation Architectures (Ep. 1/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "bento-ui",
+    "series_id": "Zero-Overhead Systems: 5 Production Automation Architectures",
+    "episode_number": 1,
+    "duration": 900.0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-11-30T15:48:56.572820+00:00",
+    "privacy": "public",
+    "url": "https://youtu.be/5W3ExgbY06Q",
+    "analytics_snapshots": {}
   }
 ]
