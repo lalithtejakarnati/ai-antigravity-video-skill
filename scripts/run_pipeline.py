@@ -1467,6 +1467,13 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
             raise RuntimeError(
                 f"Short audio duration {est_duration_secs:.2f}s violates strict 25s-65s runtime window; aborting render."
             )
+    elif is_long and est_duration_secs is not None:
+        print(f"[{channel_config['name']}] Synthesized Long-Form audio duration: {est_duration_secs:.2f}s ({est_duration_secs/60:.2f} min; QA minimum: 780.0s)")
+        if est_duration_secs < 780.0:
+            _cleanup_build_dir(proj_dir)
+            raise RuntimeError(
+                f"Long-Form audio duration {est_duration_secs:.2f}s is below strict 780.0s (13 min) minimum; aborting render."
+            )
 
     # 2. Word-Level Whisper Alignment
     print(f"[{channel_config['name']}] Aligning words for captions...")
