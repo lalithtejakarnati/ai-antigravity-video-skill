@@ -1,8 +1,21 @@
-[SHORT] Category 4: The Baader-Meinhof Effect: Why You Suddenly Notice What You Just Learned
-[SHORT] Category 2: Theranos: The Silicon Valley Fraud That Fooled Generals and Presidents
-[SHORT] Category 3: The Antikythera Mechanism: A 2,000-Year-Old Analog Computer from Greece
-[SHORT] Category 8: Did You Know Apollo Astronauts Left Behind Laser Mirrors on the Moon?
-[SHORT] Category 4: The Dunning-Kruger Trap: Why Incompetence Breeds Supreme Confidence
-[SHORT] Category 2: How Blockbuster Laughed Netflix Out of the Boardroom for Fifty Million
-[SHORT] Category 3: The Lost Submarine USS Scorpion: What Cold War Records Finally Revealed
-[SHORT] Category 8: Did You Know Lightning Strikes the Earth Over One Hundred Times Every Second?
+[SHORT] Category 4: How Microsleeps Shut Down Open Eyes
+[SHORT] Category 4: What Actually Happens Inside Your Brain If You Don't Blink for 10 Minutes
+[SHORT] Category 4: Why Time Slows Down in Your Brain Right Before a Car Crash
+[SHORT] Category 4: What Happens to Your Heartbeat After 48 Hours on Zero Caffeine vs Too Much
+[SHORT] Category 4: Why Your Own Voice Sounds Completely Wrong on a Microphone Recording
+[LONG] Category 4: What Happens to Your Body After 72 Hours Without Sleep
+[SHORT] Category 4: What Happens Inside Your Lungs the Exact Second You Hold Your Breath Past Two Minutes
+[SHORT] Category 4: Why Your Brain Deletes 70% of Yesterday's Memories While You Sleep
+[SHORT] Category 4: The Phantom Vibration Glitch: Why You Feel Your Phone Buzz When It Didn't
+[SHORT] Category 4: What Happens to Your Muscles After 30 Days in Zero Gravity
+[SHORT] Category 4: Why Cold Water Triggers a Sudden Survival Reflex Inside Your Face
+[LONG] Category 4: The 100-Hour Survival Clock: Which Human Organs Fail First Under Extreme Stress
+[SHORT] Category 4: What Happens to Your Vision If You Stare at a Blank Wall in Silence for 15 Minutes
+[SHORT] Category 4: Why Stress Makes Your Stomach Freeze Within Thirty Seconds
+[SHORT] Category 4: The Doorway Effect: Why Walking Into Another Room Erases Your Thought
+[SHORT] Category 4: What Happens Inside Your Blood When You Climb Above 26,000 Feet Without Oxygen
+[LONG] Category 4: Why Smart Brains Panic: Inside the Human Fight-or-Flight Breaking Point
+[SHORT] Category 4: Why Yawning Spreads Across an Entire Room Without Anyone Thinking About It
+[SHORT] Category 4: What Happens to Your Skin After 10 Days Without Sunlight
+[SHORT] Category 4: The Jamais Vu Glitch: Why Familiar Words Suddenly Look Completely Foreign
+[SHORT] Category 4: Why Your Ears Ring in Complete Silence: Inside the Brain's Gain Control
