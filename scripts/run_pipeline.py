@@ -1760,9 +1760,9 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     if auth_only:
         return {"status": "authenticated", "channel": config["name"], "auth_info": auth_info}
 
-    # Step 4: Sync Analytics & Identify Winning Content
+    # Step 4: Sync Analytics & Identify Winning Content (skip disk mutation during dry-run)
     top_performers = []
-    if sync_stats:
+    if sync_stats and not dry_run:
         top_performers = sync_analytics(config)
 
     # Series & Format Resolution (all --format long runs default to Dedicated YouTube Series Playlist unless --topic override without --series)

@@ -42,7 +42,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: shorts-automation-${{ inputs.channel || github.event.schedule || 'scheduled' }}
+  group: yt-production-pipeline
   cancel-in-progress: false
 
 jobs:
@@ -141,6 +141,7 @@ jobs:
             $DRY_RUN_FLAG
 
       - name: Commit and push updated history, style state, and topics
+        if: ${{ inputs.dry_run != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
