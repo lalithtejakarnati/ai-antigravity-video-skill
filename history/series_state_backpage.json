@@ -1,42 +1,45 @@
 {
-  "series_number": 1,
-  "series_title": "The Hidden Psychology of Human Error",
+  "series_number": 3,
+  "series_title": "Inside the Breaking Point",
   "series_playlist_id": null,
-  "series_style": "stick-story",
+  "series_style": "inside-out",
   "current_episode": 1,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "The Tetris Effect: How Repetitive Stimuli Rewrite Brain Chemistry",
-      "display_title": "How Video Games Physically Alter Brain Chemistry",
-      "cliffhanger": "In episode two, we uncover how that very same cognitive rewiring causes high-performing engineering teams to normalize deadly design flaws."
+      "title": "72 Hours Without Sleep: What Actually Happens Inside Your Brain",
+      "display_title": "What Happens to Your Body After 72 Hours Without Sleep",
+      "cliffhanger": "At hour seventy-two, the brain forces tiny micro-sleeps while your eyes stay open\u2014so what happens if someone forces themselves awake for eleven straight days?"
     },
     {
       "episode": 2,
-      "title": "The Normalization of Deviance: Why Smart Teams Ignore Catastrophe Warnings",
-      "display_title": "Why Smart People Ignore Obvious Warning Signs",
-      "cliffhanger": "In episode three, we follow this destructive psychological loop into modern corporate finance, where executives doubled down on a 200-billion-dollar disaster."
+      "title": "11 Days Awake: The 1964 Sleep Deprivation Experiment Autopsy",
+      "display_title": "What Happens If You Stay Awake for 11 Straight Days",
+      "cliffhanger": "Total sleep loss makes a healthy brain hallucinate in broad daylight\u2014but cutting every outside sense to zero rewires reality even faster in thirty days of darkness."
     },
     {
       "episode": 3,
-      "title": "The Sunk Cost Fallacy: The $200 Billion Death Spiral of Industry Giants",
-      "display_title": "The Sunk Cost Trap: How Tech Giants Lost Billions",
-      "cliffhanger": "In episode four, declassified forensic records reveal how secondary audits and deceptive metrics blinded institutional investors to the impending collapse."
+      "title": "30 Days in Total Darkness: How Sensory Deprivation Rewires Reality",
+      "display_title": "What Happens to Your Brain in 30 Days of Darkness",
+      "cliffhanger": "Once external light and sound vanish, the brain invents its own signals\u2014next, we go inside your organs when water runs out in just seventy-two hours."
     },
     {
       "episode": 4,
-      "title": "The Illusion of Control: Why Forensic Audits Miss Impending Collapse",
-      "display_title": "Why Forensic Audits Miss Impending Collapse",
-      "cliffhanger": "In our season finale, we assemble every forensic clue to reveal how civilization's greatest systems rot from within\u2014and how to recognize the warning signs."
+      "title": "3 Days Without Water vs 3 Weeks Without Food: The Organ Triage Cascade",
+      "display_title": "Why 3 Days Without Water Breaks the Body Faster Than Food",
+      "cliffhanger": "Every survival clock seems hard-wired to fail within days\u2014except for one medical case where a human heart stopped for eighteen minutes and came back."
     },
     {
       "episode": 5,
-      "title": "The Complacency Paradox: How Civilization's Greatest Systems Fail from Within",
-      "display_title": "The Complacency Paradox: How Great Systems Fall",
-      "cliffhanger": "This concludes our five-part season on The Hidden Psychology of Human Error. Review all five episodes in the official series playlist."
+      "title": "18 Minutes Clinically Dead: How Extreme Cold Hacks the Human Brain",
+      "display_title": "How One Human Survived 18 Minutes Clinically Dead",
+      "cliffhanger": "Every system inside the human body has a hidden breaking point. Watch all five chapters of Inside the Breaking Point in order on our playlist."
     }
   ],
-  "tested_series_styles": [],
-  "finalized_winner_style": null
+  "tested_series_styles": [
+    "block-story",
+    "inside-out"
+  ],
+  "finalized_winner_style": "inside-out"
 }

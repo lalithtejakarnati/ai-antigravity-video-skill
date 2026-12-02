@@ -1,13 +1,181 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "styles": [
+    {
+      "style_id": "block-story",
+      "style_name": "Block Story",
+      "description": "Isometric shifting voxel cubes, dark charcoal and amber palette, architectural diagrammatic animations for corporate collapses and strategic turning points.",
+      "rendering_template": "styles/block-story/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#1E2024", "#E5A93C", "#2A2E35", "#F4EBD9", "#B83A4B"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "stick-story",
+      "style_name": "Stick Story",
+      "description": "High-contrast minimalist stick figures with expressive eyes, illustrated rooms, gold numbered step cards, structured tutorial workflows.",
+      "rendering_template": "styles/stick-story/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0D1117", "#FFD700", "#58A6FF", "#3FB950"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "cutout-collage",
+      "style_name": "Cutout Collage",
+      "description": "Vintage archival photo cutouts, aged sepia parchment, loupe magnifying glass overlays, documentary case file pacing.",
+      "rendering_template": "styles/cutout-collage/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#1E2024", "#D8C3A5", "#E5A93C", "#B83A4B", "#8E8D8A"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "tier-pyramid",
+      "style_name": "Tier Pyramid",
+      "description": "Hierarchical geometric pyramid layers, tier ranks, tactical radar sweep, high-stakes categorization of power and influence.",
+      "rendering_template": "styles/tier-pyramid/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#1E2024", "#38BDF8", "#F59E0B", "#EF4444", "#10B981"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "one-take",
+      "style_name": "One Take Flow",
+      "description": "Continuous horizontal tracking shot along connected bezier pathways, kinetic camera pacing across historical events.",
+      "rendering_template": "styles/one-take/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#18181B", "#6366F1", "#A855F7", "#EC4899", "#FAFAFA"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "body-cam",
+      "style_name": "Body Cam",
+      "description": "Tactical HUD reticle, edge vignette blur, roaming flashlight cone, high-tension investigative perspective.",
+      "rendering_template": "styles/body-cam/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["backpage"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0A0A0A", "#22C55E", "#EF4444", "#FACC15", "#A1A1AA"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "paint-dude",
+      "style_name": "Paint Dude",
+      "description": "Digital whiteboard character illustration with expressive fluid marker strokes, tech tutorial explanations and workflow walk-throughs.",
+      "rendering_template": "styles/paint-dude/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0D1117", "#0EA5E9", "#6366F1", "#F43F5E", "#F8FAFC"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "bento-ui",
+      "style_name": "Bento UI",
+      "description": "Glassmorphic dark-mode bento grid cards, glowing neon borders, modular metric dashboards, high-tech interface breakdowns.",
+      "rendering_template": "styles/bento-ui/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#090D16", "#3B82F6", "#8B5CF6", "#06B6D4", "#F1F5F9"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "primate-econ",
+      "style_name": "Primate Econ",
+      "description": "Financial whiteboard mechanics with candlestick charts, flywheel cycle curves, compounding arrows, economics breakdowns.",
+      "rendering_template": "styles/primate-econ/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0B132B", "#1C2541", "#48CAE4", "#06D6A0", "#FFD166"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "hyper-frame",
+      "style_name": "Hyper Frame",
+      "description": "3D perspective neon wireframe floor grid, floating holographic HUD bounding cards, cyberpunk developer aesthetic.",
+      "rendering_template": "styles/hyper-frame/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#050505", "#00F5D4", "#7B2CBF", "#FF007F", "#E0AAFF"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "manim-math",
+      "style_name": "Manim Math",
+      "description": "3Blue1Brown inspired dark slate backdrop with glowing parametric vector coordinate axes, Fourier harmonics, mathematical clarity.",
+      "rendering_template": "styles/manim-math/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#0D1117", "#58A6FF", "#79C0FF", "#D2A8FF", "#FFA657"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
+    {
+      "style_id": "chat-drama",
+      "style_name": "Chat Drama",
+      "description": "Sleek dark messaging dialogue bubbles, animated typing indicators, delivery pips, conversational storytelling for AI dialogues.",
+      "rendering_template": "styles/chat-drama/example",
+      "supported_formats": ["short", "long"],
+      "channel_compatibility": ["promptlogic"],
+      "active": true,
+      "config": {
+        "engine": "canvas2d",
+        "primary_palette": ["#121212", "#2563EB", "#22C55E", "#374151", "#FFFFFF"],
+        "default_aspects": ["9:16", "16:9"]
+      }
+    },
     {
       "style_id": "deep-dive",
       "style_name": "Deep Dive 3D",
       "description": "Stylized 3D cinematic explainers with Three.js. Warm sunlit environments, glowing x-ray cutaways, macro anatomical journeys.",
       "rendering_template": "styles/deep-dive/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
+      "channel_compatibility": ["legacy"],
       "active": true,
       "config": {
         "engine": "threejs",
@@ -21,7 +189,7 @@
       "description": "Flat 2D vector x-ray explainers. Clean anatomical cross-sections, bold minimalist icons, yellow highlighted captions, zero text inside frames.",
       "rendering_template": "styles/inside-out/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
+      "channel_compatibility": ["backpage", "legacy"],
       "active": true,
       "config": {
         "engine": "canvas2d",
@@ -35,7 +203,7 @@
       "description": "Moody, dark 3D investigative scenes with single volumetric light sources. Evidence stamps, polaroids, typewriter captions, noir documentary atmosphere.",
       "rendering_template": "styles/night-file/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
+      "channel_compatibility": ["legacy"],
       "active": true,
       "config": {
         "engine": "threejs",
@@ -49,25 +217,11 @@
       "description": "Storybook historical cut-paper on aged parchment. Drop shadows, crimson routes, gold date ribbons, wax seals, geopolitical and historical maps.",
       "rendering_template": "styles/paper-atlas/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
+      "channel_compatibility": ["legacy"],
       "active": true,
       "config": {
         "engine": "canvas2d",
         "primary_palette": ["#E8D8B8", "#B22222", "#D4AF37", "#1E2A38"],
-        "default_aspects": ["9:16", "16:9"]
-      }
-    },
-    {
-      "style_id": "stick-story",
-      "style_name": "Stick Story",
-      "description": "High-contrast minimalist stick figures with expressive eyes, illustrated rooms, gold numbered step cards, structured tutorial workflows.",
-      "rendering_template": "styles/stick-story/example",
-      "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
-      "active": true,
-      "config": {
-        "engine": "canvas2d",
-        "primary_palette": ["#0D1117", "#FFD700", "#58A6FF", "#3FB950"],
         "default_aspects": ["9:16", "16:9"]
       }
     },
@@ -77,7 +231,7 @@
       "description": "Flat 2D cartoon characters moving in a sunny, saturated 3D world. Expressive facial reactions, comedic and curious narrative arcs.",
       "rendering_template": "styles/tall-tale/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage", "promptlogic"],
+      "channel_compatibility": ["legacy"],
       "active": true,
       "config": {
         "engine": "threejs_hybrid",

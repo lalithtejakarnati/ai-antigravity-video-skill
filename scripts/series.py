@@ -16,24 +16,30 @@ from typing import Dict, Any, List, Optional
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 HISTORY_DIR = ROOT_DIR / "history"
-SERIES_TOURNAMENT_STYLES = [
-    "stick-story",
-    "inside-out",
-    "deep-dive",
-    "paper-atlas",
-    "night-file",
-    "tall-tale",
-]
+FH = Path(os.environ.get("FACELESS_HOME", Path.home() / ".faceless-shorts"))
+
+CHANNEL_SERIES_STYLES = {
+    "backpage": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
+    "promptlogic": ["primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
+}
+
+
+def get_channel_tournament_styles(channel_id: str) -> List[str]:
+    cid = "backpage" if "backpage" in channel_id.lower() else ("promptlogic" if "promptlogic" in channel_id.lower() else channel_id.lower())
+    return list(CHANNEL_SERIES_STYLES.get(cid, CHANNEL_SERIES_STYLES["backpage"]))
+
+
+SERIES_TOURNAMENT_STYLES = CHANNEL_SERIES_STYLES["backpage"]
 
 
 def get_series_state_path(channel_id: str) -> Path:
-    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-    return HISTORY_DIR / f"series_state_{channel_id}.json"
+    FH.mkdir(parents=True, exist_ok=True)
+    return FH / f"series_state_{channel_id}.json"
 
 
 def get_series_leaderboard_path(channel_id: str) -> Path:
-    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-    return HISTORY_DIR / f"series_leaderboard_{channel_id}.json"
+    FH.mkdir(parents=True, exist_ok=True)
+    return FH / f"series_leaderboard_{channel_id}.json"
 
 
 def load_series_state(channel_id: str) -> Optional[Dict[str, Any]]:
@@ -42,18 +48,30 @@ def load_series_state(channel_id: str) -> Optional[Dict[str, Any]]:
         try:
             return json.loads(p.read_text(encoding="utf-8"))
         except Exception:
-            return None
+            pass
+    # Fallback to history/ if exists
+    fallback = HISTORY_DIR / f"series_state_{channel_id}.json"
+    if fallback.exists():
+        try:
+            return json.loads(fallback.read_text(encoding="utf-8"))
+        except Exception:
+            pass
     return None
 
 
 def save_series_state(channel_id: str, state: Dict[str, Any]) -> None:
     p = get_series_state_path(channel_id)
-    p.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    content = json.dumps(state, indent=2)
+    p.write_text(content, encoding="utf-8")
+    # Also mirror into workspace history/ for tracking
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    (HISTORY_DIR / f"series_state_{channel_id}.json").write_text(content, encoding="utf-8")
 
 
 def sync_series_leaderboard(channel_config: Dict[str, Any]) -> Dict[str, Any]:
     """Sync YouTube analytics for published long-form videos and generate a 6-style leaderboard."""
     cid = channel_config["id"]
+    t_styles = get_channel_tournament_styles(cid)
     history_file = Path(f"history/{cid}_published.json")
     items = []
     if history_file.exists():
@@ -65,7 +83,7 @@ def sync_series_leaderboard(channel_config: Dict[str, Any]) -> Dict[str, Any]:
     long_items = [h for h in items if h.get("format") == "long"]
 
     stats = {}
-    for s in SERIES_TOURNAMENT_STYLES:
+    for s in t_styles:
         vids = [h for h in long_items if h.get("style") == s]
         count = len(vids)
         tot_views = sum(int(v.get("views", 0)) for v in vids)
@@ -85,7 +103,7 @@ def sync_series_leaderboard(channel_config: Dict[str, Any]) -> Dict[str, Any]:
             "tested_in_history": count > 0,
         }
 
-    ranked = sorted(SERIES_TOURNAMENT_STYLES, key=lambda s: stats[s]["score"], reverse=True)
+    ranked = sorted(t_styles, key=lambda s: stats[s]["score"], reverse=True)
 
     leaderboard = {
         "channel_id": cid,
@@ -96,13 +114,18 @@ def sync_series_leaderboard(channel_config: Dict[str, Any]) -> Dict[str, Any]:
     }
 
     lb_path = get_series_leaderboard_path(cid)
-    lb_path.write_text(json.dumps(leaderboard, indent=2), encoding="utf-8")
+    lb_content = json.dumps(leaderboard, indent=2)
+    lb_path.write_text(lb_content, encoding="utf-8")
+    # Also mirror into workspace history/
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    (HISTORY_DIR / f"series_leaderboard_{cid}.json").write_text(lb_content, encoding="utf-8")
     return leaderboard
 
 
 def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> Dict[str, Any]:
     """Pre-curated, high-retention 5-episode series outlines for each channel and style."""
-    if channel_id == "backpage":
+    cid = "backpage" if "backpage" in channel_id.lower() else "promptlogic"
+    if cid == "backpage":
         catalogs = {
             1: {
                 "series_title": "The Hidden Psychology of Human Error",
@@ -179,39 +202,150 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                 ],
             },
             3: {
-                "series_title": "Declassified Mysteries of Modern History",
-                "category_tag": "Category 3",
-                "description": "5 declassified historical cold cases, geopolitical operations, and structural enigmas revisited with modern forensic science.",
+                "series_title": "Inside the Breaking Point",
+                "category_tag": "Category 4",
+                "description": "What actually happens inside the human body and brain the moment you cross survival thresholds—tracked hour by hour across five connected limits.",
                 "episode_outline": [
                     {
                         "episode": 1,
-                        "title": "The Library of Alexandria: What Was Truly Lost in the Fire?",
-                        "display_title": "The Library of Alexandria: What Was Truly Lost?",
-                        "cliffhanger": "In episode two, satellite radar scans and marine archaeology reopen the mystery of the Bronze Age Collapse of 1177 BC.",
+                        "title": "72 Hours Without Sleep: What Actually Happens Inside Your Brain",
+                        "display_title": "What Happens to Your Body After 72 Hours Without Sleep",
+                        "cliffhanger": "At hour seventy-two, the brain forces tiny micro-sleeps while your eyes stay open—so what happens if someone forces themselves awake for eleven straight days?",
                     },
                     {
                         "episode": 2,
-                        "title": "The 1177 BC Turning Point: How Every Mediterranean Empire Collapsed at Once",
-                        "display_title": "How Every Bronze Age Empire Collapsed in 50 Years",
-                        "cliffhanger": "In episode three, declassified archives reveal the secret cryptographic intelligence war behind Project Venona.",
+                        "title": "11 Days Awake: The 1964 Sleep Deprivation Experiment Autopsy",
+                        "display_title": "What Happens If You Stay Awake for 11 Straight Days",
+                        "cliffhanger": "Total sleep loss makes a healthy brain hallucinate in broad daylight—but cutting every outside sense to zero rewires reality even faster in thirty days of darkness.",
                     },
                     {
                         "episode": 3,
-                        "title": "Project Venona: The Declassified KGB Cable Decryption Operation",
-                        "display_title": "The Declassified Cold War Decryption Operation",
-                        "cliffhanger": "In episode four, investigative forensics re-examine the aviation mystery of the lost Star Dust airliner in the Argentine Andes.",
+                        "title": "30 Days in Total Darkness: How Sensory Deprivation Rewires Reality",
+                        "display_title": "What Happens to Your Brain in 30 Days of Darkness",
+                        "cliffhanger": "Once external light and sound vanish, the brain invents its own signals—next, we go inside your organs when water runs out in just seventy-two hours.",
                     },
                     {
                         "episode": 4,
-                        "title": "The Star Dust Enigma: The Declassified Glacial Recovery 50 Years Later",
-                        "display_title": "The Andean Glacial Mystery Solved 50 Years Later",
-                        "cliffhanger": "In our season finale, we uncover the subterranean nuclear engineering secrets behind the Cheyenne Mountain Mountain Complex.",
+                        "title": "3 Days Without Water vs 3 Weeks Without Food: The Organ Triage Cascade",
+                        "display_title": "Why 3 Days Without Water Breaks the Body Faster Than Food",
+                        "cliffhanger": "Every survival clock seems hard-wired to fail within days—except for one medical case where a human heart stopped for eighteen minutes and came back.",
                     },
                     {
                         "episode": 5,
-                        "title": "Cheyenne Mountain: The Subterranean Nuclear Bunker Beneath the Granite",
-                        "display_title": "Inside the Subterranean Nuclear Command Bunker",
-                        "cliffhanger": "This concludes Declassified Mysteries of Modern History. Access the full series on the channel playlist.",
+                        "title": "18 Minutes Clinically Dead: How Extreme Cold Hacks the Human Brain",
+                        "display_title": "How One Human Survived 18 Minutes Clinically Dead",
+                        "cliffhanger": "Every system inside the human body has a hidden breaking point. Watch all five chapters of Inside the Breaking Point in order on our playlist.",
+                    },
+                ],
+            },
+            4: {
+                "series_title": "Brain Glitches Exposed",
+                "category_tag": "Category 4",
+                "description": "Five connected deep dives into the hidden cognitive bugs that hijack human perception, memory, fear, and decision-making.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "The Counterfactual Trap: Why Second Place Feels Worse Than Third",
+                        "display_title": "Why Your Brain Makes Second Place Feel Like Failure",
+                        "cliffhanger": "If an invisible mental comparison can rewrite happiness in milliseconds, what happens when a simple screen pattern rewires your dreams?",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Sensory Afterimages: How Repetitive Loops Hijack Visual Memory",
+                        "display_title": "How Repetitive Habits Hijack Your Visual Cortex",
+                        "cliffhanger": "Once you see how easily vision absorbs phantom loops, episode three reveals how effortlessly your brain invents entire memories that never happened.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "The False Memory Glitch: How Eyewitness Brains Rewrite the Past",
+                        "display_title": "How Your Brain Silently Rewrites Memories Every Night",
+                        "cliffhanger": "If memory itself edits reality after the fact, episode four exposes why whole crowds freeze in real-time emergencies.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "The Crowd Freeze Glitch: Why Bystander Brains Lock Up Under Pressure",
+                        "display_title": "Why Crowds Freeze When Someone Needs Help Most",
+                        "cliffhanger": "In our finale, we trace all four mental bugs to the master illusion—why human confidence peaks right before catastrophic failure.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "The Confidence Illusion: Why Smart Brains Walk Straight Into Traps",
+                        "display_title": "Why Smart Brains Walk Straight Into Obvious Traps",
+                        "cliffhanger": "That completes Brain Glitches Exposed. Watch all five investigations in chronological order on the channel playlist.",
+                    },
+                ],
+            },
+            5: {
+                "series_title": "One Mistake, Five Disasters",
+                "category_tag": "Category 3",
+                "description": "How one well-intentioned scientific fix triggered five cascading global crises—and the detective battle that finally stopped it.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "1921 Engine Knock: The Scientist Who Accidentally Poisoned the Planet",
+                        "display_title": "The Scientist Who Accidentally Poisoned the Planet",
+                        "cliffhanger": "His first chemical fix spread neurotoxic lead across every city street—and nine years later, the same man invented a second gas that tore the sky.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "The 1930 Miracle Gas: How One Safe Compound Shredded the Ozone Layer",
+                        "display_title": "The Miracle Gas That Nearly Destroyed the Ozone Layer",
+                        "cliffhanger": "With two invisible toxins rising worldwide, episode three uncovers the forty-year lab cover-up that hid the warning data from the public.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "The 40-Year Suppression: How Corporate Labs Silenced Toxicity Alerts",
+                        "display_title": "The 40-Year Cover-Up That Hid Lead in the Air",
+                        "cliffhanger": "The truth stayed buried for decades—until an unrelated researcher trying to measure the age of the Earth accidentally stumbled on the smoking gun.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Clair Patterson's Clean Room: Measuring Earth's Age Exposed the Lie",
+                        "display_title": "How Measuring Earth's Age Exposed a Global Cover-Up",
+                        "cliffhanger": "In the finale, we trace what remained inside human bone, deep oceans, and bloodstreams decades after the bans finally passed.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "The Invisible Chemical Shadow: What Still Lingers Inside Human Blood",
+                        "display_title": "The Invisible Chemical Legacy Still Inside Our Blood",
+                        "cliffhanger": "This concludes One Mistake, Five Disasters. Watch the complete five-part chain reaction on our series playlist.",
+                    },
+                ],
+            },
+            6: {
+                "series_title": "When the Grid Breaks",
+                "category_tag": "Category 4",
+                "description": "An hour-by-hour forensic simulation of what collapses inside modern civilization from Hour 1 to Year 100 if satellites and power grids fail.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "Hour 1 Without Satellites: Why Banking and Timing Fail First",
+                        "display_title": "First 60 Minutes If Every Satellite Suddenly Dies",
+                        "cliffhanger": "Atomic clocks drift and payment rails stall within an hour—next, see why every supermarket shelf empties inside seventy-two hours.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Hour 72 Supply Shock: Why Grocery Shelves Empty Without GPS",
+                        "display_title": "Why Every Supermarket Empties in 72 Hours Without GPS",
+                        "cliffhanger": "Once freight routing collapses on day three, episode three tracks the thirty-day cascade when regional power grids cannot cold-start.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "Day 30 Blackout: The Physics of Why Power Grids Fail to Reboot",
+                        "display_title": "Day 30 Blackout: Why the Power Grid Cannot Reboot",
+                        "cliffhanger": "Without electricity for water pumps and cooling towers, year one decides which cities survive—and which become uninhabitable.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Year 1 Urban Triage: Which Cities Survive Without Modern Supply Lines",
+                        "display_title": "Year 1 Without Power: Which Cities Survive First",
+                        "cliffhanger": "In the finale, we jump ahead one hundred years to see what human technology and nature leave behind.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "Year 100 Reset: What Earth Looks Like After Civilization Restarts",
+                        "display_title": "Year 100: What Earth Looks Like After a Grid Collapse",
+                        "cliffhanger": "This concludes When the Grid Breaks. Watch all five escalation chapters in order on our playlist.",
                     },
                 ],
             },
@@ -292,25 +426,177 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                     },
                 ],
             },
+            3: {
+                "series_title": "The Autopilot Machine",
+                "category_tag": "Category 2",
+                "description": "Two $80K earners compared from Year 1 to Year 30—showing how automated money routing and AI leverage compound into early freedom.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "Year 1 Paycheck Architecture: Why Two $80K Earners End Up Millions Apart",
+                        "display_title": "Why Two $80K Earners End Up Millions Apart (Year 1)",
+                        "cliffhanger": "Fixing paycheck leaks in year one saves thousands—but by year five, hidden advisory fees and tax brackets silently devour thirty percent of every raise.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Year 5 Tax & Fee Arbitrage: Stopping the 30% Silent Wealth Drain",
+                        "display_title": "The Hidden Tax Trap Eating 30% of Your Raises (Year 5)",
+                        "cliffhanger": "Both earners enter year ten with starkly different portfolios—right before a brutal forty-percent market crash hits in episode three.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "Year 10 Crash Stress Test: Surviving a 40% Drop Without Selling",
+                        "display_title": "What Happens to Your Portfolio in a 40% Crash (Year 10)",
+                        "cliffhanger": "Surviving the year-ten crash unlocks the strangest mathematical flip in finance—the exact year your money earns more than your job.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Year 20 Crossover Point: When Compounding Out-Earns Your Salary",
+                        "display_title": "The Exact Year Your Money Out-Earns Your Job (Year 20)",
+                        "cliffhanger": "Once compounding crosses living expenses, year thirty reveals the final scoreboard—and the exact math to retire fifteen years early.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "Year 30 Final Scoreboard: The Exact Math to Retire 15 Years Early",
+                        "display_title": "Year 30 Scoreboard: Retiring 15 Years Early on $80K",
+                        "cliffhanger": "That completes the 30-year simulation of The Autopilot Machine. Watch all five chapters in order on our playlist.",
+                    },
+                ],
+            },
+            4: {
+                "series_title": "Zero to AI Income Engine",
+                "category_tag": "Category 1",
+                "description": "A 5-part connected build turning free AI tools into a one-person automated research, delivery, and billing machine from Day 1 to Day 30.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "Day 1 AI Research Agent: Automating Daily Market Briefs for Free",
+                        "display_title": "Day 1: Building a Free AI Agent That Works Overnight",
+                        "cliffhanger": "Our Day 1 agent pulls great research until a single rate-limit timeout wipes its run—in episode two, we fix silent workflow crashes forever.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Day 7 Bulletproof Flows: Stopping Silent Crashes & Lost Data",
+                        "display_title": "Day 7: Stopping Silent Crashes in AI Automations",
+                        "cliffhanger": "Now the workflow never drops a run, but it still forgets yesterday's client facts—next, we add free local memory without bloated API bills.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "Day 14 Free Local Memory: Giving Your AI Agent Zero-Cost Context",
+                        "display_title": "Day 14: Giving AI Perfect Memory Without API Bills",
+                        "cliffhanger": "With reliable memory wired in, episode four connects automated invoicing, PDF reports, and payout alerts so the machine earns while you sleep.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Day 21 Automated Cashflow: Connecting Invoices, Sheets & Alerts",
+                        "display_title": "Day 21: Automating Client Reports & Payout Alerts",
+                        "cliffhanger": "In our finale, we push ten thousand live tasks through the entire Day 1 to Day 21 engine to see what survives.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "Day 30 Load Test: The Complete One-Person AI Machine at Scale",
+                        "display_title": "Day 30: Stress-Testing a 1-Person AI Income Machine",
+                        "cliffhanger": "This concludes Zero to AI Income Engine. Watch the complete 30-day build sequence on our official playlist.",
+                    },
+                ],
+            },
+            5: {
+                "series_title": "The 10-Hour Workweek Stack",
+                "category_tag": "Category 1",
+                "description": "Five step-by-step automation layers that buy back thirty hours a week using AI inbox filters, smart sheets, and auto-dashboards.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "Inbox Zero on Autopilot: AI Triage That Clears 50 Emails Before Breakfast",
+                        "display_title": "Automate 50 Daily Emails Before Breakfast with AI",
+                        "cliffhanger": "Once email triage runs automatically, hidden calendar bloat is the next leak—episode two builds an AI meeting summarizer and action router.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Zero-Note Meetings: Turning Transcripts Into Tracked Action Items",
+                        "display_title": "Turn Any Meeting Into Automated Tasks in 60 Seconds",
+                        "cliffhanger": "With inbox and meetings automated, episode three replaces manual weekly spreadsheet updates with live self-refreshing dashboards.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "Self-Updating Dashboards: Replacing Manual Copy-Paste Spreadsheets",
+                        "display_title": "Replace Manual Spreadsheets With Auto-Dashboards",
+                        "cliffhanger": "Live metrics save hours—now episode four connects receipt OCR and tax-tag rules directly into your monthly cashflow tracker.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Automated Expense & Tax Tagging: Zero-Touch Bookkeeping Flows",
+                        "display_title": "Automate Receipts, Expenses & Tax Prep in 10 Mins",
+                        "cliffhanger": "In the finale, we tie all four workflows into one morning command center that runs your entire week in ten focused hours.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "The Solo Operator Flywheel: Running a Full Week in 10 Focused Hours",
+                        "display_title": "The 10-Hour Workweek AI Operating System",
+                        "cliffhanger": "This concludes The 10-Hour Workweek Stack. Watch all five layers in sequence on our playlist.",
+                    },
+                ],
+            },
+            6: {
+                "series_title": "Wall Street vs Autopilot",
+                "category_tag": "Category 2",
+                "description": "Visualizing why passive automated math beats high-fee Wall Street forecasts across every market cycle.",
+                "episode_outline": [
+                    {
+                        "episode": 1,
+                        "title": "The SPIVA Illusion: Why 90% of Active Fund Managers Lose Over 15 Years",
+                        "display_title": "Why 90% of Wall Street Pros Lose to Simple Math",
+                        "cliffhanger": "If stock pickers underperform the index, episode two reveals the single one-percent fee that silently steals thirty percent of your wealth.",
+                    },
+                    {
+                        "episode": 2,
+                        "title": "Reverse Compounding: How a 1% Fee Steals 30% of Lifetime Returns",
+                        "display_title": "How a Tiny 1% Fee Steals 30% of Your Retirement",
+                        "cliffhanger": "Cutting fees is only step one—next, we map the four-tier tax shield that stops capital gains drag before it starts.",
+                    },
+                    {
+                        "episode": 3,
+                        "title": "The 4-Account Tax Shield: HSA, Roth, 401k & Brokerage Ordering",
+                        "display_title": "The 4-Account Tax Order That Multiplies Net Worth",
+                        "cliffhanger": "With assets parked in the right tax buckets, episode four shows how drift bands rebalance crashes without triggering taxes.",
+                    },
+                    {
+                        "episode": 4,
+                        "title": "Tolerance-Band Rebalancing: Buying Market Crashes Without Selling",
+                        "display_title": "How to Buy Every Market Crash on Complete Autopilot",
+                        "cliffhanger": "In our finale, we test the four-percent withdrawal rule across a century of booms, wars, and inflation shocks.",
+                    },
+                    {
+                        "episode": 5,
+                        "title": "The 4% Freedom Engine: Making Your Portfolio Last Forever",
+                        "display_title": "The 4% Rule Tested Across 100 Years of Crashes",
+                        "cliffhanger": "This concludes Wall Street vs Autopilot. Watch the complete five-part financial series on our playlist.",
+                    },
+                ],
+            },
         }
 
     # Fallback generator for series beyond pre-curated catalog
     default_cat = catalogs.get(series_num)
     if not default_cat:
-        series_title = f"{'Historical Turning Points' if channel_id == 'backpage' else 'Systems Architecture Masterclass'} Volume {series_num}"
-        cat_tag = "Category 3" if channel_id == "backpage" else "Category 1"
+        series_title = f"{'Inside the Breaking Point' if cid == 'backpage' else 'The Autopilot Machine'} S{series_num}"
+        cat_tag = "Category 4" if cid == "backpage" else "Category 2"
         outlines = []
         for ep in range(1, 6):
             outlines.append({
                 "episode": ep,
-                "title": f"{series_title}: Part {ep} Deep Dive",
-                "display_title": f"{series_title} - Part {ep}",
-                "cliffhanger": f"Coming up in Episode {ep+1}..." if ep < 5 else f"This concludes {series_title}.",
+                "title": f"{series_title}: Threshold {ep} Breakdown",
+                "display_title": f"{series_title}: Chapter {ep}",
+                "cliffhanger": (
+                    f"Chapter {ep} exposes a deeper flaw that sets up the next escalation in episode {ep + 1}."
+                    if ep < 5
+                    else f"This concludes {series_title}. Watch all five chapters in order on our playlist."
+                ),
             })
         default_cat = {
             "series_title": series_title,
             "category_tag": cat_tag,
-            "description": f"Official 5-part web series: {series_title}.",
+            "description": f"Official 5-part series: {series_title}.",
             "episode_outline": outlines,
         }
     return default_cat
@@ -335,16 +621,34 @@ def format_series_video_title(display_title: str, series_title: str, ep_num: int
     return candidate[:100]
 
 
+def _get_locked_winner_style(channel_id: str) -> Optional[str]:
+    """Return locked winning style ID from history/style_winners.json or channel default."""
+    try:
+        from scripts.experiment_engine import get_locked_winner, CHANNEL_DEFAULT_WINNERS, _norm_cid
+        cid = _norm_cid(channel_id)
+        locked = get_locked_winner(cid, "longform")
+        if locked and locked.get("winning_style_id"):
+            return locked["winning_style_id"]
+        return CHANNEL_DEFAULT_WINNERS.get(cid)
+    except Exception:
+        return "inside-out" if "backpage" in channel_id.lower() else ("primate-econ" if "promptlogic" in channel_id.lower() else None)
+
+
 def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = False) -> Dict[str, Any]:
-    """Retrieve existing active series state or initialize the next series in the 6-style tournament."""
+    """Retrieve existing active series state or initialize next series locked to channel winner."""
     cid = channel_config["id"]
     state = load_series_state(cid)
+    locked_winner = _get_locked_winner_style(cid)
 
-    # If state exists and series is currently active (episodes 1 to 5), preserve it
+    # If state exists and series is currently active (episodes 1 to 5), preserve it and enforce locked winner
     if state and not force_new:
         cur_ep = int(state.get("current_episode", 1))
         tot_ep = int(state.get("total_episodes", 5))
         if 1 <= cur_ep <= tot_ep:
+            if locked_winner and (state.get("series_style") != locked_winner or state.get("finalized_winner_style") != locked_winner):
+                state["series_style"] = locked_winner
+                state["finalized_winner_style"] = locked_winner
+                save_series_state(cid, state)
             return state
 
     # Otherwise, start a new series:
@@ -356,23 +660,25 @@ def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = F
     prev_series_num = int(state.get("series_number", 0)) if state else 0
     series_num = prev_series_num + 1
 
-    # 3. Style Tournament Rules:
-    # Tournament Phase (Series 1-6): Pick next style from SERIES_TOURNAMENT_STYLES not yet in tested_series_styles
-    untested = [s for s in SERIES_TOURNAMENT_STYLES if s not in tested_styles]
-    winner_style = None
-
-    if untested:
-        chosen_style = untested[0]
-        print(f"\n[SERIES-TOURNAMENT] Series {series_num} (Exploration Phase: {len(tested_styles)}/6 completed)")
-        print(f"  Selected Next Style: '{chosen_style}' (Untested in a 5-episode series)")
-    else:
-        # All 6 styles have completed a 5-episode series! Select the #1 winning style
-        ranked = lb.get("ranked_styles", SERIES_TOURNAMENT_STYLES)
-        winner_style = ranked[0]
+    # 3. Enforce verified views winner if locked, else fall back to tournament
+    t_styles = get_channel_tournament_styles(cid)
+    winner_style = locked_winner
+    if winner_style:
         chosen_style = winner_style
-        w_score = lb["style_stats"][winner_style]["score"]
-        print(f"\n[SERIES-TOURNAMENT] Series {series_num} (Finalized Winner Phase)")
-        print(f"  All 6 styles tested! Winner style: '{winner_style}' (Score: {w_score}) locked for all future series.")
+        print(f"\n[SERIES-WINNER] Series {series_num} locked to verified channel winner: '{winner_style}'")
+    else:
+        untested = [s for s in t_styles if s not in tested_styles]
+        if untested:
+            chosen_style = untested[0]
+            print(f"\n[SERIES-TOURNAMENT] Series {series_num} (Exploration Phase: {len(tested_styles)}/{len(t_styles)} completed)")
+            print(f"  Selected Next Style: '{chosen_style}' (Untested in a 5-episode series)")
+        else:
+            ranked = lb.get("ranked_styles", t_styles)
+            winner_style = ranked[0]
+            chosen_style = winner_style
+            w_score = lb["style_stats"][winner_style]["score"]
+            print(f"\n[SERIES-TOURNAMENT] Series {series_num} (Finalized Winner Phase)")
+            print(f"  All styles tested! Winner style: '{winner_style}' (Score: {w_score}) locked for all future series.")
 
     # 4. Fetch curated series outline
     cat = get_channel_series_catalog(cid, series_num, chosen_style)
@@ -464,6 +770,9 @@ def stamp_thumbnail_badge(thumb_path: Path, ep_num: int, channel_id: str = "back
             "/System/Library/Fonts/Helvetica.ttc",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
             "/Library/Fonts/Arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
         ]:
             if os.path.exists(font_candidate):
                 try:
@@ -493,12 +802,30 @@ def stamp_thumbnail_badge(thumb_path: Path, ep_num: int, channel_id: str = "back
         return False
 
 
-def create_series_playlist(yt, channel_config: Dict[str, Any], series_title: str) -> Optional[str]:
-    """Create a public YouTube playlist on Episode 1, gracefully skipping if scope is missing."""
+def get_or_create_series_playlist(yt, channel_config: Dict[str, Any], series_title: str) -> Optional[str]:
+    """Find existing dedicated series playlist or create a new public one for the 5-episode series."""
+    if not yt or not series_title:
+        return None
+    
+    # 1. Search existing user playlists first
+    try:
+        req = yt.playlists().list(part="snippet", mine=True, maxResults=50)
+        res = req.execute()
+        for item in res.get("items", []):
+            p_title = item.get("snippet", {}).get("title", "")
+            if series_title.lower() in p_title.lower() or p_title.lower() in series_title.lower():
+                pid = item["id"]
+                print(f"  ✓ Found Existing Dedicated YouTube Series Playlist: '{p_title}' (ID: {pid})")
+                return pid
+    except Exception as e:
+        print(f"  [Notice] YouTube playlist search notice: {e}")
+
+    # 2. Create dedicated public playlist
+    playlist_name = f"{series_title} [Full Series]"
     try:
         body = {
             "snippet": {
-                "title": series_title,
+                "title": playlist_name,
                 "description": f"Official 5-part web series: {series_title} on {channel_config['name']}. Watch all episodes in chronological order.",
             },
             "status": {
@@ -507,11 +834,16 @@ def create_series_playlist(yt, channel_config: Dict[str, Any], series_title: str
         }
         res = yt.playlists().insert(part="snippet,status", body=body).execute()
         pid = res.get("id")
-        print(f"  ✓ Created YouTube Series Playlist: '{series_title}' (Playlist ID: {pid})")
+        print(f"  ✓ Created Dedicated YouTube Series Playlist: '{playlist_name}' (Playlist ID: {pid})")
         return pid
     except Exception as e:
-        print(f"  [Notice] YouTube playlist creation skipped (graceful fallback): {e}")
+        print(f"  [Notice] Dedicated YouTube series playlist creation skipped: {e}")
         return None
+
+
+def create_series_playlist(yt, channel_config: Dict[str, Any], series_title: str) -> Optional[str]:
+    """Legacy wrapper for get_or_create_series_playlist."""
+    return get_or_create_series_playlist(yt, channel_config, series_title)
 
 
 def add_video_to_playlist(yt, playlist_id: str, video_id: str) -> bool:

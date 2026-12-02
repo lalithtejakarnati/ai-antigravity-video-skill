@@ -1,6 +1,8 @@
 name: Shorts Automation
 
 on:
+  schedule:
+    - cron: '30 8 * * *' # 2:00 PM IST (08:30 UTC) daily — runs after Long-Form & schedules both Shorts
   workflow_dispatch:
     inputs:
       channel:
@@ -25,6 +27,11 @@ on:
           - 'private'
           - 'unlisted'
           - 'public'
+      schedule_publish:
+        description: 'Auto-schedule publishAt (5:15 PM IST backpage / 10:30 PM IST promptlogic) with 1/day guard'
+        required: false
+        default: true
+        type: boolean
       dry_run:
         description: 'Dry Run (build and test without uploading)'
         required: false
@@ -98,19 +105,23 @@ jobs:
       - name: Execute Shorts Production Pipeline
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "30 13 * * *" ]; then
-              TARGET_CHANNEL="promptlogic"
-            else
-              TARGET_CHANNEL="backpage"
-            fi
+            TARGET_CHANNEL="both"
             TARGET_STYLE="auto"
-            TARGET_PRIVACY="public"
+            TARGET_PRIVACY="private"
+            SCHEDULE_FLAGS="--schedule-publish --enforce-daily-short-limit"
             DRY_RUN_FLAG=""
           else
-            TARGET_CHANNEL="${{ github.event.inputs.channel }}"
-            TARGET_STYLE="${{ github.event.inputs.style || 'auto' }}"
-            TARGET_PRIVACY="${{ github.event.inputs.privacy || 'private' }}"
-            DRY_RUN_FLAG="${{ github.event.inputs.dry_run == true && '--dry-run' || '' }}"
+            TARGET_CHANNEL="${{ inputs.channel }}"
+            TARGET_STYLE="${{ inputs.style || 'auto' }}"
+            TARGET_PRIVACY="${{ inputs.privacy || 'private' }}"
+            SCHEDULE_FLAGS=""
+            if [ "${{ inputs.schedule_publish }}" = "true" ]; then
+              SCHEDULE_FLAGS="--schedule-publish --enforce-daily-short-limit"
+            fi
+            DRY_RUN_FLAG=""
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              DRY_RUN_FLAG="--dry-run"
+            fi
           fi
 
           echo "=========================================================="
@@ -118,6 +129,7 @@ jobs:
           echo "TRIGGER: ${{ github.event_name }}"
           echo "TARGET CHANNEL: $TARGET_CHANNEL"
           echo "STYLE: $TARGET_STYLE | PRIVACY: $TARGET_PRIVACY"
+          echo "SCHEDULE FLAGS: $SCHEDULE_FLAGS"
           echo "=========================================================="
 
           python3 scripts/run_pipeline.py \
@@ -125,6 +137,7 @@ jobs:
             --format short \
             --style "$TARGET_STYLE" \
             --privacy "$TARGET_PRIVACY" \
+            $SCHEDULE_FLAGS \
             $DRY_RUN_FLAG
 
       - name: Commit and push updated history, style state, and topics
@@ -134,6 +147,7 @@ jobs:
           git add history/ topics/
           if ! git diff --cached --quiet; then
             git commit -m "chore(shorts): update published history, style state, and queues [skip ci]"
+            git pull --rebase origin main
             git push origin main
           else
             echo "No changes in history/ or topics/ to commit."

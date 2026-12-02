@@ -1,6 +1,8 @@
 name: Long-Form Series Automation
 
 on:
+  schedule:
+    - cron: '30 6 * * *' # 12:00 PM IST (06:30 UTC) daily — builds & schedules both channels before 3:30 PM & 8:00 PM IST
   workflow_dispatch:
     inputs:
       channel:
@@ -25,6 +27,11 @@ on:
           - 'private'
           - 'unlisted'
           - 'public'
+      schedule_publish:
+        description: 'Auto-schedule publishAt (3:30 PM IST backpage / 8:00 PM IST promptlogic) with 1/day guard'
+        required: false
+        default: true
+        type: boolean
       dry_run:
         description: 'Dry Run (build, check QA, and inspect series state without uploading)'
         required: false
@@ -41,7 +48,7 @@ concurrency:
 jobs:
   produce-longform-series:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
 
     steps:
       - name: Checkout repository
@@ -60,10 +67,10 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install system dependencies (ffmpeg & Google Chrome)
+      - name: Install system dependencies (ffmpeg, fonts & Google Chrome)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
           if ! command -v google-chrome &> /dev/null && ! command -v google-chrome-stable &> /dev/null; then
             wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
             sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
@@ -98,19 +105,23 @@ jobs:
       - name: Execute Long-Form Series Production Pipeline
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${{ github.event.schedule }}" = "30 14 * * 2,5" ]; then
-              TARGET_CHANNEL="promptlogic"
-            else
-              TARGET_CHANNEL="backpage"
-            fi
+            TARGET_CHANNEL="both"
             TARGET_STYLE="auto"
-            TARGET_PRIVACY="public"
+            TARGET_PRIVACY="private"
+            SCHEDULE_FLAGS="--schedule-publish --enforce-daily-long-limit"
             DRY_RUN_FLAG=""
           else
-            TARGET_CHANNEL="${{ github.event.inputs.channel }}"
-            TARGET_STYLE="${{ github.event.inputs.style || 'auto' }}"
-            TARGET_PRIVACY="${{ github.event.inputs.privacy || 'private' }}"
-            DRY_RUN_FLAG="${{ github.event.inputs.dry_run == true && '--dry-run' || '' }}"
+            TARGET_CHANNEL="${{ inputs.channel }}"
+            TARGET_STYLE="${{ inputs.style || 'auto' }}"
+            TARGET_PRIVACY="${{ inputs.privacy || 'private' }}"
+            SCHEDULE_FLAGS=""
+            if [ "${{ inputs.schedule_publish }}" = "true" ]; then
+              SCHEDULE_FLAGS="--schedule-publish --enforce-daily-long-limit"
+            fi
+            DRY_RUN_FLAG=""
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              DRY_RUN_FLAG="--dry-run"
+            fi
           fi
 
           echo "=========================================================="
@@ -118,6 +129,7 @@ jobs:
           echo "TRIGGER: ${{ github.event_name }}"
           echo "TARGET CHANNEL: $TARGET_CHANNEL"
           echo "STYLE: $TARGET_STYLE | PRIVACY: $TARGET_PRIVACY"
+          echo "SCHEDULE FLAGS: $SCHEDULE_FLAGS"
           echo "=========================================================="
 
           python3 scripts/run_pipeline.py \
@@ -126,6 +138,7 @@ jobs:
             --series \
             --style "$TARGET_STYLE" \
             --privacy "$TARGET_PRIVACY" \
+            $SCHEDULE_FLAGS \
             $DRY_RUN_FLAG
 
       - name: Commit and push updated series state, history, and topics
@@ -135,6 +148,7 @@ jobs:
           git add history/ topics/
           if ! git diff --cached --quiet; then
             git commit -m "chore(series): update series state, published history, and queues [skip ci]"
+            git pull --rebase origin main
             git push origin main
           else
             echo "No changes in history/ or topics/ to commit."

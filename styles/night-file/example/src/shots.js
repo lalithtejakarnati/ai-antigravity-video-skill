@@ -1,130 +1,220 @@
-// THE MAN WHO JUMPED OUT OF A PLANE (D.B. Cooper, 1971) : the shot list (Night File 3D example).
-// Faceless people: witnesses are dark with a red rim, the subject glows solid red. Slow camera, one light per scene.
-import * as THREE from 'three';
-import { ctx, setCtx, W, H, clamp, lerp, seg, eo, eio, eob, rr } from './core/lib.js';
-import { L, Wd, T } from './core/timing.js';
-import { camera } from './core/engine.js';
-import { Human } from './core/human.js';
-import * as SETS from './core/sets3d.js';
+// Auto-generated production animated movie visuals for Style: night-file (Channel: backpage)
+// Continuous Living Character Motion & Style-Signature Animation synchronized line-by-line
+import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, circle, ell, line, rr } from './core/lib.js';
+import { L, Le, T } from './core/timing.js';
 import * as K from './core/kit.js';
 
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z), lerpV = (a, b, k) => a.clone().lerp(b, k);
-const NIGHT = { exposure: 1.25, bloom: 0.85, bloomThreshold: 0.55, vignette: 0.6, grain: 0.05, warm: 0 };
-/** paper insert (ticket / note) drawn in 2D */
-function paper(x, y, w, h, rot, lines, sc = 1) {
-  if (sc <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 40;
-  rr(-w / 2, -h / 2, w, h, 6); ctx.fillStyle = K.P.paper; ctx.fill(); ctx.shadowBlur = 0; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  lines.forEach(([txt, size, col, dy]) => { ctx.font = `700 ${size}px FreeMono`; ctx.fillStyle = col || K.P.ink; ctx.fillText(txt, -w / 2 + 40, -h / 2 + dy); });
-  ctx.restore();
-}
-
 export function buildShots(E) {
-  const S = [], CUES = [], add = (o) => (S.push(o), o), cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
-  const cut = (i) => (i === 0 ? 0 : L(i) - 0.1);
-  const cam = camera(34);
-  const C = SETS.planeCabin(), CW = SETS.caseWall([0, 1, 2].map((k) => { const c = document.createElement('canvas'); c.width = 360; c.height = 420; const g = c.getContext('2d'), prev = ctx; setCtx(g); g.fillStyle = '#D8CFBA'; g.fillRect(0, 0, 360, 420); g.save(); g.translate(180, 210); g.scale(1.5, 1.5); K.polaroid(0, 0, 1, 0, ['glow', 'house', 'dark'][k]); g.restore(); setCtx(prev); return c; }));
-  const person = (kind) => { const h = new Human({ face: false }); h.setAllMaterial(kind === 'subject' ? SETS.subjectMat() : SETS.witnessMat()); return h; };
-  const cooper = person('subject'), crew = person('witness'); C.scene.add(cooper.group, crew.group);
-  const seated = []; [[-1.07, -0.4], [1.07, -1.65], [-0.55, -2.9], [1.07, -4.15], [-1.07, -5.4], [0.55, -6.65]].forEach(([x, z]) => { const h = person('witness'); h.group.position.set(x, 0, z + 0.08); h.hips.position.y = 0.66; h.pose({ hipL: [88, 0, 2], hipR: [88, 0, 2], knL: 88, knR: 88, spine: [-6, 0, 0], shL: [30, 0, 4], shR: [30, 0, 4], elL: 50, elR: 50 }); C.scene.add(h.group); seated.push(h); });
-  const sit = (h, x, z) => { h.group.position.set(x, 0, z); h.group.rotation.set(0, 0, 0); h.hips.position.y = 0.66; h.pose({ hipL: [88, 0, 2], hipR: [88, 0, 2], knL: 88, knR: 88, spine: [-4, 0, 0], shL: [30, 0, 4], shR: [30, 0, 4], elL: 55, elR: 55 }); };
-  const render = (scene, focusP, extra = {}) => { if (cam.fov !== (extra.fov || 34)) { cam.fov = extra.fov || 34; cam.updateProjectionMatrix(); } E.render(scene, cam, { ...NIGHT, focus: cam.position.distanceTo(focusP), aperture: 0.0012, ...extra }); };
-  const hideAll = () => { cooper.group.visible = crew.group.visible = false; seated.forEach((h) => (h.group.visible = true)); C.update(0, {}); };
+  const S = [], CUES = [];
+  const add = (o) => (S.push(o), o);
+  const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
+  const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
+  const blink = (t) => ((t % 3.2) < 0.12 ? 1 : 0);
 
-  // 1 · the date types on over the dark cabin
-  add({ id: 'S01', at: 0, note: 'cabin from the front, date types on', draw(lt, d, t, blit) {
-    hideAll(); cam.position.copy(lerpV(V3(0.3, 1.55, 1.8), V3(0.15, 1.5, 0.6), eio(lt / d))); cam.lookAt(0, 1.1, -10); render(C.scene, V3(0, 1, -5)); blit();
-    K.dateStamp('NOV 24, 1971', 'FLIGHT 305 · PORTLAND', clamp(lt / 1.6), 80, 300);
-  } });
-  cue(0.3, 'tock', { gain: 0.4 });
+  const isWide = W > H;
+  const BG = '#1E2024';
+  const SURFACE = '#2A2E35';
+  const BORDER = '#3E4450';
+  const ACCENT = '#E5A93C';
+  const CREAM = '#F4EBD9';
+  const SECONDARY = '#B83A4B';
+  const HIGHLIGHT = '#4A90E2';
 
-  // 2 · a quiet man boards (the subject walks up the aisle, glowing)
-  { const st = cut(1);
-    add({ id: 'S02', at: st, note: 'the subject walks up the aisle toward us', draw(lt, d, t, blit) {
-      hideAll(); cooper.group.visible = true; cooper.group.rotation.y = 0; cooper.group.position.set(0, 0, lerp(-7, -3.2, lt / d)); cooper.walk(lt * 5.2, 0.8);
-      cam.position.copy(lerpV(V3(0.25, 1.5, 0.4), V3(0.2, 1.45, -0.2), eio(lt / d))); cam.lookAt(0, 1.2, -6); render(C.scene, cooper.group.position.clone().add(V3(0, 1.2, 0))); blit();
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); }
+  function detectNarrativeBeat(i, total, lineTxt) {
+    if (i === total - 1 && total > 2) return 6; // Cinematic Letterbox Finale
+    if (i === 0) return 0; // Establishing Scene
 
-  // 3 · the ticket: DAN COOPER (2D insert over the blurred cabin)
-  { const st = cut(2), nm = Wd('cooper', 2) - st;
-    add({ id: 'S03', at: st, note: 'paper ticket insert, name circled', draw(lt, d, t, blit) {
-      hideAll(); cooper.group.visible = true; sit(cooper, 0.55, -10.1); cam.position.set(0.1, 1.4, -6.5); cam.lookAt(0.5, 0.9, -10); render(C.scene, V3(0, 1, -2), { aperture: 0.01, maxblur: 0.014 }); blit();
-      const k = eo(clamp(lt / 0.5)); paper(540, lerp(1100, 860, k), 820, 460, -0.04, [['NORTHWEST ORIENT AIRLINES', 34, K.P.redDeep, 70], ['FLIGHT 305  PDX → SEA', 40, null, 140], ['PASSENGER:', 34, '#6A6458', 230], ['DAN COOPER', 74, null, 320], ['ONE WAY · CASH', 34, '#6A6458', 400]], k);
-      if (lt > nm) K.redCircle(540 - 410 + 40 + 190, lerp(1100, 860, k) - 230 + 300, 230, 70, seg(lt, nm, nm + 0.5));
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + nm, 'slide', { dur: 0.5, gain: 0.4 }); }
+    // Order prioritizes exact crisis, sprint, tension, and breakthrough triggers without inflection gaps
+    if (/\b(alarm|siren|klaxon|shriek|danger|catastroph|warning|meltdown|overload|explod|panic|slam|crash|collapse|mathematical trap|financial trap|fee)/.test(lineTxt)) {
+      return 2; // Crisis / Danger Alert
+    }
+    if (/\b(sprint|run\b|running|race|racing|rush|leap|flee|escape|chase|hurr|dash|dive|diving|override|deploy)/.test(lineTxt)) {
+      return 4; // High-Speed Action Sprint
+    }
+    if (/\b(trapped|strobe|sweat|realiz|dilemma|heart|ponder|stare|breath|dread|fear|shock|too slow|refus|human hands|ignore)/.test(lineTxt)) {
+      return 3; // Psychological Close-Up
+    }
+    if (/\b(unlock|unseal|climax|revelation|golden light|emerald|triumph|breakthrough|seize|solv|stabiliz|surge|compound|autopilot|cyan light|won\b)/.test(lineTxt)) {
+      return 5; // Breakthrough Climax
+    }
+    if (/\b(flashlight|torch|scan|search|investigat|corridor|step|walk|discover|prying|unroll|probe|wireframe|hologram|look|examin|ledger|dossier|pinpoint|xray|brain|body|stomach|chart|data)/.test(lineTxt)) {
+      return 1; // Investigation / X-Ray / Data Scan
+    }
 
-  // 4 · he hands the flight attendant a note
-  { const st = cut(3), nt = Wd('note', 3) - st;
-    add({ id: 'S04', at: st, note: 'attendant stops at his row; the note appears', draw(lt, d, t, blit) {
-      hideAll(); cooper.group.visible = crew.group.visible = true; sit(cooper, 0.55, -10.1);
-      crew.group.position.set(-0.05, 0, lerp(-8.4, -9.4, eo(clamp(lt / 1.2)))); crew.group.rotation.y = Math.PI * 0.9; crew.pose({ shR: [40, 0, 10], elR: 40, head: [10, 30, 0] });
-      cam.position.copy(lerpV(V3(-0.9, 1.6, -6.8), V3(-0.7, 1.55, -7.6), eio(lt / d))); cam.lookAt(0.3, 1.0, -10); render(C.scene, V3(0.3, 1, -9.8)); blit();
-      if (lt > nt) paper(540, 520, 560, 300, 0.06, [['TO THE STEWARDESS:', 32, K.P.redDeep, 70], ['████████████████', 34, null, 140], ['████████  ███████', 34, null, 200], ['██████', 34, null, 260]], eob(seg(lt, nt, nt + 0.3)));
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + nt, 'pop', { gain: 0.4 }); }
+    const cycle = [0, 1, 2, 3, 4, 5, 6];
+    return cycle[i % cycle.length];
+  }
 
-  // 5 · $200,000 and four parachutes (case file insert)
-  { const st = cut(4), pc = Wd('parachutes', 4) - st;
-    add({ id: 'S05', at: st, note: 'case file: the demands type on', draw(lt, d, t, blit) {
-      hideAll(); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.1, -12); render(C.scene, V3(0, 1, 0), { aperture: 0.012, maxblur: 0.016, exposure: 0.9 }); blit();
-      K.caseFile(540, 820, 1.25, 'CASE NO. 71-305', 0, -0.03);
-      K.dateStamp('$200,000', '4 PARACHUTES', lt > pc ? 1 : clamp(lt / 1.2) * 0.62, 250, 1000);
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + 0.2, 'tock', { gain: 0.4 }); cue(st + pc, 'tock', { gain: 0.4 }); }
+  const GROUND = isWide ? Math.round(H * 0.82) : Math.round(H * 0.84);
+  const FLOOR = isWide ? Math.round(H * 0.72) : Math.round(H * 0.74);
+  const charH = isWide ? 580 : 820;
 
-  // 6 · in Seattle, every passenger goes (they fade, he stays)
-  { const st = cut(5);
-    add({ id: 'S06', at: st, note: 'passengers vanish one by one; the subject stays', draw(lt, d, t, blit) {
-      hideAll(); cooper.group.visible = true; sit(cooper, 0.55, -10.1); seated.forEach((h, i) => (h.group.visible = lt < 0.4 + i * (d - 0.6) / 6));
-      cam.position.copy(lerpV(V3(0.0, 1.7, 1.2), V3(0.0, 1.6, -1.5), eio(lt / d))); cam.lookAt(0.2, 1.0, -10); render(C.scene, V3(0.5, 1, -10)); blit();
-      K.dateStamp('SEATTLE', '7:40 P.M.', clamp(lt / 1.2), 80, 300);
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); for (let i = 0; i < 6; i++) cue(st + 0.4 + i * (cut(6) - st - 0.6) / 6, 'tock', { gain: 0.25 }); }
+  const drawCinemaLetterbox = (factor = 1.0) => {
+    if (factor <= 0) return;
+    const barH = Math.round((isWide ? 84 : 115) * factor);
+    ctx.save();
+    ctx.fillStyle = '#07090C';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.strokeStyle = '#E5A93C55';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, barH); ctx.lineTo(W, barH);
+    ctx.moveTo(0, H - barH); ctx.lineTo(W, H - barH);
+    ctx.stroke();
+    ctx.restore();
+  };
 
-  // 7 · somewhere over the forests, in the rain (the rear door, lightning)
-  { const st = cut(6);
-    add({ id: 'S07', at: st, note: 'the rear door: rain, lightning flashes', draw(lt, d, t, blit) {
-      hideAll(); seated.forEach((h) => (h.group.visible = false)); const fl = (Math.sin(t * 13) > 0.94 ? 1 : 0) * (lt > 0.6 ? 1 : 0); C.update(t, { door: 0.15, rain: 1, flash: fl });
-      cam.position.copy(lerpV(V3(0.0, 1.72, -9.6), V3(0.0, 1.66, -10.4), eio(lt / d))); cam.lookAt(0, 1.0, -14.2); render(C.scene, V3(0, 1, -14.2), { fov: 58, exposure: 1.3 + fl * 0.5 }); blit();
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + 0.6, 'slide', { dur: cut(7) - st - 0.6, gain: 0.6 }); }
+  const drawAtmosphereParticles = (t, count = 35, color = 'rgba(255, 230, 180, 0.28)') => {
+    ctx.save();
+    for (let p = 0; p < count; p++) {
+      const px = ((p * 79.3 + t * 45) % (W + 200)) - 100;
+      const py = ((p * 113.7 + Math.sin(t * 1.5 + p) * 40 + t * 20) % (H + 200)) - 100;
+      const pr = 1.5 + ((p * 7) % 3.5);
+      circle(px, py, pr, color);
+    }
+    ctx.restore();
+  };
 
-  // 8 · he opens the rear stairs and jumps
-  { const st = cut(7), op = Wd('opens', 7) - st, jp = Wd('jumps', 7) - st;
-    add({ id: 'S08', at: st, note: 'door opens on "opens"; he is gone on "jumps"', draw(lt, d, t, blit) {
-      hideAll(); seated.forEach((h) => (h.group.visible = false)); cooper.group.visible = true;
-      const door = eio(seg(lt, op, op + 0.5)), out = eio(seg(lt, jp, jp + 0.35));
-      cooper.group.rotation.set(0, Math.PI, 0); cooper.group.position.set(0, -out * 3, lerp(-11.0, -13.7, eio(clamp(lt / jp))) - out * 3); if (out < 0.05) cooper.walk(lt * 4, 0.5);
-      C.update(t, { door: Math.max(0.15, door), rain: 1, flash: out > 0 && out < 1 ? 1 : 0 });
-      cam.position.copy(lerpV(V3(0.0, 1.72, -9.3), V3(0.0, 1.68, -9.9), eio(lt / d))); cam.lookAt(0, 1.0, -14); render(C.scene, V3(0, 1, -13), { fov: 58 }); blit();
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + op, 'thud', { gain: 0.6 }); cue(st + jp, 'whoosh'); cue(st + jp + 0.05, 'slam', { gain: 0.7 }); }
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
 
-  // 9 · never seen again (empty cabin, open door)
-  { const st = cut(8);
-    add({ id: 'S09', at: st, note: 'empty cabin, door open, rain', draw(lt, d, t, blit) {
-      hideAll(); seated.forEach((h) => (h.group.visible = false)); C.update(t, { door: 1, rain: 1 });
-      cam.position.copy(lerpV(V3(0, 1.72, -9.6), V3(0, 1.66, -10.6), eio(lt / d))); cam.lookAt(0, 1.0, -14); render(C.scene, V3(0, 1, -14), { fov: 58 }); blit();
-    } });
-    cue(st, 'slide', { dur: 2, gain: 0.4 }); }
+    let cam = [W / 2, Math.round(H * 0.46)], zoom = 0.05;
+    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.48)]; zoom = 0.08; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.42)]; zoom = 0.15; }
+    else if (beat === 4) { cam = [Math.round(W * 0.5), Math.round(H * 0.46)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.07; }
 
-  // 10 · nine years later: the cash by the river (case wall)
-  { const st = cut(9), cs = Wd('cash', 9) - st;
-    add({ id: 'S10', at: st, note: 'case wall, 1980 date, red circle', draw(lt, d, t, blit) {
-      cam.position.copy(lerpV(V3(0.4, 0.3, 9.5), V3(0.2, 0.2, 7.2), eio(lt / d))); cam.lookAt(0, 0.2, 0); render(CW.scene, V3(0, 0.2, 0), { bloom: 0.4 }); blit();
-      K.dateStamp('FEB 10, 1980', 'COLUMBIA RIVER · $5,800', clamp(lt / 1.6), 80, 300);
-      if (lt > cs) K.redCircle(540, 1000, 300, 230, seg(lt, cs, cs + 0.6));
-    } });
-    cue(st, 'whoosh', { gain: 0.5 }); cue(st + 0.2, 'tock', { gain: 0.35 }); }
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Shot ${i + 1} - Beat ${beat} (night-file)`,
+      draw(lt, d, t) {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2, cy = Math.round(H * 0.44);
 
-  // 11 · still missing: UNSOLVED stamp
-  { const st = cut(10), ms = Wd('missing', 10) - st;
-    add({ id: 'S11', at: st, note: 'case file slams down, UNSOLVED stamp', draw(lt, d, t, blit) {
-      cam.position.set(0.1, 0.1, 6.5); cam.lookAt(0, 0.1, 0); render(CW.scene, V3(0, 0, 0), { bloom: 0.4, aperture: 0.01, maxblur: 0.014, exposure: 0.9 }); blit();
-      K.caseFile(540, lerp(1500, 860, eob(seg(lt, 0, 0.45))), 1.3, 'CASE NO. 71-305', lt > ms ? seg(lt, ms, ms + 0.25) : 0, -0.04);
-    } });
-    cue(st, 'whoosh', { gain: 0.6 }); cue(st + 0.4, 'thud', { gain: 0.5 }); cue(st + ms, 'slam'); }
+        if (true) {
+          let bgType = 'noir_city';
+          if (/\b(ruin|ancient|rome|egypt|temple|pyramid)\b/.test(lineTxt)) bgType = 'ancient_ruins';
+          else if (/\b(bunker|vault|tunnel|shaft|subterranean)\b/.test(lineTxt)) bgType = 'bunker';
+          else if (/\b(office|desk|cabinet|dossier|record)\b/.test(lineTxt)) bgType = 'noir_office';
+          else if (beat === 2 || beat === 4 || beat === 5) bgType = 'bunker';
+
+          K.movieBackdrop(bgType, { night: true, t, alarm: (beat === 2 || beat === 4), wheelTurn: (beat === 5) });
+          drawAtmosphereParticles(t, 40, 'rgba(180, 210, 240, 0.35)');
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            const charX = lerp(cx - 360, cx - 40, eo(enterP));
+            const isMoving = enterP < 0.98;
+            K.person({
+              x: charX, y: GROUND + (isMoving ? Math.abs(Math.sin(lt * 6.5)) * 8 : Math.sin(t * 3.0) * 5),
+              h: charH, cap: '#1C1C22', dir: 1, walk: isMoving ? lt * 6.5 : null,
+              lean: isMoving ? 8 : Math.sin(t * 2) * 2, mood: 'calm', look: [isMoving ? 0.8 : 0.2, 0],
+              blink: blink(t), glow: true
+            });
+          } else if (beat === 1) {
+            const charX = lerp(cx - 300, cx + 50, eo(clamp(lt / (d * 0.85))));
+            K.person({
+              x: charX, y: GROUND - Math.abs(Math.sin(lt * 6.0)) * 10, h: charH, cap: '#1C1C22', dir: 1,
+              walk: lt * 6.0, mood: 'curious', look: [1, 0],
+              hold: (hx, hy) => K.flashlight(hx + 10, hy, 1.2, true, -0.06 + Math.sin(t * 2.5) * 0.12)
+            });
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 200, GROUND - 500, 28, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({
+              x: cx - 40 + stumble, y: GROUND, h: charH, cap: '#1C1C22', dir: 1,
+              lean: -16 + Math.sin(t * 6) * 4, mood: 'scared',
+              arms: { L: [-50 + Math.sin(t * 10) * 18, 45], R: [-35 - Math.cos(t * 10) * 18, 50] },
+              look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0
+            });
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+            circle(cx + (isWide ? 45 : 70), closeUpY - 45 + ((lt * 130) % 80), 3.5, 'rgba(255,255,255,0.75)');
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({
+              x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, cap: '#1C1C22',
+              dir: 1, walk: lt * 15, lean: 24, mood: 'determined', arms: { L: [45, 20], R: [-55, 65] }
+            });
+            K.sparks(sprintX - 40, GROUND - 120, 30, t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(242, 178, 62, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            const armRaise = lerp(-20, 65, eo(clamp(lt / 0.8)));
+            K.person({ x: cx - 40, y: GROUND, h: charH, cap: '#1C1C22', dir: 1, mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true });
+          } else {
+            K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+          }
+        } else {
+          let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';
+          K.movieBackdrop(scifiBg, { night: true, t, alarm: (beat === 2 || beat === 4) });
+          drawAtmosphereParticles(t, 35, 'rgba(88, 166, 255, 0.35)');
+          const robotY = GROUND - 420 + Math.sin(t * 5.0) * 22;
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            K.person({ x: lerp(cx - 360, cx - 40, eo(enterP)), y: GROUND, h: charH, dir: 1, walk: enterP < 0.98 ? lt * 6.5 : null, mood: 'calm', look: [0.4, -0.2], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 170, robotY, 1.15, 'happy', t);
+          } else if (beat === 1) {
+            K.person({ x: lerp(cx - 260, cx - 40, eo(clamp(lt / (d * 0.75)))), y: GROUND, h: charH, dir: 1, walk: lt * 5.5, mood: 'curious', look: [1, 0] });
+            K.hologram(cx + 180, GROUND - 340, 1.1, null, t);
+            K.robotCompanion(cx + 180, robotY - 70, 0.95, 'happy', t);
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 260, GROUND - 400, 26, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({ x: cx - 40 + stumble, y: GROUND, h: charH, dir: 1, lean: -14, mood: 'scared', look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0 });
+            K.robotCompanion(cx + 160, robotY + stumble, 1.1, 'scared', t);
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, dir: 1, walk: lt * 15, lean: 22, mood: 'determined' });
+            K.robotCompanion(sprintX - 140, robotY, 0.95, 'happy', t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(52, 211, 153, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            K.person({ x: cx - 40, y: GROUND, h: charH, dir: 1, mood: 'happy', glow: true });
+            K.robotCompanion(cx + 170, robotY - 50, 1.2, 'happy', t);
+          } else {
+            K.person({ x: cx - 40, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 160, robotY, 1.05, 'happy', t);
+          }
+        }
+
+        if (beat === 0 || beat === 6) drawCinemaLetterbox(1.0);
+        else if (beat === 3) drawCinemaLetterbox(1.25);
+        else if (beat === 5) drawCinemaLetterbox(0.85);
+        else if (false && (i % 3 === 0)) drawCinemaLetterbox(0.95);
+      }
+    });
+
+    if (beat === 2) { cue(st, 'alarm', { dur: 1.5, gain: 0.7 }); cue(st, 'thud'); }
+    else if (beat === 3) { cue(st, 'heartbeat'); cue(st + 0.35, 'thud', { gain: 0.6 }); }
+    else if (beat === 4) { cue(st, 'whoosh', { gain: 0.75 }); cue(st + 0.25, 'tock'); }
+    else if (beat === 5) { cue(st, 'sparkle', { dur: 1.2, gain: 0.7 }); cue(st, 'whoosh'); }
+    else if (beat === 1) { cue(st, 'pop'); cue(st + 0.3, 'tock'); }
+    else { cue(st, 'whoosh', { gain: 0.5 }); }
+  }
 
   return { shots: S, cues: CUES };
 }

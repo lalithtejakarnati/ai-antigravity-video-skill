@@ -34,6 +34,9 @@ fi
 if [ -f "$SKILL/scripts/capture.mjs" ]; then
   cp "$SKILL/scripts/capture.mjs" "$DST/tools/capture.mjs"
 fi
+if [ -f "$SKILL/scripts/mix.py" ]; then
+  cp "$SKILL/scripts/mix.py" "$DST/tools/mix.py"
+fi
 
 # Configure aspect ratio in script.json if 16:9 requested
 if [ "$ASPECT" = "16:9" ]; then

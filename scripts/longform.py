@@ -10,12 +10,104 @@ Strictly enforces:
   Act IV:  Compounding Vulnerabilities, Turning Points & Stress Tests (~3.5 min / ~490 words)
   Act V:   The Strategic Playbook, Modern Paradigm Shift & Takeaways (~2.5 min / ~350 words)
 """
+import json
+import os
 import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
 
 MIN_LONG_WORDS = 1850
 TARGET_LONG_WORDS = 2050
 WORDS_PER_MINUTE = 140.0
 MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_gemini_api_key() -> str:
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    env_file = ROOT_DIR / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("GEMINI_API_KEY="):
+                return line.split("=", 1)[1].strip("\"' ")
+    return ""
+
+
+def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
+    """Generate a factual, theme-aligned 5-Act long-form script via Gemini REST API when available."""
+    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1" or "unittest" in sys.modules:
+        return None
+    api_key = _load_gemini_api_key()
+    if not api_key:
+        return None
+
+    theme_guide = (
+        "Channel 'The Back Page' — Theme: 'Inside the Breaking Point'. "
+        "Explain what physically, psychologically, or systemically happens step-by-step when the human body, "
+        "mind, or world hits an extreme threshold. Conversational documentary narrator, zero fictional spy-vault chases."
+        if cid == "backpage"
+        else "Channel 'Practical Tech & Career Lab' — Theme: 'The Autopilot Machine'. "
+        "Explain concrete numbers, workflows, money routing, and AI leverage using clear before-vs-after math "
+        "and real-world examples. Zero fictional sci-fi drone chases."
+    )
+    series_ctx = ""
+    if series_info:
+        ep = series_info.get("episode", 1)
+        tot = series_info.get("total_episodes", 5)
+        stitle = series_info.get("series_title", "")
+        cliff = series_info.get("cliffhanger", "")
+        series_ctx = (
+            f"This is Episode {ep} of {tot} in the continuing series '{stitle}'. "
+            f"Open immediately with a cold-open curiosity hook (no greeting on line 1), anchor '{stitle}' around line 3, "
+            f"include 4 escalating curiosity turns across Acts I-V, and end with a causal handoff leading directly into: {cliff}"
+        )
+
+    prompt = (
+        f"Write a narrated YouTube video script on the topic: '{topic}'.\n"
+        f"{theme_guide}\n{series_ctx}\n"
+        "Requirements:\n"
+        "- Target 1,900 to 2,150 total spoken words across 95 to 125 lines.\n"
+        "- Write numbers as spoken words (e.g., 'seventy-two', 'eighty thousand').\n"
+        "- Conversational flowing prose with connecting words ('Wait,', 'Here is why', 'By contrast').\n"
+        "- Return ONLY a JSON array of objects, each with keys 'text' (narration sentence) and 'caps' "
+        "(short uppercase visual cue formatted as 'FIRST *PART | SECOND *PART', 4-6 words max, 1-2 starred words).\n"
+    )
+
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.7,
+        },
+    }).encode("utf-8")
+
+    for model_name in ("gemini-3-flash-preview", "gemini-3.8-flash", "gemini-flash-latest"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            parts = data["candidates"][0]["content"]["parts"]
+            raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
+            parsed = json.loads(raw_text)
+            if not isinstance(parsed, list) or len(parsed) < 50:
+                continue
+            clean = []
+            for item in parsed:
+                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
+                    caps = str(item.get("caps") or "KEY *INSIGHT | DEEP *BREAKDOWN").strip()
+                    clean.append({"text": item["text"].strip(), "caps": caps})
+            if _wc(clean) >= 1350:
+                print(f"[{cid}] Generated dynamic Gemini script via {model_name} ({_wc(clean)} words, {len(clean)} lines)")
+                return clean
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
+            print(f"[{cid}] Gemini ({model_name}) skipped ({exc}); trying fallback.")
+    return None
 
 
 def _wc(lines):
@@ -29,51 +121,21 @@ def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.3
     pause_seconds = len(lines) * avg_pause_per_line
     return speech_seconds + pause_seconds + lead_outro
 
-def _expand_backpage(topic, current_lines, target_words=1550):
-    expansion = [
-        {"text": f"To truly grasp the systemic weight of {topic}, investigative analysts must examine the underlying structural constraints that were deliberately hidden from the public eye.", "caps": "SYSTEMIC *WEIGHT | HIDDEN *CONSTRAINTS"},
-        {"text": "Every institution operates under a foundational set of institutional incentives that dictate decision making long before any visible crisis emerges.", "caps": "FOUNDATIONAL *INCENTIVES | DICTATE *DECISIONS"},
-        {"text": "When key stakeholders prioritized short-term performance indicators over long-term structural resilience, they introduced invisible fault lines across the entire organization.", "caps": "SHORT-TERM *INDICATORS | INVISIBLE *FAULT *LINES"},
-        {"text": "Internal records demonstrate that dissenting engineers and researchers repeatedly raised alarms about these compounding vulnerabilities,", "caps": "DISSENTING *VOICES | REPEATED *ALARMS"},
-        {"text": "yet middle management filters systematically diluted those warnings before they ever reached executive decision makers.", "caps": "MIDDLE *MANAGEMENT | SYSTEMATICALLY *DILUTED"},
-        {"text": "This created an insulated echo chamber where leadership believed their strategic dominance was utterly impenetrable.", "caps": "INSULATED *ECHO *CHAMBER | LEADERSHIP *BLINDNESS"},
-        {"text": "In reality, the competitive landscape had fundamentally evolved, leaving their core operating model obsolete in the face of rapid paradigm shifts.", "caps": "COMPETITIVE *LANDSCAPE | PARADIGM *SHIFT"},
-        {"text": "When forensic historians analyze secondary financial audits and internal communications from that pivotal quarter,", "caps": "FORENSIC *AUDITS | SECONDARY *EVIDENCE"},
-        {"text": "they uncover an astonishing pattern of deliberate omission designed to placate institutional investors and prevent regulatory intervention.", "caps": "DELIBERATE *OMISSION | PLACATING *INVESTORS"},
-        {"text": "Key executives were liquidating personal equity positions while publicly assuring industry analysts that growth trajectories were fully sustainable.", "caps": "LIQUIDATING *EQUITY | FALSE *PUBLIC *ASSURANCES"},
-        {"text": "This cognitive dissonance between internal technical reality and outward public projection created an irrecoverable institutional debt.", "caps": "COGNITIVE *DISSONANCE | IRRECOVERABLE *INSTITUTIONAL *DEBT"},
-        {"text": "By the time leadership finally acknowledged the crisis, their capital reserves had dwindled and their strategic maneuvering room had collapsed to zero.", "caps": "CAPITAL *DWINDLED | ZERO *MANEUVERING *ROOM"},
-        {"text": "Emergency restructuring initiatives and panic reorganization memos produced nothing more than bureaucratic chaos across regional offices.", "caps": "PANIC *REORGANIZATION | BUREAUCRATIC *CHAOS"},
-        {"text": "Frontline personnel, demoralized by years of suppressed feedback and micromanagement, abandoned the organization in historic waves of attrition.", "caps": "RECORD *ATTRITION | TALENT *DRAINED *AWAY"},
-        {"text": "Which demonstrates that catastrophic organizational failure rarely happens from sudden external shocks, but from internal complacency compounded over decades.", "caps": "INTERNAL *COMPLACENCY | COMPOUNDED *OVER *DECADES."},
-        {"text": f"And when we study {topic} through this analytical framework, the parallels to our modern technological and geopolitical landscape become impossible to ignore.", "caps": "ANALYTICAL *FRAMEWORK | MODERN *PARALLELS."},
-        {"text": "The exact same human cognitive fallacies that sealed this historical outcome continue to drive decision making across modern boardrooms today.", "caps": "COGNITIVE *FALLACIES | SHAPING *MODERN *BOARDROOMS."},
-        {"text": "Which proves that the ultimate lesson of history is not merely observing what broke, but recognizing the exact warning signs before the next collapse begins.", "caps": "RECOGNIZING *WARNING *SIGNS | BEFORE *THE *COLLAPSE."},
-    ]
-    lines = list(current_lines)
-    idx = 0
-    while _wc(lines) < target_words:
-        item = expansion[idx % len(expansion)]
-        lines.append(item)
-        idx += 1
-    return lines
 
-def _expand_promptlogic(topic, current_lines, target_words=1550):
+def _expand_backpage(topic, current_lines, target_words=1900):
     expansion = [
-        {"text": f"When implementing this production architecture for {topic}, engineering discipline requires establishing robust automated observability across every execution layer.", "caps": "PRODUCTION *ARCHITECTURE | AUTOMATED *OBSERVABILITY"},
-        {"text": "Without centralized logging and structured metric emission, minor edge-case anomalies can silently corrupt downstream state tables.", "caps": "CENTRALIZED *LOGGING | SILENT *CORRUPTIONS"},
-        {"text": "By configuring deterministic telemetry probes at each transformation boundary, you immediately isolate payload discrepancies before they propagate.", "caps": "TELEMETRY *PROBES | ISOLATE *DISCREPANCIES"},
-        {"text": "Furthermore, implementing automated dead-letter queues ensures that unprocessable payloads are safely segregated without halting continuous pipeline execution.", "caps": "DEAD-LETTER *QUEUES | CONTINUOUS *EXECUTION"},
-        {"text": "This resilient architectural pattern separates transient network timeouts from genuine schema violations, allowing automated retry policies to handle intermittent hiccups.", "caps": "RESILIENT *PATTERN | AUTOMATED *RETRIES"},
-        {"text": "Next, let us evaluate the concurrency and state management layer under high-throughput production workloads.", "caps": "CONCURRENCY *LAYER | HIGH-THROUGHPUT *WORKLOADS"},
-        {"text": "When scaling from hundreds to tens of thousands of concurrent operations, traditional single-threaded execution loops introduce severe latency bottlenecks.", "caps": "CONCURRENT *OPERATIONS | ELIMINATING *BOTTLENECK"},
-        {"text": "By refactoring synchronous execution blocks into decoupled asynchronous workers with distributed queue brokers,", "caps": "DECOUPLED *WORKERS | DISTRIBUTED *BROKERS"},
-        {"text": "your system processes variable traffic bursts smoothly without exhausting compute memory or exceeding third-party API rate limits.", "caps": "VARIABLE *BURSTS | PREVENTING *MEMORY *EXHAUSTION"},
-        {"text": "In corporate finance and career positioning, mastering these modular infrastructure design patterns provides massive asymmetrical leverage.", "caps": "MODULAR *PATTERNS | ASYMMETRICAL *LEVERAGE"},
-        {"text": "Rather than spending hours every morning debugging brittle manual integrations, your entire ecosystem operates as a self-healing autonomous pipeline.", "caps": "SELF-HEALING *PIPELINE | AUTONOMOUS *SYSTEMS"},
-        {"text": "Which frees up your cognitive bandwidth to focus on high-leverage strategic problem solving and building scalable competitive advantages.", "caps": "HIGH-LEVERAGE *SOLUTIONS | COMPETITIVE *ADVANTAGE."},
-        {"text": "By codifying your operational workflows into reproducible, automated code artifacts, you transition from a replaceable manual laborer to an indispensable systems architect.", "caps": "SYSTEMS *ARCHITECT | INDISPENSABLE *LEVERAGE."},
-        {"text": "This is the ultimate competitive moat in 2026: building automated infrastructure that multiplies your personal productivity by a factor of ten.", "caps": "MULTIPLY *PRODUCTIVITY | 10X *LEVERAGE."},
+        {"text": f"Looking closer at {topic}, every major threshold shares the exact same three-stage failure pattern beneath the surface.", "caps": "THREE-STAGE *PATTERN | BENEATH *THE *SURFACE"},
+        {"text": "Stage one is silent strain: compensatory backups work overtime so everything still looks completely normal on the outside.", "caps": "STAGE *ONE | SILENT *COMPENSATION"},
+        {"text": "Stage two is invisible overload: small delays compound across connected systems until margins shrink close to zero.", "caps": "STAGE *TWO | MARGINS *SHRINK"},
+        {"text": "Stage three is the visible snap: a tiny trigger that normally passes unnoticed tips the entire structure past recovery.", "caps": "STAGE *THREE | THE *VISIBLE *SNAP"},
+        {"text": "Notice how humans almost always misread stage one as safety and stage two as harmless noise.", "caps": "MISREADING *WARNINGS | UNTIL *TOO *LATE"},
+        {"text": "By the time an unmistakable alarm finally rings in stage three, the underlying damage has already compounded for hours, days, or years.", "caps": "ALARM *RINGS *LATE | DAMAGE *COMPOUNDED"},
+        {"text": "Scientists studying extreme human limits see this nonlinear cliff across biology, psychology, and complex networks alike.", "caps": "NONLINEAR *CLIFF | ACROSS *SYSTEMS"},
+        {"text": "Up to eighty percent of capacity, performance degrades slowly in a gentle, predictable line.", "caps": "EIGHTY *PERCENT | GENTLE *DECLINE"},
+        {"text": "Cross that hidden threshold, and the drop turns nearly vertical within minutes.", "caps": "CROSSED *THRESHOLD | VERTICAL *DROP"},
+        {"text": "Even more surprising, recovery rarely follows the breaking path in reverse.", "caps": "ASYMMETRIC *RECOVERY | NOT *SIMPLE *REVERSE"},
+        {"text": "Fixing an overloaded system takes calm triage—repairing foundational bottlenecks before restarting peak demand.", "caps": "CALM *TRIAGE | REPAIR *FOUNDATION *FIRST"},
+        {"text": f"Once you map the hidden breaking point inside {topic}, seemingly sudden collapses suddenly become completely predictable.", "caps": "HIDDEN *THRESHOLD | COMPLETELY *PREDICTABLE."},
     ]
     lines = list(current_lines)
     idx = 0
@@ -84,8 +146,30 @@ def _expand_promptlogic(topic, current_lines, target_words=1550):
     return lines
 
 
-def _pad_to_target(lines, expander_func, topic, target=TARGET_LONG_WORDS):
-    """Ensure script strictly satisfies the minimum 13 to 15+ minute runtime (~1,850-2,200 words / >=780s)."""
+def _expand_promptlogic(topic, current_lines, target_words=1900):
+    expansion = [
+        {"text": f"Step back and look at the underlying math behind {topic}: every sustainable advantage comes from replacing repeated manual effort with deterministic rules.", "caps": "DETERMINISTIC *RULES | REPLACE *MANUAL *EFFORT"},
+        {"text": "When an operation relies on memory or Friday-night willpower, failure is only a matter of one busy week.", "caps": "WILLPOWER *FAILS | ONE *BUSY *WEEK"},
+        {"text": "By contrast, an automated system executes the exact same decision in milliseconds whether you feel motivated, exhausted, or asleep.", "caps": "RUNS *ON *RULES | EVEN *WHILE *ASLEEP"},
+        {"text": "Look at the compounding side effect over twelve months, five years, and thirty years.", "caps": "COMPOUNDING *EFFECT | ACROSS *DECADES"},
+        {"text": "Saving even five hours a week frees two hundred and sixty hours a year—over six full workweeks returned directly to high-leverage skill or asset building.", "caps": "SIX *WORKWEEKS | RETURNED *EVERY *YEAR"},
+        {"text": "Routing just fifteen to twenty-five percent of income automatically before spending guarantees your net worth climbs every single month without daily stress.", "caps": "AUTOMATED *ROUTING | CLIMBS *EVERY *MONTH"},
+        {"text": "Most people reverse the equation: they spend first, manually scramble second, and promise to automate once life slows down.", "caps": "REVERSED *EQUATION | WAITING *FOR *LATER"},
+        {"text": "Life never slows down—so the gap between manual grinders and system builders widens geometrically every single quarter.", "caps": "GEOMETRIC *GAP | EVERY *QUARTER"},
+        {"text": "Building a machine does not require giant capital or advanced engineering degrees; it requires wiring one small automated loop cleanly and letting time do the heavy lifting.", "caps": "WIRE *ONE *LOOP | LET *TIME *COMPOUND"},
+        {"text": f"Apply that exact principle to {topic}, protect your downside with simple guardrails, and watch small automated habits compound into irreversible freedom.", "caps": "SIMPLE *GUARDRAILS | IRREVERSIBLE *FREEDOM."},
+    ]
+    lines = list(current_lines)
+    idx = 0
+    while _wc(lines) < target_words:
+        item = expansion[idx % len(expansion)]
+        lines.append(item)
+        idx += 1
+    return lines
+
+
+def _pad_to_target(lines, expander_func, topic, target=MIN_LONG_WORDS):
+    """Ensure script satisfies the minimum 13-minute runtime (>=1,850 words and >=780s)."""
     if _wc(lines) < target:
         lines = expander_func(topic, lines, target_words=target)
 
@@ -267,54 +351,29 @@ def get_promptlogic_index_funds_script():
 
 
 def build_generic_backpage_script(topic, category_tag):
-    """High-retention 5-Act deep-dive analytical investigation for The Back Page."""
+    """Theme-aligned 5-Act fallback documentary script ('Inside the Breaking Point')."""
     lines = [
-        # Act I
-        {"text": f"Why does {topic} continue to challenge everything investigative historians and modern researchers thought they understood?", "caps": "CORE *MYSTERY | CHALLENGING *HISTORICAL *ASSUMPTIONS"},
-        {"text": "For generations, the conventional narrative was accepted without question across mainstream academic institutions.", "caps": "CONVENTIONAL *NARRATIVE | ACCEPTED *WITHOUT *QUESTION"},
-        {"text": "Textbooks and official archives presented a neat, linear sequence of events that attributed the entire outcome to simple coincidence and isolated anomalies.", "caps": "NEAT *LINEAR *EVENTS | ATTRIBUTED TO *COINCIDENCE"},
-        {"text": "Every recorded historical variable appeared ordinary on the surface, offering a reassuring sense of clarity.", "caps": "ORDINARY *SURFACE | REASSURING *EXPLANATION"},
-        {"text": "Yet when investigative historians began cross-referencing newly uncovered primary source documents with modern analytical forensic methods,", "caps": "NEWLY *UNCOVERED *DOCUMENTS | FORENSIC *CROSS-REFERENCE"},
-        {"text": "the foundational narrative completely disintegrated beneath scrutiny.", "caps": "FOUNDATIONAL *NARRATIVE | COMPLETELY *DISINTEGRATES"},
-        {"text": "What investigators discovered was not a single unpredictable accident, but an invisible compounding chain reaction spanning multiple decades.", "caps": "INVISIBLE *CHAIN *REACTION | SPANNING *MULTIPLE *DECADES"},
-        {"text": "Decisions made behind closed doors by key historical figures had set off structural turning points that were quietly obscured from public view.", "caps": "DECISIONS *BEHIND *CLOSED *DOORS | QUIETLY *OBSCURED"},
-        {"text": "To uncover the truth behind what actually transpired, we must strip away the myths and examine the archival evidence.", "caps": "STRIP *AWAY *THE *MYTHS | EXAMINE *ARCHIVAL *EVIDENCE."},
-
-        # Act II
-        {"text": f"The origins of {topic} can be traced back to a critical juncture where established institutions faced an unprecedented structural dilemma.", "caps": "HISTORICAL *ORIGINS | CRITICAL *INSTITUTIONAL *JUNCTURE"},
-        {"text": "At that exact historical moment, social, economic, and technological pressures were beginning to align in ways that had never been documented before.", "caps": "PRESSURES *BEGIN *TO *ALIGN | UNPRECEDENTED *ALIGNMENT"},
-        {"text": "Key decision makers operated under rigid institutional dogmas, assuming the rules that governed their past would protect them into the future.", "caps": "RIGID *DOGMAS | ASSUMING *PAST *RULES *PROTECT"},
-        {"text": "Internal correspondence reveals that front-line observers repeatedly sounded warnings regarding emerging structural anomalies,", "caps": "FRONT-LINE *OBSERVERS | SOUNDING *CRITICAL *WARNINGS"},
-        {"text": "yet senior leadership dismissed the reports, viewing the anomalies as temporary statistical noise.", "caps": "LEADERSHIP *DISMISSAL | VIEWED AS *TEMPORARY *NOISE"},
-        {"text": "This cognitive bias toward normalcy allowed vulnerabilities to quietly embed themselves into the core infrastructure.", "caps": "NORMALCY *BIAS | VULNERABILITIES *QUIETLY *EMBEDDED"},
-        {"text": "When researchers examine the geographic and institutional blueprints of this period, a pattern of deliberate misdirection emerges.", "caps": "INSTITUTIONAL *BLUEPRINTS | PATTERN OF *MISDIRECTION"},
-        {"text": "Critical data points were omitted from official public reports to preserve institutional prestige and prevent panic among the general population.", "caps": "CRITICAL *DATA *OMITTED | PRESERVING *INSTITUTIONAL *PRESTIGE."},
-
-        # Act III
-        {"text": "Then came the inevitable catalyst that transformed quiet vulnerability into an irreversible cascade.", "caps": "THE *CATALYST | TRANSFORMING *VULNERABILITY"},
-        {"text": "In a compressed window of time, a sequence of high-velocity events occurred in rapid succession,", "caps": "HIGH-VELOCITY *EVENTS | OCCURRING *IN *RAPID *SUCCESSION"},
-        {"text": "each event amplifying the destructive potential of the next through compounding feedback loops.", "caps": "COMPOUNDING *LOOPS | AMPLIFYING *THE *IMPACT"},
-        {"text": "Eye-witness accounts recorded in private journals describe an overwhelming sense of systemic disorientation as standard fail-safes collapsed one by one.", "caps": "PRIVATE *JOURNALS | FAIL-SAFES *COLLAPSED *ONE *BY *ONE"},
-        {"text": "Emergency protocols that had been drafted decades earlier proved completely useless against the novel dynamics of the unfolding crisis.", "caps": "OUTDATED *PROTOCOLS | COMPLETELY *INEFFECTIVE"},
-        {"text": "Communication networks failed under unprecedented load, leaving field operatives isolated without centralized tactical coordination.", "caps": "COMMUNICATION *BREAKDOWN | FIELD *OPERATIVES *ISOLATED"},
-        {"text": "By the time the secondary chain reaction reached its peak, the structural integrity of the entire system had breached its point of no return.", "caps": "PEAK *CHAIN *REACTION | POINT OF *NO *RETURN."},
-
-        # Act IV
-        {"text": f"The immediate aftermath of {topic} reverberated across multiple continents and altered the historical trajectory of entire societies.", "caps": "IMMEDIATE *AFTERMATH | REVERBERATING *ACROSS *CONTINENTS"},
-        {"text": "In the weeks following the inflection point, authorities scrambled to construct an official narrative that deflected institutional accountability.", "caps": "OFFICIAL *NARRATIVE | DEFLECTING *INSTITUTIONAL *FAULT"},
-        {"text": "Inconvenient records were reclassified, dissenting officials were quietly reassigned, and selective transcripts were presented to public inquiry commissions.", "caps": "RECORDS *RECLASSIFIED | SELECTIVE *PUBLIC *TRANSCRIPTS"},
-        {"text": "For more than half a century, that manufactured consensus remained the dominant accepted historical interpretation.", "caps": "MANUFACTURED *CONSENSUS | ACCEPTED *FOR *HALF *A *CENTURY"},
-        {"text": "Yet independent forensic researchers refused to let the inconsistencies rest,", "caps": "INDEPENDENT *RESEARCHERS | PURSUING *INCONSISTENCIES"},
-        {"text": "piecing together fragmented manifests, private correspondences, and secondary accounting ledgers that survived the institutional purge.", "caps": "FRAGMENTED *MANIFESTS | SURVIVING *THE *PURGE"},
-        {"text": "What these reconstructed files demonstrate is that the catastrophe was entirely preventable had leadership listened to factual evidence.", "caps": "ENTIRELY *PREVENTABLE | EVIDENCE *WAS *IGNORED."},
-
-        # Act V
-        {"text": f"When we analyze {topic} with the analytical clarity of modern forensic science, the ultimate conclusions are both sobering and profound.", "caps": "SOBERING *CONCLUSIONS | MODERN *FORENSIC *SCIENCE"},
-        {"text": "History does not repeat itself in simple identical cycles, but human psychology and organizational complacency consistently rhyme.", "caps": "HUMAN *PSYCHOLOGY | ORGANIZATIONAL *COMPLACENCY *RHYMES"},
-        {"text": "The exact same patterns of denial, institutional arrogance, and cognitive blindness that precipitated this crisis continue to shape modern systems today.", "caps": "PATTERNS OF *DENIAL | REPEATED IN *MODERN *SYSTEMS"},
-        {"text": "From international geopolitical standoffs to high-stakes technological transitions, the lessons of this historical turning point remain urgently relevant.", "caps": "URGENTLY *RELEVANT | LESSONS OF *THE *PAST"},
-        {"text": "Which proves that history greatest mysteries are rarely solved by looking at the surface narrative,", "caps": "GREATEST *MYSTERIES | LOOKING *BENEATH *THE *SURFACE"},
-        {"text": "they are unlocked by following the declassified paper trail that powerful institutions attempted to bury forever.", "caps": "DECLASSIFIED *PAPER *TRAIL | UNCOVERING *THE *TRUTH."},
+        # Act I: The Breaking Point Hook & The Illusion of Stability
+        {"text": f"Every system that looks rock-solid from the outside has a hidden breaking point—and {topic} reveals exactly where it snaps.", "caps": "HIDDEN *BREAKING *POINT | WHERE *IT *SNAPS"},
+        {"text": "Most observers only pay attention when the collapse hits headlines, assuming the failure arrived out of nowhere.", "caps": "OUT *OF *NOWHERE | SURFACE *ILLUSION"},
+        {"text": "In reality, biological, psychological, and structural collapses build silently long before a single alarm bell sounds.", "caps": "SILENT *BUILDUP | LONG *BEFORE *ALARMS"},
+        {"text": "For the first eighty percent of the stress curve, internal backups absorb the pressure and disguise the damage.", "caps": "BACKUP *SYSTEMS | DISGUISING *THE *DAMAGE"},
+        {"text": "To trace why {topic} unfolds so dramatically, we have to step inside the mechanism hour by hour and measure what gives out first.", "caps": "STEP *INSIDE | HOUR *BY *HOUR"},
+        # Act II: The First Threshold & Silent Compensation
+        {"text": f"The first hidden shift inside {topic} happens before any outward symptom becomes visible.", "caps": "FIRST *THRESHOLD | ZERO *OUTWARD *SIGNS"},
+        {"text": "Reserve energy stores and regulatory feedback loops quietly run overtime to keep outward performance looking steady.", "caps": "RESERVES *OVERWORKED | STEADY *ON *SURFACE"},
+        {"text": "Because everything still appears calm on the surface, human intuition misreads danger as resilience.", "caps": "DANGER *MISREAD | AS *RESILIENCE"},
+        {"text": "Yet deep inside the system, recovery buffers are draining faster than they can refill.", "caps": "BUFFERS *DRAINING | FASTER *THAN *REFILL"},
+        # Act III: The Cascade Mechanism
+        {"text": f"Once those primary buffers empty, {topic} crosses from linear strain into a cascading feedback loop.", "caps": "CASCADING *LOOP | LINEAR *TURNS *VERTICAL"},
+        {"text": "One stressed subsystem pushes excess load onto its neighbor, triggering secondary bottlenecks that never trigger under normal conditions.", "caps": "SECONDARY *BOTTLENECKS | CHAIN *REACTION"},
+        {"text": "Signal noise climbs, reaction speed slows, and the built-in self-correction check fails to recognize its own decline.", "caps": "SELF-CHECK *FAILS | RISING *SIGNAL *NOISE"},
+        # Act IV: Peak Overload & Turning Point
+        {"text": f"At the extreme edge of {topic}, the gap between perceived safety and actual failure becomes overwhelming.", "caps": "EXTREME *EDGE | PERCEPTION *VS *REALITY"},
+        {"text": "Micro-failures stack one atop another until a tiny everyday stress finally flips the whole system over the cliff.", "caps": "TINY *TRIGGER | OVER *THE *CLIFF"},
+        # Act V: Recovery Physics & Next Threshold
+        {"text": f"Understanding the true mechanics of {topic} proves that sudden breakdowns are rarely random accidents.", "caps": "RARELY *RANDOM | PREDICTABLE *MECHANICS"},
+        {"text": "Every hidden limit leaves early warning signals—if you know exactly where inside the structure to look.", "caps": "EARLY *WARNINGS | KNOW *WHERE *TO *LOOK."},
     ]
     return lines
 
@@ -370,60 +429,37 @@ def get_promptlogic_learning_script(topic):
 
 
 def build_generic_promptlogic_script(topic, category_tag):
-    """High-retention 5-Act production systems architecture tutorial for PromptLogic."""
+    """Theme-aligned 5-Act fallback systems script ('The Autopilot Machine')."""
     lines = [
-        # Act I
-        {"text": f"Here is the complete production architecture and execution framework for {topic}.", "caps": "COMPLETE *PRODUCTION *FRAMEWORK | SYSTEMS *WALKTHROUGH"},
-        {"text": "In 2026, the gap between high-leverage technical operators and those struggling with burnout comes down to systems design.", "caps": "THE *LEVERAGE *GAP | OPERATORS *VERSUS *BURNOUT"},
-        {"text": "Most professionals waste tens of hours every week manually running repetitive, fragmented workflows that introduce friction and human error.", "caps": "WASTING *VALUABLE *HOURS | MANUAL *FRAGMENTED *TASKS"},
-        {"text": "They bounce between disjointed browser tabs, manual spreadsheet data entry, and brittle copy-paste routines that fracture focus.", "caps": "BRITTLE *MANUAL *ROUTINES | FRACTURING *FOCUS"},
-        {"text": "By shifting from manual task execution to deterministic automated pipelines,", "caps": "DETERMINISTIC *PIPELINES | ARCHITECTURAL *SHIFT"},
-        {"text": "every incoming data trigger executes with machine-precision speed, complete idempotency, and zero operational overhead.", "caps": "MACHINE-PRECISION | COMPLETE *IDEMPOTENCY"},
-        {"text": "This walkthrough breaks down the complete end-to-end blueprint, covering modular input parsing, state validation, and scalable execution routing.", "caps": "END-TO-END *BLUEPRINT | MODULAR *INPUT *PARSING"},
-        {"text": "Whether you are building automation for your personal career leverage or deploying enterprise infrastructure, this pattern scales effortlessly.", "caps": "CAREER *LEVERAGE | ENTERPRISE *INFRASTRUCTURE."},
-
-        # Act II
-        {"text": "Every robust automated pipeline begins with clean, decoupled architecture.", "caps": "DECOUPLED *ARCHITECTURE | ROBUST *PIPELINE *DESIGN"},
-        {"text": "Never construct monolithic scripts where ingestion logic, data transformation, and external API dispatch are tightly coupled.", "caps": "AVOID *MONOLITHIC *SCRIPTS | SEPARATION OF *CONCERNS"},
-        {"text": "Instead, we establish three distinct execution layers: the Ingestion Node, the Core State Machine, and the Dispatch Layer.", "caps": "THREE *EXECUTION *LAYERS | INGESTION *STATE *DISPATCH"},
-        {"text": "The Ingestion Node listens for webhook events, scheduled cron triggers, or raw payload inputs, instantly converting unvalidated data into structured schemas.", "caps": "INGESTION *NODE | CONVERTING *RAW *PAYLOADS"},
-        {"text": "By enforcing strict schema validation at the perimeter using modern data contracts,", "caps": "STRICT *SCHEMA *VALIDATION | MODERN *DATA *CONTRACTS"},
-        {"text": "you guarantee that malformed JSON payloads or missing parameter keys are caught before they touch downstream business logic.", "caps": "PREVENTING *CORRUPTION | CATCHING *MALFORMED *KEYS"},
-        {"text": "This perimeter boundary pattern prevents silent database corruption and ensures rock-solid operational reliability under heavy load.", "caps": "OPERATIONAL *RELIABILITY | UNDER *HEAVY *LOAD."},
-
-        # Act III
-        {"text": "Once payloads are validated, the Core State Machine executes deterministic transformation rules.", "caps": "CORE *STATE *MACHINE | DETERMINISTIC *RULES"},
-        {"text": "Each processing step functions as an atomic, idempotent node.", "caps": "ATOMIC *IDEMPOTENT *NODES | ISOLATED *STEPS"},
-        {"text": "If a downstream API call experiences transient network latency or rate limit throttling,", "caps": "NETWORK *LATENCY | RATE *LIMIT *THROTTLING"},
-        {"text": "the system does not crash or leave data in an undefined, half-processed state.", "caps": "ZERO *SYSTEM *CRASHES | NO *HALF-PROCESSED *DATA"},
-        {"text": "Instead, built-in exponential backoff algorithms automatically retry the request across progressive intervals.", "caps": "EXPONENTIAL *BACKOFF | AUTOMATIC *RETRY *POLICIES"},
-        {"text": "By implementing structured error boundaries and fallback dead-letter queues,", "caps": "DEAD-LETTER *QUEUES | SAFE *PAYLOAD *SEGREGATION"},
-        {"text": "unprocessable payloads are safely logged to an exception buffer while the main execution thread continues running without interruption.", "caps": "CONTINUOUS *EXECUTION | ZERO *PIPELINE *HALTS"},
-        {"text": "Tasks that previously required forty-five minutes of fragile human labor now execute in less than eighty milliseconds.", "caps": "EXECUTES IN *MILLISECONDS | ELIMINATES *HUMAN *LABOR."},
-
-        # Act IV
-        {"text": "The true compounding power of this system emerges when scaling across complex, multi-branch workflows.", "caps": "COMPOUNDING *POWER | MULTI-BRANCH *WORKFLOWS"},
-        {"text": "By utilizing modular asynchronous task queues, your architecture handles sudden traffic spikes effortlessly without degrading performance.", "caps": "ASYNCHRONOUS *QUEUES | SMOOTH *TRAFFIC *SPIKES"},
-        {"text": "System metrics and telemetry logs feed into a centralized observability dashboard,", "caps": "CENTRALIZED *LOGGING | OBSERVABILITY *DASHBOARDS"},
-        {"text": "giving you real-time visibility into throughput rates, execution durations, and error frequencies.", "caps": "REAL-TIME *VISIBILITY | THROUGHPUT *AND *LATENCY"},
-        {"text": "You can deploy updates, introduce new routing rules, and extend workflow nodes without disrupting active production pipelines.", "caps": "SEAMLESS *DEPLOYMENTS | ZERO *DOWNTIME"},
-        {"text": "This modular engineering pattern ensures your technical systems grow smoothly alongside your business without requiring proportional increases in headcount.", "caps": "MODULAR *SCALING | NO *EXTRA *HEADCOUNT."},
-
-        # Act V
-        {"text": "Implementing this architectural blueprint delivers immediate, compounding returns to your operational productivity.", "caps": "COMPOUNDING *RETURNS | OPERATIONAL *LEVERAGE"},
-        {"text": "By automating low-level repetitive data plumbing, you reclaim dozens of hours of focused deep work every single month.", "caps": "RECLAIMING *DEEP *WORK | ELIMINATE *BUSYWORK"},
-        {"text": "This allows you to focus your intellectual energy on high-value strategic architecture, product innovation, and revenue-generating initiatives.", "caps": "HIGH-VALUE *STRATEGY | REVENUE-GENERATING *GOALS"},
-        {"text": "In modern technology and career management, true leverage is not about grinding harder on manual tasks.", "caps": "TRUE *LEVERAGE | NOT *ABOUT *GRINDING"},
-        {"text": "It is about designing deterministic, automated systems that run flawlessly on autopilot while you build the future.", "caps": "SYSTEMS *THAT *SCALE | BUILDING *THE *FUTURE."},
+        # Act I: The Manual Grind Trap & Core Promise
+        {"text": f"Most smart professionals spend years working harder inside broken manual routines—until they wire {topic} into a repeatable system.", "caps": "BROKEN *ROUTINES | BUILD *A *SYSTEM"},
+        {"text": "Compare two earners with identical salaries and identical hours in the day: one relies on willpower, while the other relies on automated rules.", "caps": "WILLPOWER *VS *RULES | IDENTICAL *STARTING *LINE"},
+        {"text": "Every time a decision requires manual memory, late-night spreadsheets, or emotional timing, tiny friction leaks drain away hours and money.", "caps": "FRICTION *LEAKS | HOURS *AND *MONEY"},
+        {"text": f"In this breakdown of {topic}, we map the exact manual leaks versus the automated flywheel that compounds quietly in the background.", "caps": "MANUAL *LEAKS | AUTOMATED *FLYWHEEL"},
+        # Act II: Finding the Silent Leaks
+        {"text": "Step one is spotting where high-value time and cash disappear before you notice.", "caps": "STEP *ONE | SPOT *THE *LEAKS"},
+        {"text": "Unrouted income evaporates through lifestyle drift, hidden percentage fees, and inflation sitting in near-zero checking accounts.", "caps": "UNROUTED *CASH | EVAPORATES *QUIETLY"},
+        {"text": "Unautomated work evaporates through repetitive inbox triage, copy-paste reporting, and context switching every fifteen minutes.", "caps": "REPETITIVE *WORK | CONTEXT *SWITCHING"},
+        # Act III: Wiring the Autopilot Loop
+        {"text": f"Step two replaces fragile manual effort in {topic} with three simple automated triggers.", "caps": "STEP *TWO | AUTOMATED *TRIGGERS"},
+        {"text": "First, separate incoming flow at the source so survival obligations, compounding investments, and guilt-free spending never share one bucket.", "caps": "SEPARATE *AT *SOURCE | DISTINCT *BUCKETS"},
+        {"text": "Second, let lightweight AI workflows handle the predictable first draft—summarizing, categorizing, and routing data before your workday even starts.", "caps": "LIGHTWEIGHT *AI | HANDLES *FIRST *DRAFT"},
+        {"text": "Third, track one clean weekly metric instead of obsessing over noisy daily fluctuations.", "caps": "ONE *CLEAN *METRIC | IGNORE *DAILY *NOISE"},
+        # Act IV: Stress-Testing Under Pressure
+        {"text": "The real test of any money or AI machine is not a calm sunny week—it is what happens during a sudden market drop or deadline crunch.", "caps": "STRESS *TEST | UNDER *PRESSURE"},
+        {"text": "Because rules execute automatically without panic, downturns become automated buying opportunities and busy weeks never stall your pipeline.", "caps": "ZERO *PANIC | RULES *HOLD *STEADY"},
+        # Act V: Compounding Over Time
+        {"text": f"Over twelve months, five years, and three decades, applying {topic} on autopilot builds a geometric lead over manual effort.", "caps": "GEOMETRIC *LEAD | ACROSS *DECADES"},
+        {"text": "Stop trying to out-grind broken defaults—build the machine once and let compounding carry the weight.", "caps": "BUILD *IT *ONCE | LET *MATH *COMPOUND."},
     ]
     return lines
 
 
 def build_long_form_script(channel_config, topic_entry):
-    """Entry point for generating a verified long-form script (minimum 11-15 minutes).
-    
-    Guarantees ~1,750-2,400 words (~11-15 minutes runtime at ~140-145 wpm).
-    Integrates 5-episode web series hook, context, and cliffhanger teasers.
+    """Entry point for generating a verified long-form script (minimum 13 minutes / 1,850+ words).
+
+    Resolves curated series scripts first, then dynamic Gemini generation, then
+    theme-aligned analytical fallbacks, weaving cold-open hooks and causal teasers.
     """
     cid = channel_config["id"]
     topic = topic_entry["topic"]
@@ -431,76 +467,102 @@ def build_long_form_script(channel_config, topic_entry):
     topic_lower = topic.lower()
     series_info = topic_entry.get("series_info")
 
-    target_words = TARGET_LONG_WORDS
-    if cid == "backpage":
+    curated_lines = None
+    try:
+        from scripts.series_scripts import get_curated_episode_script
+        curated_lines = get_curated_episode_script(cid, topic)
+    except ImportError:
+        try:
+            from series_scripts import get_curated_episode_script
+            curated_lines = get_curated_episode_script(cid, topic)
+        except ImportError:
+            curated_lines = None
+
+    used_curated = False
+    if curated_lines:
+        raw_lines = [dict(x) for x in curated_lines]
+        used_curated = True
+    elif cid == "backpage":
         if "nokia" in topic_lower:
             raw_lines = get_backpage_nokia_script()
         else:
-            raw_lines = build_generic_backpage_script(topic, cat_tag)
-        lines = _pad_to_target(raw_lines, _expand_backpage, topic, target=target_words)
-        desc_blurb = (
-            f"An in-depth investigation: {topic}.\n\n"
-            f"The Back Page produces comprehensive historical analyses, "
-            f"cognitive psychology breakdowns, and structural turning points."
-        )
+            raw_lines = _generate_gemini_longform_script(cid, topic, series_info) or build_generic_backpage_script(topic, cat_tag)
     else:
         if "index fund" in topic_lower or "portfolio" in topic_lower or "invest" in topic_lower:
             raw_lines = get_promptlogic_index_funds_script()
         elif "exam" in topic_lower or "spaced repetition" in topic_lower or "memory" in topic_lower or "certification" in topic_lower or "learn" in topic_lower or "polyglot" in topic_lower:
             raw_lines = get_promptlogic_learning_script(topic)
         else:
-            raw_lines = build_generic_promptlogic_script(topic, cat_tag)
-        lines = _pad_to_target(raw_lines, _expand_promptlogic, topic, target=target_words)
+            raw_lines = _generate_gemini_longform_script(cid, topic, series_info) or build_generic_promptlogic_script(topic, cat_tag)
+
+    if cid == "backpage":
+        lines = _pad_to_target(raw_lines, _expand_backpage, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
         desc_blurb = (
-            f"A comprehensive masterclass & systems walkthrough: {topic}.\n\n"
-            f"Practical Tech & Career Lab builds production software architectures, "
-            f"workflow automation pipelines, and high-RPM career leverage."
+            f"Inside the Breaking Point — {topic}.\n\n"
+            f"The Back Page investigates what happens inside the human body, mind, "
+            f"and complex systems when pushed past their hidden limits."
+        )
+    else:
+        lines = _pad_to_target(raw_lines, _expand_promptlogic, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
+        desc_blurb = (
+            f"The Autopilot Machine — {topic}.\n\n"
+            f"Practical Tech & Career Lab visualizes repeatable money systems and AI workflows "
+            f"that replace manual work and compound income."
         )
 
-    # If part of a 5-episode web series, inject series hook, context, and cliffhanger
+    # If part of a 5-episode web series, preserve the cold-open hook first,
+    # anchor the series smoothly after line 3, and close on a causal relay baton.
     if series_info:
         ep_num = int(series_info.get("episode", 1))
         tot_ep = int(series_info.get("total_episodes", 5))
         stitle = series_info.get("series_title", "Web Series")
         cliff = series_info.get("cliffhanger", "")
 
-        # Open with strong hook + 1-sentence context on <series_title> (Part X of 5)
-        if lines:
-            orig_first = lines[0]["text"]
-            series_intro = f"Welcome to {stitle}, Part {ep_num} of {tot_ep}."
-            if series_intro not in orig_first:
-                lines[0]["text"] = f"{orig_first} {series_intro}"
-
-        # End with a 10-second cliffhanger teasing Episode X+1 (or season finale wrap on Ep 5)
-        if ep_num < tot_ep:
-            teaser_text = cliff if cliff else f"the investigation deepens as new structural evidence comes to light."
-            lines.append({
-                "text": f"Coming up in Episode {ep_num + 1}: {teaser_text}",
-                "caps": f"EPISODE {ep_num + 1} *TEASER | {stitle.upper()[:25]}",
-                "break": True
+        series_intro = (
+            f"Welcome to {stitle}, Part {ep_num} of {tot_ep}."
+            if ep_num == 1
+            else f"Welcome back to {stitle}, Part {ep_num} of {tot_ep}."
+        )
+        already_anchored = any(stitle.lower() in l["text"].lower() for l in lines[:6])
+        if lines and not already_anchored:
+            insert_idx = min(3, len(lines))
+            lines.insert(insert_idx, {
+                "text": series_intro,
+                "caps": f"{stitle.upper()[:24]} | PART *{ep_num} *OF *{tot_ep}",
             })
+
+        tail_text = " ".join(l["text"].lower() for l in lines[-3:])
+        if ep_num < tot_ep:
+            if f"episode {ep_num + 1}" not in tail_text and "episode two" not in tail_text and "episode three" not in tail_text:
+                teaser_text = cliff if cliff else "the next hidden breaking point picks up straight from here."
+                lines.append({
+                    "text": f"Coming up in Episode {ep_num + 1}: {teaser_text}",
+                    "caps": f"EPISODE {ep_num + 1} *NEXT | {stitle.upper()[:22]}",
+                    "break": True,
+                })
             lines.append({
-                "text": f"Subscribe to {channel_config['name']} and save our series playlist so you do not miss Episode {ep_num + 1}.",
-                "caps": f"SUBSCRIBE *FOR *EPISODE {ep_num + 1} | SAVE *PLAYLIST",
-                "break": True
+                "text": f"Subscribe to {channel_config['name']} and save the {stitle} playlist so Episode {ep_num + 1} plays automatically next.",
+                "caps": f"WATCH *EPISODE {ep_num + 1} | SAVE *PLAYLIST",
+                "break": True,
             })
         else:
+            if "concludes" not in tail_text and "playlist" not in tail_text:
+                lines.append({
+                    "text": f"This completes all five chapters of {stitle}.",
+                    "caps": f"SERIES *COMPLETE | {stitle.upper()[:24]}",
+                    "break": True,
+                })
             lines.append({
-                "text": f"This concludes our five-part season on {stitle}.",
-                "caps": f"SEASON *FINALE | {stitle.upper()[:25]}",
-                "break": True
-            })
-            lines.append({
-                "text": f"You can watch all five episodes in chronological order right now on the official {stitle} playlist.",
+                "text": f"You can binge all five episodes in chronological order right now on the official {stitle} playlist.",
                 "caps": "WATCH *FULL *SERIES | ON *PLAYLIST",
-                "break": True
+                "break": True,
             })
 
         desc_blurb = (
             f"{topic}\n"
-            f"Part {ep_num} of {tot_ep} in our 5-episode series: '{stitle}'.\n\n"
+            f"Part {ep_num} of {tot_ep} in '{stitle}'.\n\n"
             f"{desc_blurb}\n\n"
-            f"Watch the complete series in chronological order on our official playlist."
+            f"Watch all five chapters in order on our official series playlist."
         )
 
     total_words = _wc(lines)

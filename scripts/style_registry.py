@@ -29,6 +29,16 @@ class StyleRegistry:
     def get_all_styles(self) -> List[Dict[str, Any]]:
         return list(self._data.get("styles", []))
 
+    def _normalize_cid(self, channel_id: Optional[str]) -> Optional[str]:
+        if not channel_id:
+            return None
+        c = channel_id.lower().strip()
+        if "backpage" in c:
+            return "backpage"
+        if "promptlogic" in c:
+            return "promptlogic"
+        return c
+
     def get_active_styles(
         self,
         format_type: Optional[str] = None,
@@ -37,7 +47,7 @@ class StyleRegistry:
         """Filter active styles by format ('short'/'long') and channel ('backpage'/'promptlogic')."""
         results = []
         fmt = format_type.lower() if format_type else None
-        cid = channel_id.lower() if channel_id else None
+        cid = self._normalize_cid(channel_id)
 
         for style in self._data.get("styles", []):
             if not style.get("active", True):
@@ -73,7 +83,8 @@ class StyleRegistry:
             return False
         if format_type and format_type.lower() not in [f.lower() for f in style.get("supported_formats", [])]:
             return False
-        if channel_id and channel_id.lower() not in [c.lower() for c in style.get("channel_compatibility", [])]:
+        cid = self._normalize_cid(channel_id)
+        if cid and cid not in [c.lower() for c in style.get("channel_compatibility", [])]:
             return False
         return True
 

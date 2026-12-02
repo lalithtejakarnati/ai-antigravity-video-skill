@@ -1,136 +1,220 @@
-// WHAT HAPPENS IF YOU HOLD YOUR BREATH? : the shot list (Deep Dive 3D example).
-// A shot: { id, at, note, draw(lt, d, t, blit) } : render the 3D frame with E.render(...), call blit() to put it on the
-// 2D canvas, then draw 2D overlays (labels, pills). The camera moves in EVERY shot. Times come from the voice:
-// cut(i) = just before line i, Wd('word', i) = when that word is said.
-import * as THREE from 'three';
-import { ctx, W, H, clamp, lerp, seg, eo, eio, eob } from './core/lib.js';
-import { L, Wd, T } from './core/timing.js';
-import { camera } from './core/engine.js';
-import { Human } from './core/human.js';
-import * as SETS from './core/sets.js';
-import { label, pill, warning, blackout } from './core/look2d.js';
-
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-const lerpV = (a, b, k) => a.clone().lerp(b, k);
-function screen(p, cam) { const v = p.clone().project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }
+// Auto-generated production animated movie visuals for Style: deep-dive (Channel: backpage)
+// Continuous Living Character Motion & Style-Signature Animation synchronized line-by-line
+import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, circle, ell, line, rr } from './core/lib.js';
+import { L, Le, T } from './core/timing.js';
+import * as K from './core/kit.js';
 
 export function buildShots(E) {
-  const S = [], CUES = [], add = (o) => (S.push(o), o), cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
+  const S = [], CUES = [];
+  const add = (o) => (S.push(o), o);
+  const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
-  const cam = camera(30);
-  const KLOOK = { aperture: 0.003, maxblur: 0.01, bloom: 0.2 }, XLOOK = { aperture: 0.0015, bloom: 0.55, bloomThreshold: 0.4, vignette: 0.45 }, VLOOK = { aperture: 0.005, maxblur: 0.012, bloom: 0.6, bloomThreshold: 0.5, focus: 3.2 };
+  const blink = (t) => ((t % 3.2) < 0.12 ? 1 : 0);
 
-  // ── the world ──────────────────────────────────────────────────────────
-  const K = SETS.kitchen(E), hero = new Human({}); hero.group.position.set(0.1, 0, -0.6); K.scene.add(hero.group);
-  const X = SETS.xrayStage(E), xh = new Human({}), xmat = SETS.xrayMaterial(); xh.setBodyMaterial(xmat); const I = SETS.insides(); xh.spine.add(I.group); X.scene.add(xh.group);
-  const VS = SETS.vessel(E);
-  const CYAN = new THREE.Color('#4FD1E8'), RED = new THREE.Color('#FF3B3B');
-  const chest = (h, k) => h.parts[0].scale.set(1 + 0.03 * k, 1 + 0.012 * k, 1 + 0.08 * k);          // inhale 0..1
-  const lungs = (k) => I.lungs.forEach((l) => l.scale.set(1 + 0.12 * k, 1 + 0.1 * k, 1 + 0.12 * k));
-  const reset = () => { hero.pose({}); chest(hero, 0); xh.pose({}); chest(xh, 0); lungs(0); I.heart.scale.setScalar(1); xmat.uniforms.uCol.value.copy(CYAN); };
-  const kitchenRender = (focus, extra = {}) => E.render(K.scene, cam, { ...KLOOK, focus, ...extra });
-  const FACE = V3(0.1, 1.68, -0.6);
+  const isWide = W > H;
+  const BG = '#1E2024';
+  const SURFACE = '#2A2E35';
+  const BORDER = '#3E4450';
+  const ACCENT = '#E5A93C';
+  const CREAM = '#F4EBD9';
+  const SECONDARY = '#B83A4B';
+  const HIGHLIGHT = '#4A90E2';
 
-  // 1 · HOOK: deep breath in, then hold (face close-up, camera pushing in)
-  { const st = cut(0);
-    add({ id: 'S01', at: st, note: 'face close-up: big inhale, then hold, wide eyes', draw(lt, d, t, blit) {
-      reset(); const k = eo(seg(lt, 0.1, 1.1));
-      hero.pose({ head: [-8 * k + 6 * seg(lt, 1.1, 1.6), 4, 0], spine: [-3 * k, 0, 0], lid: lerp(0, -0.35, k), look: [0, -4 * k], shL: [5, 0, 6 + 4 * k], shR: [5, 0, 6 + 4 * k] }); chest(hero, k);
-      cam.position.copy(lerpV(V3(0.42, 1.72, 0.45), V3(0.3, 1.7, 0.12), eio(lt / d))); cam.lookAt(FACE); kitchenRender(cam.position.distanceTo(FACE)); blit();
-    } });
-    cue(st + 0.12, 'inhale', { dur: 1.0 }); }
+  function detectNarrativeBeat(i, total, lineTxt) {
+    if (i === total - 1 && total > 2) return 6; // Cinematic Letterbox Finale
+    if (i === 0) return 0; // Establishing Scene
 
-  // 2 · the first 30 seconds: nothing much (medium shot, orbit, a timer counts up)
-  { const st = cut(1);
-    add({ id: 'S02', at: st, note: 'medium shot orbit, timer 0:00 to 0:30', draw(lt, d, t, blit) {
-      reset(); hero.pose({ head: [2, -6 + Math.sin(lt * 2) * 3, 0], lid: -0.15, look: [6, 0] }); chest(hero, 1); hero.group.position.y = Math.sin(lt * 3) * 0.003;
-      const a = lerp(0.55, 0.2, eio(lt / d)); cam.position.set(0.1 + Math.sin(a) * 2.1, 1.45, -0.6 + Math.cos(a) * 2.1); cam.lookAt(0.1, 1.25, -0.6); kitchenRender(2.1); blit();
-      const s = Math.round(30 * clamp(lt / (d * 0.85))); pill(`0:${String(s).padStart(2, '0')}`, 540, 1180, eob(seg(lt, 0, 0.25)), '#FFD43B', 'rgba(12,14,20,0.8)', 74);
-    } });
-    cue(st, 'whoosh'); cue(st + 0.05, 'pop', { gain: 0.6 }); }
+    // Order prioritizes exact crisis, sprint, tension, and breakthrough triggers without inflection gaps
+    if (/\b(alarm|siren|klaxon|shriek|danger|catastroph|warning|meltdown|overload|explod|panic|slam|crash|collapse|mathematical trap|financial trap|fee)/.test(lineTxt)) {
+      return 2; // Crisis / Danger Alert
+    }
+    if (/\b(sprint|run\b|running|race|racing|rush|leap|flee|escape|chase|hurr|dash|dive|diving|override|deploy)/.test(lineTxt)) {
+      return 4; // High-Speed Action Sprint
+    }
+    if (/\b(trapped|strobe|sweat|realiz|dilemma|heart|ponder|stare|breath|dread|fear|shock|too slow|refus|human hands|ignore)/.test(lineTxt)) {
+      return 3; // Psychological Close-Up
+    }
+    if (/\b(unlock|unseal|climax|revelation|golden light|emerald|triumph|breakthrough|seize|solv|stabiliz|surge|compound|autopilot|cyan light|won\b)/.test(lineTxt)) {
+      return 5; // Breakthrough Climax
+    }
+    if (/\b(flashlight|torch|scan|search|investigat|corridor|step|walk|discover|prying|unroll|probe|wireframe|hologram|look|examin|ledger|dossier|pinpoint|xray|brain|body|stomach|chart|data)/.test(lineTxt)) {
+      return 1; // Investigation / X-Ray / Data Scan
+    }
 
-  // 3 · lungs are full (x-ray) …
-  const blood = Wd('blood', 2) - 0.08;
-  { const st = cut(2);
-    add({ id: 'S03', at: st, note: 'x-ray chest, lungs full', draw(lt, d, t, blit) {
-      reset(); lungs(1 + Math.sin(lt * 3) * 0.05); chest(xh, 1); xh.pose({ head: [4, -6, 0] });
-      cam.position.copy(lerpV(V3(0.55, 1.5, 1.6), V3(0.3, 1.42, 1.1), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(X.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
-      const [lx, ly] = screen(V3(0.1, 1.42, 0.05), cam); label('LUNGS: FULL', 760, 520, lx, ly, eob(seg(lt, 0.2, 0.45)));
-    } });
-    cue(st, 'whoosh'); cue(st + 0.25, 'pop', { gain: 0.5 }); }
-  // … and your blood is still full of oxygen (macro, bright red cells)
-  add({ id: 'S04', at: blood, note: 'blood vessel, bright red cells, OXYGEN pill', draw(lt, d, t, blit) {
-    VS.update(t, -lt * 1.6, 0, 0); cam.position.set(0, 0, -lt * 1.6); cam.lookAt(0.15, -0.08, -lt * 1.6 - 5); E.render(VS.scene, cam, VLOOK); blit();
-    pill('OXYGEN ✓', 540, 330, eob(seg(lt, 0.15, 0.4)), '#7CF29A');
-  } });
-  cue(blood, 'whoosh'); cue(blood, 'slide', { dur: cut(3) - blood, gain: 0.5 });
+    const cycle = [0, 1, 2, 3, 4, 5, 6];
+    return cycle[i % cycle.length];
+  }
 
-  // 5 · carbon dioxide builds up (bubbles fill the vessel, cells darken)
-  { const st = cut(3);
-    add({ id: 'S05', at: st, note: 'CO2 bubbles fill the vessel, cells darken', draw(lt, d, t, blit) {
-      const k = eio(clamp(lt / d)); VS.update(t, -lt * 1.2, 0.15 + 0.85 * k, 0.45 * k);
-      cam.position.set(Math.sin(lt) * 0.1, 0, -lt * 1.2); cam.lookAt(0.1, -0.05, -lt * 1.2 - 5); E.render(VS.scene, cam, VLOOK); blit();
-      pill('CO₂ ↑', 540, 330, eob(seg(lt, 0.1, 0.35)) * (1 + 0.06 * Math.sin(lt * 8)), '#C9D6DD');
-    } });
-    cue(st, 'whoosh'); cue(st + 0.1, 'bubbles', { dur: cut(4) - st }); }
+  const GROUND = isWide ? Math.round(H * 0.82) : Math.round(H * 0.84);
+  const FLOOR = isWide ? Math.round(H * 0.72) : Math.round(H * 0.74);
+  const charH = isWide ? 580 : 820;
 
-  // 6 · that's what makes you desperate (x-ray turns red, alarm)
-  { const st = cut(4);
-    add({ id: 'S06', at: st, note: 'x-ray body pulses red: CO2 alarm', draw(lt, d, t, blit) {
-      reset(); chest(xh, 1); lungs(1); const p = 0.5 + 0.5 * Math.sin(lt * 7); xmat.uniforms.uCol.value.copy(CYAN).lerp(RED, clamp(lt / 0.8) * (0.55 + 0.45 * p));
-      xh.pose({ head: [-4, 10 * Math.sin(lt * 1.3), 0], spine: [0, 0, Math.sin(lt * 9) * 1.2], lid: -0.4 });
-      cam.position.copy(lerpV(V3(-0.4, 1.6, 1.9), V3(-0.15, 1.6, 1.25), eio(lt / d))); cam.lookAt(0, 1.45, 0); E.render(X.scene, cam, { ...XLOOK, bloom: 0.75, focus: cam.position.distanceTo(V3(0, 1.45, 0)) }); blit();
-      pill('CO₂ ALARM', 540, 1200, eob(seg(lt, 0.2, 0.45)), '#FF5A5A');
-    } });
-    cue(st, 'whoosh'); cue(st + 0.2, 'alarm', { dur: cut(5) - st - 0.2 }); }
+  const drawCinemaLetterbox = (factor = 1.0) => {
+    if (factor <= 0) return;
+    const barH = Math.round((isWide ? 84 : 115) * factor);
+    ctx.save();
+    ctx.fillStyle = '#07090C';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.strokeStyle = '#E5A93C55';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, barH); ctx.lineTo(W, barH);
+    ctx.moveTo(0, H - barH); ctx.lineTo(W, H - barH);
+    ctx.stroke();
+    ctx.restore();
+  };
 
-  // 7 · diaphragm twitches (3/4 x-ray, lungs jerk)
-  { const st = cut(5), P = 0.62, twitch = (lt) => { const c = (lt - 0.25) % P; return lt < 0.25 ? 0 : Math.exp(-c * 14) * (c >= 0 ? 1 : 0); };
-    add({ id: 'S07', at: st, note: 'diaphragm spasms: lungs jerk, body jolts', draw(lt, d, t, blit) {
-      reset(); const j = twitch(lt); chest(xh, 1 + j * 0.8); lungs(1 + j * 1.2); xmat.uniforms.uCol.value.copy(CYAN).lerp(RED, 0.25);
-      xh.pose({ spine: [6 * j, 0, 0], head: [4 * j, -15, 0], lid: -0.3 });
-      cam.position.copy(lerpV(V3(1.25, 1.35, 1.05), V3(0.95, 1.3, 0.8), eio(lt / d))); cam.lookAt(0, 1.25, 0); E.render(X.scene, cam, { ...XLOOK, focus: cam.position.distanceTo(V3(0, 1.25, 0)) }); blit();
-      const [lx, ly] = screen(V3(0.02, 1.2, 0.08), cam); label('DIAPHRAGM', 330, 1150, lx, ly, eob(seg(lt, 0.3, 0.55)));
-    } });
-    cue(st, 'whoosh'); for (let k = 0; st + 0.25 + k * P < cut(6); k++) cue(st + 0.25 + k * P, 'thud', { gain: 0.45 }); }
+  const drawAtmosphereParticles = (t, count = 35, color = 'rgba(255, 230, 180, 0.28)') => {
+    ctx.save();
+    for (let p = 0; p < count; p++) {
+      const px = ((p * 79.3 + t * 45) % (W + 200)) - 100;
+      const py = ((p * 113.7 + Math.sin(t * 1.5 + p) * 40 + t * 20) % (H + 200)) - 100;
+      const pr = 1.5 + ((p * 7) % 3.5);
+      circle(px, py, pr, color);
+    }
+    ctx.restore();
+  };
 
-  // 8 · the heart slows (heart close-up, beats spreading out)
-  { const st = cut(6), end = cut(7), beats = []; let bt = 0.15, gap = 0.5; while (st + bt < end) { beats.push(bt); bt += gap; gap = Math.min(1.05, gap * 1.18); }
-    const pulse = (lt) => beats.reduce((a, b) => Math.max(a, lt >= b ? Math.exp(-(lt - b) * 9) : 0), 0);
-    add({ id: 'S08', at: st, note: 'heart close-up, beats slow down', draw(lt, d, t, blit) {
-      reset(); chest(xh, 1); lungs(1); const p = pulse(lt); I.heart.scale.setScalar(1 + p * 0.16); I.heart.material.emissiveIntensity = 0.18 + p * 0.8;
-      const H0 = V3(0.025, 1.41, 0.07); cam.position.copy(lerpV(V3(0.25, 1.48, 0.62), V3(0.12, 1.44, 0.42), eio(lt / d))); cam.lookAt(H0); E.render(X.scene, cam, { ...XLOOK, bloom: 0.6, focus: cam.position.distanceTo(H0), aperture: 0.004 }); blit();
-      pill('HEART RATE ↓', 540, 330, eob(seg(lt, 0.2, 0.45)), '#FF8A8A');
-    } });
-    cue(st, 'whoosh'); beats.forEach((b) => cue(st + b, 'heartbeat')); }
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
 
-  // 9 · the brain switches you off (face, eyes close, fade to black)
-  { const st = cut(7), off = Wd('switches', 7) - st;
-    add({ id: 'S09', at: st, note: 'face: eyes close, head drops, blackout', draw(lt, d, t, blit) {
-      reset(); const k = eio(seg(lt, off - 0.4, d)); chest(hero, 1 - k * 0.5);
-      hero.pose({ head: [12 * k, -4, 6 * k], spine: [5 * k, 0, 2 * k], lid: lerp(-0.1, 1.05, k), look: [0, 6 * k] });
-      cam.position.copy(lerpV(V3(-0.25, 1.7, 0.2), V3(-0.18, 1.62, 0.0), eio(lt / d))); cam.up.set(Math.sin(k * 0.12), 1, 0); cam.lookAt(V3(0.1, 1.64 - 0.05 * k, -0.6)); kitchenRender(0.75, { aperture: 0.004 }); cam.up.set(0, 1, 0); blit();
-      blackout(seg(lt, off, d));
-    } });
-    cue(st + off, 'slide', { dur: 1.2, gain: 0.5 }); }
+    let cam = [W / 2, Math.round(H * 0.46)], zoom = 0.05;
+    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.48)]; zoom = 0.08; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.42)]; zoom = 0.15; }
+    else if (beat === 4) { cam = [Math.round(W * 0.5), Math.round(H * 0.46)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.07; }
 
-  // 10 · you pass out, and breathing restarts on its own (dark → x-ray lungs inflate)
-  { const st = cut(8), br = Wd('breathing', 8) - st;
-    add({ id: 'S10', at: st, note: 'from black: lungs inflate by themselves', draw(lt, d, t, blit) {
-      reset(); const on = seg(lt, 0.3, br), cyc = lt > br ? 0.5 - 0.5 * Math.cos((lt - br) * 3.2) : 0; lungs(0.2 + cyc * 1.1); chest(xh, cyc); xh.pose({ head: [10, 0, 4], lid: 1 });
-      cam.position.copy(lerpV(V3(0, 1.4, 1.4), V3(0.05, 1.38, 1.05), eio(lt / d))); cam.lookAt(0, 1.33, 0); E.render(X.scene, cam, { ...XLOOK, exposure: 0.15 + 0.85 * on, focus: cam.position.distanceTo(V3(0, 1.33, 0)) }); blit();
-      label('AUTOMATIC', 780, 560, ...screen(V3(0.1, 1.4, 0.05), cam), lt > br ? eob(seg(lt, br, br + 0.3)) : 0);
-    } });
-    cue(st + br, 'inhale', { dur: 1.0 }); cue(st + br + 1.6, 'inhale', { dur: 1.0, gain: 0.7 }); }
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Shot ${i + 1} - Beat ${beat} (deep-dive)`,
+      draw(lt, d, t) {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2, cy = Math.round(H * 0.44);
 
-  // 11 · never underwater (back in the kitchen, he looks at us; warning)
-  { const st = cut(9);
-    add({ id: 'S11', at: st, note: 'hero looks at camera, warning sign', draw(lt, d, t, blit) {
-      reset(); hero.pose({ head: [-2, 0, 0], lid: 0.05, look: [0, 0] }); chest(hero, 0.3);
-      cam.position.copy(lerpV(V3(0.0, 1.62, 0.9), V3(0.05, 1.64, 0.55), eio(lt / d))); cam.lookAt(0.1, 1.6, -0.6); kitchenRender(cam.position.distanceTo(FACE)); blit();
-      warning(540, 1150, eob(seg(lt, 0.25, 0.55)) * 0.95);
-    } });
-    cue(st, 'whoosh'); cue(st + 0.25, 'slam', { gain: 0.7 }); }
+        if (true) {
+          let bgType = 'noir_city';
+          if (/\b(ruin|ancient|rome|egypt|temple|pyramid)\b/.test(lineTxt)) bgType = 'ancient_ruins';
+          else if (/\b(bunker|vault|tunnel|shaft|subterranean)\b/.test(lineTxt)) bgType = 'bunker';
+          else if (/\b(office|desk|cabinet|dossier|record)\b/.test(lineTxt)) bgType = 'noir_office';
+          else if (beat === 2 || beat === 4 || beat === 5) bgType = 'bunker';
+
+          K.movieBackdrop(bgType, { night: true, t, alarm: (beat === 2 || beat === 4), wheelTurn: (beat === 5) });
+          drawAtmosphereParticles(t, 40, 'rgba(180, 210, 240, 0.35)');
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            const charX = lerp(cx - 360, cx - 40, eo(enterP));
+            const isMoving = enterP < 0.98;
+            K.person({
+              x: charX, y: GROUND + (isMoving ? Math.abs(Math.sin(lt * 6.5)) * 8 : Math.sin(t * 3.0) * 5),
+              h: charH, cap: '#1C1C22', dir: 1, walk: isMoving ? lt * 6.5 : null,
+              lean: isMoving ? 8 : Math.sin(t * 2) * 2, mood: 'calm', look: [isMoving ? 0.8 : 0.2, 0],
+              blink: blink(t), glow: true
+            });
+          } else if (beat === 1) {
+            const charX = lerp(cx - 300, cx + 50, eo(clamp(lt / (d * 0.85))));
+            K.person({
+              x: charX, y: GROUND - Math.abs(Math.sin(lt * 6.0)) * 10, h: charH, cap: '#1C1C22', dir: 1,
+              walk: lt * 6.0, mood: 'curious', look: [1, 0],
+              hold: (hx, hy) => K.flashlight(hx + 10, hy, 1.2, true, -0.06 + Math.sin(t * 2.5) * 0.12)
+            });
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 200, GROUND - 500, 28, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({
+              x: cx - 40 + stumble, y: GROUND, h: charH, cap: '#1C1C22', dir: 1,
+              lean: -16 + Math.sin(t * 6) * 4, mood: 'scared',
+              arms: { L: [-50 + Math.sin(t * 10) * 18, 45], R: [-35 - Math.cos(t * 10) * 18, 50] },
+              look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0
+            });
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+            circle(cx + (isWide ? 45 : 70), closeUpY - 45 + ((lt * 130) % 80), 3.5, 'rgba(255,255,255,0.75)');
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({
+              x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, cap: '#1C1C22',
+              dir: 1, walk: lt * 15, lean: 24, mood: 'determined', arms: { L: [45, 20], R: [-55, 65] }
+            });
+            K.sparks(sprintX - 40, GROUND - 120, 30, t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(242, 178, 62, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            const armRaise = lerp(-20, 65, eo(clamp(lt / 0.8)));
+            K.person({ x: cx - 40, y: GROUND, h: charH, cap: '#1C1C22', dir: 1, mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true });
+          } else {
+            K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+          }
+        } else {
+          let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';
+          K.movieBackdrop(scifiBg, { night: true, t, alarm: (beat === 2 || beat === 4) });
+          drawAtmosphereParticles(t, 35, 'rgba(88, 166, 255, 0.35)');
+          const robotY = GROUND - 420 + Math.sin(t * 5.0) * 22;
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            K.person({ x: lerp(cx - 360, cx - 40, eo(enterP)), y: GROUND, h: charH, dir: 1, walk: enterP < 0.98 ? lt * 6.5 : null, mood: 'calm', look: [0.4, -0.2], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 170, robotY, 1.15, 'happy', t);
+          } else if (beat === 1) {
+            K.person({ x: lerp(cx - 260, cx - 40, eo(clamp(lt / (d * 0.75)))), y: GROUND, h: charH, dir: 1, walk: lt * 5.5, mood: 'curious', look: [1, 0] });
+            K.hologram(cx + 180, GROUND - 340, 1.1, null, t);
+            K.robotCompanion(cx + 180, robotY - 70, 0.95, 'happy', t);
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 260, GROUND - 400, 26, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({ x: cx - 40 + stumble, y: GROUND, h: charH, dir: 1, lean: -14, mood: 'scared', look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0 });
+            K.robotCompanion(cx + 160, robotY + stumble, 1.1, 'scared', t);
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, dir: 1, walk: lt * 15, lean: 22, mood: 'determined' });
+            K.robotCompanion(sprintX - 140, robotY, 0.95, 'happy', t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(52, 211, 153, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            K.person({ x: cx - 40, y: GROUND, h: charH, dir: 1, mood: 'happy', glow: true });
+            K.robotCompanion(cx + 170, robotY - 50, 1.2, 'happy', t);
+          } else {
+            K.person({ x: cx - 40, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 160, robotY, 1.05, 'happy', t);
+          }
+        }
+
+        if (beat === 0 || beat === 6) drawCinemaLetterbox(1.0);
+        else if (beat === 3) drawCinemaLetterbox(1.25);
+        else if (beat === 5) drawCinemaLetterbox(0.85);
+        else if (false && (i % 3 === 0)) drawCinemaLetterbox(0.95);
+      }
+    });
+
+    if (beat === 2) { cue(st, 'alarm', { dur: 1.5, gain: 0.7 }); cue(st, 'thud'); }
+    else if (beat === 3) { cue(st, 'heartbeat'); cue(st + 0.35, 'thud', { gain: 0.6 }); }
+    else if (beat === 4) { cue(st, 'whoosh', { gain: 0.75 }); cue(st + 0.25, 'tock'); }
+    else if (beat === 5) { cue(st, 'sparkle', { dur: 1.2, gain: 0.7 }); cue(st, 'whoosh'); }
+    else if (beat === 1) { cue(st, 'pop'); cue(st + 0.3, 'tock'); }
+    else { cue(st, 'whoosh', { gain: 0.5 }); }
+  }
 
   return { shots: S, cues: CUES };
 }

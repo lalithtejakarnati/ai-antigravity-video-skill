@@ -164,3 +164,275 @@ export function captionBar(words, x, y, sc = 1, look = CAPLOOK) {
   let cx = -tw / 2; words.forEach((w, i) => { ctx.fillStyle = w.hi ? look.hi : look.fg; ctx.fillText(w.txt, cx, 4); cx += ws[i] + sp; });
   ctx.restore();
 }
+
+// ═════════════════════════ ANIMATED MOVIE SCENES & CINEMATICS ═════════════════════════
+
+/** Full cinematic movie backdrop generator */
+export function movieBackdrop(type, opt = {}) {
+  const n = opt.night ?? true;
+  const t = opt.t || 0;
+  
+  if (type === 'noir_office') {
+    // 1940s-60s Detective / Investigator Office with Venetian Blinds
+    ctx.fillStyle = '#1A1C23'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    ctx.fillStyle = '#222631'; ctx.fillRect(-300, -300, W + 600, FLOOR);
+    ctx.fillStyle = '#14161C'; ctx.fillRect(-300, FLOOR - 200, W + 600, 200);
+    ctx.fillStyle = '#0E1015'; ctx.fillRect(-300, FLOOR, W + 600, H - FLOOR + 300);
+    
+    // Large rainy arched window
+    const wx = W * 0.55, wy = FLOOR - 780, ww = 420, wh = 560;
+    rr(wx, wy, ww, wh, 18); ctx.fillStyle = '#0D1322'; ctx.fill();
+    ctx.strokeStyle = 'rgba(160, 200, 240, 0.25)'; ctx.lineWidth = 2;
+    for (let r = 0; r < 24; r++) {
+      const rx = wx + 20 + ((r * 37) % (ww - 40));
+      const ry = wy + 20 + ((r * 53 + t * 400) % (wh - 40));
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 24); ctx.stroke();
+    }
+    ctx.fillStyle = '#1A1C23';
+    ctx.fillRect(wx + ww / 2 - 8, wy, 16, wh);
+    ctx.fillRect(wx, wy + wh * 0.45 - 8, ww, 16);
+    
+    // Venetian blinds cast shadow slats across the wall
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    for (let s = 0; s < 14; s++) {
+      ctx.fillRect(-300, wy + s * 45, W + 600, 18);
+    }
+    
+    // Desk with green banker's lamp
+    const dx = W * 0.35, dy = FLOOR + 60;
+    ctx.fillStyle = '#2A1F18'; ctx.fillRect(dx - 320, dy - 220, 640, 220);
+    ctx.fillStyle = '#3D2D23'; ctx.fillRect(dx - 340, dy - 250, 680, 32);
+    const lx = dx - 180, ly = dy - 250;
+    line([[lx, ly], [lx, ly - 90]], '#B89745', 8);
+    rr(lx - 55, ly - 125, 110, 42, 10); ctx.fillStyle = '#1D7A4D'; ctx.fill();
+    const lampGlow = ctx.createRadialGradient(lx, ly - 90, 10, lx, ly - 90, 360);
+    lampGlow.addColorStop(0, 'rgba(255, 230, 150, 0.35)');
+    lampGlow.addColorStop(1, 'rgba(255, 230, 150, 0)');
+    ctx.fillStyle = lampGlow; ctx.fillRect(dx - 380, dy - 250, 500, 300);
+    
+  } else if (type === 'noir_city') {
+    ctx.fillStyle = '#080A10'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    for (let b = 0; b < 9; b++) {
+      const bx = -100 + b * 150, bw = 120 + ((b * 47) % 60), bh = 700 + ((b * 83) % 400);
+      ctx.fillStyle = (b % 2 === 0) ? '#10141E' : '#141A27';
+      ctx.fillRect(bx, FLOOR - bh, bw, bh);
+      ctx.fillStyle = '#F4D06F88';
+      for (let wy = FLOOR - bh + 40; wy < FLOOR - 60; wy += 50) {
+        for (let wx = bx + 15; wx < bx + bw - 20; wx += 28) {
+          if ((wx * wy) % 5 === 0) ctx.fillRect(wx, wy, 14, 18);
+        }
+      }
+    }
+    ctx.fillStyle = '#0C0E14'; ctx.fillRect(-300, FLOOR, W + 600, H - FLOOR + 300);
+    const sx = W * 0.22, sy = FLOOR + 40;
+    line([[sx, sy], [sx, sy - 520]], '#2C3445', 12);
+    line([[sx, sy - 520], [sx + 60, sy - 560]], '#2C3445', 10);
+    circle(sx + 60, sy - 550, 16, '#F7D070');
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(sx + 60, sy - 550);
+    ctx.lineTo(sx - 180, FLOOR + 250);
+    ctx.lineTo(sx + 340, FLOOR + 250);
+    ctx.closePath();
+    const cone = ctx.createRadialGradient(sx + 60, sy - 550, 20, sx + 60, sy - 100, 500);
+    cone.addColorStop(0, 'rgba(247, 208, 112, 0.45)');
+    cone.addColorStop(1, 'rgba(247, 208, 112, 0)');
+    ctx.fillStyle = cone; ctx.fill(); ctx.restore();
+
+  } else if (type === 'bunker') {
+    ctx.fillStyle = '#181A20'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    ctx.strokeStyle = '#2B303C'; ctx.lineWidth = 4;
+    for (let py = -200; py < FLOOR; py += 180) {
+      ctx.beginPath(); ctx.moveTo(-300, py); ctx.lineTo(W + 300, py); ctx.stroke();
+    }
+    for (let px = -200; px < W + 200; px += 240) {
+      ctx.beginPath(); ctx.moveTo(px, -300); ctx.lineTo(px, FLOOR); ctx.stroke();
+      circle(px + 12, FLOOR - 20, 6, '#4E576B');
+    }
+    ctx.fillStyle = '#121418'; ctx.fillRect(-300, FLOOR, W + 600, H - FLOOR + 300);
+    for (let hx = -300; hx < W + 300; hx += 80) {
+      ctx.fillStyle = '#D9A32633';
+      ctx.beginPath(); ctx.moveTo(hx, FLOOR); ctx.lineTo(hx + 40, FLOOR); ctx.lineTo(hx, FLOOR + 70); ctx.lineTo(hx - 40, FLOOR + 70); ctx.fill();
+    }
+    const vx = W * 0.5, vy = FLOOR - 420;
+    rr(vx - 260, vy - 260, 520, 520, 40); ctx.fillStyle = '#222733'; ctx.fill(); ctx.strokeStyle = '#3E465A'; ctx.lineWidth = 8; ctx.stroke();
+    circle(vx, vy, 110, '#191D26'); ctx.strokeStyle = '#D9A326'; ctx.lineWidth = 6; ctx.stroke();
+    for (let sp = 0; sp < 4; sp++) {
+      const sa = sp * (Math.PI / 2) + (opt.wheelTurn ? t * 2 : 0);
+      line([[vx, vy], [vx + Math.cos(sa) * 90, vy + Math.sin(sa) * 90]], '#E5E9F0', 8);
+    }
+    const alOn = opt.alarm || (Math.sin(t * 8) > 0);
+    circle(W * 0.8, FLOOR - 680, 22, alOn ? '#EF4444' : '#6B1D1D');
+    if (alOn) {
+      const redGlow = ctx.createRadialGradient(W * 0.8, FLOOR - 680, 10, W * 0.8, FLOOR - 680, 320);
+      redGlow.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
+      redGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      ctx.fillStyle = redGlow; ctx.fillRect(W * 0.8 - 320, FLOOR - 1000, 640, 640);
+    }
+
+  } else if (type === 'ancient_ruins') {
+    ctx.fillStyle = '#090B14'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    circle(W * 0.75, 340, 90, '#F5E6C8');
+    ctx.fillStyle = '#090B1433'; circle(W * 0.72, 330, 24, '#E8D2A8');
+    for (const px of [W * 0.15, W * 0.85]) {
+      rr(px - 90, -100, 180, FLOOR + 100, 12); ctx.fillStyle = '#212735'; ctx.fill();
+      ctx.fillStyle = '#1A1E29'; ctx.fillRect(px - 110, FLOOR - 40, 220, 40);
+      ctx.fillRect(px - 110, 80, 220, 35);
+    }
+    ctx.fillStyle = '#161922'; ctx.fillRect(-300, FLOOR, W + 600, H - FLOOR + 300);
+    for (const fx of [W * 0.28, W * 0.72]) {
+      rr(fx - 40, FLOOR - 160, 80, 160, 8); ctx.fillStyle = '#373D4D'; ctx.fill();
+      const flW = 28 + Math.sin(t * 15 + fx) * 6;
+      ell(fx, FLOOR - 180, flW, 52, '#F59E0B');
+      ell(fx, FLOOR - 170, flW * 0.5, 26, '#FEF08A');
+    }
+
+  } else if (type === 'cyber_deck' || type === 'server_vault') {
+    ctx.fillStyle = '#080B12'; ctx.fillRect(-300, -300, W + 600, H + 600);
+    ctx.strokeStyle = '#00F5D444'; ctx.lineWidth = 2;
+    for (let gx = -W * 0.5; gx <= W * 1.5; gx += 90) {
+      ctx.beginPath(); ctx.moveTo(W / 2, FLOOR - 300); ctx.lineTo(gx, H + 200); ctx.stroke();
+    }
+    for (let y = FLOOR - 200; y < H + 200; y += 75) {
+      ctx.beginPath(); ctx.moveTo(-300, y); ctx.lineTo(W + 300, y); ctx.stroke();
+    }
+    for (const sx of [W * 0.1, W * 0.9]) {
+      rr(sx - 120, FLOOR - 780, 240, 780, 14); ctx.fillStyle = '#101524'; ctx.fill();
+      ctx.strokeStyle = '#1F2942'; ctx.lineWidth = 3; ctx.stroke();
+      for (let rk = 0; rk < 12; rk++) {
+        const ry = FLOOR - 740 + rk * 58;
+        ctx.fillStyle = '#080C16'; ctx.fillRect(sx - 95, ry, 190, 42);
+        const pipOn = (rk + Math.floor(t * 4)) % 3 === 0;
+        circle(sx - 70, ry + 21, 6, pipOn ? '#34D399' : '#065F46');
+        circle(sx - 50, ry + 21, 6, '#38BDF8');
+        ctx.fillStyle = '#38BDF855'; ctx.fillRect(sx - 20, ry + 17, 90, 8);
+      }
+    }
+    const cx = W / 2, cy = FLOOR - 320;
+    rr(cx - 280, cy - 180, 560, 320, 16); ctx.fillStyle = 'rgba(8, 20, 36, 0.85)'; ctx.fill();
+    ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = '#38BDF888'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let wx = cx - 250; wx <= cx + 250; wx += 10) {
+      const wy = cy + Math.sin((wx + t * 200) * 0.03) * 45;
+      if (wx === cx - 250) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+    }
+    ctx.stroke();
+  }
+}
+
+/** Cinematic emergency alarms & lighting */
+export function sirenAlert(t, color = '#EF4444') {
+  const pulse = Math.abs(Math.sin(t * 7));
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.12 + pulse * 0.22;
+  ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.restore();
+}
+
+/** Shower of dynamic cinematic sparks */
+export function sparks(x, y, count = 16, t = 0) {
+  ctx.save();
+  for (let s = 0; s < count; s++) {
+    const ang = rnd(s) * TAU + t * 4;
+    const dist = (rnd(s + 3) * 160 + t * 300) % 240;
+    const sx = x + Math.cos(ang) * dist;
+    const sy = y + Math.sin(ang) * dist + dist * 0.3;
+    circle(sx, sy, 3 + rnd(s + 5) * 4, '#FDE047');
+  }
+  ctx.restore();
+}
+
+/** Dynamic anime / movie speed lines */
+export function speedLines(dir = 1, t = 0) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < 20; i++) {
+    const y = ((i * 97 + t * 1400) % H);
+    const len = 140 + rnd(i) * 260;
+    const x = dir > 0 ? W - len - rnd(i + 2) * 200 : rnd(i + 2) * 200;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Floating holographic display projector */
+export function hologram(x, y, s = 1, drawContent = null, t = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.beginPath();
+  ctx.moveTo(0, 160); ctx.lineTo(-140, -140); ctx.lineTo(140, -140); ctx.closePath();
+  const beamGlow = ctx.createLinearGradient(0, 160, 0, -140);
+  beamGlow.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
+  beamGlow.addColorStop(1, 'rgba(56, 189, 248, 0.05)');
+  ctx.fillStyle = beamGlow; ctx.fill();
+  
+  rr(-130, -160, 260, 180, 12);
+  ctx.fillStyle = 'rgba(14, 30, 50, 0.75)'; ctx.fill();
+  ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 2.5; ctx.stroke();
+  
+  if (drawContent) drawContent();
+  
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)'; ctx.lineWidth = 2;
+  for (let sl = -150; sl <= 10; sl += 14) {
+    ctx.beginPath(); ctx.moveTo(-120, sl); ctx.lineTo(120, sl); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Expressive floating robotic companion drone */
+export function robotCompanion(x, y, s = 1, mood = 'happy', t = 0) {
+  ctx.save();
+  const bobY = y + Math.sin(t * 4) * 16;
+  ctx.translate(x, bobY);
+  ctx.scale(s, s);
+  
+  const fl = 1 + Math.sin(t * 18) * 0.25;
+  ell(0, 52, 14 * fl, 28 * fl, '#38BDF8');
+  ell(0, 48, 7 * fl, 14 * fl, '#FFFFFF');
+  
+  circle(0, 0, 48, '#1E293B');
+  ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3.5; ctx.stroke();
+  
+  rr(-32, -18, 64, 36, 10); ctx.fillStyle = '#0F172A'; ctx.fill();
+  ctx.fillStyle = (mood === 'scared') ? '#EF4444' : '#38BDF8';
+  if (mood === 'happy') {
+    ctx.beginPath(); ctx.arc(-14, -2, 8, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(14, -2, 8, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+  } else if (mood === 'scared') {
+    circle(-14, 0, 10, '#EF4444'); circle(14, 0, 10, '#EF4444');
+  } else {
+    circle(-14, 0, 7, '#38BDF8'); circle(14, 0, 7, '#38BDF8');
+  }
+  
+  line([[0, -48], [0, -75]], '#64748B', 5);
+  circle(0, -78, 8, Math.sin(t * 8) > 0 ? '#34D399' : '#059669');
+  
+  ctx.restore();
+}
+
+/** Cinematic movie close-up with expressive acting face */
+export function movieCloseUp(x, y, r, o = {}) {
+  ctx.save();
+  ctx.translate(x, y);
+  
+  const bgGrad = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 2.5);
+  bgGrad.addColorStop(0, 'rgba(30, 35, 48, 0.95)');
+  bgGrad.addColorStop(1, '#05070A');
+  ctx.fillStyle = bgGrad; ctx.fillRect(-W, -H, W * 2, H * 2);
+  
+  bigHead(0, 0, r, o);
+  
+  if (o.spotlight) {
+    const rim = ctx.createRadialGradient(-r * 0.8, -r * 0.8, 10, 0, 0, r * 1.5);
+    rim.addColorStop(0, 'rgba(255, 220, 140, 0.35)');
+    rim.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = rim; ctx.fillRect(-r * 1.5, -r * 1.5, r * 3, r * 3);
+  }
+  
+  if (o.mood === 'scared' || o.mood === 'worried') {
+    ell(r * 0.72, -r * 0.3, 8, 18, '#38BDF8', 0.2);
+  }
+  ctx.restore();
+}

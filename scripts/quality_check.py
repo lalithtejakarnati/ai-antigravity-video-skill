@@ -12,12 +12,57 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+FORBIDDEN_TEXT_PATTERNS = [
+    (r"\bfillText\s*\(", "Canvas fillText() call in shots.js"),
+    (r"\bstrokeText\s*\(", "Canvas strokeText() call in shots.js"),
+    (r"\bbigText\s*\(", "bigText() helper call in shots.js"),
+    (r"\b(?:K\.)?pill\s*\(", "pill() text helper call in shots.js"),
+    (r"\b(?:K\.)?tag\s*\(", "tag() text helper call in shots.js"),
+    (r"\b(?:K\.)?stepCard\s*\(", "stepCard() text helper call in shots.js"),
+    (r"\b(?:K\.)?counterPill\s*\(", "counterPill() text helper call in shots.js"),
+    (r"\b(?:K\.)?calendar\s*\(", "calendar() text helper call in shots.js"),
+    (r"\bdrawCaption\s*\(", "drawCaption() call in shots.js"),
+]
+
+
+def _strip_js_comments(source: str) -> str:
+    """Remove single-line and block JS comments before static inspection."""
+    no_block = re.sub(r"/\*.*?\*/", "", source, flags=re.DOTALL)
+    return re.sub(r"//.*", "", no_block)
+
+
+def validate_zero_text_visuals(
+    proj_dir: Optional[Path] = None,
+    mp4_path: Optional[Path] = None,
+) -> List[str]:
+    """Ensure rendered shots.js contains zero on-screen graphic text calls."""
+    resolved_proj = proj_dir
+    if resolved_proj is None and mp4_path is not None:
+        candidate = mp4_path.parent.parent
+        if (candidate / "src" / "shots.js").exists():
+            resolved_proj = candidate
+
+    if resolved_proj is None:
+        return []
+
+    shots_js = resolved_proj / "src" / "shots.js"
+    if not shots_js.exists():
+        return []
+
+    code = _strip_js_comments(shots_js.read_text(encoding="utf-8"))
+    violations = []
+    for pattern, label in FORBIDDEN_TEXT_PATTERNS:
+        if re.search(pattern, code):
+            violations.append(f"ZERO-TEXT VIOLATION: Found {label} in {shots_js.name}.")
+    return violations
 
 
 def probe_media_file(file_path: Path) -> Dict[str, Any]:
@@ -45,7 +90,9 @@ def validate_video_qa(
     channel_config: Dict[str, Any],
     style_id: str,
     series_info: Optional[Dict[str, Any]] = None,
-    min_long_duration: float = 780.0  # 13 minutes
+    min_long_duration: float = 780.0,  # 13 minutes
+    proj_dir: Optional[Path] = None,
+    title: Optional[str] = None,
 ) -> Tuple[bool, List[str]]:
     """Comprehensive video quality audit. Returns (passed: bool, issues: List[str])."""
     issues = []
@@ -77,7 +124,7 @@ def validate_video_qa(
     if not a_streams:
         issues.append("Missing audio stream in container (silent video rejected).")
 
-    # 2. Aspect Ratio & Resolution Checks
+    # 2. Aspect Ratio, Resolution, Runtime & Zero-Text Checks
     fmt = format_type.lower()
     if v_streams:
         v = v_streams[0]
@@ -85,13 +132,15 @@ def validate_video_qa(
         h = int(v.get("height", 0))
 
         if fmt == "short":
-            # Shorts must be 9:16 vertical
-            if w > h:
-                issues.append(f"Shorts must be vertical 9:16 (got {w}x{h}).")
+            # Shorts must be exact 9:16 vertical (1080x1920)
+            if w != 1080 or h != 1920:
+                issues.append(f"Shorts must be strict 9:16 1080x1920 (got {w}x{h}).")
             if duration < 25.0:
                 issues.append(f"Shorts duration too short ({duration:.1f}s < 25s).")
             elif duration > 65.0:
                 issues.append(f"Shorts duration exceeds YouTube Shorts limit ({duration:.1f}s > 65s).")
+            elif not (45.0 <= duration <= 55.0):
+                print(f"[QA-Notice] Short duration {duration:.1f}s is valid (25-65s) but outside 45-55s target window.")
         else:
             # Long-form must be 16:9 widescreen
             if h > w:
@@ -102,6 +151,13 @@ def validate_video_qa(
                     f"LONG-FORM RUNTIME VIOLATION: Rendered video duration ({duration:.1f}s / {duration/60:.1f} min) "
                     f"is below the strict 13-minute minimum ({min_long_duration:.1f}s)!"
                 )
+
+    issues.extend(validate_zero_text_visuals(proj_dir=proj_dir, mp4_path=mp4_path))
+
+    if fmt == "short" and title is not None:
+        max_len = int(channel_config.get("shorts_max_title_chars", 49))
+        if len(title) >= 50 or len(title) > max_len:
+            issues.append(f"Shorts title exceeds <50 char rule ({len(title)} chars): '{title}'")
 
     # 3. Series Continuity QA (for long-form series)
     if series_info:
@@ -146,9 +202,17 @@ def run_preflight_secrets_check(channel_id: str) -> Tuple[bool, List[str]]:
         issues.append("client_secrets.json is missing or empty")
 
     # 3. Channel OAuth Token
-    tok_file = root / "tokens" / f"token_{channel_id}.json"
-    if not tok_file.exists() or tok_file.stat().st_size < 20:
-        issues.append(f"OAuth token file for channel '{channel_id}' is missing: {tok_file}")
+    fh = Path(os.environ.get("FACELESS_HOME", Path.home() / ".faceless-shorts"))
+    tok_candidates = [
+        root / "tokens" / f"token_{channel_id}.json",
+        root / "tokens" / "token_onthebackpage.json" if channel_id in ("backpage", "onthebackpage") else root / "tokens" / f"token_{channel_id}.json",
+        fh / f"token_{channel_id}.json",
+        fh / "tokens" / f"token_{channel_id}.json",
+        fh / "tokens" / "token_onthebackpage.json" if channel_id in ("backpage", "onthebackpage") else fh / f"token_{channel_id}.json",
+    ]
+    tok_found = any(p.exists() and p.stat().st_size > 20 for p in tok_candidates)
+    if not tok_found:
+        issues.append(f"OAuth token file for channel '{channel_id}' is missing across workspace and ~/.faceless-shorts/")
 
     passed = len(issues) == 0
     return passed, issues

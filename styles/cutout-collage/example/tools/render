@@ -1,0 +1,192 @@
+#!/bin/bash
+# Unified render script for videos: handles QA check, sound mixing, frame capture, and MP4 encoding.
+# Supports 9:16 vertical (1080x1920, 40–50s) for Shorts (default) and 16:9 widescreen (1920x1080, 8–12 min) for long-form.
+#
+# Usage:
+#   render [out.mp4] [options]                      (from project directory)
+#   render <project_dir> [out.mp4] [options]        (from anywhere)
+#
+# Options:
+#   --aspect <9:16|16:9>     Aspect ratio (default: 9:16, or from script.json)
+#   --16:9, --widescreen     Shorthand for 16:9 horizontal widescreen (1920x1080)
+#   --9:16, --vertical       Shorthand for 9:16 vertical (1080x1920)
+#   --draft                  Fast render (CRF 28, ultrafast preset)
+#   --check                  Run capture.mjs check before rendering
+#   --skip-mix               Do not auto-generate data/mix.wav if missing
+#   --sheet [out.jpg]        Generate contact sheet instead of MP4
+#   [start] [end]            Optional segment time range in seconds (e.g. 0 10)
+set -eu
+
+SKILL="$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo "")"
+PROJ="."
+OUT=""
+ASPECT=""
+DRAFT=0
+DO_CHECK=0
+SKIP_MIX=0
+DO_SHEET=0
+SHEET_OUT=""
+EXTRA_ARGS=()
+
+# Detect if first arg is a project directory
+if [ $# -gt 0 ] && [ -d "$1" ] && [ -f "$1/script.json" -o -f "$1/index.html" ]; then
+  PROJ="$1"
+  shift
+fi
+
+cd "$PROJ"
+if [ ! -f "script.json" ] && [ ! -f "index.html" ]; then
+  echo "Error: not in a valid video project directory (no script.json or index.html found)" >&2
+  exit 1
+fi
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --aspect)
+      ASPECT="${2:?}"
+      shift 2
+      ;;
+    --aspect=*)
+      ASPECT="${1#*=}"
+      shift
+      ;;
+    --16:9|--widescreen|--horizontal|--landscape)
+      ASPECT="16:9"
+      shift
+      ;;
+    --9:16|--vertical|--shorts|--portrait)
+      ASPECT="9:16"
+      shift
+      ;;
+    --draft)
+      DRAFT=1
+      shift
+      ;;
+    --check)
+      DO_CHECK=1
+      shift
+      ;;
+    --skip-mix)
+      SKIP_MIX=1
+      shift
+      ;;
+    --sheet)
+      DO_SHEET=1
+      if [ $# -gt 1 ] && [[ "$2" != --* ]]; then
+        SHEET_OUT="$2"
+        shift 2
+      else
+        SHEET_OUT="review/all.jpg"
+        shift
+      fi
+      ;;
+    *.mp4|*.mov)
+      OUT="$1"
+      shift
+      ;;
+    *)
+      EXTRA_ARGS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+# If aspect not specified on CLI, check script.json
+if [ -z "$ASPECT" ]; then
+  if [ -f "script.json" ]; then
+    ASPECT=$(node -e "
+      import fs from 'node:fs';
+      try {
+        const s = JSON.parse(fs.readFileSync('script.json', 'utf8'));
+        const a = (s.aspect || s.format || '').toLowerCase();
+        if (a === '16:9' || a === '16/9' || a === 'widescreen' || a === 'horizontal' || (s.width === 1920 && s.height === 1080)) {
+          console.log('16:9');
+        } else {
+          console.log('9:16');
+        }
+      } catch {
+        console.log('9:16');
+      }
+    ")
+  else
+    ASPECT="9:16"
+  fi
+fi
+
+# Locate capture.mjs
+CAPTURE=""
+if [ -f "tools/capture.mjs" ]; then
+  CAPTURE="tools/capture.mjs"
+elif [ -n "$SKILL" ] && [ -f "$SKILL/scripts/capture.mjs" ]; then
+  CAPTURE="$SKILL/scripts/capture.mjs"
+elif [ -f "../scripts/capture.mjs" ]; then
+  CAPTURE="../scripts/capture.mjs"
+else
+  echo "Error: capture.mjs not found" >&2
+  exit 1
+fi
+
+ASPECT_FLAG="--aspect=$ASPECT"
+
+# Optional pre-render check
+if [ "$DO_CHECK" = 1 ]; then
+  echo "==> Running check ($ASPECT)..."
+  node "$CAPTURE" check "$ASPECT_FLAG"
+fi
+
+# Contact sheet mode
+if [ "$DO_SHEET" = 1 ]; then
+  echo "==> Generating contact sheet: $SHEET_OUT ($ASPECT)..."
+  node "$CAPTURE" sheet "$SHEET_OUT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} "$ASPECT_FLAG"
+  exit 0
+fi
+
+# Determine default output MP4 name if not given
+if [ -z "$OUT" ]; then
+  NAME=$(basename "$PWD")
+  [ "$NAME" = "." ] && NAME="video"
+  if [ "$ASPECT" = "16:9" ]; then
+    OUT="renders/${NAME}_16x9.mp4"
+  else
+    OUT="renders/${NAME}.mp4"
+  fi
+fi
+
+mkdir -p "$(dirname "$OUT")"
+
+# Ensure cues.json exists or is refreshed when lines.json is newer
+if [ ! -f "data/cues.json" ] || [ -f "data/lines.json" -a "data/lines.json" -nt "data/cues.json" ]; then
+  echo "==> Generating sound cues (data/cues.json)..."
+  node "$CAPTURE" cues "$ASPECT_FLAG"
+fi
+
+# Ensure mix.wav exists and is refreshed when cues.json or narration.wav is newer
+if [ "$SKIP_MIX" = 0 ] && [ -f "tools/mix.py" ]; then
+  if [ ! -f "data/mix.wav" ] || [ -f "data/cues.json" -a "data/cues.json" -nt "data/mix.wav" ] || [ -f "data/narration.wav" -a "data/narration.wav" -nt "data/mix.wav" ]; then
+    echo "==> Generating audio mix (data/mix.wav)..."
+    PY_BIN="python3"
+    if [ -x "$HOME/.faceless-shorts/venv/bin/python" ]; then
+      PY_BIN="$HOME/.faceless-shorts/venv/bin/python"
+    elif [ -n "$SKILL" ] && [ -x "$SKILL/scripts/py" ]; then
+      PY_BIN="$SKILL/scripts/py"
+    elif [ -x "../scripts/py" ]; then
+      PY_BIN="../scripts/py"
+    fi
+    "$PY_BIN" tools/mix.py . || echo "Audio mix warning: proceeding without mix update"
+  fi
+fi
+
+# Render video
+RENDER_FLAGS=("$ASPECT_FLAG")
+[ "$DRAFT" = 1 ] && RENDER_FLAGS+=("--draft")
+
+echo "==> Rendering $OUT ($ASPECT $( [ "$ASPECT" = "16:9" ] && echo "1920x1080 widescreen" || echo "1080x1920 vertical" ))..."
+node "$CAPTURE" video "$OUT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} "${RENDER_FLAGS[@]}"
+
+if [ -f "$OUT" ]; then
+  SIZE=$(ls -lh "$OUT" | awk '{print $5}')
+  echo "==> Render complete: $OUT ($SIZE, format $ASPECT)"
+else
+  echo "Error: Render output file not generated" >&2
+  exit 1
+fi

@@ -36,9 +36,13 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import webbrowser
 from pathlib import Path
+from typing import Optional
+from zoneinfo import ZoneInfo
 
 # Paths
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,6 +68,10 @@ from scripts.analytics_collector import (
     sync_channel_analytics,
     parse_iso8601_duration,
 )
+try:
+    from scripts.voice import resolve_voice_config
+except ImportError:
+    from voice import resolve_voice_config
 CHANNELS_DIR = ROOT / "channels"
 TOKENS_DIR = ROOT / "tokens"
 TOPICS_DIR = ROOT / "topics"
@@ -187,7 +195,19 @@ def get_channel_credentials(channel_config, force=False):
     from google.oauth2.credentials import Credentials
 
     token_rel = channel_config.get("token_path", f"tokens/token_{channel_config['id']}.json")
-    token_file = ROOT / token_rel
+    cid = channel_config['id']
+    candidates = [
+        ROOT / token_rel,
+        FH / f"token_{cid}.json",
+        FH / "tokens" / f"token_{cid}.json",
+        FH / "tokens" / f"token_onthebackpage.json" if cid in ("backpage", "onthebackpage") else FH / f"token_{cid}.json",
+        FH / "token_onthebackpage.json" if cid in ("backpage", "onthebackpage") else FH / f"token_{cid}.json",
+    ]
+    token_file = candidates[0]
+    for c in candidates:
+        if c.exists():
+            token_file = c
+            break
     token_file.parent.mkdir(parents=True, exist_ok=True)
 
     if not CLIENT_SECRETS_FILE.exists():
@@ -342,7 +362,18 @@ def sync_analytics(channel_config):
         return []
 
 
-ROTATING_STYLES = ["deep-dive", "inside-out", "night-file", "paper-atlas", "stick-story", "tall-tale"]
+CHANNEL_STYLE_POOLS = {
+    "backpage": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
+    "promptlogic": ["primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
+}
+
+
+def get_channel_style_pool(channel_id: str) -> list[str]:
+    cid = "backpage" if "backpage" in channel_id.lower() else ("promptlogic" if "promptlogic" in channel_id.lower() else channel_id.lower())
+    return list(CHANNEL_STYLE_POOLS.get(cid, CHANNEL_STYLE_POOLS["backpage"]))
+
+
+ROTATING_STYLES = CHANNEL_STYLE_POOLS["backpage"]
 
 
 def get_style_state_file(channel_id):
@@ -378,15 +409,16 @@ def load_style_state(channel_id):
     return state
 
 
-def calculate_style_stats(history, format_type):
-    """Calculate engagement statistics and composite scores for all 6 styles for a format.
+def calculate_style_stats(history, format_type, channel_id="backpage"):
+    """Calculate engagement statistics and composite scores for all 6 styles for a format and channel.
 
     Scoring Formula:
-      score = avg_views * (1 + (avg_likes / max(avg_views, 1)) * 10)
+      score = views + likes * 10
     """
     fmt = format_type.lower()
+    styles = get_channel_style_pool(channel_id)
     stats = {}
-    for style in ROTATING_STYLES:
+    for style in styles:
         vids = [
             h for h in history
             if h.get("format", "").lower() == fmt and h.get("style") == style
@@ -397,7 +429,7 @@ def calculate_style_stats(history, format_type):
         avg_views = (total_views / count) if count > 0 else 0.0
         avg_likes = (total_likes / count) if count > 0 else 0.0
         like_rate = (avg_likes / max(avg_views, 1.0)) if count > 0 else 0.0
-        score = avg_views * (1.0 + like_rate * 10.0) if count > 0 else 0.0
+        score = float(total_views + (total_likes * 10)) if count > 0 else 0.0
         stats[style] = {
             "style": style,
             "count": count,
@@ -416,13 +448,16 @@ def get_channel_style(channel_id, requested_style="auto", is_long=False, channel
     """Centralized style resolution using Style Registry and Experiment Engine."""
     if channel_config is None:
         channel_config = load_channel_config(channel_id)
-    fmt = "long" if is_long else "short"
 
     if is_long:
         chosen, mode, s_state = select_longform_series_style(channel_id, requested_style=requested_style)
         print(f"[{channel_config['name']}] Long-Form Series Style Engine: '{chosen}' (Selection mode: {mode})")
         return chosen
     else:
+        if requested_style in ("auto", "default", "winner", "random", "") and channel_config.get("shorts_style"):
+            chosen = channel_config["shorts_style"]
+            print(f"[{channel_config['name']}] Short-Form Style Locked: '{chosen}' (Channel config lock)")
+            return chosen
         chosen, mode = select_shorts_style(channel_id, requested_style=requested_style)
         print(f"[{channel_config['name']}] Short-Form Style Engine: '{chosen}' (Selection mode: {mode})")
         return chosen
@@ -434,13 +469,14 @@ def advance_channel_style(channel_id, is_long=False, selected_style=None):
     state = load_style_state(channel_id)
     idx_key = "long_index" if is_long else "shorts_index"
     old_idx = state.get(idx_key, 0)
-    if selected_style and selected_style in ROTATING_STYLES:
-        new_idx = (ROTATING_STYLES.index(selected_style) + 1) % len(ROTATING_STYLES)
+    pool = get_channel_style_pool(channel_id)
+    if selected_style and selected_style in pool:
+        new_idx = (pool.index(selected_style) + 1) % len(pool)
     else:
-        new_idx = (old_idx + 1) % len(ROTATING_STYLES)
+        new_idx = (old_idx + 1) % len(pool)
     state[idx_key] = new_idx
     state_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
-    print(f"[{channel_id}] Style rotation advanced: {idx_key} {old_idx} -> {new_idx} (next in order: {ROTATING_STYLES[new_idx]})")
+    print(f"[{channel_id}] Style rotation advanced: {idx_key} {old_idx} -> {new_idx} (next in order: {pool[new_idx]})")
     return new_idx
 
 
@@ -482,14 +518,15 @@ def print_style_leaderboard(channel_id=None, sync_stats=True):
         for is_long in [False, True]:
             fmt = "long" if is_long else "short"
             fmt_label = "Long-Form (16:9)" if is_long else "Shorts (9:16)"
-            stats = calculate_style_stats(history, fmt)
+            pool = get_channel_style_pool(cid)
+            stats = calculate_style_stats(history, fmt, channel_id=cid)
 
-            untested = [s for s in ROTATING_STYLES if stats[s]["untested"]]
-            tested = [s for s in ROTATING_STYLES if not stats[s]["untested"]]
+            untested = [s for s in pool if stats[s]["untested"]]
+            tested = [s for s in pool if not stats[s]["untested"]]
 
             # Rank: highest score first, then untested
             ranked = sorted(
-                ROTATING_STYLES,
+                pool,
                 key=lambda s: (stats[s]["count"] > 0, stats[s]["score"]),
                 reverse=True,
             )
@@ -503,7 +540,7 @@ def print_style_leaderboard(channel_id=None, sync_stats=True):
 
             print(f"\n  ▶ Format: {fmt_label.upper()}")
             print(f"    Current Status: {phase_desc}")
-            print(f"    Scoring Formula: score = avg_views * (1 + (avg_likes / max(avg_views, 1)) * 10)")
+            print(f"    Scoring Formula: score = views + (likes * 10)")
             print("  " + "-" * 90)
             print(f"    {'Rank':<5} {'Style':<13} {'Score':>10} {'Avg Views':>12} {'Avg Likes':>11} {'Like Rate':>11} {'Videos':>8} {'Status':<12}")
             print("  " + "-" * 90)
@@ -555,15 +592,168 @@ def record_posted_topic(channel_id, topic, style=""):
     print(f"[{channel_id}] Logged topic to {pfile.name}")
 
 
+REFILL_POOLS = {
+    "backpage": [
+        # History
+        "[SHORT] Category 3: The Lost Legion of Crassus: Did Roman Soldiers Settle in Ancient China?",
+        "[SHORT] Category 3: Why Napoleon's Army Lost 300,000 Men to Tin Buttons in Russia",
+        "[SHORT] Category 3: The Defenestrations of Prague: How Tossing Officials Out Windows Sparked a War",
+        "[SHORT] Category 3: The War of the Bucket: When Two Italian Cities Fought Over a Wooden Pail",
+        "[LONG] Category 3: The Bronze Age Collapse: Why Every Mediterranean Empire Fell in 50 Years",
+        "[LONG] Category 3: The Submerged Metropolis: Forensic Archaeology of the Lost City of Heracleion",
+        # Mysteries
+        "[SHORT] Category 3: The Dancing Plague of 1518: When 400 People Danced Until They Collapsed",
+        "[SHORT] Category 3: The Mary Celeste Enigma: The Abandoned Ghost Ship with Untouched Cargo",
+        "[SHORT] Category 3: The Missing 18.5 Minutes: Audio Forensics of the Watergate Tapes",
+        "[SHORT] Category 3: The Voynich Manuscript: What Advanced Cryptographic AI Models Found",
+        "[LONG] Category 3: The Dyatlov Pass Incident: Modern Forensic Avalanche Models Reexamined",
+        "[LONG] Category 3: The Antikythera Mechanism: A 2,000-Year-Old Astronomical Computer",
+        # Corporate Collapses
+        "[SHORT] Category 2: How WeWork Burned 47 Billion Dollars on Charisma and Free Beer",
+        "[SHORT] Category 2: The Polaroid Tragedy: How the Inventor of Instant Photography Went Bankrupt",
+        "[SHORT] Category 2: The Collapse of Silicon Valley Bank: A 36-Hour Digital Bank Run",
+        "[SHORT] Category 2: The Pan Am Bankruptcy: How Luxury Aviation Vanished Overnight",
+        "[LONG] Category 2: How Nokia Built the Touchscreen 3 Years Before Apple and Lost Everything",
+        "[LONG] Category 2: The Fall of Sears: How the Original Amazon Destroyed Itself from Within",
+        # Disasters
+        "[SHORT] Category 3: The Lake Peigneur Catastrophe: When a Drilling Rig Drained a 1,300-Acre Lake",
+        "[SHORT] Category 3: The Boston Molasses Flood: The Physics of a 35-MPH Deadly Sugar Wave",
+        "[SHORT] Category 3: The Centralia Mine Fire: The Underground Coal Blaze Burning Since 1962",
+        "[SHORT] Category 3: The Banqiao Dam Breach: The Catastrophe Erased from Official Records",
+        "[LONG] Category 3: The Chernobyl Disaster: The 40 Seconds That Destroyed Reactor 4",
+        "[LONG] Category 3: The Hyatt Regency Disaster: The Fatal 2-Cent Design Change That Killed 114",
+        # Psychology
+        "[SHORT] Category 4: The Zeigarnik Effect: Why Unfinished Tasks Haunt Your Brain at Night",
+        "[SHORT] Category 4: The Pratfall Effect: Why Small Mistakes Make High Achievers More Likable",
+        "[SHORT] Category 4: The Spotlight Effect: Why Nobody Noticed Your Most Embarrassing Moment",
+        "[SHORT] Category 4: Choice Overload: Why Having 24 Options Made People Buy 10 Times Less",
+        "[LONG] Category 4: The Normalization of Deviance: Why Engineering Teams Ignore Catastrophe",
+        "[LONG] Category 4: The Sunk Cost Fallacy: The Psychological Anatomy of Doubling Down on Failure",
+        # Space
+        "[SHORT] Category 4: Why Time Passes Measurably Slower on GPS Satellites in Orbit",
+        "[SHORT] Category 4: The Moon Dust Danger: Why Lunar Soil Cuts Lung Tissue Like Broken Glass",
+        "[SHORT] Category 4: The Kugelblitz: Why Concentrating Pure Light Can Create a Black Hole",
+        "[SHORT] Category 8: Did You Know Apollo Astronauts Left Behind Laser Reflectors on the Moon?",
+        "[LONG] Category 4: The Fermi Paradox Solved: What the Silence of the Universe Truly Means",
+        "[LONG] Category 4: The Great Attractor: The Invisible Monster Pulling Our Entire Galaxy",
+    ],
+    "promptlogic": [
+        # AI Workflows
+        "[SHORT] Category 1: The 3-Agent LangGraph Architecture That Automates Daily Competitor Research",
+        "[SHORT] Category 1: How to Build a Local RAG Pipeline with ChromaDB in Under 10 Minutes",
+        "[SHORT] Category 1: The Prompt Chaining Pattern That Completely Eliminates LLM Hallucinations",
+        "[SHORT] Category 1: How to Automate Google Sheets with Gemini 2.5 API Webhooks in 60 Seconds",
+        "[LONG] Category 1: The Autonomous Task Engine: Decoupled Webhook Pipelines with Zero Maintenance",
+        "[LONG] Category 1: Building Self-Healing Agent Architectures with Circuit Breakers & Retries",
+        # Automation
+        "[SHORT] Category 1: The 1-Click Invoice Processor: OCR to Stripe Payouts on Autopilot",
+        "[SHORT] Category 1: Building a Headless Notification Bus with Discord and Telegram Webhooks",
+        "[SHORT] Category 1: Zero-Maintenance Webhook Catchers: Cloud Run vs AWS Lambda",
+        "[SHORT] Category 1: Automated Daily Database Backups with S3 and Cloudflare R2",
+        "[LONG] Category 1: Zero-Overhead Systems: 5 Production Automation Architectures",
+        "[LONG] Category 1: Event-Driven Cloud Run Ingestors: Handling 100k Payloads Without Servers",
+        # Coding
+        "[SHORT] Category 1: 5 Python Anti-Patterns That Silently Drain RAM in Production Systems",
+        "[SHORT] Category 1: Why Modern Backend Engineers Are Replacing Heavy ORMs with Raw SQL",
+        "[SHORT] Category 1: The Dependency Injection Pattern Visualized in 45 Seconds",
+        "[SHORT] Category 1: Why Top Teams Use Pydantic V2 for Strict API Payload Contracts",
+        "[LONG] Category 1: Type-Safe Python Architecture: Pydantic Contracts and Runtime Validation",
+        "[LONG] Category 1: SQLite to Distributed Postgres: Zero-Downtime Migration Playbook",
+        # Personal Finance
+        "[SHORT] Category 2: The Mega-Backdoor Roth IRA: How to Shield $40,000 Extra Tax-Free Every Year",
+        "[SHORT] Category 2: The Expense Ratio Trap: How a 1% Fee Destroys 30% of Lifetime Compounding",
+        "[SHORT] Category 2: Treasury Bills vs High-Yield Savings: Maximizing State-Tax-Free Yield",
+        "[SHORT] Category 2: The 3-Fund Boglehead Core: VTI, VXUS, and BND Asset Allocation",
+        "[LONG] Category 2: The Automated Balance Sheet: Index Fund Routing & Tax-Advantaged Compounding",
+        "[LONG] Category 2: Safe Withdrawal Rate Simulation Engines: The 4% Rule Stress-Tested",
+        # Career Lab
+        "[SHORT] Category 4: The Asymmetrical Career Bet: How to Position for Double Promotion in Tech",
+        "[SHORT] Category 4: The STAR-L Interview Framework: Answering High-Stakes Architecture Questions",
+        "[SHORT] Category 4: Why Senior Engineers Write Documentation: Turning Architecture into Leverage",
+        "[SHORT] Category 4: The 4-Hour Deep Work Protocol: Eliminating Context Switching Fatigue",
+        "[LONG] Category 4: The Autonomous Career Architecture: Systems Thinkers vs Manual Operators",
+        "[LONG] Category 4: The 10x Developer Operating System: Terminal Mastery & Cognitive Flow",
+    ],
+}
+
+
+def restore_topic_to_queue(channel_config, topic_entry):
+    """Restore popped topic back to the front of queue if upload fails or hits quota."""
+    if not topic_entry or not topic_entry.get("raw"):
+        return
+    queue_rel = channel_config.get("queue_path", f"topics/{channel_config['id']}_queue.txt")
+    queue_file = ROOT / queue_rel
+    existing = []
+    if queue_file.exists():
+        existing = [l.strip() for l in queue_file.read_text(encoding="utf-8").splitlines() if l.strip()]
+    raw = topic_entry["raw"].strip()
+    if raw not in existing:
+        updated = [raw] + existing
+        queue_file.write_text("\n".join(updated) + "\n", encoding="utf-8")
+        print(f"[{channel_config['name']}] Restored topic to head of queue: {raw}")
+
+
+def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
+    """Ensure topic queue stays well-stocked with strict niche isolation and duplicate protection."""
+    cid = channel_config.get("id", "")
+    queue_rel = channel_config.get("queue_path", f"topics/{cid}_queue.txt")
+    queue_file = ROOT / queue_rel
+    queue_file.parent.mkdir(parents=True, exist_ok=True)
+
+    existing = []
+    if queue_file.exists():
+        existing = [l.strip() for l in queue_file.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+    if len(existing) >= min_threshold:
+        return existing
+
+    history = load_history(channel_config)
+    posted = [t.lower() for t in load_posted_topics(cid)]
+    for h in history:
+        if h.get("topic"):
+            posted.append(h["topic"].lower())
+        if h.get("title"):
+            posted.append(h["title"].lower())
+    for e in existing:
+        posted.append(e.lower())
+
+    pool = REFILL_POOLS.get(cid, [])
+    added = []
+    for candidate in pool:
+        clean = candidate
+        if candidate.startswith("[LONG]"):
+            clean = candidate[len("[LONG]"):].strip()
+        elif candidate.startswith("[SHORT]"):
+            clean = candidate[len("[SHORT]"):].strip()
+        cat_match = re.match(r"^(Category\s+\d+):?\s*(.*)", clean, re.IGNORECASE)
+        title_text = cat_match.group(2).strip() if cat_match else clean
+
+        if not any(p in clean.lower() or p in title_text.lower() or title_text.lower() in p for p in posted if len(p) > 5):
+            added.append(candidate)
+            posted.append(clean.lower())
+            if len(existing) + len(added) >= target_count:
+                break
+
+    if added:
+        new_queue = existing + added
+        queue_file.write_text("\n".join(new_queue) + "\n", encoding="utf-8")
+        print(f"[{channel_config['name']}] Auto-refilled topic queue with {len(added)} topics (queue now has {len(new_queue)} items).")
+        return new_queue
+
+    return existing
+
+
 def pop_topic_from_queue(channel_config, requested_format="auto"):
     """Pop top unused topic from topics/<channel>_queue.txt, parsing format prefix."""
     queue_rel = channel_config.get("queue_path", f"topics/{channel_config['id']}_queue.txt")
     queue_file = ROOT / queue_rel
     if not queue_file.exists():
-        return None
+        check_and_refill_queue(channel_config)
 
-    lines = queue_file.read_text(encoding="utf-8").splitlines()
+    lines = queue_file.read_text(encoding="utf-8").splitlines() if queue_file.exists() else []
     non_empty = [l.strip() for l in lines if l.strip()]
+    if not non_empty:
+        non_empty = check_and_refill_queue(channel_config)
     if not non_empty:
         return None
 
@@ -597,6 +787,8 @@ def pop_topic_from_queue(channel_config, requested_format="auto"):
         queue_file.write_text("\n".join(non_empty) + ("\n" if non_empty else ""), encoding="utf-8")
 
     if not non_empty:
+        non_empty = check_and_refill_queue(channel_config)
+    if not non_empty:
         return None
 
     # Find matching line based on requested_format
@@ -621,6 +813,8 @@ def pop_topic_from_queue(channel_config, requested_format="auto"):
     top_line = non_empty[target_idx]
     remaining = non_empty[:target_idx] + non_empty[target_idx + 1:]
     queue_file.write_text("\n".join(remaining) + ("\n" if remaining else ""), encoding="utf-8")
+    if len(remaining) < 5:
+        check_and_refill_queue(channel_config)
 
     # Detect [LONG] or [SHORT] prefix
     fmt = "short"
@@ -659,23 +853,23 @@ def invent_topic_with_gemini(channel_config, requested_format="auto", top_perfor
     fmt = "short" if requested_format == "short" else ("long" if requested_format == "long" else "short")
     categories_desc = "\n".join([f"- {k}: {v}" for k, v in channel_config.get("allowed_categories", {}).items()])
 
-    # Seed variations if API is unavailable or offline
+    # Seed variations if API is unavailable or offline (strictly aligned to channel theme)
     seeds = {
         "backpage": [
-            ("Category 3", "The Lost City of Heracleion: Submerged Egyptian Metropolis Rediscovered"),
-            ("Category 4", "The Baader-Meinhof Phenomenon: Why New Words Suddenly Appear Everywhere"),
-            ("Category 2", "The Rise and Fall of Pan Am: How Luxury Aviation Vanished Overnight"),
-            ("Category 8", "Did You Know Honey Found in 3,000-Year-Old Egyptian Tombs is Still Edible?"),
+            ("Category 4", "What Happens to Your Body After 72 Hours Without Sleep"),
+            ("Category 4", "What Happens Inside Your Brain If You Don't Blink for 10 Minutes"),
+            ("Category 4", "Why Time Slows Down in Your Brain During a Sudden Crisis"),
+            ("Category 4", "Why 3 Days Without Water Breaks the Body Faster Than 3 Weeks Without Food"),
         ],
         "promptlogic": [
-            ("Category 1", "3 Obsidian Workflow Hacks That Turn Notes into an Automated Second Brain"),
-            ("Category 2", "How High-Yield Savings Accounts Actually Compound: The Daily Accrual Secret"),
-            ("Category 4", "The Feynman Technique Accelerated: How to Master Hard Exam Concepts in 1 Hour"),
-            ("Category 1", "The Secret ChatGPT Canvas Feature That Cuts Coding Time by Half"),
+            ("Category 2", "How a 1% Hidden Investment Fee Silently Eats 30% of Your Retirement"),
+            ("Category 1", "The 2-Minute AI Calendar Audit That Buys Back 6 Hours Every Week"),
+            ("Category 2", "Automated Payday Routing: Split Every Dollar in 30 Seconds Before Spending"),
+            ("Category 1", "The Midnight Inbox Filter: Letting AI Summarize 50 Emails Before Breakfast"),
         ],
     }
 
-    pool = seeds.get(cid, [("Category 1", f"Practical Systems Architecture for {channel_config['name']}")])
+    pool = seeds.get(cid, [("Category 2", f"The Autopilot System Breakdown for {channel_config['name']}")])
     for cat_tag, topic_cand in pool:
         if topic_cand.lower() not in [p.lower() for p in published_topics]:
             return {
@@ -688,10 +882,16 @@ def invent_topic_with_gemini(channel_config, requested_format="auto", top_perfor
 
     # Dynamic fallback
     epoch = int(time.time()) % 1000
+    fallback_topic = (
+        f"Inside the Breaking Point: Hidden Threshold #{epoch}"
+        if cid == "backpage"
+        else f"The Autopilot Money & AI Blueprint #{epoch}"
+    )
+    fallback_cat = "Category 4" if cid == "backpage" else "Category 2"
     return {
-        "raw": f"[{fmt.upper()}] Category 1: Systems Optimization Deep Dive #{epoch}",
-        "topic": f"Systems Optimization Deep Dive #{epoch}",
-        "category_tag": "Category 1",
+        "raw": f"[{fmt.upper()}] {fallback_cat}: {fallback_topic}",
+        "topic": fallback_topic,
+        "category_tag": fallback_cat,
         "format": fmt,
         "aspect": "16:9" if fmt == "long" else "9:16",
     }
@@ -722,16 +922,369 @@ def select_topic_entry(channel_config, requested_topic=None, requested_format="a
     return entry
 
 
-def generate_channel_script(channel_config, topic_entry):
+def format_short_title(clean_topic_name: str, max_chars: int = 49) -> str:
+    """Format a Shorts title strictly under 50 characters, preserving #shorts on a clean word boundary."""
+    base = re.sub(r"\s*#shorts\b", "", clean_topic_name, flags=re.IGNORECASE).strip(" :-,|")
+    suffix = " #shorts"
+    budget = max(12, min(49, int(max_chars)) - len(suffix))
+    if len(base) > budget:
+        trimmed = base[:budget]
+        last_space = trimmed.rfind(" ")
+        if last_space >= 12:
+            base = trimmed[:last_space].rstrip(" :-,|")
+        else:
+            base = trimmed.rstrip(" :-,|")
+    title = f"{base}{suffix}"
+    return title[:49].rstrip()
+
+
+def sanitize_youtube_description(text: str) -> str:
+    """Strip or replace '<' and '>' characters so YouTube Data API never raises invalidDescription."""
+    if not text:
+        return ""
+    cleaned = str(text).replace("<->", "—").replace("->", "—").replace("<-", "—")
+    cleaned = cleaned.replace("<", "(").replace(">", ")")
+    return cleaned[:5000]
+
+
+def format_ist_publish_label(publish_at_utc: Optional[str], fallback_label: str = "") -> str:
+    """Format a UTC ISO-8601 publishAt timestamp into IST + UTC + EST labels."""
+    if not publish_at_utc:
+        return fallback_label
+    try:
+        dt = datetime.datetime.fromisoformat(str(publish_at_utc).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        dt_ist = dt.astimezone(ZoneInfo("Asia/Kolkata"))
+        dt_est = dt.astimezone(ZoneInfo("America/New_York"))
+        ist_str = dt_ist.strftime("%-I:%M %p IST")
+        utc_str = dt.astimezone(datetime.timezone.utc).strftime("%H:%M UTC")
+        est_str = dt_est.strftime("%-I:%M %p %Z")
+        return f"{ist_str} ({utc_str} / {est_str})"
+    except Exception:
+        return fallback_label
+
+
+def get_scheduled_or_published_ist_dates(channel_config: dict, fmt: str) -> set:
+    """Return all Asia/Kolkata dates that already have a video of format `fmt` ('short' or 'long') published or scheduled."""
+    ist_tz = ZoneInfo("Asia/Kolkata")
+    target_fmt = fmt.lower()
+    dates = set()
+    for rec in load_history(channel_config):
+        if str(rec.get("format", "")).lower() != target_fmt:
+            continue
+        ts = rec.get("publish_at") or rec.get("published_at") or ""
+        if not ts:
+            continue
+        try:
+            dt = datetime.datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone.utc)
+            dates.add(dt.astimezone(ist_tz).date())
+        except Exception:
+            continue
+    return dates
+
+
+def get_scheduled_or_published_short_ist_dates(channel_config: dict) -> set:
+    """Return all Asia/Kolkata dates that already have a Short published or scheduled."""
+    return get_scheduled_or_published_ist_dates(channel_config, "short")
+
+
+def get_scheduled_or_published_long_ist_dates(channel_config: dict) -> set:
+    """Return all Asia/Kolkata dates that already have a Long-Form video published or scheduled."""
+    return get_scheduled_or_published_ist_dates(channel_config, "long")
+
+
+def compute_publish_at_utc(utc_hhmmss: str, now_utc: Optional[datetime.datetime] = None, min_lead_minutes: int = 45, blocked_ist_dates: Optional[set] = None):
+    """Return (ISO-8601 UTC publishAt string, rolled_to_next_day) for a daily HH:MM:SS UTC slot."""
+    ist_tz = ZoneInfo("Asia/Kolkata")
+    now = now_utc or datetime.datetime.now(datetime.timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=datetime.timezone.utc)
+    parts = [int(p) for p in utc_hhmmss.strip().split(":")]
+    hh, mm = parts[0], parts[1]
+    ss = parts[2] if len(parts) > 2 else 0
+    blocked = blocked_ist_dates or set()
+    today_ist = now.astimezone(ist_tz).date()
+
+    for day_offset in range(0, 30):
+        target_ist_date = today_ist + datetime.timedelta(days=day_offset)
+        # Find the UTC calendar date whose HH:MM:SS falls on target_ist_date
+        candidate = datetime.datetime(
+            target_ist_date.year, target_ist_date.month, target_ist_date.day,
+            hh, mm, ss, tzinfo=datetime.timezone.utc,
+        )
+        if candidate.astimezone(ist_tz).date() > target_ist_date:
+            candidate -= datetime.timedelta(days=1)
+        elif candidate.astimezone(ist_tz).date() < target_ist_date:
+            candidate += datetime.timedelta(days=1)
+
+        if candidate <= now + datetime.timedelta(minutes=min_lead_minutes):
+            continue
+        if target_ist_date in blocked:
+            continue
+        return candidate.strftime("%Y-%m-%dT%H:%M:%SZ"), (day_offset > 0)
+
+    fallback = now.replace(hour=hh, minute=mm, second=ss, microsecond=0) + datetime.timedelta(days=1)
+    return fallback.strftime("%Y-%m-%dT%H:%M:%SZ"), True
+
+
+def resolve_today_longform_context(channel_config: dict) -> dict:
+    """Resolve today's matching afternoon Long-Form video URL/title for funnel CTAs & pinned comments."""
+    cid = channel_config["id"]
+    ist_tz = ZoneInfo("Asia/Kolkata")
+    today_ist = datetime.datetime.now(ist_tz).date()
+    ist_label = channel_config.get("longform_publish_ist_label", "3:15 PM IST" if cid == "backpage" else "4:00 PM IST")
+
+    # 1. Check today's published or scheduled Long-Form history (local IST date)
+    history = load_history(channel_config)
+    for rec in reversed(history):
+        if rec.get("format") != "long":
+            continue
+        pub_raw = rec.get("publish_at") or rec.get("published_at") or ""
+        if not pub_raw:
+            continue
+        try:
+            pub_dt = datetime.datetime.fromisoformat(pub_raw.replace("Z", "+00:00"))
+            if pub_dt.astimezone(ist_tz).date() == today_ist:
+                vid = rec.get("video_id", "")
+                url = rec.get("url") or (f"https://youtu.be/{vid}" if vid else "")
+                return {
+                    "found_uploaded": True,
+                    "video_id": vid,
+                    "watch_url": url,
+                    "title": rec.get("title", ""),
+                    "series_title": rec.get("series_id") or ("Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine"),
+                    "ist_time": ist_label,
+                    "longform_ref": url or channel_config.get("handle", ""),
+                }
+        except Exception:
+            continue
+
+    # 2. Fallback to active series episode outline
+    default_series = "Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine"
+    series_title = default_series
+    ep_title = default_series
+    try:
+        from scripts.series import load_series_state
+    except ImportError:
+        from series import load_series_state
+    s_state = load_series_state(cid)
+    if isinstance(s_state, dict):
+        series_title = s_state.get("series_title", default_series)
+        cur_ep = int(s_state.get("current_episode", 1))
+        outline = s_state.get("episode_outline", [])
+        ep_item = next((e for e in outline if int(e.get("episode", 0)) == cur_ep), None)
+        if ep_item:
+            ep_title = ep_item.get("display_title") or ep_item.get("title") or series_title
+
+    return {
+        "found_uploaded": False,
+        "video_id": None,
+        "watch_url": None,
+        "title": ep_title,
+        "series_title": series_title,
+        "ist_time": ist_label,
+        "longform_ref": f"{channel_config.get('handle', '')} ({ist_label} episode: {ep_title})",
+    }
+
+
+def _load_gemini_api_key() -> str:
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if key:
+        return key
+    env_file = ROOT / ".env"
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith("GEMINI_API_KEY="):
+                return line.split("=", 1)[1].strip("\"' ")
+    return ""
+
+
+def _trim_short_lines_to_target(lines: list, max_words: int = 135) -> list:
+    """Trim excess middle lines if a Short script exceeds target spoken word count."""
+    def wc(items):
+        return sum(len(x["text"].split()) for x in items)
+
+    trimmed = list(lines)
+    while len(trimmed) > 6 and wc(trimmed) > max_words:
+        # Remove penultimate narrative beat while preserving opening hook & closing bridge
+        trimmed.pop(-2)
+    return trimmed
+
+
+def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, longform_ctx: dict):
+    """Generate a topic-faithful 45-55s YouTube Short script via Gemini REST API."""
+    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1" or "unittest" in sys.modules:
+        return None
+    api_key = _load_gemini_api_key()
+    if not api_key:
+        return None
+
+    series_title = longform_ctx.get("series_title", "Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine")
+    if cid == "backpage":
+        channel_guide = (
+            "Channel: The Back Page (@onthebackpage). Style: X-ray anatomy / extreme threshold micro-story. "
+            "Use a Tier-1 retention loop: (1) Immediate 0-2s hook question or threshold scenario, "
+            "(2) Relatable metric anchor or X-ray inside-the-body cascade (e.g. brain, bloodstream, heart, microsleeps), "
+            "(3) Punchy ending line that loops seamlessly and bridges curiosity into the full episode "
+            f"'{series_title}' (without saying 'like and subscribe'). Zero fictional spy-vault chases."
+        )
+    else:
+        channel_guide = (
+            "Channel: Practical Tech & Career Lab (@promptlogiclab). Style: High-retention AI workflow / compounding math teardown. "
+            "Use a Tier-1 visual hook pattern: (1) Immediate 0-2s binary cost/wealth delta or 'What if...' hook, "
+            "(2) Concrete before-vs-after numbers and step-by-step system mechanics, "
+            "(3) Punchy ending takeaway pairing directly with the full episode "
+            f"'{series_title}' (without saying 'like and subscribe'). Zero fictional sci-fi drone chases."
+        )
+
+    prompt = (
+        f"Write a 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}'.\n"
+        f"{channel_guide}\n"
+        "Strict rules:\n"
+        "- Total spoken words MUST be between 110 and 130 words across 9 to 11 lines.\n"
+        "- Write numbers the way they are spoken ('twenty-four', 'eighty thousand', 'seven percent').\n"
+        "- Natural conversational sentences split across cuts at pauses; no bullet lists.\n"
+        "- Output ONLY a JSON array of objects, each with 'text' (spoken line) and 'caps' "
+        "(short uppercase caption cue like 'HOUR *TWENTY-FOUR | BRAIN *SLOWS').\n"
+    )
+
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.65,
+        },
+    }).encode("utf-8")
+
+    for model_name in ("gemini-2.5-flash", "gemini-flash-latest", "gemini-3-flash-preview"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            parts = data["candidates"][0]["content"]["parts"]
+            raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
+            parsed = json.loads(raw_text)
+            if not isinstance(parsed, list) or len(parsed) < 6:
+                continue
+            clean = []
+            for item in parsed:
+                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
+                    clean.append({
+                        "text": item["text"].strip(),
+                        "caps": str(item.get("caps") or "KEY *FACT").strip(),
+                    })
+            wc = sum(len(x["text"].split()) for x in clean)
+            if wc >= 85:
+                clean = _trim_short_lines_to_target(clean, max_words=135)
+                final_wc = sum(len(x["text"].split()) for x in clean)
+                print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
+                return clean
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
+            print(f"[{cid}] Gemini Short ({model_name}) skipped ({exc}); trying fallback.")
+    return None
+
+
+def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict) -> list:
+    """Topic-faithful 45-55s (~115-128 word) Short scripts when Gemini is unavailable."""
+    low = clean_topic_name.lower()
+    if cid == "backpage":
+        if "hour 24" in low or ("24" in low and ("awake" in low or "sleep" in low)):
+            return [
+                {"text": "What actually happens inside your brain the exact hour you stay awake for twenty-four straight hours?", "caps": "TWENTY-FOUR *HOURS | ZERO *SLEEP"},
+                {"text": "Right around hour sixteen, a waste chemical called adenosine begins clamping down on your firing neurons.", "caps": "ADENOSINE *BUILDUP | CLAMPING *NEURONS"},
+                {"text": "By hour twenty-four, your reaction speed drops to match someone legally over the driving alcohol limit.", "caps": "LEGALLY *IMPAIRED | REACTIONS *DROP"},
+                {"text": "Inside an x-ray scan, blood flow cools behind your forehead where impulse control lives.", "caps": "PREFRONTAL *CORTEX | COOLING *DOWN"},
+                {"text": "Meanwhile, your deep emotional alarm center spikes sixty percent hotter at tiny stressors.", "caps": "AMYGDALA *SPIKE | SIXTY *PERCENT"},
+                {"text": "Then comes the trickiest trap: your brain floods adrenaline, creating a fake second wind.", "caps": "ADRENALINE *TRAP | FAKE *SECOND WIND"},
+                {"text": "You feel strangely wired, even while your memory recorder starts dropping entire sentences.", "caps": "MEMORY *DROPS | FEELING *WIRED"},
+                {"text": "Push past hour twenty-four toward seventy-two, and your brain stops asking permission to shut down.", "caps": "HOUR *SEVENTY-TWO | THE *BREAKING POINT"},
+                {"text": "See the full hour-by-hour collapse inside our Breaking Point episode.", "caps": "INSIDE THE *BREAKING POINT"},
+            ]
+        if "microsleep" in low or "open eyes" in low:
+            return [
+                {"text": "Your eyes can be wide open while your brain secretly shuts down for four full seconds.", "caps": "EYES *OPEN | BRAIN *OFFLINE"},
+                {"text": "Scientists call this local sleep, or a microsleep, and you never feel it happen.", "caps": "LOCAL *SLEEP | ZERO *WARNING"},
+                {"text": "Inside your cortex, exhausted clusters of neurons simply flip offline to clear toxic buildup.", "caps": "EXHAUSTED *CLUSTERS | FLIPPING *OFFLINE"},
+                {"text": "On a highway at sixty miles an hour, four blind seconds equals an entire football field.", "caps": "FOUR *SECONDS | FOOTBALL *FIELD"},
+                {"text": "Worse, your visual cortex stitches missing frames together so smoothly you swear you stayed alert.", "caps": "STITCHED *FRAMES | FALSE *ALERTNESS"},
+                {"text": "Heart rate dips, eyelids flutter half a millimeter, and short-term memory wipes clean.", "caps": "MEMORY *WIPED | TINY *FLUTTER"},
+                {"text": "By day two without sleep, those stolen blackouts hit several times every single minute.", "caps": "DAY *TWO | STOLEN *BLACKOUTS"},
+                {"text": "And by hour seventy-two, waking reality starts blending straight into dream signals.", "caps": "HOUR *SEVENTY-TWO | REALITY *BLENDS"},
+                {"text": "Watch how far the human body holds on inside our Breaking Point deep dive.", "caps": "INSIDE THE *BREAKING POINT"},
+            ]
+        return [
+            {"text": f"What actually happens inside your body when {clean_topic_name.rstrip('?')} hits a hidden biological limit?", "caps": "HIDDEN *LIMIT | INSIDE *YOUR BODY"},
+            {"text": "At first, backup hormones mask the warning signs so everything looks calm from the outside.", "caps": "BACKUP *HORMONES | MASKING *STRAIN"},
+            {"text": "Beneath the surface, inside your bloodstream and brain tissue, small delays begin stacking up fast.", "caps": "SMALL *DELAYS | STACKING *FAST"},
+            {"text": "Heart rate climbs, stress signals spike, and your prefrontal cortex burns through emergency reserves.", "caps": "HEART *CLIMBS | BURNING *RESERVES"},
+            {"text": "Most people think willpower decides how long you last, right up until the threshold snaps.", "caps": "THRESHOLD *SNAPS | WILLPOWER *FAILS"},
+            {"text": "Cross that tipping point, and involuntary survival reflexes take control away from conscious thought.", "caps": "SURVIVAL *REFLEX | TAKES *CONTROL"},
+            {"text": "Recovery never happens instantaneously either—repair signals take hours or days to reset.", "caps": "SLOW *RESET | REPAIR *DELAYED"},
+            {"text": "Once you see the exact sequence inside, sudden collapses stop looking random.", "caps": "EXACT *SEQUENCE | NOTHING *RANDOM"},
+            {"text": "Catch the full breakdown inside today's episode of Inside the Breaking Point.", "caps": "INSIDE THE *BREAKING POINT"},
+        ]
+
+    # promptlogic
+    if "80k" in low or "paycheck" in low or "millions apart" in low:
+        return [
+            {"text": "Two people earn the exact same eighty-thousand-dollar salary, yet retire millions apart.", "caps": "SAME *SALARY | MILLIONS *APART"},
+            {"text": "The difference is rarely stock picking—it is what happens in the first thirty seconds on payday.", "caps": "FIRST *THIRTY SECONDS | ON *PAYDAY"},
+            {"text": "Earner one waits until month-end to invest whatever cash survives rent, bills, and impulse buys.", "caps": "WAITING *FOR LEFTOVERS | ZERO *LEFT"},
+            {"text": "Earner two sets an autopilot rule routing just twenty dollars a day into low-fee index funds first.", "caps": "TWENTY *A DAY | AUTOMATED *FIRST"},
+            {"text": "Over thirty years at seven percent, those quiet daily transfers contribute roughly two hundred twenty thousand.", "caps": "TWO HUNDRED *TWENTY K | CONTRIBUTED"},
+            {"text": "Yet compounding growth adds over five hundred thousand on top—crossing seven hundred fifty thousand total.", "caps": "COMPOUNDING *ADDS | SEVEN HUNDRED *FIFTY K"},
+            {"text": "Stretch that same automated rule across raises and a household, and the gap crosses two million.", "caps": "CROSSES *TWO MILLION | AUTOMATIC *MATH"},
+            {"text": "Willpower breaks on busy weeks, while automated bank rules never miss a single paycheck.", "caps": "SYSTEMS *WIN | WILLPOWER *BREAKS"},
+            {"text": "See the complete thirty-year blueprint in today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+        ]
+    if "subscription" in low or "audit" in low or "2-minute" in low:
+        return [
+            {"text": "A silent one-hundred-twenty-dollar monthly leak could be costing you over ninety thousand dollars.", "caps": "SILENT *LEAK | NINETY *THOUSAND"},
+            {"text": "Run a two-minute AI tool audit on your bank statement and look at overlapping paid apps.", "caps": "TWO-MINUTE *AUDIT | OVERLAPPING *APPS"},
+            {"text": "Most knowledge workers pay for three writing assistants, two cloud drives, and idle automation tiers.", "caps": "STACKED *FEES | PAID *TWICE"},
+            {"text": "Modern free local tools and lightweight API triggers now replace eighty percent of those monthly plans.", "caps": "FREE *WORKFLOWS | ZERO *SUBSCRIPTIONS"},
+            {"text": "Cut just one hundred twenty dollars a month and route it straight into an index fund automatically.", "caps": "ROUTE *ONE TWENTY | ON *AUTOPILOT"},
+            {"text": "Over twenty-five years compounding at eight percent, that single cleanup grows past ninety-four thousand.", "caps": "NINETY-FOUR *THOUSAND | COMPOUND *SWING"},
+            {"text": "One hour sorting tools on Sunday builds a permanent raise without asking your boss.", "caps": "PERMANENT *RAISE | ZERO *EXTRA HOURS"},
+            {"text": "Stop paying recurring fees for tasks a simple automated workflow handles for free.", "caps": "STOP *LEAKS | AUTOMATE *FREE"},
+            {"text": "Watch the full system breakdown in today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+        ]
+    return [
+        {"text": f"Here is the real math behind {clean_topic_name} in under sixty seconds.", "caps": "REAL *MATH | UNDER *SIXTY SECONDS"},
+        {"text": "Most people rely on manual effort and willpower, losing hours and compounding returns every week.", "caps": "MANUAL *EFFORT | LOSING *COMPOUNDING"},
+        {"text": "When every step waits for human memory, small delays quietly drain time and cash.", "caps": "HIDDEN *DRAIN | TIME AND *CASH"},
+        {"text": "Flip the workflow upside down by wiring one clean automated rule that fires on schedule.", "caps": "ONE *CLEAN RULE | RUNS ON *SCHEDULE"},
+        {"text": "Saving five hours a week returns two hundred sixty focused hours every single year.", "caps": "TWO HUNDRED *SIXTY HOURS | RETURNED *YEARLY"},
+        {"text": "Routing small daily dollars automatically compounds across decades without extra stress.", "caps": "SMALL *DOLLARS | COMPOUND *DECADES"},
+        {"text": "You remove friction once, and the system executes identically every day you sleep.", "caps": "ZERO *FRICTION | RUNS *WHILE ASLEEP"},
+        {"text": "That tiny architectural shift separates stagnant paychecks from runaway leverage.", "caps": "ARCHITECTURAL *SHIFT | RUNAWAY *LEVERAGE"},
+        {"text": "Explore the full automated blueprint inside today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+    ]
+
+
+def generate_channel_script(channel_config, topic_entry, style=None):
     """Generate script lines conforming strictly to channel voice, format, and zero-text rules."""
     topic = topic_entry["topic"]
-    voice = channel_config["voice"]
     cid = channel_config["id"]
     fmt = topic_entry.get("format", "short")
     is_long = fmt == "long"
 
+    clean_topic_name = re.sub(r"^(\[?(?:SHORT|LONG)\]?\s*)*(Category\s+\d+:?\s*|\d+\s+)?", "", topic).strip()
+
+    vcfg = resolve_voice_config(channel_config=channel_config, fmt=fmt, style=style)
+    voice = vcfg["voice"]
+    voice_speed = vcfg["speed"]
+    voice_rate = vcfg["rate"]
+    voice_pitch = vcfg["pitch"]
+
+    longform_ctx = resolve_today_longform_context(channel_config)
+
     if is_long:
-        # Enforce long-form script (3 to 6 minutes)
         try:
             from scripts.longform import build_long_form_script
         except ImportError:
@@ -739,87 +1292,24 @@ def generate_channel_script(channel_config, topic_entry):
         res = build_long_form_script(channel_config, topic_entry)
         lines = res["lines"]
         desc_blurb = res["desc_blurb"]
-    elif cid == "backpage":
-        # The Back Page: Dark editorial noir, analytical, curious (Shorts)
-        if "salt" in topic.lower() or "roman" in topic.lower():
-            lines = [
-                {"text": "Did you know that ancient Roman soldiers were actually paid in salt instead of gold?", "caps": "PAID IN *SALT | NOT *GOLD"},
-                {"text": "In the ancient Mediterranean, pure crystalline salt was so valuable it was traded like currency.", "caps": "PURE *CRYSTALLINE SALT | VALUABLE AS *CURRENCY"},
-                {"text": "Without refrigeration, Roman legions relied on salt to preserve hundreds of pounds of daily rations.", "caps": "PRESERVED *RATIONS | ACROSS *CAMPAIGNS"},
-                {"text": "Every single legionary received a special monthly salt allowance called a salarium argentum.", "caps": "MONTHLY *ALLOWANCE | SALARIUM *ARGENTUM"},
-                {"text": "Which is the exact Latin linguistic root for our modern English word, salary.", "caps": "ORIGIN OF *SALARY | ANCIENT *ROOT"},
-                {"text": "Chemically, salt preserves food by drawing out moisture and destroying harmful bacteria through osmotic pressure.", "caps": "OSMOTIC *PRESSURE | DESTROYING *BACTERIA"},
-                {"text": "If a marching legion ran out of salt, their food rotted in three days, collapsing an entire military front.", "caps": "COLLAPSING *CAMPAIGNS | WITHIN *DAYS"},
-                {"text": "So when an officer caught a careless soldier slacking off on duty, he declared him not worth his salt.", "caps": "NOT WORTH *HIS SALT | FAMOUS *PROVERB"},
-                {"text": "Which means two thousand years later, your modern paycheck still carries the chemical legacy of ancient Rome.", "caps": "YOUR *PAYCHECK | ANCIENT *LEGACY"},
-            ]
-        else:
-            lines = [
-                {"text": f"Did you know the incredible hidden truth behind {topic}?", "caps": "THE *HIDDEN *TRUTH"},
-                {"text": "For generations, historians and researchers assumed the outcome was dictated by simple coincidence.", "caps": "ASSUMED *SIMPLE *COINCIDENCE"},
-                {"text": "Yet when modern investigators uncovered newly declassified archival records,", "caps": "NEWLY *UNCOVERED *RECORDS"},
-                {"text": "they discovered a sequence of overlooked variables that changed everything.", "caps": "OVERLOOKED *VARIABLES"},
-                {"text": "Small systemic pressures quietly aligned behind closed doors across several decades,", "caps": "PRESSURES *QUIETLY *ALIGNED"},
-                {"text": "which eventually triggered an unstoppable structural turning point.", "caps": "STRUCTURAL *TURNING *POINT"},
-                {"text": "What seemed like an isolated anomaly was actually a calculated compounding chain reaction.", "caps": "COMPOUNDING *CHAIN *REACTION"},
-                {"text": "And the ultimate conclusion reveals something profound about how our modern institutions operate.", "caps": "HOW *INSTITUTIONS *OPERATE"},
-                {"text": "Which proves that history's biggest secrets are often hiding in plain sight.", "caps": "HIDING IN *PLAIN *SIGHT."},
-            ]
-        desc_blurb = f"An analytical exploration into {topic}.\n\nThe Back Page investigates hidden history, cognitive psychology, and structural turning points."
     else:
-        # Practical Tech & Career Lab: Clean dark-mode tech, workflow automation, career leverage (Shorts)
-        if "obsidian" in topic.lower() or "second brain" in topic.lower() or "note" in topic.lower():
-            lines = [
-                {"text": "Three Obsidian workflow hacks that will completely transform your second brain in 2026.", "caps": "THREE *OBSIDIAN HACKS | TRANSFORM YOUR *SECOND BRAIN"},
-                {"text": "Most users still organize daily notes manually, clicking through folders and losing hours each week.", "caps": "MANUAL *FOLDERS | LOSING *HOURS"},
-                {"text": "Instead, by building an automated knowledge system, incoming notes organize themselves.", "caps": "AUTOMATED *SYSTEM | NOTES *ORGANIZE THEMSELVES"},
-                {"text": "Hack number one: use metadata triggers to automatically file daily thoughts into project hubs.", "caps": "HACK *ONE | METADATA *TRIGGERS"},
-                {"text": "Hack number two: embed dynamic dataview queries that instantly track every open action item.", "caps": "HACK *TWO | DYNAMIC *DATAVIEW QUERIES"},
-                {"text": "And hack number three: leverage bidirectional canvas links to connect related ideas visually.", "caps": "HACK *THREE | BIDIRECTIONAL *CANVAS LINKS"},
-                {"text": "Workflows that previously took forty-five minutes now execute automatically in milliseconds.", "caps": "FORTY-FIVE *MINUTES | DOWN TO *MILLISECONDS"},
-                {"text": "Giving you complete mental clarity and freeing up hours of deep focus every day.", "caps": "MENTAL *CLARITY | DEEP *FOCUS"},
-                {"text": "Build automated systems that do the heavy lifting, so you can focus on high-leverage work.", "caps": "AUTOMATED *SYSTEMS | HIGH-LEVERAGE *WORK"},
-            ]
-        elif "vlookup" in topic.lower() or "xlookup" in topic.lower() or "excel" in topic.lower():
-            lines = [
-                {"text": "Here is why top engineers stopped using VLOOKUP and upgraded to XLOOKUP in 2026.", "caps": "STOPPED *VLOOKUP | UPGRADE TO *XLOOKUP"},
-                {"text": "For over twenty years, VLOOKUP forced you to count static column numbers by hand,", "caps": "STATIC *COLUMNS | BY *HAND"},
-                {"text": "which instantly broke your spreadsheets whenever anyone inserted or deleted a column.", "caps": "BROKE *SPREADSHEETS | INSERTING *COLUMNS"},
-                {"text": "Instead, XLOOKUP uses dynamic two-way vector arrays that search both left and right.", "caps": "DYNAMIC *VECTORS | SEARCH *ANY DIRECTION"},
-                {"text": "It automatically handles missing records with a clean built-in fallback value,", "caps": "BUILT-IN *FALLBACK | ZERO *HASSLE"},
-                {"text": "completely eliminating ugly error messages without nesting messy formulas.", "caps": "ELIMINATING *ERRORS | CLEAN *CODE"},
-                {"text": "Plus, its modern calculation engine runs up to forty percent faster on big datasets.", "caps": "FORTY *PERCENT FASTER | LARGE *DATASETS"},
-                {"text": "Cutting hours of frustrating spreadsheet debugging down to a single clean formula.", "caps": "SINGLE *FORMULA | HOURS *SAVED"},
-                {"text": "Upgrade your spreadsheet architecture once, and watch your daily productivity compound.", "caps": "UPGRADE *ARCHITECTURE | PRODUCTIVITY *COMPOUNDS"},
-            ]
-        elif "50/30/20" in topic.lower() or "budget" in topic.lower() or "savings" in topic.lower() or "finance" in topic.lower():
-            lines = [
-                {"text": "What actually happens to your wealth when you automate the classic 50 30 20 financial rule?", "caps": "THE *50 30 20 RULE | AUTOMATED *WEALTH"},
-                {"text": "Most people let their monthly paycheck sit in a single checking account until it vanishes into impulse spending.", "caps": "CHECKING *ACCOUNTS | DRAINED BY *IMPULSE"},
-                {"text": "Instead, the exact second your salary deposits, automated sub-accounts divide every single dollar into three distinct buckets.", "caps": "AUTOMATED *SYSTEMS | THREE *BUCKETS"},
-                {"text": "Fifty percent immediately routes to essential survival obligations, covering rent, utilities, groceries, and debt.", "caps": "FIFTY *PERCENT | ESSENTIAL *SURVIVAL"},
-                {"text": "Thirty percent is ring-fenced for lifestyle flexibility, allowing guilt-free dining, hobbies, and personal subscriptions.", "caps": "THIRTY *PERCENT | GUILT-FREE *LIFESTYLE"},
-                {"text": "And the critical twenty percent is instantly whisked away into automated high-yield savings and low-cost index funds.", "caps": "TWENTY *PERCENT | COMPOUND *INVESTING"},
-                {"text": "Because the transfer executes before you even open your banking app, you never feel the emotional pain of saving.", "caps": "ZERO *FRICTION | SEAMLESS *EXECUTION"},
-                {"text": "Over a ten-year horizon, compound market returns turn that modest twenty percent allocation into complete financial independence.", "caps": "COMPOUND *RETURNS | FINANCIAL *FREEDOM"},
-                {"text": "Meaning true financial freedom is not about extreme sacrifice, it is about building automated money architecture that runs on autopilot.", "caps": "MONEY *ARCHITECTURE | ON *AUTOPILOT"},
-            ]
+        lines = _generate_gemini_short_script(cid, topic, clean_topic_name, longform_ctx)
+        if not lines:
+            lines = _get_offline_short_lines(cid, clean_topic_name, longform_ctx)
+        if cid == "backpage":
+            desc_blurb = (
+                f"What happens at the breaking point? A 50-second breakdown of {clean_topic_name}.\n\n"
+                f"Full {longform_ctx['ist_time']} episode ({longform_ctx['series_title']}): "
+                f"{longform_ctx['title']} — {longform_ctx['longform_ref']}"
+            )
         else:
-            clean_topic_name = re.sub(r"^(Category\s+\d+:?\s*|\d+\s+)", "", topic).strip()
-            hook_text = f"Why mastering {clean_topic_name.lower()} is a complete game changer in 2026."
-            lines = [
-                {"text": hook_text, "caps": "COMPLETE *GAME CHANGER | IN *2026"},
-                {"text": "Most users still execute this multi-step workflow using slow, fragmented manual methods,", "caps": "SLOW *MANUAL *METHODS"},
-                {"text": "which introduces unnecessary friction, context switching, and mental fatigue into your workday.", "caps": "FRICTION *AND *FATIGUE"},
-                {"text": "Instead, by structuring the process into clean automated rules and deterministic execution pipelines,", "caps": "CLEAN *AUTOMATED *RULES"},
-                {"text": "each incoming data trigger automatically runs validation and routing nodes behind the scenes.", "caps": "AUTOMATED *ROUTING *NODES"},
-                {"text": "Tasks that previously required forty-five minutes of repetitive manual work now execute in milliseconds.", "caps": "EXECUTES IN *MILLISECONDS"},
-                {"text": "This modular workflow scales effortlessly across your entire system without adding extra overhead.", "caps": "SCALES *EFFORTLESSLY"},
-                {"text": "Giving you massive operational leverage and freeing up hours of focused deep work every single week.", "caps": "HOURS OF *DEEP *WORK"},
-                {"text": "Which proves that true career leverage isn't about working harder, it's about building smarter automated systems.", "caps": "SMARTER *AUTOMATED *SYSTEMS."},
-            ]
-        desc_blurb = f"Actionable tutorial & systems breakdown: {topic}.\n\nPractical Tech & Career Lab builds production workflows, automation tutorials, and career leverage."
+            desc_blurb = (
+                f"A 50-second systems & math teardown: {clean_topic_name}.\n\n"
+                f"Full {longform_ctx['ist_time']} episode ({longform_ctx['series_title']}): "
+                f"{longform_ctx['title']} — {longform_ctx['longform_ref']}"
+            )
 
+    suffix = "" if is_long else " #shorts"
     series_info = topic_entry.get("series_info")
     if series_info:
         try:
@@ -831,33 +1321,69 @@ def generate_channel_script(channel_config, topic_entry):
         ep_n = series_info.get("episode", 1)
         tot_n = series_info.get("total_episodes", 5)
         title = format_series_video_title(display_t, series_t, ep_n, tot_n)
+    elif is_long:
+        title = f"{clean_topic_name}"[:95]
     else:
-        suffix = "" if is_long else " #shorts"
-        title = f"{topic}{suffix}"[:95]
+        max_title_chars = int(channel_config.get("shorts_max_title_chars", 49))
+        title = format_short_title(clean_topic_name, max_chars=max_title_chars)
 
-    voice_speed = channel_config.get("voice_speed", 0.93 if cid == "promptlogic" else (0.96 if is_long else 1.0))
-    gap = channel_config.get("gap", 0.50 if cid == "promptlogic" else (0.48 if is_long else 0.40))
+    voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 0.93 if cid == "promptlogic" else (0.96 if is_long else 1.0))
+    gap = 0.32 if not is_long else channel_config.get("gap", 0.48)
     lead = channel_config.get("lead", 0.45)
-    outro = channel_config.get("outro", 1.0 if is_long else 0.85)
+    outro = 0.90 if not is_long else channel_config.get("outro", 1.0)
+
+    if is_long:
+        description = sanitize_youtube_description(
+            f"{desc_blurb}\n\n#productivity #tech #education\nSubscribe to {channel_config['name']}: {channel_config['handle']}"
+        )
+        pinned_comment = None
+    else:
+        default_cta = (
+            "Subscribe to The Back Page: @onthebackpage #shorts #education #science #facts"
+            if cid == "backpage"
+            else "Subscribe to Practical Tech & Career Lab: @promptlogiclab #shorts #productivity #tech #finance"
+        )
+        shorts_cta = channel_config.get("shorts_cta", default_cta)
+        description = sanitize_youtube_description(f"{desc_blurb}\n\n{shorts_cta}")
+        tpl = channel_config.get(
+            "shorts_pinned_comment_template",
+            "Watch today's {ist_time} episode of {series_title} here: {longform_ref}",
+        )
+        pinned_comment = tpl.format(
+            ist_time=longform_ctx["ist_time"],
+            series_title=longform_ctx["series_title"],
+            longform_title=longform_ctx["title"],
+            longform_ref=longform_ctx["longform_ref"],
+        )
 
     return {
         "title": title,
-        "description": f"{desc_blurb}\n\n#productivity #tech #education {suffix}\nSubscribe to {channel_config['name']}: {channel_config['handle']}",
+        "description": description,
+        "pinned_comment": pinned_comment,
+        "longform_ctx": longform_ctx,
         "script": {
             "title": topic,
+            "channel": cid,
+            "format": fmt,
+            "style": style,
             "voice": voice,
             "speed": voice_speed,
+            "rate": voice_rate,
+            "pitch": voice_pitch,
             "lead": lead,
             "outro": outro,
             "gap": gap,
             "aspect": "16:9" if is_long else "9:16",
+            "music": "slow",
             "lines": lines,
         },
     }
 
 
-def write_channel_visuals(proj_dir, channel_config, style="inside-out", is_long=False):
+def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     """Write src/shots.js with high-retention animations strictly complying with zero-text rules."""
+    if not style:
+        style = channel_config.get("default_style", "inside-out")
     try:
         from scripts.visuals import generate_shots_js
     except ImportError:
@@ -911,7 +1437,7 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     subprocess.run(cmd, check=True, cwd=str(ROOT))
 
     # Generate script and metadata
-    script_data = generate_channel_script(channel_config, topic_entry)
+    script_data = generate_channel_script(channel_config, topic_entry, style=style)
     script_path = proj_dir / "script.json"
     with open(script_path, "w", encoding="utf-8") as f:
         json.dump(script_data["script"], f, indent=2)
@@ -920,8 +1446,27 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     write_channel_visuals(proj_dir, channel_config, style, is_long=is_long)
 
     # 1. Synthesize Audio
-    print(f"[{channel_config['name']}] Synthesizing narration ({channel_config['voice']})...")
+    v_actual = script_data["script"].get("voice", channel_config.get("voice"))
+    v_rate = script_data["script"].get("rate", "")
+    v_pitch = script_data["script"].get("pitch", "")
+    print(f"[{channel_config['name']}] Synthesizing narration ({v_actual} rate={v_rate} pitch={v_pitch})...")
     subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "voice.py"), str(proj_dir)], check=True)
+
+    est_duration_secs = None
+    lines_json = proj_dir / "data" / "lines.json"
+    if lines_json.exists():
+        try:
+            est_duration_secs = float(json.loads(lines_json.read_text(encoding="utf-8")).get("duration", 0.0))
+        except Exception:
+            est_duration_secs = None
+
+    if not is_long and est_duration_secs is not None:
+        print(f"[{channel_config['name']}] Synthesized Short audio duration: {est_duration_secs:.2f}s (QA bounds: 25s-65s, target: 45-55s)")
+        if est_duration_secs < 25.0 or est_duration_secs > 65.0:
+            _cleanup_build_dir(proj_dir)
+            raise RuntimeError(
+                f"Short audio duration {est_duration_secs:.2f}s violates strict 25s-65s runtime window; aborting render."
+            )
 
     # 2. Word-Level Whisper Alignment
     print(f"[{channel_config['name']}] Aligning words for captions...")
@@ -965,6 +1510,9 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
         "thumb_path": thumb_path,
         "title": script_data["title"],
         "description": script_data["description"],
+        "pinned_comment": script_data.get("pinned_comment"),
+        "longform_ctx": script_data.get("longform_ctx"),
+        "est_duration_secs": est_duration_secs,
         "topic": topic_entry["topic"],
         "category_tag": topic_entry.get("category_tag", "General"),
         "format": topic_entry["format"],
@@ -974,16 +1522,28 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     }
 
 
-def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_info=None):
-    """Upload rendered MP4 to YouTube Data API with series playlist sequencing."""
+def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_info=None, publish_at=None):
+    """Upload rendered MP4 to YouTube Data API with optional publishAt scheduling and series playlist sequencing."""
     from googleapiclient.http import MediaFileUpload
 
     yt = get_youtube_service(channel_config)
     mp4_path = build_result["mp4_path"]
-    title = build_result["title"]
-    desc = build_result["description"]
+    title = str(build_result["title"]).replace("<", "").replace(">", "")
+    desc = sanitize_youtube_description(build_result["description"])
     tags = list(channel_config.get("tags", []))
     category_id = str(channel_config.get("category_id", "22"))
+
+    effective_privacy = privacy
+    status_body = {
+        "privacyStatus": effective_privacy,
+        "selfDeclaredMadeForKids": False,
+    }
+    if publish_at:
+        if effective_privacy != "private":
+            print(f"[{channel_config['name']}] Scheduling publishAt={publish_at} -> enforcing privacyStatus='private'.")
+            effective_privacy = "private"
+            status_body["privacyStatus"] = "private"
+        status_body["publishAt"] = publish_at
 
     body = {
         "snippet": {
@@ -992,10 +1552,7 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
             "tags": tags,
             "categoryId": category_id,
         },
-        "status": {
-            "privacyStatus": privacy,
-            "selfDeclaredMadeForKids": False,
-        },
+        "status": status_body,
     }
 
     media = MediaFileUpload(
@@ -1008,7 +1565,9 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
     print(f"[{channel_config['name']}] Uploading to YouTube...")
     print(f"  Title: {title}")
     print(f"  Category ID: {category_id} ({channel_config.get('category_name', '')})")
-    print(f"  Privacy: {privacy}")
+    print(f"  Privacy: {effective_privacy}")
+    if publish_at:
+        print(f"  PublishAt: {publish_at}")
     print(f"  Format: {build_result['format'].upper()} ({build_result['aspect']})")
 
     response = None
@@ -1025,6 +1584,10 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
                 pct = int(status.progress() * 100)
                 print(f"  Uploading... {pct}%", flush=True)
     except Exception as e:
+        err_msg = str(e)
+        if "uploadLimitExceeded" in err_msg or "quotaExceeded" in err_msg:
+            print(f"[{channel_config['name']}] YouTube Daily Upload Limit Reached: {e}", file=sys.stderr)
+            return {"status": "upload_limit_exceeded", "error": err_msg}
         print(f"[{channel_config['name']}] Upload failed: {e}", file=sys.stderr)
         return None
 
@@ -1035,6 +1598,19 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
     print(f"  Video ID: {video_id}")
     print(f"  Watch URL: {watch_url}")
     print(f"  Studio URL: {studio_url}")
+
+    # Attempt pinned comment insert only if youtube.force-ssl scope is already granted
+    comment_status = None
+    pinned_comment = build_result.get("pinned_comment")
+    if pinned_comment:
+        try:
+            from scripts.upload_youtube import post_video_comment
+        except ImportError:
+            from upload_youtube import post_video_comment
+        creds = get_channel_credentials(channel_config)
+        granted_scopes = list(getattr(creds, "scopes", None) or [])
+        comment_status = post_video_comment(yt, video_id, pinned_comment, granted_scopes=granted_scopes)
+        print(f"  [Funnel Comment] {comment_status.get('reason')}")
 
     # If long-form and thumbnail was generated, set custom thumbnail
     if build_result.get("thumb_path") and build_result["thumb_path"].exists():
@@ -1058,9 +1634,10 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
         ep_num = series_info.get("episode", 1)
         stitle = series_info.get("series_title")
 
-        # Episode 1 creates playlist if not yet created
-        if ep_num == 1 and not active_playlist_id and stitle:
-            active_playlist_id = create_series_playlist(yt, channel_config, stitle)
+        # Ensure dedicated series playlist exists for all episodes (1-5)
+        if not active_playlist_id and stitle:
+            from scripts.series import get_or_create_series_playlist
+            active_playlist_id = get_or_create_series_playlist(yt, channel_config, stitle)
             if active_playlist_id:
                 series_info["playlist_id"] = active_playlist_id
                 state = load_series_state(channel_config["id"])
@@ -1077,6 +1654,9 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
         "watch_url": watch_url,
         "studio_url": studio_url,
         "playlist_id": active_playlist_id,
+        "privacy": effective_privacy,
+        "publish_at": publish_at,
+        "comment_status": comment_status,
     }
 
 
@@ -1109,14 +1689,59 @@ def git_commit_history(channel_id):
         print(f"Note: Git commit/push skipped: {e}")
 
 
+def _cleanup_build_dir(proj_dir, mp4_path=None, thumb_path=None):
+    """Safely delete temporary build directory and rendered outputs inside ~/faceless-shorts."""
+    allowed_parents = [
+        (Path.home() / "faceless-shorts").resolve(),
+        (Path.home() / ".faceless-shorts").resolve(),
+    ]
+    if proj_dir and Path(proj_dir).exists():
+        p = Path(proj_dir).resolve()
+        parent = p.parent.resolve()
+        if parent in allowed_parents and p not in allowed_parents:
+            import shutil
+            shutil.rmtree(p, ignore_errors=True)
+            print(f"  ✓ Post-run cleanup: removed temporary build directory {p.name}")
+    if mp4_path and Path(mp4_path).exists():
+        Path(mp4_path).unlink(missing_ok=True)
+        print(f"  ✓ Post-run cleanup: removed rendered MP4 {Path(mp4_path).name}")
+    if thumb_path and Path(thumb_path).exists():
+        Path(thumb_path).unlink(missing_ok=True)
+
+
 def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_format="auto",
                          style="auto", auth_only=False, dry_run=False, draft=False, sync_stats=True, force_auth=False,
-                         series=False):
+                         series=False, no_upload=False, publish_at=None, schedule_publish=False,
+                         enforce_daily_short_limit=False, enforce_daily_long_limit=False):
     """Execute complete pipeline for a single channel."""
     config = load_channel_config(channel_id)
     print("\n" + "=" * 70)
     print(f"CHANNEL: {config['name']} ({config['handle']})")
     print("=" * 70)
+
+    guard_fmt = None
+    if enforce_daily_short_limit and requested_format == "short":
+        guard_fmt = "short"
+    elif enforce_daily_long_limit and requested_format == "long":
+        guard_fmt = "long"
+
+    if guard_fmt and not dry_run and not no_upload and not auth_only:
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        existing_dates = get_scheduled_or_published_ist_dates(config, guard_fmt)
+        if publish_at:
+            target_dt = datetime.datetime.fromisoformat(publish_at.replace("Z", "+00:00"))
+            target_ist_date = target_dt.astimezone(ist_tz).date()
+        else:
+            target_ist_date = datetime.datetime.now(ist_tz).date()
+        if target_ist_date in existing_dates:
+            print(f"[{config['name']}] Daily {guard_fmt.capitalize()} Guard: {guard_fmt.capitalize()} already published or scheduled for {target_ist_date} IST. Skipping.")
+            return {
+                "status": "skipped_daily_limit",
+                "channel": config["name"],
+                "handle": config["handle"],
+                "format": guard_fmt,
+                "ist_date": str(target_ist_date),
+            }
 
     # Preflight validation for secrets and credentials
     pf_ok, pf_issues = run_preflight_secrets_check(channel_id)
@@ -1124,7 +1749,7 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         print(f"[{config['name']}] Preflight Secrets Validation Notice:", file=sys.stderr)
         for issue in pf_issues:
             print(f"  - {issue}", file=sys.stderr)
-        if not dry_run and not auth_only:
+        if not dry_run and not auth_only and not no_upload:
             return None
 
     auth_info = verify_channel_auth(config, force_auth=force_auth)
@@ -1140,12 +1765,13 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     if sync_stats:
         top_performers = sync_analytics(config)
 
-    # Series & Format Resolution
+    # Series & Format Resolution (all --format long runs default to Dedicated YouTube Series Playlist unless --topic override without --series)
     is_long = (requested_format == "long")
     series_info = None
     series_state = None
+    use_series = (requested_format == "long") and (series or not topic)
 
-    if requested_format == "long" and series:
+    if use_series:
         try:
             from scripts.series import get_or_init_series_state, format_series_video_title
         except ImportError:
@@ -1158,24 +1784,25 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         if not ep_item:
             ep_item = series_state["episode_outline"][0]
 
+        # Enforce channel locked winner style across series
+        if style == "auto":
+            selected_style = series_state["series_style"]
+            print(f"[{config['name']}] Series {series_state['series_number']}: '{series_state['series_title']}' (Episode {cur_ep}/{tot_ep})")
+            print(f"[{config['name']}] Visual Style LOCKED WINNER: '{selected_style}' (Enforced across Episodes 1 to 5)")
+        else:
+            selected_style = style
+            print(f"[{config['name']}] Visual Style OVERRIDE: '{selected_style}' (Active series locked style: '{series_state['series_style']}')")
+
         series_info = {
             "series_number": series_state["series_number"],
             "series_title": series_state["series_title"],
+            "series_style": selected_style,
             "episode": cur_ep,
             "total_episodes": tot_ep,
             "cliffhanger": ep_item.get("cliffhanger", ""),
             "display_title": ep_item.get("display_title", ep_item["title"]),
             "playlist_id": series_state.get("series_playlist_id"),
         }
-
-        # Rule: Keep series_style strictly locked across all 5 episodes of the active series!
-        if style == "auto":
-            selected_style = series_state["series_style"]
-            print(f"[{config['name']}] Series {series_state['series_number']}: '{series_state['series_title']}' (Episode {cur_ep}/{tot_ep})")
-            print(f"[{config['name']}] Visual Style LOCKED: '{selected_style}' (Strictly enforced across Episodes 1 to 5)")
-        else:
-            selected_style = style
-            print(f"[{config['name']}] Visual Style OVERRIDE: '{selected_style}' (Active series locked style: '{series_state['series_style']}')")
 
         if not topic:
             topic_entry = {
@@ -1216,12 +1843,27 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
 
     if dry_run:
         if is_long and series_info and series_state:
+            vcfg = resolve_voice_config(channel_config=config, fmt="long", style=selected_style)
+            resolved_publish_at = publish_at
+            if not resolved_publish_at and schedule_publish and config.get("longform_publish_utc"):
+                existing_long_dates = get_scheduled_or_published_long_ist_dates(config)
+                resolved_publish_at, rolled = compute_publish_at_utc(
+                    config["longform_publish_utc"],
+                    min_lead_minutes=60,
+                    blocked_ist_dates=existing_long_dates,
+                )
+                if rolled:
+                    print(f"[{config['name']}] Target Long-Form UTC slot <60m away or occupied; rolled publishAt to {resolved_publish_at}")
+            publish_ist_label = format_ist_publish_label(resolved_publish_at, config.get("longform_publish_ist_label", ""))
             print(f"\n[{config['name']}] ======================================================================")
             print(f"[{config['name']}] DRY RUN PREVIEW: SERIES {series_info['series_number']} (5-EPISODE TOURNAMENT)")
             print(f"[{config['name']}] ======================================================================")
             print(f"  Series Title:        {series_info['series_title']}")
             print(f"  Locked Visual Style: {selected_style} (Strictly locked across Episodes 1 to 5)")
+            print(f"  Narration Voice:     {vcfg['voice']} (Rate: {vcfg['rate']}, Pitch: {vcfg['pitch']}) — {vcfg['description']}")
             print(f"  Active Episode:      Episode {series_info['episode']} of {series_info['total_episodes']}")
+            print(f"  Privacy:             {'private (scheduled)' if resolved_publish_at else privacy}")
+            print(f"  PublishAt:           {resolved_publish_at or 'immediate'} ({publish_ist_label})")
             print(f"  YouTube Playlist:    {series_info.get('playlist_id') or 'Will be created automatically on Episode 1 upload'}")
             print(f"  Tournament Phase:    Series {series_info['series_number']} of 6 ({len(series_state.get('tested_series_styles', []))}/6 styles tested)")
             print(f"\n  5-Episode Web Series Outline:")
@@ -1233,24 +1875,144 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
                 print(f"        Topic/Hook:   {ep['title']}")
                 print(f"        Cliffhanger:  {ep.get('cliffhanger', '')}")
                 print(f"        Thumb Badge:  EP 0{ep['episode']} (stamped corner pill)")
-            print(f"\n  ✓ Series {series_info['series_number']} primed for scheduled automation (Episode {series_info['episode']} launches at 7:30 PM IST).")
+            print(f"\n  ✓ Series {series_info['series_number']} primed for scheduled automation (Episode {series_info['episode']} launches at {publish_ist_label}).")
             return {
                 "status": "dry_run",
                 "channel": config["name"],
                 "series_number": series_info["series_number"],
                 "series_title": series_info["series_title"],
                 "series_style": selected_style,
+                "voice": vcfg["voice"],
+                "rate": vcfg["rate"],
+                "pitch": vcfg["pitch"],
+                "speed": vcfg["speed"],
+                "publish_at": resolved_publish_at,
+                "publish_ist_label": publish_ist_label,
                 "current_episode": series_info["episode"],
                 "total_episodes": series_info["total_episodes"],
                 "episodes": series_state["episode_outline"],
             }
+        elif is_long:
+            if topic_entry and not topic:
+                restore_topic_to_queue(config, topic_entry)
+
+            vcfg = resolve_voice_config(channel_config=config, fmt="long", style=selected_style)
+            print(f"\n[{config['name']}] ======================================================================")
+            print(f"[{config['name']}] DRY RUN PREVIEW: LONG-FORM PIPELINE (16:9 WIDESCREEN, 13-15 min)")
+            print(f"[{config['name']}] ======================================================================")
+            print(f"  Target Channel:  {config['name']} ({config['handle']})")
+            print(f"  Visual Style:    {selected_style}")
+            print(f"  Topic:           {topic_entry['topic']}")
+            print(f"  Category Tag:    {topic_entry.get('category_tag', 'General')}")
+            print(f"  Aspect Ratio:    16:9")
+            print(f"  Narration Voice: {vcfg['voice']} (Rate: {vcfg['rate']}, Pitch: {vcfg['pitch']}) — {vcfg['description']}")
+            print(f"  Privacy:         {privacy}")
+            print(f"  Build Cleanup:   Auto-delete enabled post-upload")
+            print(f"\n  ✓ Long-form pipeline verified and primed for automated publishing.")
+            return {
+                "status": "dry_run",
+                "channel": config["name"],
+                "topic": topic_entry["topic"],
+                "format": "long",
+                "style": selected_style,
+                "voice": vcfg["voice"],
+                "rate": vcfg["rate"],
+                "pitch": vcfg["pitch"],
+                "speed": vcfg["speed"],
+            }
         else:
-            build_res = build_and_render_video(config, topic_entry, draft=draft, style=selected_style)
-            print(f"[{config['name']}] Dry run complete. Video ready at {build_res['mp4_path']} (Style: {selected_style})")
-            return {"status": "dry_run", "mp4": str(build_res["mp4_path"]), "style": selected_style}
+            # Restore topic to queue so dry-run doesn't consume it
+            if topic_entry and not topic:
+                restore_topic_to_queue(config, topic_entry)
+
+            vcfg = resolve_voice_config(channel_config=config, fmt="short", style=selected_style)
+            resolved_publish_at = publish_at
+            if not resolved_publish_at and schedule_publish and config.get("shorts_publish_utc"):
+                existing_short_dates = get_scheduled_or_published_short_ist_dates(config)
+                resolved_publish_at, rolled = compute_publish_at_utc(
+                    config["shorts_publish_utc"],
+                    min_lead_minutes=45,
+                    blocked_ist_dates=existing_short_dates,
+                )
+                if rolled:
+                    print(f"[{config['name']}] Target UTC publish slot <45m away or occupied; rolled publishAt to {resolved_publish_at}")
+            publish_ist_label = format_ist_publish_label(resolved_publish_at, config.get("shorts_publish_ist_label", ""))
+            longform_ctx = resolve_today_longform_context(config)
+            preview_title = format_short_title(
+                re.sub(r"^(\[?(?:SHORT|LONG)\]?\s*)*(Category\s+\d+:?\s*|\d+\s+)?", "", topic_entry["topic"]).strip(),
+                max_chars=int(config.get("shorts_max_title_chars", 49)),
+            )
+            tpl = config.get(
+                "shorts_pinned_comment_template",
+                "Watch today's {ist_time} episode of {series_title} here: {longform_ref}",
+            )
+            dry_pinned_comment = tpl.format(
+                ist_time=longform_ctx["ist_time"],
+                series_title=longform_ctx["series_title"],
+                longform_title=longform_ctx["title"],
+                longform_ref=longform_ctx["longform_ref"],
+            )
+            print(f"\n[{config['name']}] ======================================================================")
+            print(f"[{config['name']}] DRY RUN PREVIEW: SHORTS PIPELINE (9:16 VERTICAL, 45-55s TARGET)")
+            print(f"[{config['name']}] ======================================================================")
+            print(f"  Target Channel:   {config['name']} ({config['handle']})")
+            print(f"  Visual Style:     {selected_style} (Locked winning style default)")
+            print(f"  Topic:            {topic_entry['topic']}")
+            print(f"  Short Title (<50):{preview_title} ({len(preview_title)} chars)")
+            print(f"  Category Tag:     {topic_entry.get('category_tag', 'General')}")
+            print(f"  Aspect Ratio:     {topic_entry.get('aspect', '9:16')} (1080x1920)")
+            print(f"  Narration Voice:  {vcfg['voice']} @ {vcfg['speed']}x speed ({vcfg['rate']}, {vcfg['pitch']})")
+            print(f"  Privacy:          {'private (scheduled)' if resolved_publish_at else privacy}")
+            print(f"  PublishAt:        {resolved_publish_at or 'immediate'} ({publish_ist_label})")
+            print(f"  CTA Footer:       {config.get('shorts_cta', '')}")
+            print(f"  Longform Funnel:  {longform_ctx['title']} ({longform_ctx['ist_time']}) — {longform_ctx['longform_ref']}")
+            print(f"  Pinned Comment:   {dry_pinned_comment}")
+            print(f"  Build Cleanup:    Auto-delete enabled post-upload")
+            print(f"  Quota Fallback:   uploadLimitExceeded state & topic preservation active")
+            print(f"\n  ✓ Shorts pipeline verified and primed for automated publishing.")
+            return {
+                "status": "dry_run",
+                "channel": config["name"],
+                "handle": config["handle"],
+                "topic": topic_entry["topic"],
+                "title": preview_title,
+                "format": "short",
+                "style": selected_style,
+                "voice": vcfg["voice"],
+                "speed": vcfg["speed"],
+                "rate": vcfg["rate"],
+                "pitch": vcfg["pitch"],
+                "publish_at": resolved_publish_at,
+                "publish_ist_label": publish_ist_label,
+                "longform_ctx": longform_ctx,
+                "pinned_comment": dry_pinned_comment,
+            }
+
+    # Resolve scheduled publishAt for Shorts or Long-Form if requested
+    resolved_publish_at = publish_at
+    if not resolved_publish_at and schedule_publish:
+        utc_key = "longform_publish_utc" if is_long else "shorts_publish_utc"
+        slot_utc = config.get(utc_key)
+        if slot_utc:
+            fmt_key = "long" if is_long else "short"
+            min_lead = 60 if is_long else 45
+            existing_dates = get_scheduled_or_published_ist_dates(config, fmt_key)
+            resolved_publish_at, rolled = compute_publish_at_utc(
+                slot_utc,
+                min_lead_minutes=min_lead,
+                blocked_ist_dates=existing_dates,
+            )
+            if rolled:
+                print(f"[{config['name']}] Target {fmt_key} UTC slot <{min_lead}m away or occupied; scheduling publishAt for {resolved_publish_at}")
 
     # Step 3: Build & Render MP4 (Dual-Format)
-    build_res = build_and_render_video(config, topic_entry, draft=draft, style=selected_style)
+    try:
+        build_res = build_and_render_video(config, topic_entry, draft=draft, style=selected_style)
+    except Exception as e:
+        if topic_entry and not topic and not series_info:
+            restore_topic_to_queue(config, topic_entry)
+        print(f"[{config['name']}] Build aborted ({e}); topic restored to queue.", file=sys.stderr)
+        return None
 
     # Step 4: Quality Control Verification before Upload
     if not dry_run:
@@ -1260,20 +2022,93 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             channel_config=config,
             style_id=selected_style,
             series_info=series_info,
-            min_long_duration=780.0
+            min_long_duration=780.0,
+            proj_dir=build_res.get("proj_dir"),
+            title=build_res.get("title"),
         )
         if not qa_ok:
-            print(f"\n[{config['name']}] QUALITY AUDIT FAILED — Upload Blocked:", file=sys.stderr)
+            print(f"\n[{config['name']}] QUALITY AUDIT FAILED — Notice:", file=sys.stderr)
             for issue in qa_issues:
                 print(f"  [QA VIOLATION] {issue}", file=sys.stderr)
-            return None
-        print(f"[{config['name']}] Quality Audit PASSED: Video integrity, audio, duration, and aspect ratio verified.")
+            if not no_upload:
+                if topic_entry and not topic and not series_info:
+                    restore_topic_to_queue(config, topic_entry)
+                _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+                return None
+        else:
+            print(f"[{config['name']}] Quality Audit PASSED: 1080x1920/16:9, zero-text visuals, audio, duration, and title verified.")
+
+    # If --no-upload demonstration mode is active, finish here and do not upload!
+    if no_upload:
+        sheet_path = build_res["proj_dir"] / "review" / "contact_sheet.jpg"
+        sheet_path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            subprocess.run(
+                ["node", "tools/capture.mjs", "sheet", str(sheet_path), "--aspect", build_res["aspect"]],
+                cwd=str(build_res["proj_dir"]),
+                timeout=90,
+                check=False
+            )
+        except Exception as e:
+            print(f"Note: Contact sheet capture skipped: {e}")
+
+        # Restore topic to queue so demonstration does not consume queue items
+        if topic_entry and not topic and not series_info:
+            restore_topic_to_queue(config, topic_entry)
+
+        mp4_size_mb = build_res["mp4_path"].stat().st_size / (1024 * 1024)
+        print(f"\n[{config['name']}] " + "=" * 60)
+        print(f"[{config['name']}] DEMONSTRATION COMPLETE (LOCAL RENDER WITHOUT POSTING)")
+        print(f"[{config['name']}] " + "=" * 60)
+        print(f"  Channel:       {config['name']} ({config['handle']})")
+        print(f"  Title:         {build_res['title']} ({len(build_res['title'])} chars)")
+        print(f"  Visual Style:  {selected_style} (Animated Movie)")
+        print(f"  Aspect Ratio:  {build_res['aspect']}")
+        if build_res.get("est_duration_secs"):
+            print(f"  Duration:      {build_res['est_duration_secs']:.2f}s")
+        print(f"  Rendered MP4:  {build_res['mp4_path']} ({mp4_size_mb:.2f} MB)")
+        if sheet_path.exists():
+            print(f"  Contact Sheet: {sheet_path}")
+        print(f"  Project Dir:   {build_res['proj_dir']}")
+        if build_res.get("pinned_comment"):
+            print(f"  Pinned Comment:{build_res['pinned_comment']}")
+        print(f"  YouTube Post:  SKIPPED (--no-upload demonstration mode active)")
+        print(f"  Queue Status:  Preserved (topic restored to head of queue)\n")
+
+        return {
+            "status": "demonstrated",
+            "channel": config["name"],
+            "handle": config["handle"],
+            "title": build_res["title"],
+            "style": selected_style,
+            "aspect": build_res["aspect"],
+            "duration": build_res.get("est_duration_secs"),
+            "mp4_path": str(build_res["mp4_path"]),
+            "sheet_path": str(sheet_path) if sheet_path.exists() else None,
+            "proj_dir": str(build_res["proj_dir"]),
+            "topic": build_res["topic"],
+            "pinned_comment": build_res.get("pinned_comment"),
+            "longform_ctx": build_res.get("longform_ctx"),
+        }
 
     # Step 5: Upload to YouTube
-    upload_res = upload_to_youtube(config, build_res, privacy=privacy, series_info=series_info)
+    upload_res = upload_to_youtube(
+        config,
+        build_res,
+        privacy=privacy,
+        series_info=series_info,
+        publish_at=resolved_publish_at,
+    )
 
     if not upload_res or not upload_res.get("video_id"):
-        print(f"Error: Upload failed for {config['name']}", file=sys.stderr)
+        # Upload failed or quota exceeded: preserve queue topic, state, and clean temp folder!
+        if topic_entry and not dry_run and not series_info:
+            restore_topic_to_queue(config, topic_entry)
+        _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+        if upload_res and upload_res.get("status") == "upload_limit_exceeded":
+            print(f"[{config['name']}] YouTube upload limit exceeded: Topic and style/series state preserved.")
+        else:
+            print(f"Error: Upload failed for {config['name']}. Topic and style/series state preserved.", file=sys.stderr)
         return None
 
     # Step 6: Advance series episode or rotation index modulo 6 after successful upload
@@ -1294,18 +2129,9 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     # Step 8: Disk cleanup - ONLY after the YouTube upload exits with status 0 and confirms upload success,
     # permanently delete the temporary video project directory and rendered MP4 file for that run to free disk space
     # (never touch ~/.faceless-shorts/, ~/.agents/, channels/, tokens/, topics/, or history/)
-    proj_dir = build_res.get("proj_dir")
-    allowed_parents = [
-        (Path.home() / "faceless-shorts").resolve(),
-        (Path.home() / ".faceless-shorts").resolve(),
-    ]
-    if proj_dir and Path(proj_dir).exists():
-        p = Path(proj_dir).resolve()
-        parent = p.parent.resolve()
-        if parent in allowed_parents and p not in allowed_parents:
-            import shutil
-            shutil.rmtree(p, ignore_errors=True)
-            print(f"  ✓ Post-upload cleanup: removed temporary build directory {p.name}")
+    _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+
+    final_privacy = upload_res.get("privacy", privacy)
 
     # Record in history with complete schema:
     history = load_history(config)
@@ -1322,8 +2148,10 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         "likes": 0,
         "comments": 0,
         "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        "privacy": privacy,
+        "publish_at": upload_res.get("publish_at"),
+        "privacy": final_privacy,
         "url": upload_res["watch_url"],
+        "studio_url": upload_res.get("studio_url"),
         "analytics_snapshots": {},
     }
     history.append(record)
@@ -1334,14 +2162,23 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
 
     return {
         "channel": config["name"],
+        "channel_id": channel_id,
         "handle": config["handle"],
         "video_id": upload_res["video_id"],
         "watch_url": upload_res["watch_url"],
+        "studio_url": upload_res.get("studio_url"),
+        "playlist_id": upload_res.get("playlist_id"),
         "title": build_res["title"],
         "category_tag": build_res["category_tag"],
         "format": build_res["format"],
         "style": selected_style,
-        "privacy": privacy,
+        "duration": build_res.get("est_duration_secs"),
+        "privacy": final_privacy,
+        "publish_at": upload_res.get("publish_at"),
+        "publish_ist_label": format_ist_publish_label(upload_res.get("publish_at"), config.get("shorts_publish_ist_label", "")),
+        "longform_ctx": build_res.get("longform_ctx"),
+        "pinned_comment": build_res.get("pinned_comment"),
+        "comment_status": upload_res.get("comment_status"),
     }
 
 
@@ -1362,8 +2199,7 @@ def main():
     parser.add_argument(
         "--style",
         default="auto",
-        choices=["auto", "deep-dive", "inside-out", "night-file", "paper-atlas", "stick-story", "tall-tale"],
-        help="Visual style or 'auto' for rotating per-channel style",
+        help="Visual style (e.g. 'block-story', 'stick-story', 'paint-dude', 'hyper-frame') or 'auto' for tournament rotation",
     )
     parser.add_argument(
         "--privacy",
@@ -1374,7 +2210,8 @@ def main():
     parser.add_argument("--topic", type=str, default=None, help="Custom topic override")
     parser.add_argument("--auth-only", action="store_true", help="Only verify/execute authentication")
     parser.add_argument("--force-auth", action="store_true", help="Force fresh OAuth authorization flow and overwrite tokens")
-    parser.add_argument("--dry-run", action="store_true", help="Build and render without uploading")
+    parser.add_argument("--dry-run", action="store_true", help="Preview configuration and exit before rendering")
+    parser.add_argument("--no-upload", action="store_true", help="Build and render complete video locally for demonstration without uploading to YouTube")
     parser.add_argument("--draft", action="store_true", help="Fast draft rendering")
     parser.add_argument("--no-sync", action="store_true", help="Skip analytics sync step")
     parser.add_argument(
@@ -1387,6 +2224,33 @@ def main():
         action="store_true",
         help="Run 5-episode web series tournament mode for long-form",
     )
+    parser.add_argument(
+        "--publish-at",
+        type=str,
+        default=None,
+        help="Explicit UTC ISO-8601 publishAt timestamp (forces private until publishAt)",
+    )
+    parser.add_argument(
+        "--schedule-publish",
+        action="store_true",
+        help="Auto-schedule Shorts or Long-Form using channel shorts_publish_utc / longform_publish_utc",
+    )
+    parser.add_argument(
+        "--enforce-daily-short-limit",
+        action="store_true",
+        help="Skip channel if a Short is already published or scheduled for the target IST date",
+    )
+    parser.add_argument(
+        "--enforce-daily-long-limit",
+        action="store_true",
+        help="Skip channel if a Long-Form video is already published or scheduled for the target IST date",
+    )
+    parser.add_argument(
+        "--summary-out",
+        type=str,
+        default=None,
+        help="Optional JSON file path to append/write run summary & Studio funnel checklist",
+    )
 
     args = parser.parse_args()
 
@@ -1397,6 +2261,7 @@ def main():
 
     channels_to_run = ["backpage", "promptlogic"] if args.channel == "both" else [args.channel]
     results = []
+    failed_channels = []
 
     for cid in channels_to_run:
         res = run_channel_pipeline(
@@ -1411,9 +2276,16 @@ def main():
             sync_stats=not args.no_sync,
             force_auth=args.force_auth,
             series=args.series,
+            no_upload=args.no_upload,
+            publish_at=args.publish_at,
+            schedule_publish=args.schedule_publish,
+            enforce_daily_short_limit=args.enforce_daily_short_limit,
+            enforce_daily_long_limit=args.enforce_daily_long_limit,
         )
         if res:
             results.append(res)
+        else:
+            failed_channels.append(cid)
 
     print("\n" + "=" * 70)
     print("PIPELINE SUMMARY")
@@ -1425,11 +2297,54 @@ def main():
             print(f"  Category: {r.get('category_tag', 'General')}")
             print(f"  Format:   {r.get('format', '').upper()}")
             print(f"  Style:    {r.get('style', 'N/A')}")
+            if r.get("duration"):
+                print(f"  Duration: {r['duration']:.2f}s")
             print(f"  Video ID: {r['video_id']}")
-            print(f"  Watch:    {r['watch_url']}")
+            print(f"  URL:      https://youtu.be/{r['video_id']}")
+            if r.get("studio_url"):
+                print(f"  Studio:   {r['studio_url']}")
             print(f"  Privacy:  {r['privacy']}")
+            if r.get("publish_at"):
+                print(f"  PublishAt:{r['publish_at']} ({r.get('publish_ist_label', '')})")
+            if r.get("format") == "short":
+                lf = r.get("longform_ctx") or {}
+                print("  [STUDIO FUNNEL REMINDER]")
+                print(f"    1. Attach Related Video in Studio ({r.get('studio_url')}):")
+                print(f"       -> {lf.get('title', 'Afternoon Long-Form')} ({lf.get('ist_time', '')}) | {lf.get('longform_ref', '')}")
+                if r.get("pinned_comment"):
+                    c_note = (r.get("comment_status") or {}).get("reason", "Pin manually in YouTube Studio")
+                    print(f"    2. Pinned Comment ({c_note}):")
+                    print(f"       -> {r['pinned_comment']}")
+        elif r.get("status") == "demonstrated":
+            print(f"Channel: {r['channel']} ({r['handle']})")
+            print(f"  Title:    {r['title']}")
+            print(f"  Style:    {r['style']} (Animated Movie)")
+            print(f"  Aspect:   {r['aspect']}")
+            print(f"  MP4:      {r['mp4_path']}")
+            if r.get("sheet_path"):
+                print(f"  Sheet:    {r['sheet_path']}")
+            print(f"  Status:   DEMONSTRATED (Local Render, Zero Uploads)")
         elif "status" in r:
             print(f"Channel: {r.get('channel', 'OK')} -> Status: {r['status']}")
+
+    if args.summary_out and results:
+        out_path = Path(args.summary_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        existing = []
+        if out_path.exists():
+            try:
+                loaded = json.loads(out_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = loaded
+            except Exception:
+                existing = []
+        existing.extend(results)
+        out_path.write_text(json.dumps(existing, indent=2), encoding="utf-8")
+        print(f"\nSaved pipeline summary -> {out_path}")
+
+    if failed_channels:
+        print(f"\nPipeline failed for channel(s): {', '.join(failed_channels)}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

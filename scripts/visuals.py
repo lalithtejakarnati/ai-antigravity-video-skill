@@ -1283,12 +1283,8 @@ def build_tall_tale_body(cid, is_long, pal):
     """
 
 
-def generate_shots_js(channel_config, style="stick-story", is_long=False):
-    """Generate full JavaScript source code for src/shots.js."""
-    cid = channel_config["id"]
-    pal = get_channel_palette(cid)
-
-    BG = pal["BG"]
+def build_block_story_body(cid, is_long, pal):
+    """Generate drawing body for block-story style (Isometric shifting voxel blocks)."""
     SURFACE = pal["SURFACE"]
     BORDER = pal["BORDER"]
     ACCENT = pal["ACCENT"]
@@ -1296,69 +1292,1650 @@ def generate_shots_js(channel_config, style="stick-story", is_long=False):
     SECONDARY = pal["SECONDARY"]
     HIGHLIGHT = pal["HIGHLIGHT"]
 
-    # Select style body generator
-    if style == "stick-story":
-        draw_body = build_stick_story_body(cid, is_long, pal)
-    elif style == "inside-out":
-        draw_body = build_inside_out_body(cid, is_long, pal)
-    elif style == "deep-dive":
-        draw_body = build_deep_dive_body(cid, is_long, pal)
-    elif style == "paper-atlas":
-        draw_body = build_paper_atlas_body(cid, is_long, pal)
-    elif style == "night-file":
-        draw_body = build_night_file_body(cid, is_long, pal)
-    elif style == "tall-tale":
-        draw_body = build_tall_tale_body(cid, is_long, pal)
-    else:
-        draw_body = build_inside_out_body(cid, is_long, pal)
+    cube_sz = "52" if is_long else "44"
+    return f"""
+        // Block Story: Isometric shifting voxel cubes, architectural geometry
+        ctx.save();
+        ctx.translate(cx, cy);
 
-    cam_y = "Math.round(H * 0.44)" if is_long else "Math.round(H * 0.46)"
-    zoom_val = "0.04" if is_long else "0.06"
-    cy_val = "Math.round(H * 0.40)" if is_long else "H * 0.44"
+        // Isometric projection helper
+        function drawIsoCube(bx, by, size, topCol, leftCol, rightCol) {{
+          const s = size;
+          const h = s * 0.5;
+          const w = s * 0.866;
 
-    return f"""// Auto-generated production visuals for Style: {style} (Zero Text on Graphics)
-import {{ ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd }} from './core/lib.js';
-import {{ L, Le, T }} from './core/timing.js';
+          // Top face
+          ctx.fillStyle = topCol;
+          ctx.beginPath();
+          ctx.moveTo(bx, by - s);
+          ctx.lineTo(bx + w, by - h);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx - w, by - h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 1.5; ctx.stroke();
 
-export function buildShots(E) {{
-  const S = [], CUES = [];
-  const add = (o) => (S.push(o), o);
-  const cue = (t, type, o = {{}}) => CUES.push({{ t: +t.toFixed(3), type, ...o }});
-  const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
+          // Left face
+          ctx.fillStyle = leftCol;
+          ctx.beginPath();
+          ctx.moveTo(bx - w, by - h);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx, by + s);
+          ctx.lineTo(bx - w, by + h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
 
-  const BG = '{BG}';
-  const SURFACE = '{SURFACE}';
-  const BORDER = '{BORDER}';
-  const ACCENT = '{ACCENT}';
-  const CREAM = '{CREAM}';
-  const SECONDARY = '{SECONDARY}';
-  const HIGHLIGHT = '{HIGHLIGHT}';
+          // Right face
+          ctx.fillStyle = rightCol;
+          ctx.beginPath();
+          ctx.moveTo(bx + w, by - h);
+          ctx.lineTo(bx, by);
+          ctx.lineTo(bx, by + s);
+          ctx.lineTo(bx + w, by + h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }}
 
-  for (let i = 0; i < T.lines.length; i++) {{
-    const st = cut(i);
-    const id = `S${{String(i + 1).padStart(2, '0')}}`;
+        // Central floating voxel grid
+        const cols = 5;
+        const rows = 4;
+        const cubeSize = {cube_sz};
 
-    add({{
-      id,
-      at: st,
-      cam: [W / 2, {cam_y}],
-      zoom: {zoom_val},
-      note: `Shot ${{i + 1}} - {style}`,
-      draw(lt, d, t, blit) {{
-        const p = clamp(lt / d);
-        ctx.fillStyle = BG;
+        for (let r = 0; r < rows; r++) {{
+          for (let c = 0; c < cols; c++) {{
+            const wave = Math.sin(t * 3.2 + c * 0.7 + r * 0.9) * 28;
+            const isoX = (c - r) * (cubeSize * 0.866);
+            const isoY = (c + r) * (cubeSize * 0.5) - 120 + wave;
+
+            const isFocal = (c === 2 && r === 1);
+            const topColor = isFocal ? '{ACCENT}' : (wave > 10 ? '{SURFACE}' : '#151921');
+            const leftColor = isFocal ? '{ACCENT}CC' : '#0B0E14';
+            const rightColor = isFocal ? '{SECONDARY}' : '#12161F';
+
+            drawIsoCube(isoX, isoY, cubeSize, topColor, leftColor, rightColor);
+
+            if (isFocal) {{
+              // Pulsing beacon ring around focal block
+              ctx.strokeStyle = '{ACCENT}';
+              ctx.lineWidth = 3;
+              ctx.beginPath();
+              ctx.ellipse(isoX, isoY, cubeSize * 1.6, cubeSize * 0.8, 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }}
+          }}
+        }}
+
+        // Connecting telemetry links and architectural stress vectors
+        ctx.strokeStyle = '{ACCENT}55'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(-280, 200); ctx.lineTo(0, -60); ctx.lineTo(280, 180);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.restore();
+    """
+
+
+def build_cutout_collage_body(cid, is_long, pal):
+    """Generate drawing body for cutout-collage style (Vintage archival case file collage)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Cutout Collage: Archival case file collage, polaroid frames & pushpins
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Archival backdrop board with paper tape accents
+        ctx.fillStyle = '{SURFACE}E6'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-390, -330, 780, 660, 16); ctx.fill(); ctx.stroke();
+
+        // 3 Layered archival polaroid cards (Zero Text)
+        const cards = [
+          {{ x: -160, y: -110, rot: -0.07, w: 260, h: 290, col: '{ACCENT}' }},
+          {{ x: 150, y: -80, rot: 0.09, w: 280, h: 300, col: '{HIGHLIGHT}' }},
+          {{ x: -20, y: 110, rot: -0.03, w: 320, h: 270, col: '{SECONDARY}' }},
+        ];
+
+        cards.forEach((cd, idx) => {{
+          ctx.save();
+          ctx.translate(cd.x, cd.y);
+          ctx.rotate(cd.rot);
+
+          // Card drop shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath(); ctx.roundRect(-cd.w / 2 + 8, -cd.h / 2 + 8, cd.w, cd.h, 10); ctx.fill();
+
+          // Polaroid paper body
+          ctx.fillStyle = '#E8E1D3';
+          ctx.beginPath(); ctx.roundRect(-cd.w / 2, -cd.h / 2, cd.w, cd.h, 10); ctx.fill();
+
+          // Inner photo area with dark archival silhouette
+          ctx.fillStyle = '#181C24';
+          const pw = cd.w - 32;
+          const ph = cd.h - 70;
+          ctx.fillRect(-pw / 2, -cd.h / 2 + 16, pw, ph);
+
+          // Abstract vector evidence graphic inside photo
+          ctx.fillStyle = cd.col;
+          ctx.beginPath();
+          ctx.arc(0, -cd.h / 2 + 16 + ph * 0.45, 36, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '{CREAM}44';
+          ctx.fillRect(-pw / 2 + 12, -cd.h / 2 + 16 + ph * 0.72, pw - 24, 10);
+
+          // Brass pushpin at top
+          ctx.fillStyle = '{SECONDARY}';
+          ctx.beginPath(); ctx.arc(0, -cd.h / 2 + 10, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFFFFF88'; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.restore();
+        }});
+
+        // Red connection yarn lines between pushpins
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cards[0].x, cards[0].y - 130);
+        ctx.lineTo(cards[1].x, cards[1].y - 140);
+        ctx.lineTo(cards[2].x, cards[2].y - 120);
+        ctx.stroke();
+
+        // Animated Magnifying Loupe sweeping across evidence
+        const loupeX = Math.sin(t * 1.8) * 160;
+        const loupeY = Math.cos(t * 1.5) * 90;
+        ctx.save();
+        ctx.translate(loupeX, loupeY);
+
+        // Loupe glass rim
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(0, 0, 72, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '{ACCENT}15'; ctx.fill();
+
+        // Loupe handle
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(52, 52); ctx.lineTo(105, 105); ctx.stroke();
+
+        // Crosshairs
+        ctx.strokeStyle = '{ACCENT}88'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-50, 0); ctx.lineTo(50, 0);
+        ctx.moveTo(0, -50); ctx.lineTo(0, 50);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+    """
+
+
+def build_tier_pyramid_body(cid, is_long, pal):
+    """Generate drawing body for tier-pyramid style (Stepped pyramid power hierarchy)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Tier Pyramid: Hierarchical stepped pyramid tiers and tactical radar sweep
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Frame container
+        ctx.fillStyle = '{SURFACE}E0'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-390, -330, 780, 660, 16); ctx.fill(); ctx.stroke();
+
+        // 5 Stepped Pyramid Tiers
+        const tiers = [
+          {{ y: -240, h: 70, topW: 80, botW: 160, col: '{ACCENT}' }},
+          {{ y: -160, h: 70, topW: 170, botW: 260, col: '{SECONDARY}' }},
+          {{ y: -80, h: 70, topW: 270, botW: 370, col: '{HIGHLIGHT}' }},
+          {{ y: 0, h: 70, topW: 380, botW: 490, col: '{CREAM}' }},
+          {{ y: 80, h: 75, topW: 500, botW: 620, col: '{BORDER}' }},
+        ];
+
+        tiers.forEach((tr, idx) => {{
+          const isScanning = (Math.floor((t * 2.5) % 5) === idx);
+          ctx.fillStyle = isScanning ? tr.col + '44' : '#0F141C';
+          ctx.strokeStyle = isScanning ? tr.col : '{BORDER}';
+          ctx.lineWidth = isScanning ? 3.5 : 2;
+
+          ctx.beginPath();
+          ctx.moveTo(-tr.topW / 2, tr.y);
+          ctx.lineTo(tr.topW / 2, tr.y);
+          ctx.lineTo(tr.botW / 2, tr.y + tr.h);
+          ctx.lineTo(-tr.botW / 2, tr.y + tr.h);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          // Tier indicator emblem (Zero Text)
+          ctx.fillStyle = tr.col;
+          ctx.beginPath();
+          ctx.arc(0, tr.y + tr.h / 2, isScanning ? 12 : 8, 0, Math.PI * 2);
+          ctx.fill();
+        }});
+
+        // Vertical scanning laser line
+        const scanY = -240 + ((t * 180) % 395);
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-330, scanY); ctx.lineTo(330, scanY); ctx.stroke();
+        ctx.fillStyle = '{ACCENT}33'; ctx.fillRect(-330, scanY - 6, 660, 12);
+
+        // Radar circle in bottom corner
+        ctx.strokeStyle = '{HIGHLIGHT}88'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(280, 220, 60, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(280, 220, 30, 0, Math.PI * 2); ctx.stroke();
+        // Radar sweep arm
+        const sweepAngle = t * 4;
+        ctx.strokeStyle = '{HIGHLIGHT}'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(280, 220);
+        ctx.lineTo(280 + Math.cos(sweepAngle) * 60, 220 + Math.sin(sweepAngle) * 60);
+        ctx.stroke();
+
+        ctx.restore();
+    """
+
+
+def build_one_take_body(cid, is_long, pal):
+    """Generate drawing body for one-take style (Continuous kinetic tracking shot)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // One Take Flow: Continuous horizontal tracking shot along connected bezier pathway
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Horizon parallax lines
+        ctx.strokeStyle = '{BORDER}44'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-W / 2, -180); ctx.lineTo(W / 2, -180);
+        ctx.moveTo(-W / 2, 220); ctx.lineTo(W / 2, 220);
+        ctx.stroke();
+
+        // Parallax background mountain / architectural silhouettes
+        ctx.fillStyle = '{SURFACE}88';
+        ctx.beginPath();
+        ctx.moveTo(-W / 2, 220);
+        for (let x = -W / 2; x <= W / 2; x += 60) {{
+          const hy = 220 - Math.sin((x + t * 40) * 0.015) * 80 - 40;
+          ctx.lineTo(x, hy);
+        }}
+        ctx.lineTo(W / 2, 220);
+        ctx.closePath();
+        ctx.fill();
+
+        // Kinetic continuous bezier track
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let x = -W / 2; x <= W / 2; x += 15) {{
+          const by = Math.sin((x + t * 160) * 0.008) * 110 + Math.cos((x + t * 90) * 0.012) * 50;
+          if (x === -W / 2) ctx.moveTo(x, by); else ctx.lineTo(x, by);
+        }}
+        ctx.stroke();
+
+        // Tracking camera focus reticle following the path center
+        const retY = Math.sin((t * 160) * 0.008) * 110 + Math.cos((t * 90) * 0.012) * 50;
+        ctx.strokeStyle = '{HIGHLIGHT}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, retY, 44, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '{HIGHLIGHT}22'; ctx.fill();
+
+        // Reticle target brackets
+        ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-60, retY); ctx.lineTo(-44, retY);
+        ctx.moveTo(60, retY); ctx.lineTo(44, retY);
+        ctx.moveTo(0, retY - 60); ctx.lineTo(0, retY - 44);
+        ctx.moveTo(0, retY + 60); ctx.lineTo(0, retY + 44);
+        ctx.stroke();
+
+        // Milestone nodes along the timeline (Zero Text)
+        for (let m = -2; m <= 2; m++) {{
+          const mx = m * 180 + ((t * 80) % 180) - 90;
+          const my = Math.sin((mx + t * 160) * 0.008) * 110 + Math.cos((mx + t * 90) * 0.012) * 50;
+          ctx.fillStyle = '{SECONDARY}';
+          ctx.beginPath(); ctx.arc(mx, my, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 2.5; ctx.stroke();
+        }}
+
+        ctx.restore();
+    """
+
+
+def build_body_cam_body(cid, is_long, pal):
+    """Generate drawing body for body-cam style (Tactical HUD & flashlight perspective)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    beam_sz = "650" if is_long else "520"
+    pad_x = "120" if is_long else "60"
+    pad_y = "100" if is_long else "120"
+
+    return f"""
+        // Body Cam: Tactical HUD reticle, roving flashlight illumination & vignette
+        ctx.save();
+
+        // Roving handheld flashlight beam center
+        const fx = cx + Math.sin(t * 1.8) * 75;
+        const fy = cy + Math.cos(t * 2.2) * 50;
+
+        // Flashlight radial illumination cone
+        const beam = ctx.createRadialGradient(fx, fy, 40, fx, fy, {beam_sz});
+        beam.addColorStop(0, 'rgba(255, 255, 230, 0.18)');
+        beam.addColorStop(0.5, 'rgba(200, 220, 255, 0.06)');
+        beam.addColorStop(1, 'rgba(0, 0, 0, 0.85)');
+        ctx.fillStyle = beam;
         ctx.fillRect(0, 0, W, H);
 
-        const cx = W / 2, cy = {cy_val};
+        // Tactical Corner HUD Brackets
+        const padX = {pad_x};
+        const padY = {pad_y};
+        const bLen = 60;
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        // Top-left
+        ctx.moveTo(padX, padY + bLen); ctx.lineTo(padX, padY); ctx.lineTo(padX + bLen, padY);
+        // Top-right
+        ctx.moveTo(W - padX - bLen, padY); ctx.lineTo(W - padX, padY); ctx.lineTo(W - padX, padY + bLen);
+        // Bottom-left
+        ctx.moveTo(padX, H - padY - bLen); ctx.lineTo(padX, padY); ctx.lineTo(padX + bLen, H - padY);
+        // Bottom-right
+        ctx.moveTo(W - padX - bLen, H - padY); ctx.lineTo(W - padX, H - padY); ctx.lineTo(W - padX, H - padY - bLen);
+        ctx.stroke();
 
-{draw_body}
-      }}
-    }});
+        // Central crosshair with tactical pitch ladder ticks
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, 0, Math.PI * 2);
+        ctx.moveTo(-50, 0); ctx.lineTo(-36, 0);
+        ctx.moveTo(50, 0); ctx.lineTo(36, 0);
+        ctx.moveTo(0, -50); ctx.lineTo(0, -36);
+        ctx.moveTo(0, 50); ctx.lineTo(0, 36);
+        ctx.stroke();
 
-    const sfx = (i % 4 === 0) ? 'whoosh' : ((i % 4 === 1) ? 'pop' : ((i % 4 === 2) ? 'slide' : 'thud'));
-    cue(st, sfx, {{ gain: 0.5 }});
-  }}
+        // Blinking recording pip (Zero Text)
+        const recBlink = Math.sin(t * 5) > 0;
+        ctx.fillStyle = recBlink ? '#EF4444' : '#7F1D1D';
+        ctx.beginPath(); ctx.arc(-240, -180, 10, 0, Math.PI * 2); ctx.fill();
 
-  return {{ shots: S, cues: CUES }};
-}}
-"""
+        // Audio frequency telemetry waveform at bottom
+        ctx.strokeStyle = '{SECONDARY}88'; ctx.lineWidth = 2.5;
+        for (let b = 0; b < 16; b++) {{
+          const bh = Math.abs(Math.sin(t * 8 + b * 0.6)) * 34 + 6;
+          ctx.beginPath();
+          ctx.moveTo(-120 + b * 16, 200);
+          ctx.lineTo(-120 + b * 16, 200 - bh);
+          ctx.stroke();
+        }}
+
+        ctx.restore();
+        ctx.restore();
+    """
+
+
+def build_paint_dude_body(cid, is_long, pal):
+    """Generate drawing body for paint-dude style (Digital whiteboard character with marker lines)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Paint Dude: Digital whiteboard illustration character, fluid marker curves
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Whiteboard grid canvas card
+        ctx.fillStyle = '{SURFACE}F0'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-390, -330, 780, 660, 20); ctx.fill(); ctx.stroke();
+
+        // Subtle whiteboard grid dots
+        ctx.fillStyle = '{BORDER}88';
+        for (let gx = -350; gx <= 350; gx += 50) {{
+          for (let gy = -290; gy <= 290; gy += 50) {{
+            ctx.fillRect(gx, gy, 2, 2);
+          }}
+        }}
+
+        // Dynamic Hand-drawn Marker Flowchart Nodes (Zero Text)
+        // Card 1: Input node
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(-280, -220, 180, 110, 14); ctx.stroke();
+        ctx.fillStyle = '{ACCENT}22'; ctx.fill();
+        ctx.fillStyle = '{ACCENT}'; ctx.beginPath(); ctx.arc(-190, -165, 20, 0, Math.PI * 2); ctx.fill();
+
+        // Flowchart arrow connecting Card 1 to Center Diamond
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(-100, -165);
+        ctx.bezierCurveTo(-40, -165, -40, -100, 20, -100);
+        ctx.stroke();
+
+        // Card 2: Decision Diamond
+        ctx.fillStyle = '{HIGHLIGHT}22'; ctx.strokeStyle = '{HIGHLIGHT}'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(80, -150); ctx.lineTo(150, -100); ctx.lineTo(80, -50); ctx.lineTo(10, -100);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Flowchart branches out of Diamond
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(150, -100); ctx.lineTo(260, -100); ctx.lineTo(260, 40);
+        ctx.stroke();
+
+        // Card 3: Execution Output Card
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 4;
+        ctx.fillStyle = '{SECONDARY}22';
+        ctx.beginPath(); ctx.roundRect(170, 40, 180, 110, 14); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '{SECONDARY}'; ctx.beginPath(); ctx.arc(260, 95, 20, 0, Math.PI * 2); ctx.fill();
+
+        // Paint Dude character standing on the left presenting the board
+        const charX = -220;
+        const charY = 160;
+        ctx.save();
+        ctx.translate(charX, charY);
+
+        // Body
+        ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, -60); ctx.lineTo(0, 40); // spine
+        ctx.moveTo(0, 40); ctx.lineTo(-26, 120); // left leg
+        ctx.moveTo(0, 40); ctx.lineTo(26, 120); // right leg
+        ctx.stroke();
+
+        // Head with glasses/visor
+        ctx.fillStyle = '{SURFACE}'; ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -90, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Cyan teacher visor / glasses
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-20, -96, 40, 12, 6); ctx.stroke();
+
+        // Pointing Arm holding glowing marker wand
+        const wandAngle = -0.6 + Math.sin(t * 3) * 0.15;
+        ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -40); ctx.lineTo(40, -55);
+        ctx.stroke();
+        // Wand
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(40, -55); ctx.lineTo(40 + Math.cos(wandAngle) * 90, -55 + Math.sin(wandAngle) * 90);
+        ctx.stroke();
+        // Glowing marker spark
+        ctx.fillStyle = '{ACCENT}';
+        ctx.beginPath();
+        ctx.arc(40 + Math.cos(wandAngle) * 90, -55 + Math.sin(wandAngle) * 90, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+    """
+
+
+def build_bento_ui_body(cid, is_long, pal):
+    """Generate drawing body for bento-ui style (Glassmorphic dark bento cards)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Bento UI: Glassmorphic dark bento grid cards, metric gauges and clean architecture
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Bento Card 1: Top-Left (Circular Progress Radial Donut)
+        ctx.fillStyle = '{SURFACE}E8'; ctx.strokeStyle = '{ACCENT}66'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-370, -290, 360, 260, 18); ctx.fill(); ctx.stroke();
+        // Radial progress donut
+        ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(-190, -160, 60, 0, Math.PI * 2); ctx.stroke();
+        const prog = ((t * 0.3) % 1) * Math.PI * 2;
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(-190, -160, 60, -Math.PI / 2, -Math.PI / 2 + prog); ctx.stroke();
+        ctx.lineCap = 'butt';
+
+        // Bento Card 2: Top-Right (Modular Histogram Bar Chart)
+        ctx.fillStyle = '{SURFACE}E8'; ctx.strokeStyle = '{HIGHLIGHT}66'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(10, -290, 360, 260, 18); ctx.fill(); ctx.stroke();
+        // 5 Vertical histogram bars
+        for (let b = 0; b < 5; b++) {{
+          const bh = 40 + Math.abs(Math.sin(t * 3 + b * 0.8)) * 90;
+          ctx.fillStyle = (b === 3) ? '{HIGHLIGHT}' : '{BORDER}';
+          ctx.beginPath(); ctx.roundRect(50 + b * 60, -80 - bh, 36, bh, 8); ctx.fill();
+        }}
+
+        // Bento Card 3: Bottom-Left (Toggle Matrix & Status Beacons)
+        ctx.fillStyle = '{SURFACE}E8'; ctx.strokeStyle = '{SECONDARY}66'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-370, -10, 360, 280, 18); ctx.fill(); ctx.stroke();
+        for (let r = 0; r < 3; r++) {{
+          const ty = 30 + r * 75;
+          ctx.fillStyle = '#0F141C'; ctx.beginPath(); ctx.roundRect(-340, ty, 300, 52, 10); ctx.fill();
+          // Active toggle pill
+          ctx.fillStyle = (r === 1) ? '{BORDER}' : '{SECONDARY}';
+          ctx.beginPath(); ctx.roundRect(-90, ty + 12, 50, 28, 14); ctx.fill();
+          ctx.fillStyle = '{CREAM}';
+          const kx = (r === 1) ? -80 : -56;
+          ctx.beginPath(); ctx.arc(kx, ty + 26, 10, 0, Math.PI * 2); ctx.fill();
+        }}
+
+        // Bento Card 4: Bottom-Right (Pipeline Node Architecture)
+        ctx.fillStyle = '{SURFACE}E8'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(10, -10, 360, 280, 18); ctx.fill(); ctx.stroke();
+        // 3 Pipeline nodes connected
+        const pnodes = [
+          {{ x: 80, y: 130, c: '{ACCENT}' }},
+          {{ x: 190, y: 70, c: '{HIGHLIGHT}' }},
+          {{ x: 300, y: 130, c: '{SECONDARY}' }},
+        ];
+        ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pnodes[0].x, pnodes[0].y); ctx.lineTo(pnodes[1].x, pnodes[1].y); ctx.lineTo(pnodes[2].x, pnodes[2].y);
+        ctx.stroke();
+        pnodes.forEach(pn => {{
+          ctx.fillStyle = pn.c;
+          ctx.beginPath(); ctx.arc(pn.x, pn.y, 22, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '{CREAM}'; ctx.lineWidth = 3; ctx.stroke();
+        }});
+
+        ctx.restore();
+    """
+
+
+def build_primate_econ_body(cid, is_long, pal):
+    """Generate drawing body for primate-econ style (Financial whiteboard & candlestick mechanics)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Primate Econ: Financial candlestick charts, compounding curves & flywheel loops
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Chart frame
+        ctx.fillStyle = '{SURFACE}F2'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-390, -330, 780, 660, 18); ctx.fill(); ctx.stroke();
+
+        // Financial grid lines
+        ctx.strokeStyle = '{BORDER}44'; ctx.lineWidth = 1.5;
+        for (let y = -260; y <= 220; y += 60) {{
+          ctx.beginPath(); ctx.moveTo(-360, y); ctx.lineTo(360, y); ctx.stroke();
+        }}
+
+        // Candlestick stock chart
+        const candles = [
+          {{ o: -20, c: -60, h: -80, l: -10 }},
+          {{ o: -60, c: -40, h: -70, l: -30 }},
+          {{ o: -40, c: -110, h: -130, l: -30 }},
+          {{ o: -110, c: -90, h: -120, l: -80 }},
+          {{ o: -90, c: -170, h: -190, l: -80 }},
+          {{ o: -170, c: -150, h: -180, l: -140 }},
+          {{ o: -150, c: -240, h: -260, l: -140 }},
+        ];
+
+        candles.forEach((cd, idx) => {{
+          const kx = -300 + idx * 60;
+          const isUp = cd.c < cd.o; // inverted y-axis
+          const col = isUp ? '{SECONDARY}' : '#EF4444';
+
+          // Wick
+          ctx.strokeStyle = col; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(kx, cd.h); ctx.lineTo(kx, cd.l); ctx.stroke();
+
+          // Body
+          ctx.fillStyle = col;
+          const top = Math.min(cd.o, cd.c);
+          const height = Math.max(Math.abs(cd.c - cd.o), 6);
+          ctx.fillRect(kx - 14, top, 28, height);
+        }});
+
+        // Parabolic compound growth curve arcing upwards
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let x = -320; x <= 320; x += 10) {{
+          const normX = (x + 320) / 640;
+          const curveY = 180 - Math.pow(normX, 2.5) * 420;
+          if (x === -320) ctx.moveTo(x, curveY); else ctx.lineTo(x, curveY);
+        }}
+        ctx.stroke();
+
+        // Pulsing compound particle moving along the curve
+        const traceP = (t * 0.4) % 1;
+        const traceX = -320 + traceP * 640;
+        const traceY = 180 - Math.pow(traceP, 2.5) * 420;
+        ctx.fillStyle = '{ACCENT}';
+        ctx.beginPath(); ctx.arc(traceX, traceY, 10, 0, Math.PI * 2); ctx.fill();
+
+        // Circular economic flywheel in bottom-right corner
+        ctx.save();
+        ctx.translate(220, 160);
+        ctx.rotate(t * 1.5);
+        ctx.strokeStyle = '{HIGHLIGHT}'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 1.7); ctx.stroke();
+        // Flywheel arrowhead
+        ctx.fillStyle = '{HIGHLIGHT}';
+        ctx.beginPath();
+        ctx.moveTo(48, -8); ctx.lineTo(58, 8); ctx.lineTo(38, 8); ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+    """
+
+
+def build_hyper_frame_body(cid, is_long, pal):
+    """Generate drawing body for hyper-frame style (3D perspective neon wireframe grid floor)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Hyper Frame: 3D perspective neon wireframe grid floor, floating HUD bounding cards
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Perspective Horizon
+        const horizonY = -60;
+        ctx.strokeStyle = '{HIGHLIGHT}'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-W / 2, horizonY); ctx.lineTo(W / 2, horizonY); ctx.stroke();
+
+        // Perspective converging floor grid lines
+        ctx.strokeStyle = '{HIGHLIGHT}55'; ctx.lineWidth = 2;
+        for (let gx = -W / 2; gx <= W / 2; gx += 70) {{
+          ctx.beginPath();
+          ctx.moveTo(0, horizonY);
+          ctx.lineTo(gx * 2.2, H / 2);
+          ctx.stroke();
+        }}
+
+        // Perspective horizontal grid rings spacing logarithmically
+        for (let i = 1; i <= 9; i++) {{
+          const hy = horizonY + Math.pow(i / 9, 2.2) * (H / 2 - horizonY);
+          ctx.beginPath(); ctx.moveTo(-W / 2, hy); ctx.lineTo(W / 2, hy); ctx.stroke();
+        }}
+
+        // Floating Holographic 3D Wireframe Cube
+        const rot = t * 1.4;
+        const cubeR = 80;
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+
+        ctx.save();
+        ctx.translate(0, -160);
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 3.5;
+        // Draw 3D rotating isometric cube skeleton
+        const pts = [
+          {{ x: -cubeR * cosR, y: -cubeR * 0.5 + sinR * 20 }},
+          {{ x: cubeR * cosR, y: -cubeR * 0.5 - sinR * 20 }},
+          {{ x: cubeR * cosR, y: cubeR * 0.5 - sinR * 20 }},
+          {{ x: -cubeR * cosR, y: cubeR * 0.5 + sinR * 20 }},
+        ];
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // Center glowing energy core
+        ctx.fillStyle = '{ACCENT}';
+        ctx.beginPath(); ctx.arc(0, 0, 16 + Math.sin(t * 8) * 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Floating HUD card overlays on left and right (Zero Text)
+        ctx.fillStyle = '{SURFACE}CC'; ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-360, -280, 200, 130, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '{ACCENT}'; ctx.fillRect(-340, -260, 60, 8);
+        ctx.fillStyle = '{CREAM}44'; ctx.fillRect(-340, -240, 140, 6);
+
+        ctx.strokeStyle = '{SECONDARY}';
+        ctx.beginPath(); ctx.roundRect(160, -280, 200, 130, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '{SECONDARY}'; ctx.fillRect(180, -260, 60, 8);
+        ctx.fillStyle = '{CREAM}44'; ctx.fillRect(180, -240, 140, 6);
+
+        ctx.restore();
+    """
+
+
+def build_manim_math_body(cid, is_long, pal):
+    """Generate drawing body for manim-math style (3Blue1Brown slate backdrop & harmonic curves)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Manim Math: 3Blue1Brown slate backdrop, Cartesian axes, Fourier harmonic curves
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Slate background frame
+        ctx.fillStyle = '#0D1117'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-390, -330, 780, 660, 16); ctx.fill(); ctx.stroke();
+
+        // Cartesian Grid
+        ctx.strokeStyle = '{BORDER}44'; ctx.lineWidth = 1;
+        for (let x = -340; x <= 340; x += 40) {{
+          ctx.beginPath(); ctx.moveTo(x, -280); ctx.lineTo(x, 280); ctx.stroke();
+        }}
+        for (let y = -280; y <= 280; y += 40) {{
+          ctx.beginPath(); ctx.moveTo(-340, y); ctx.lineTo(340, y); ctx.stroke();
+        }}
+
+        // Major X & Y Axes
+        ctx.strokeStyle = '{CREAM}88'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(-350, 0); ctx.lineTo(350, 0); ctx.stroke(); // X
+        ctx.beginPath(); ctx.moveTo(0, -290); ctx.lineTo(0, 290); ctx.stroke(); // Y
+        // Axis tick marks
+        for (let tk = -320; tk <= 320; tk += 80) {{
+          if (tk === 0) continue;
+          ctx.beginPath(); ctx.moveTo(tk, -6); ctx.lineTo(tk, 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-6, tk); ctx.lineTo(6, tk); ctx.stroke();
+        }}
+
+        // Parametric Harmonic Curve (Fourier combination: sin(x) + 0.5*sin(2x))
+        ctx.strokeStyle = '{ACCENT}'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let x = -340; x <= 340; x += 5) {{
+          const th = x * 0.02 + t * 2.5;
+          const yVal = -(Math.sin(th) * 110 + Math.sin(th * 2.5) * 45);
+          if (x === -340) ctx.moveTo(x, yVal); else ctx.lineTo(x, yVal);
+        }}
+        ctx.stroke();
+
+        // Tangent vector indicator sliding along curve
+        const curX = ((t * 90) % 600) - 300;
+        const curTh = curX * 0.02 + t * 2.5;
+        const curY = -(Math.sin(curTh) * 110 + Math.sin(curTh * 2.5) * 45);
+        const slope = -(Math.cos(curTh) * 110 * 0.02 + Math.cos(curTh * 2.5) * 45 * 0.05);
+
+        // Focal tangent point
+        ctx.fillStyle = '{HIGHLIGHT}';
+        ctx.beginPath(); ctx.arc(curX, curY, 8, 0, Math.PI * 2); ctx.fill();
+
+        // Tangent arrow
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(curX - 40, curY - slope * 40);
+        ctx.lineTo(curX + 40, curY + slope * 40);
+        ctx.stroke();
+
+        ctx.restore();
+    """
+
+
+def build_chat_drama_body(cid, is_long, pal):
+    """Generate drawing body for chat-drama style (Sleek dark messaging dialogue bubbles)."""
+    SURFACE = pal["SURFACE"]
+    BORDER = pal["BORDER"]
+    ACCENT = pal["ACCENT"]
+    CREAM = pal["CREAM"]
+    SECONDARY = pal["SECONDARY"]
+    HIGHLIGHT = pal["HIGHLIGHT"]
+
+    return f"""
+        // Chat Drama: Sleek dark messaging dialogue bubbles, typing indicator dots
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Chat phone / tablet frame
+        ctx.fillStyle = '#10141D'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-370, -330, 740, 660, 24); ctx.fill(); ctx.stroke();
+
+        // Top chat header bar (Zero Text)
+        ctx.fillStyle = '{SURFACE}'; ctx.beginPath(); ctx.roundRect(-370, -330, 740, 70, [24, 24, 0, 0]); ctx.fill();
+        ctx.fillStyle = '{ACCENT}'; ctx.beginPath(); ctx.arc(-310, -295, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '{SECONDARY}'; ctx.beginPath(); ctx.arc(-296, -282, 6, 0, Math.PI * 2); ctx.fill(); // online pip
+        ctx.fillStyle = '{CREAM}44'; ctx.fillRect(-270, -300, 120, 10);
+
+        // Bubble 1: Incoming message (Left)
+        ctx.fillStyle = '{SURFACE}'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-330, -220, 420, 90, 16); ctx.fill(); ctx.stroke();
+        // Inner message wireframe lines
+        ctx.fillStyle = '{CREAM}'; ctx.fillRect(-300, -195, 260, 8);
+        ctx.fillStyle = '{CREAM}66'; ctx.fillRect(-300, -175, 180, 8);
+
+        // Bubble 2: Outgoing message (Right)
+        ctx.fillStyle = '{ACCENT}';
+        ctx.beginPath(); ctx.roundRect(-70, -100, 400, 90, 16); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-40, -75, 240, 8);
+        ctx.fillStyle = '#FFFFFF88'; ctx.fillRect(-40, -55, 160, 8);
+        // Double delivery ticks
+        ctx.strokeStyle = '{SECONDARY}'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(290, -45); ctx.lineTo(296, -39); ctx.lineTo(306, -51);
+        ctx.moveTo(298, -45); ctx.lineTo(304, -39); ctx.lineTo(314, -51);
+        ctx.stroke();
+
+        // Bubble 3: Animated Typing Indicator Bubble (Left)
+        ctx.fillStyle = '{SURFACE}'; ctx.strokeStyle = '{BORDER}'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-330, 20, 150, 60, 16); ctx.fill(); ctx.stroke();
+
+        // 3 Jumping Typing Dots
+        for (let d = 0; d < 3; d++) {{
+          const dy = Math.sin(t * 7 + d * 0.9) * 8;
+          ctx.fillStyle = '{ACCENT}';
+          ctx.beginPath(); ctx.arc(-290 + d * 35, 50 + dy, 7, 0, Math.PI * 2); ctx.fill();
+        }}
+
+        ctx.restore();
+    """
+
+
+def generate_shots_js(channel_config, style="inside-out", is_long=False):
+    """Generate production-grade animated movie visuals for src/shots.js.
+
+    Routes cleanly to each style's signature visual world while enforcing continuous
+    living character kinematics, narration-matched story beats, slow background music cues,
+    responsive 9:16 & 16:9 composition, and strict zero-text artwork:
+    - 'inside-out' (Back Page default): Classic Flat 2D Explainer + Cyan X-Ray Cutaways + Continuous Motion.
+    - 'primate-econ' (PromptLogic default): Live Financial/Systems Candlesticks + Exponential Compounding Curves + Rotating Flywheel + Character & Drone Kinematics.
+    - Other styles: Real Animated Movie Engine + signature graphic flourishes.
+    """
+    cid = channel_config["id"]
+    pal = get_channel_palette(cid)
+    is_bp = "backpage" in cid.lower()
+
+    shared_header = r'''// Auto-generated production animated movie visuals for Style: __STYLE__ (Channel: __CID__)
+// Continuous Living Character Motion & Style-Signature Animation synchronized line-by-line
+import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, circle, ell, line, rr } from './core/lib.js';
+import { L, Le, T } from './core/timing.js';
+import * as K from './core/kit.js';
+
+export function buildShots(E) {
+  const S = [], CUES = [];
+  const add = (o) => (S.push(o), o);
+  const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
+  const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
+  const blink = (t) => ((t % 3.2) < 0.12 ? 1 : 0);
+
+  const isWide = W > H;
+  const BG = '__BG__';
+  const SURFACE = '__SURFACE__';
+  const BORDER = '__BORDER__';
+  const ACCENT = '__ACCENT__';
+  const CREAM = '__CREAM__';
+  const SECONDARY = '__SECONDARY__';
+  const HIGHLIGHT = '__HIGHLIGHT__';
+
+  function detectNarrativeBeat(i, total, lineTxt) {
+    if (i === total - 1 && total > 2) return 6; // Cinematic Letterbox Finale
+    if (i === 0) return 0; // Establishing Scene
+
+    // Order prioritizes exact crisis, sprint, tension, and breakthrough triggers without inflection gaps
+    if (/\b(alarm|siren|klaxon|shriek|danger|catastroph|warning|meltdown|overload|explod|panic|slam|crash|collapse|mathematical trap|financial trap|fee)/.test(lineTxt)) {
+      return 2; // Crisis / Danger Alert
+    }
+    if (/\b(sprint|run\b|running|race|racing|rush|leap|flee|escape|chase|hurr|dash|dive|diving|override|deploy)/.test(lineTxt)) {
+      return 4; // High-Speed Action Sprint
+    }
+    if (/\b(trapped|strobe|sweat|realiz|dilemma|heart|ponder|stare|breath|dread|fear|shock|too slow|refus|human hands|ignore)/.test(lineTxt)) {
+      return 3; // Psychological Close-Up
+    }
+    if (/\b(unlock|unseal|climax|revelation|golden light|emerald|triumph|breakthrough|seize|solv|stabiliz|surge|compound|autopilot|cyan light|won\b)/.test(lineTxt)) {
+      return 5; // Breakthrough Climax
+    }
+    if (/\b(flashlight|torch|scan|search|investigat|corridor|step|walk|discover|prying|unroll|probe|wireframe|hologram|look|examin|ledger|dossier|pinpoint|xray|brain|body|stomach|chart|data)/.test(lineTxt)) {
+      return 1; // Investigation / X-Ray / Data Scan
+    }
+
+    const cycle = [0, 1, 2, 3, 4, 5, 6];
+    return cycle[i % cycle.length];
+  }
+'''
+
+    if style == "inside-out":
+        body = r'''
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
+
+    let cam = [W / 2, Math.round(H * 0.45)];
+    let zoom = 0.06;
+    if (beat === 1) { cam = [W / 2, Math.round(H * 0.46)]; zoom = 0.09; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.43)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.40)]; zoom = 0.14; }
+    else if (beat === 4) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.09; }
+
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Inside Out Movie Shot ${i + 1} - Beat ${beat}`,
+      draw(lt, d, t) {
+        const cx = W / 2, cy = Math.round(H * 0.45);
+        const manS = isWide ? 0.66 : 0.98;
+        const manY = isWide ? Math.round(H * 0.46) : Math.round(H * 0.45);
+        const wantsBrain = /\b(brain|mind|psycholog|memory|dream|cognit|think|neuron|illusi)\b/.test(lineTxt);
+        const wantsHeart = /\b(heart|fear|panic|blood|stress|adrenalin|pulse)\b/.test(lineTxt);
+        const xrMode = wantsHeart ? 'heart' : 'stomach';
+
+        if (beat === 0) {
+          // ACT I: Bright flat vector room + hero walks smoothly in with living breathing
+          K.room(t);
+          const enterP = clamp(lt / (d * 0.55));
+          const mx = lerp(cx - (isWide ? 360 : 280), cx, eo(enterP));
+          const isMoving = enterP < 0.96;
+          K.man({
+            x: mx, y: manY, s: manS,
+            dir: 1,
+            walk: isMoving ? lt * 6.5 : null,
+            breath: t * 3.0,
+            look: Math.sin(t * 2.2) * 0.5,
+            blink: blink(t),
+            eyes: 'n',
+            mouth: 'smile',
+            arm: isMoving ? undefined : K.armPose(K.ARM.down, K.ARM.point, clamp((lt - d * 0.5) * 2)),
+          });
+          K.cinemaBars(eo(seg(lt, 0, 0.35)) * 0.85);
+        } else if (beat === 1) {
+          // ACT II: Signature X-Ray Anatomy Cutaway + Sweeping Cyan Scanline
+          K.xray(t);
+          const wx = lerp(cx - (isWide ? 240 : 180), cx + (isWide ? 40 : 20), eo(clamp(lt / (d * 0.75))));
+          const pulse = Math.abs(Math.sin(t * 3.5));
+          K.man({
+            x: wx, y: manY, s: manS * 1.06,
+            dir: 1,
+            walk: lt * 5.2,
+            xray: true,
+            xrayHead: wantsBrain,
+            xrayMode: xrMode,
+            pulse,
+            eyes: 'wide',
+            mouth: 'o',
+            brow: 0.7,
+            blink: blink(t),
+            look: 0.4,
+            holding: (hx, hy) => K.magnifyingGlass(hx + 24, hy - 18, 0.85, -0.4 + Math.sin(t * 2.5) * 0.2),
+          });
+          // Pulsing diagnostic sonar ring over body/head
+          const scanR = ((lt * 320) % 420);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(wx, wantsBrain ? (manY - 350 * manS) : manY, scanR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(79, 209, 232, ${(1 - scanR / 420) * 0.55})`;
+          ctx.lineWidth = 6;
+          ctx.stroke();
+          ctx.restore();
+        } else if (beat === 2) {
+          // ACT III: Sudden Danger Alert - Red Warning Triangles, ShockLines & Stumble
+          K.xray(t);
+          // Soft crimson alert vignette flash
+          const flash = 0.14 + 0.10 * Math.abs(Math.sin(t * 7));
+          ctx.fillStyle = `rgba(214, 40, 57, ${flash})`;
+          ctx.fillRect(-300, -300, W + 600, H + 600);
+
+          const stumble = Math.sin(t * 14) * 12;
+          K.man({
+            x: cx + stumble, y: manY, s: manS,
+            dir: 1,
+            lean: -12 + Math.sin(t * 8) * 3,
+            eyes: 'wide',
+            mouth: 'o',
+            brow: 1,
+            look: Math.sin(t * 8) * 0.6,
+            arm: K.ARM.mouth,
+            armL: K.ARM.wave,
+          });
+          K.shockLines(cx + stumble, manY - 350 * manS, 145 * manS, clamp(lt * 5));
+          const wScale = eob(seg(lt, 0.1, 0.35)) * (isWide ? 0.85 : 1.0);
+          K.warning(isWide ? cx + 440 : cx + 310, isWide ? 300 : 420, wScale);
+          K.arrow(isWide ? cx - 420 : cx - 280, isWide ? 420 : 540, 220, 0.25 + Math.sin(t * 6) * 0.12, 0.9);
+        } else if (beat === 3) {
+          // ACT IV: Psychological Close-Up (Big Head + Stopwatch + Heartbeat + Sweat Drop)
+          K.xray(t);
+          const cuS = isWide ? 1.48 : 1.92;
+          const cuY = isWide ? 940 : 1410;
+          K.man({
+            x: cx, y: cuY, s: cuS,
+            dir: 1,
+            breath: t * 4.5,
+            xray: (i % 2 === 1),
+            xrayHead: wantsBrain,
+            xrayMode: xrMode,
+            eyes: 'wide',
+            mouth: 'flat',
+            brow: 0.9,
+            frown: true,
+            look: Math.sin(t * 3.8) * 0.8,
+            blink: blink(t),
+          });
+          // Rolling sweat bead on temple
+          const headCenterY = cuY - 350 * cuS;
+          const drip = (lt * 110) % 75;
+          circle(cx + 68 * cuS, headCenterY - 40 + drip, 6, C.cyan);
+
+          // Stopwatch ticking + beating heart flanking the hero
+          const swX = isWide ? cx - 460 : 210, swY = isWide ? 440 : 460;
+          K.stopwatch(swX, swY, isWide ? 0.45 : 0.42, t * 4.5);
+          K.heart(isWide ? cx + 460 : W - 210, isWide ? 440 : 460, isWide ? 0.65 : 0.58, Math.abs(Math.sin(t * 6)));
+          K.cinemaBars(1.0);
+        } else if (beat === 4) {
+          // ACT V: High-Speed Kinetic Sprint & RedX Obstacle Shatter
+          K.room(t);
+          const rx = lerp(W * 0.12, W * 0.88, clamp(lt / (d * 0.92)));
+          K.man({
+            x: rx, y: manY, s: manS,
+            dir: 1,
+            walk: lt * 14.5,
+            lean: 16,
+            eyes: 'n',
+            mouth: 'flat',
+            brow: 0.8,
+            look: 0.8,
+          });
+          K.speedLines(rx - 90 * manS, manY - 120 * manS, 0.85);
+          // Flashing red X obstacle left behind as hero sprints past
+          const xAlpha = clamp(1.2 - lt / (d * 0.7));
+          if (xAlpha > 0.05) {
+            K.redX(cx + (isWide ? 360 : 240), cy, isWide ? 0.45 : 0.52, xAlpha * 0.85);
+          }
+        } else if (beat === 5) {
+          // ACT VI: Monumental Breakthrough Climax (Organic Core Burst + Golden Rays)
+          K.insideStomach(t, 0.85);
+          // Expanding golden & cyan resonance waves
+          for (let w = 0; w < 3; w++) {
+            const rr0 = ((lt * 520 + w * 250) % 820);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, rr0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 212, 59, ${(1 - rr0 / 820) * 0.65})`;
+            ctx.lineWidth = 10;
+            ctx.stroke();
+            ctx.restore();
+          }
+          K.burst(cx, cy - 60, 2.2 + Math.sin(t * 6) * 0.25, 0.95);
+          K.man({
+            x: cx, y: manY + 20, s: manS * 1.04,
+            dir: 1,
+            breath: t * 3.5,
+            eyes: 'n',
+            mouth: 'grin',
+            look: 0,
+            arm: K.armPose(K.ARM.down, K.ARM.wave, eo(clamp(lt / 0.5))),
+            armL: K.armPose(K.ARM.down, K.ARM.wave, eo(clamp(lt / 0.5))),
+          });
+          K.cinemaBars(0.8);
+        } else {
+          // ACT VII: Cinematic Letterbox Finale & Direct-to-Camera Hook
+          K.room(t);
+          const turnP = eo(clamp(lt / 0.9));
+          K.man({
+            x: cx, y: manY, s: manS * 1.05,
+            dir: 1,
+            breath: t * 2.8,
+            look: lerp(0.8, 0, turnP),
+            blink: blink(t),
+            eyes: 'n',
+            mouth: 'smirk',
+            smirk: true,
+            arm: K.armPose(K.ARM.down, K.ARM.point, turnP),
+            finger: Math.sin(t * 6) * 0.22,
+          });
+          K.cinemaBars(eo(seg(lt, 0, 0.4)));
+        }
+      }
+    });
+
+    if (beat === 2) {
+      cue(st, 'alarm', { dur: 1.4, gain: 0.65 });
+      cue(st, 'slam');
+    } else if (beat === 3) {
+      cue(st, 'tock');
+      cue(st + 0.4, 'tock');
+    } else if (beat === 4) {
+      cue(st, 'zip', { gain: 0.7 });
+      cue(st + 0.25, 'thud');
+    } else if (beat === 5) {
+      cue(st, 'sparkle', { dur: 1.2, gain: 0.7 });
+      cue(st, 'boing', { gain: 0.55 });
+    } else if (beat === 1) {
+      cue(st, 'whoosh');
+      cue(st + 0.25, 'pop');
+    } else {
+      cue(st, 'whoosh', { gain: 0.5 });
+    }
+  }
+
+  return { shots: S, cues: CUES };
+}
+'''
+    elif style == "primate-econ":
+        body = r'''
+  const GROUND = isWide ? Math.round(H * 0.83) : Math.round(H * 0.84);
+  const FLOOR = isWide ? Math.round(H * 0.73) : Math.round(H * 0.74);
+  const charH = isWide ? 540 : 780;
+
+  // Primate Econ Visual Helpers (Zero-Text Procedural Financial & Compounding Mechanics)
+  const drawCinemaLetterbox = (factor = 1.0) => {
+    if (factor <= 0) return;
+    const barH = Math.round((isWide ? 76 : 108) * factor);
+    ctx.save();
+    ctx.fillStyle = '#07090C';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.strokeStyle = '#06D6A055';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, barH); ctx.lineTo(W, barH);
+    ctx.moveTo(0, H - barH); ctx.lineTo(W, H - barH);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawEconGrid = (t, isCrash = false) => {
+    const grad = ctx.createRadialGradient(W / 2, H * 0.4, 80, W / 2, H * 0.4, Math.max(W, H) * 0.75);
+    grad.addColorStop(0, isCrash ? '#2B1018' : '#132043');
+    grad.addColorStop(1, '#070B18');
+    ctx.fillStyle = grad;
+    ctx.fillRect(-300, -300, W + 600, H + 600);
+
+    ctx.strokeStyle = isCrash ? 'rgba(239, 68, 68, 0.10)' : 'rgba(72, 202, 228, 0.09)';
+    ctx.lineWidth = 1.5;
+    const step = isWide ? 90 : 80;
+    for (let x = 0; x <= W; x += step) {
+      ctx.beginPath(); ctx.moveTo(x, -200); ctx.lineTo(x, H + 200); ctx.stroke();
+    }
+    for (let y = 0; y <= H; y += step) {
+      ctx.beginPath(); ctx.moveTo(-200, y); ctx.lineTo(W + 200, y); ctx.stroke();
+    }
+    // Floating wealth/data bokeh motes
+    for (let p = 0; p < 30; p++) {
+      const px = ((p * 89.1 + t * 38) % (W + 120)) - 60;
+      const py = ((p * 127.3 - t * 28 + Math.sin(t + p) * 25) % (H + 120) + H) % H;
+      circle(px, py, 2 + (p % 3), isCrash ? 'rgba(239, 68, 68, 0.35)' : 'rgba(6, 214, 160, 0.32)');
+    }
+  };
+
+  const drawEconChartBoard = (bx, by, bw, bh, lt, d, t, mode = 'growth') => {
+    ctx.save();
+    ctx.translate(bx, by);
+    // Frosted dark card backing
+    rr(-bw / 2, -bh / 2, bw, bh, 22);
+    ctx.fillStyle = 'rgba(13, 21, 43, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = mode === 'crash' ? 'rgba(239, 68, 68, 0.65)' : 'rgba(72, 202, 228, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Inner grid lines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.lineWidth = 1.5;
+    for (let g = -2; g <= 2; g++) {
+      const gy = (bh * 0.32) * (g / 2);
+      ctx.beginPath(); ctx.moveTo(-bw * 0.44, gy); ctx.lineTo(bw * 0.44, gy); ctx.stroke();
+    }
+
+    // Animated Candlestick Bars
+    const count = 8;
+    const spanX = bw * 0.78;
+    const p = clamp(lt / Math.max(d * 0.75, 0.4));
+    for (let k = 0; k < count; k++) {
+      const kx = -spanX / 2 + (k / (count - 1)) * spanX;
+      const appear = clamp((p * count) - k + 0.4);
+      if (appear <= 0) continue;
+
+      const wobble = Math.sin(t * 4.5 + k * 0.9) * 8;
+      let val0, val1, col;
+      if (mode === 'crash') {
+        const drop = (k / (count - 1)) * (bh * 0.46);
+        val0 = -bh * 0.25 + drop * 0.8 + wobble;
+        val1 = val0 + 48 * appear;
+        col = k % 3 === 1 ? '#FFD166' : '#EF4444';
+      } else {
+        const rise = Math.pow((k + 0.5) / count, 1.65) * (bh * 0.56);
+        val0 = bh * 0.30 - rise * 0.78 + wobble;
+        val1 = val0 - (38 + k * 6) * appear;
+        col = (k % 4 === 2 && mode !== 'breakthrough') ? '#EF4444' : '#06D6A0';
+      }
+      const wickHi = Math.min(val0, val1) - 18;
+      const wickLo = Math.max(val0, val1) + 18;
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(kx, wickHi); ctx.lineTo(kx, wickLo); ctx.stroke();
+      ctx.fillStyle = col;
+      const topY = Math.min(val0, val1), hBar = Math.max(Math.abs(val1 - val0), 10);
+      rr(kx - 14, topY, 28, hBar, 5);
+      ctx.fill();
+    }
+
+    // Exponential Compounding Curve & Tracer Orb
+    ctx.strokeStyle = mode === 'crash' ? '#EF4444' : '#FFD166';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    const steps = 28;
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      if (u > p) break;
+      const x = -spanX / 2 + u * spanX;
+      const y = mode === 'crash'
+        ? (-bh * 0.24 + Math.pow(u, 1.8) * (bh * 0.56))
+        : (bh * 0.32 - Math.pow(u, 2.3) * (bh * 0.66));
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Glowing comet orb leading the compounding curve
+    const uOrb = p;
+    const orbX = -spanX / 2 + uOrb * spanX;
+    const orbY = mode === 'crash'
+      ? (-bh * 0.24 + Math.pow(uOrb, 1.8) * (bh * 0.56))
+      : (bh * 0.32 - Math.pow(uOrb, 2.3) * (bh * 0.66));
+    circle(orbX, orbY, 13 + Math.sin(t * 8) * 3, mode === 'crash' ? '#EF4444' : '#FFD166');
+    circle(orbX, orbY, 24, mode === 'crash' ? 'rgba(239,68,68,0.28)' : 'rgba(255,209,102,0.28)');
+    ctx.restore();
+  };
+
+  const drawFlywheel = (fx, fy, rad, t, speedMult = 1.0, activeColor = '#48CAE4') => {
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.save();
+    ctx.rotate(t * 1.4 * speedMult);
+    ctx.strokeStyle = activeColor;
+    ctx.lineWidth = 7;
+    for (let arc = 0; arc < 3; arc++) {
+      const a0 = arc * ((Math.PI * 2) / 3) + 0.15;
+      ctx.beginPath(); ctx.arc(0, 0, rad, a0, a0 + 1.55); ctx.stroke();
+    }
+    for (let sp = 0; sp < 6; sp++) {
+      const sa = sp * (Math.PI / 3);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sa) * rad * 0.85, Math.sin(sa) * rad * 0.85); ctx.stroke();
+    }
+    ctx.restore();
+    circle(0, 0, rad * 0.28, '#06D6A0');
+    circle(0, 0, rad * 0.14, '#FFFFFF');
+    ctx.restore();
+  };
+
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
+
+    let cam = [W / 2, Math.round(H * 0.46)];
+    let zoom = 0.05;
+    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.47)]; zoom = 0.08; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.11; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.41)]; zoom = 0.14; }
+    else if (beat === 4) { cam = [W / 2, Math.round(H * 0.46)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.09; }
+
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Primate Econ Movie Shot ${i + 1} - Beat ${beat}`,
+      draw(lt, d, t) {
+        const cx = W / 2, cy = Math.round(H * 0.42);
+        const isCrash = (beat === 2);
+        drawEconGrid(t, isCrash);
+
+        const robotY = GROUND - (isWide ? 360 : 500) + Math.sin(t * 5.0) * 18;
+        const boardX = isWide ? cx + 380 : cx;
+        const boardY = isWide ? cy - 20 : cy - 220;
+        const boardW = isWide ? 680 : 820;
+        const boardH = isWide ? 420 : 460;
+
+        if (beat === 0) {
+          // ACT I: Architect & Drone beside live compounding chart stage
+          drawEconChartBoard(boardX, boardY, boardW, boardH, lt, d, t, 'growth');
+          drawFlywheel(isWide ? cx - 560 : W - 180, isWide ? 240 : 280, isWide ? 82 : 76, t, 1.0, '#48CAE4');
+          const enterP = clamp(lt / (d * 0.55));
+          const charX = lerp(cx - (isWide ? 440 : 320), isWide ? cx - 260 : cx - 140, eo(enterP));
+          K.person({
+            x: charX,
+            y: GROUND + (enterP < 0.96 ? Math.abs(Math.sin(lt * 6.5)) * 8 : Math.sin(t * 3.0) * 5),
+            h: charH, dir: 1,
+            walk: enterP < 0.96 ? lt * 6.5 : null,
+            lean: enterP < 0.96 ? 8 : Math.sin(t * 2) * 2,
+            mood: 'calm', look: [0.6, -0.3], blink: blink(t), glow: true
+          });
+          K.robotCompanion(charX + (isWide ? 180 : 280), robotY, 1.05, 'happy', t);
+          drawCinemaLetterbox(0.95);
+        } else if (beat === 1) {
+          // ACT II: Telemetry Inspection & Rotating Holographic Flywheel + 3-Bucket Growth Stacks
+          drawEconChartBoard(boardX, boardY, boardW, boardH, lt, d, t, 'growth');
+          const fwX = isWide ? boardX - 240 : cx + 220;
+          const fwY = isWide ? cy + 160 : FLOOR - 180;
+          drawFlywheel(fwX, fwY, 72, t, 1.8, '#06D6A0');
+
+          const wx = lerp(cx - 280, isWide ? cx - 220 : cx - 110, eo(clamp(lt / (d * 0.7))));
+          K.person({
+            x: wx, y: GROUND, h: charH, dir: 1,
+            walk: lt * 5.2, mood: 'curious', look: [1, -0.2]
+          });
+          K.hologram(wx + 210, GROUND - 340, 1.0, null, t);
+          K.robotCompanion(wx + 220, robotY - 50, 0.95, 'happy', t);
+        } else if (beat === 2) {
+          // ACT III: Financial Drain / Manual Trap / Market Crash Red Alert
+          K.sirenAlert(t, '#EF4444');
+          drawEconChartBoard(boardX, boardY, boardW, boardH, lt, d, t, 'crash');
+          K.sparks(isWide ? cx + 260 : cx + 200, GROUND - 420, 22, t);
+
+          const stumble = Math.sin(t * 12) * 10;
+          K.person({
+            x: (isWide ? cx - 240 : cx - 40) + stumble,
+            y: GROUND, h: charH, dir: 1,
+            lean: -14 + Math.sin(t * 6) * 4,
+            mood: 'scared',
+            arms: { L: [-45 + Math.sin(t * 10) * 16, 45], R: [-35 - Math.cos(t * 10) * 16, 45] },
+            look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0
+          });
+          K.robotCompanion(cx + (isWide ? 40 : 180), robotY + stumble, 1.05, 'scared', t);
+        } else if (beat === 3) {
+          // ACT IV: Psychological Close-Up (AR Cyber Visor + Rolling Sweat Drop + Dual Flanking Flywheels)
+          const closeUpY = isWide ? 450 : 860;
+          K.movieCloseUp(cx, closeUpY, isWide ? 165 : 240, {
+            mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0]
+          });
+          // Clean translucent AR telemetry visor stripe over eyes
+          const vw = isWide ? 156 : 228, vh = isWide ? 24 : 34;
+          rr(cx - vw / 2, closeUpY - (isWide ? 32 : 46), vw, vh, 10);
+          ctx.fillStyle = 'rgba(72, 202, 228, 0.25)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(72, 202, 228, 0.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+          // Glowing rolling sweat drop
+          const drip = (lt * 125) % 80;
+          circle(cx + (isWide ? 55 : 85), closeUpY - 45 + drip, 4.5, '#FFFFFF');
+          // Flanking warning & gold flywheels drawn visible over spotlight
+          drawFlywheel(isWide ? 260 : 190, isWide ? 440 : 520, isWide ? 82 : 76, t, 0.9, '#EF4444');
+          drawFlywheel(isWide ? W - 260 : W - 190, isWide ? 440 : 520, isWide ? 82 : 76, -t, 0.9, '#FFD166');
+          drawCinemaLetterbox(1.1);
+        } else if (beat === 4) {
+          // ACT V: High-Speed Sprint to Deploy Automated System
+          K.speedLines(1, t);
+          drawEconChartBoard(cx, isWide ? cy - 80 : cy - 260, boardW * 0.9, boardH * 0.85, lt, d, t, 'growth');
+          const sprintX = lerp(W * 0.08, W * 0.90, clamp(lt / (d * 0.92)));
+          const sprintCycle = lt * 14.5;
+          K.person({
+            x: sprintX, y: GROUND - Math.abs(Math.sin(sprintCycle)) * 20,
+            h: charH, dir: 1, walk: sprintCycle, lean: 22, mood: 'determined',
+            arms: { L: [45, 20], R: [-55, 65] }
+          });
+          K.sparks(sprintX - 40, GROUND - 130, 24, t);
+          K.robotCompanion(sprintX - 150, robotY, 0.95, 'happy', t);
+        } else if (beat === 5) {
+          // ACT VI: Emerald Breakthrough & Compounding Flywheel Surge!
+          drawEconChartBoard(boardX, boardY, boardW, boardH, lt, d, t, 'breakthrough');
+          drawFlywheel(isWide ? cx - 480 : cx - 220, isWide ? cy - 20 : cy - 420, 95, t, 3.2, '#06D6A0');
+          for (let w = 0; w < 4; w++) {
+            const rr0 = ((lt * 560 + w * 240) % 860);
+            circle(cx, FLOOR - 180, rr0, `rgba(6, 214, 160, ${(1 - rr0 / 860) * 0.32})`);
+          }
+          const armRaise = lerp(-20, 65, eo(clamp(lt / 0.7)));
+          K.person({
+            x: isWide ? cx - 240 : cx - 80, y: GROUND, h: charH, dir: 1,
+            mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true
+          });
+          K.robotCompanion(cx + (isWide ? -20 : 180), robotY - 40, 1.15, 'happy', t);
+          drawCinemaLetterbox(0.85);
+        } else {
+          // ACT VII: Letterbox Resolution & Final Hook
+          drawEconChartBoard(boardX, boardY, boardW * 0.92, boardH * 0.88, d, d, t, 'growth');
+          const turnP = eo(clamp(lt / 1.0));
+          K.person({
+            x: isWide ? cx - 240 : cx - 60, y: GROUND + Math.sin(t * 2.8) * 4,
+            h: charH, dir: 1, mood: 'calm', look: [lerp(0.8, 0, turnP), 0],
+            blink: blink(t), glow: true
+          });
+          K.robotCompanion(cx + (isWide ? -10 : 170), robotY, 1.05, 'happy', t);
+          drawCinemaLetterbox(eo(seg(lt, 0, 0.4)));
+        }
+      }
+    });
+
+    if (beat === 2) {
+      cue(st, 'alarm', { dur: 1.4, gain: 0.65 });
+      cue(st, 'thud');
+    } else if (beat === 3) {
+      cue(st, 'heartbeat');
+      cue(st + 0.35, 'thud', { gain: 0.6 });
+    } else if (beat === 4) {
+      cue(st, 'whoosh', { gain: 0.75 });
+      cue(st + 0.25, 'tock');
+    } else if (beat === 5) {
+      cue(st, 'sparkle', { dur: 1.2, gain: 0.7 });
+      cue(st, 'whoosh');
+    } else if (beat === 1) {
+      cue(st, 'pop');
+      cue(st + 0.3, 'tock');
+    } else {
+      cue(st, 'whoosh', { gain: 0.5 });
+    }
+  }
+
+  return { shots: S, cues: CUES };
+}
+'''
+    else:
+        # Generic Animated Movie Engine with signature style flourishes
+        body = r'''
+  const GROUND = isWide ? Math.round(H * 0.82) : Math.round(H * 0.84);
+  const FLOOR = isWide ? Math.round(H * 0.72) : Math.round(H * 0.74);
+  const charH = isWide ? 580 : 820;
+
+  const drawCinemaLetterbox = (factor = 1.0) => {
+    if (factor <= 0) return;
+    const barH = Math.round((isWide ? 84 : 115) * factor);
+    ctx.save();
+    ctx.fillStyle = '#07090C';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.strokeStyle = '__ACCENT__55';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, barH); ctx.lineTo(W, barH);
+    ctx.moveTo(0, H - barH); ctx.lineTo(W, H - barH);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const drawAtmosphereParticles = (t, count = 35, color = 'rgba(255, 230, 180, 0.28)') => {
+    ctx.save();
+    for (let p = 0; p < count; p++) {
+      const px = ((p * 79.3 + t * 45) % (W + 200)) - 100;
+      const py = ((p * 113.7 + Math.sin(t * 1.5 + p) * 40 + t * 20) % (H + 200)) - 100;
+      const pr = 1.5 + ((p * 7) % 3.5);
+      circle(px, py, pr, color);
+    }
+    ctx.restore();
+  };
+
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
+
+    let cam = [W / 2, Math.round(H * 0.46)], zoom = 0.05;
+    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.48)]; zoom = 0.08; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.42)]; zoom = 0.15; }
+    else if (beat === 4) { cam = [Math.round(W * 0.5), Math.round(H * 0.46)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.07; }
+
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Shot ${i + 1} - Beat ${beat} (__STYLE__)`,
+      draw(lt, d, t) {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2, cy = Math.round(H * 0.44);
+
+        if (__IS_BP__) {
+          let bgType = 'noir_city';
+          if (/\b(ruin|ancient|rome|egypt|temple|pyramid)\b/.test(lineTxt)) bgType = 'ancient_ruins';
+          else if (/\b(bunker|vault|tunnel|shaft|subterranean)\b/.test(lineTxt)) bgType = 'bunker';
+          else if (/\b(office|desk|cabinet|dossier|record)\b/.test(lineTxt)) bgType = 'noir_office';
+          else if (beat === 2 || beat === 4 || beat === 5) bgType = 'bunker';
+
+          K.movieBackdrop(bgType, { night: true, t, alarm: (beat === 2 || beat === 4), wheelTurn: (beat === 5) });
+          drawAtmosphereParticles(t, 40, 'rgba(180, 210, 240, 0.35)');
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            const charX = lerp(cx - 360, cx - 40, eo(enterP));
+            const isMoving = enterP < 0.98;
+            K.person({
+              x: charX, y: GROUND + (isMoving ? Math.abs(Math.sin(lt * 6.5)) * 8 : Math.sin(t * 3.0) * 5),
+              h: charH, cap: '#1C1C22', dir: 1, walk: isMoving ? lt * 6.5 : null,
+              lean: isMoving ? 8 : Math.sin(t * 2) * 2, mood: 'calm', look: [isMoving ? 0.8 : 0.2, 0],
+              blink: blink(t), glow: true
+            });
+          } else if (beat === 1) {
+            const charX = lerp(cx - 300, cx + 50, eo(clamp(lt / (d * 0.85))));
+            K.person({
+              x: charX, y: GROUND - Math.abs(Math.sin(lt * 6.0)) * 10, h: charH, cap: '#1C1C22', dir: 1,
+              walk: lt * 6.0, mood: 'curious', look: [1, 0],
+              hold: (hx, hy) => K.flashlight(hx + 10, hy, 1.2, true, -0.06 + Math.sin(t * 2.5) * 0.12)
+            });
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 200, GROUND - 500, 28, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({
+              x: cx - 40 + stumble, y: GROUND, h: charH, cap: '#1C1C22', dir: 1,
+              lean: -16 + Math.sin(t * 6) * 4, mood: 'scared',
+              arms: { L: [-50 + Math.sin(t * 10) * 18, 45], R: [-35 - Math.cos(t * 10) * 18, 50] },
+              look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0
+            });
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+            circle(cx + (isWide ? 45 : 70), closeUpY - 45 + ((lt * 130) % 80), 3.5, 'rgba(255,255,255,0.75)');
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({
+              x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, cap: '#1C1C22',
+              dir: 1, walk: lt * 15, lean: 24, mood: 'determined', arms: { L: [45, 20], R: [-55, 65] }
+            });
+            K.sparks(sprintX - 40, GROUND - 120, 30, t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(242, 178, 62, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            const armRaise = lerp(-20, 65, eo(clamp(lt / 0.8)));
+            K.person({ x: cx - 40, y: GROUND, h: charH, cap: '#1C1C22', dir: 1, mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true });
+          } else {
+            K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+          }
+        } else {
+          let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';
+          K.movieBackdrop(scifiBg, { night: true, t, alarm: (beat === 2 || beat === 4) });
+          drawAtmosphereParticles(t, 35, 'rgba(88, 166, 255, 0.35)');
+          const robotY = GROUND - 420 + Math.sin(t * 5.0) * 22;
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            K.person({ x: lerp(cx - 360, cx - 40, eo(enterP)), y: GROUND, h: charH, dir: 1, walk: enterP < 0.98 ? lt * 6.5 : null, mood: 'calm', look: [0.4, -0.2], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 170, robotY, 1.15, 'happy', t);
+          } else if (beat === 1) {
+            K.person({ x: lerp(cx - 260, cx - 40, eo(clamp(lt / (d * 0.75)))), y: GROUND, h: charH, dir: 1, walk: lt * 5.5, mood: 'curious', look: [1, 0] });
+            K.hologram(cx + 180, GROUND - 340, 1.1, null, t);
+            K.robotCompanion(cx + 180, robotY - 70, 0.95, 'happy', t);
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 260, GROUND - 400, 26, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({ x: cx - 40 + stumble, y: GROUND, h: charH, dir: 1, lean: -14, mood: 'scared', look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0 });
+            K.robotCompanion(cx + 160, robotY + stumble, 1.1, 'scared', t);
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, dir: 1, walk: lt * 15, lean: 22, mood: 'determined' });
+            K.robotCompanion(sprintX - 140, robotY, 0.95, 'happy', t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(52, 211, 153, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            K.person({ x: cx - 40, y: GROUND, h: charH, dir: 1, mood: 'happy', glow: true });
+            K.robotCompanion(cx + 170, robotY - 50, 1.2, 'happy', t);
+          } else {
+            K.person({ x: cx - 40, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 160, robotY, 1.05, 'happy', t);
+          }
+        }
+
+        if (beat === 0 || beat === 6) drawCinemaLetterbox(1.0);
+        else if (beat === 3) drawCinemaLetterbox(1.25);
+        else if (beat === 5) drawCinemaLetterbox(0.85);
+        else if (__IS_LONG__ && (i % 3 === 0)) drawCinemaLetterbox(0.95);
+      }
+    });
+
+    if (beat === 2) { cue(st, 'alarm', { dur: 1.5, gain: 0.7 }); cue(st, 'thud'); }
+    else if (beat === 3) { cue(st, 'heartbeat'); cue(st + 0.35, 'thud', { gain: 0.6 }); }
+    else if (beat === 4) { cue(st, 'whoosh', { gain: 0.75 }); cue(st + 0.25, 'tock'); }
+    else if (beat === 5) { cue(st, 'sparkle', { dur: 1.2, gain: 0.7 }); cue(st, 'whoosh'); }
+    else if (beat === 1) { cue(st, 'pop'); cue(st + 0.3, 'tock'); }
+    else { cue(st, 'whoosh', { gain: 0.5 }); }
+  }
+
+  return { shots: S, cues: CUES };
+}
+'''
+
+    code = (shared_header + body)
+    code = code.replace("__STYLE__", style)
+    code = code.replace("__CID__", cid)
+    code = code.replace("__BG__", pal["BG"])
+    code = code.replace("__SURFACE__", pal["SURFACE"])
+    code = code.replace("__BORDER__", pal["BORDER"])
+    code = code.replace("__ACCENT__", pal["ACCENT"])
+    code = code.replace("__CREAM__", pal["CREAM"])
+    code = code.replace("__SECONDARY__", pal["SECONDARY"])
+    code = code.replace("__HIGHLIGHT__", pal["HIGHLIGHT"])
+    code = code.replace("__IS_BP__", "true" if is_bp else "false")
+    code = code.replace("__IS_LONG__", "true" if is_long else "false")
+    return code

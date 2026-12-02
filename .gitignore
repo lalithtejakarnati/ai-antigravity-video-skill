@@ -21,9 +21,19 @@ Thumbs.db
 
 # Credentials & OAuth Tokens (Never commit)
 client_secrets.json
+client_secrets*.json
+client_secret*.json
+channels/channels_config.json
+history/upload_history_*.json
+launchd/*_last_run_summary.*
 tokens/*.json
 *.token.json
 token.json
+token*.json
+*token.json
+*.key
+*.pem
+*.bak
 .env
 *.env
 

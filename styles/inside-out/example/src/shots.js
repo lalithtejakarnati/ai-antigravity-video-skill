@@ -1,194 +1,266 @@
-// WHAT IF YOU SWALLOW GUM?: the shot list (the only file that changes per video, with script.json).
-// A shot: { id, at, cam: [cx, cy], zoom, note, draw(lt, d, t) }  · lt = time in shot, d = shot length, t = film time.
-// It runs until the next shot's `at`; the last one ends at T.dur. Cut = L(i) - 0.08 (picture changes just before the line).
-// Sound: cue(t, type, { gain, dur }): types tools/mix.py knows are listed in STYLE.md.
-import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, bigText } from './core/lib.js';
-import { L, Le, Wd, T } from './core/timing.js';
+// Auto-generated production animated movie visuals for Style: inside-out (Channel: backpage)
+// Continuous Living Character Motion & Style-Signature Animation synchronized line-by-line
+import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, circle, ell, line, rr } from './core/lib.js';
+import { L, Le, T } from './core/timing.js';
 import * as K from './core/kit.js';
 
-export function buildShots() {
+export function buildShots(E) {
   const S = [], CUES = [];
   const add = (o) => (S.push(o), o);
   const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
+  const blink = (t) => ((t % 3.2) < 0.12 ? 1 : 0);
 
-  // ── 1 · HOOK: he pops the gum, chews, gulps ─────────────────────────────
-  {
-    const st = cut(0), gulp = Wd('swallow', 0) - st, shock = Wd('gum', 0) - st;
-    add({ id: 'S01', at: st, cam: [540, 820], note: 'room, gum to mouth, gulp, shock',
-      draw(lt) {
-        K.room();
-        const arm = K.armPose(K.armPose(K.armPose(K.ARM.down, K.ARM.mouth, 0.55), K.ARM.mouth, eio(seg(lt, 0, 0.3))), K.ARM.down, eio(seg(lt, 0.4, 0.8)));
-        const shocked = lt > shock;
-        const shake = shocked ? Math.sin(lt * 70) * 6 * Math.max(0, 1 - (lt - shock) * 2) : 0;
-        K.man({ x: 540 + shake, y: 1180, s: 1.6, arm, holding: lt < 0.32 ? (x, y) => K.gum(x, y, 0.55, 0.3) : null,
-          mouth: shocked ? 'o' : lt < 0.32 ? 'smile' : 'chew', chew: Math.abs(Math.sin(lt * 14)), eyes: shocked ? 'wide' : 'n', brow: shocked ? 1 : 0 });
-        if (lt > gulp && lt < gulp + 0.75) bigText('GULP!', 830, 560, 92, C.white, -0.18, eob(seg(lt, gulp, gulp + 0.15)));
-        K.shockLines(540, 625, 300, shocked ? clamp((lt - shock) * 5) : 0);
-      } });
-    cue(st + 0.3, 'pop', { gain: 0.6 }); cue(st + gulp, 'gulp'); cue(st + shock, 'boing', { gain: 0.5 });
+  const isWide = W > H;
+  const BG = '#1E2024';
+  const SURFACE = '#2A2E35';
+  const BORDER = '#3E4450';
+  const ACCENT = '#E5A93C';
+  const CREAM = '#F4EBD9';
+  const SECONDARY = '#B83A4B';
+  const HIGHLIGHT = '#4A90E2';
+
+  function detectNarrativeBeat(i, total, lineTxt) {
+    if (i === total - 1 && total > 2) return 6; // Cinematic Letterbox Finale
+    if (i === 0) return 0; // Establishing Scene
+
+    // Order prioritizes exact crisis, sprint, tension, and breakthrough triggers without inflection gaps
+    if (/\b(alarm|siren|klaxon|shriek|danger|catastroph|warning|meltdown|overload|explod|panic|slam|crash|collapse|mathematical trap|financial trap|fee)/.test(lineTxt)) {
+      return 2; // Crisis / Danger Alert
+    }
+    if (/\b(sprint|run\b|running|race|racing|rush|leap|flee|escape|chase|hurr|dash|dive|diving|override|deploy)/.test(lineTxt)) {
+      return 4; // High-Speed Action Sprint
+    }
+    if (/\b(trapped|strobe|sweat|realiz|dilemma|heart|ponder|stare|breath|dread|fear|shock|too slow|refus|human hands|ignore)/.test(lineTxt)) {
+      return 3; // Psychological Close-Up
+    }
+    if (/\b(unlock|unseal|climax|revelation|golden light|emerald|triumph|breakthrough|seize|solv|stabiliz|surge|compound|autopilot|cyan light|won\b)/.test(lineTxt)) {
+      return 5; // Breakthrough Climax
+    }
+    if (/\b(flashlight|torch|scan|search|investigat|corridor|step|walk|discover|prying|unroll|probe|wireframe|hologram|look|examin|ledger|dossier|pinpoint|xray|brain|body|stomach|chart|data)/.test(lineTxt)) {
+      return 1; // Investigation / X-Ray / Data Scan
+    }
+
+    const cycle = [0, 1, 2, 3, 4, 5, 6];
+    return cycle[i % cycle.length];
   }
 
-  // ── 2 · X-RAY: it slides down into the stomach ──────────────────────────
-  {
-    const st = cut(1), arrive = Wd('stomach', 1) - st + 0.15;
-    add({ id: 'S02', at: st, cam: [540, 1050], zoom: 0.3, note: 'x-ray body, gum travels mouth to stomach',
-      draw(lt, d, t) {
-        K.xray(t);
-        const [gx, gy] = K.foodAt(eio(seg(lt, 0.15, arrive)));
-        const pulse = lt > arrive ? Math.max(0, Math.sin((lt - arrive) * 8)) * Math.exp(-(lt - arrive) * 1.5) : 0;
-        K.man({ x: 540, y: 1120, s: 1.5, xray: true, mouth: 'o', eyes: 'wide', brow: 1, inside: [gx, gy, lt * 2], pulse });
-      } });
-    cue(st, 'whoosh'); cue(st + 0.2, 'slide', { dur: arrive - 0.2 }); cue(st + arrive, 'plop');
-  }
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
 
-  // ── 3 · STOMACH: acid gets to work ──────────────────────────────────────
-  {
-    const st = cut(2), work = Wd('work', 2) - st;
-    add({ id: 'S03', at: st, cam: [540, 900], note: 'inside stomach, acid bubbles, sizzle on "work"',
-      draw(lt, d, t) {
-        K.insideStomach(t);
-        const bob = Math.sin(lt * 2.4) * 18;
-        K.gum(540, 820 + bob, 3.4, Math.sin(lt * 1.7) * 0.12);
-        if (lt > work) { ctx.save(); ctx.globalAlpha = clamp((lt - work) * 4);
-          for (let i = 0; i < 10; i++) { const an = i / 10 * Math.PI * 2 + lt, r1 = 190 + Math.sin(lt * 12 + i) * 12;
-            ctx.strokeStyle = C.yellow; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath();
-            ctx.moveTo(540 + Math.cos(an) * r1, 820 + bob + Math.sin(an) * r1 * 0.7); ctx.lineTo(540 + Math.cos(an) * (r1 + 50), 820 + bob + Math.sin(an) * (r1 + 50) * 0.7); ctx.stroke(); }
-          ctx.restore(); }
-      } });
-    cue(st, 'whoosh'); cue(st, 'bubbles', { dur: L(3) - st }); cue(st + work, 'sizzle', { dur: 1.0 });
-  }
+    let cam = [W / 2, Math.round(H * 0.45)];
+    let zoom = 0.06;
+    if (beat === 1) { cam = [W / 2, Math.round(H * 0.46)]; zoom = 0.09; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.43)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.40)]; zoom = 0.14; }
+    else if (beat === 4) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.09; }
 
-  // ── 4 · sugar dissolves, the base stays ─────────────────────────────────
-  {
-    const st = cut(3), sugar = Wd('sugar', 3) - st, base = Wd('base', 3) - st;
-    add({ id: 'S04', at: st, cam: [540, 820], note: 'sugar specks fly off, GUM BASE tag on "base"',
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Inside Out Movie Shot ${i + 1} - Beat ${beat}`,
       draw(lt, d, t) {
-        K.insideStomach(t + 3);
-        const bob = Math.sin(lt * 2.4) * 14;
-        for (let i = 0; i < 26; i++) {
-          const s0 = sugar + rnd(i) * 1.0, p = seg(lt, s0, s0 + 1.1); if (p <= 0 || p >= 1) continue;
-          const an = rnd(i + 40) * Math.PI * 2, dd = 120 + eo(p) * 380;
-          ctx.save(); ctx.globalAlpha = 1 - p; ctx.translate(540 + Math.cos(an) * dd, 820 + Math.sin(an) * dd * 0.8); ctx.rotate(p * 4 + i);
-          if (i % 2) { ctx.fillStyle = C.white; ctx.fillRect(-14, -14, 28, 28); } else { ctx.beginPath(); ctx.arc(0, 0, 13, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
+        const cx = W / 2, cy = Math.round(H * 0.45);
+        const manS = isWide ? 0.66 : 0.98;
+        const manY = isWide ? Math.round(H * 0.46) : Math.round(H * 0.45);
+        const wantsBrain = /\b(brain|mind|psycholog|memory|dream|cognit|think|neuron|illusi)\b/.test(lineTxt);
+        const wantsHeart = /\b(heart|fear|panic|blood|stress|adrenalin|pulse)\b/.test(lineTxt);
+        const xrMode = wantsHeart ? 'heart' : 'stomach';
+
+        if (beat === 0) {
+          // ACT I: Bright flat vector room + hero walks smoothly in with living breathing
+          K.room(t);
+          const enterP = clamp(lt / (d * 0.55));
+          const mx = lerp(cx - (isWide ? 360 : 280), cx, eo(enterP));
+          const isMoving = enterP < 0.96;
+          K.man({
+            x: mx, y: manY, s: manS,
+            dir: 1,
+            walk: isMoving ? lt * 6.5 : null,
+            breath: t * 3.0,
+            look: Math.sin(t * 2.2) * 0.5,
+            blink: blink(t),
+            eyes: 'n',
+            mouth: 'smile',
+            arm: isMoving ? undefined : K.armPose(K.ARM.down, K.ARM.point, clamp((lt - d * 0.5) * 2)),
+          });
+          K.cinemaBars(eo(seg(lt, 0, 0.35)) * 0.85);
+        } else if (beat === 1) {
+          // ACT II: Signature X-Ray Anatomy Cutaway + Sweeping Cyan Scanline
+          K.xray(t);
+          const wx = lerp(cx - (isWide ? 240 : 180), cx + (isWide ? 40 : 20), eo(clamp(lt / (d * 0.75))));
+          const pulse = Math.abs(Math.sin(t * 3.5));
+          K.man({
+            x: wx, y: manY, s: manS * 1.06,
+            dir: 1,
+            walk: lt * 5.2,
+            xray: true,
+            xrayHead: wantsBrain,
+            xrayMode: xrMode,
+            pulse,
+            eyes: 'wide',
+            mouth: 'o',
+            brow: 0.7,
+            blink: blink(t),
+            look: 0.4,
+            holding: (hx, hy) => K.magnifyingGlass(hx + 24, hy - 18, 0.85, -0.4 + Math.sin(t * 2.5) * 0.2),
+          });
+          // Pulsing diagnostic sonar ring over body/head
+          const scanR = ((lt * 320) % 420);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(wx, wantsBrain ? (manY - 350 * manS) : manY, scanR, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(79, 209, 232, ${(1 - scanR / 420) * 0.55})`;
+          ctx.lineWidth = 6;
+          ctx.stroke();
           ctx.restore();
+        } else if (beat === 2) {
+          // ACT III: Sudden Danger Alert - Red Warning Triangles, ShockLines & Stumble
+          K.xray(t);
+          // Soft crimson alert vignette flash
+          const flash = 0.14 + 0.10 * Math.abs(Math.sin(t * 7));
+          ctx.fillStyle = `rgba(214, 40, 57, ${flash})`;
+          ctx.fillRect(-300, -300, W + 600, H + 600);
+
+          const stumble = Math.sin(t * 14) * 12;
+          K.man({
+            x: cx + stumble, y: manY, s: manS,
+            dir: 1,
+            lean: -12 + Math.sin(t * 8) * 3,
+            eyes: 'wide',
+            mouth: 'o',
+            brow: 1,
+            look: Math.sin(t * 8) * 0.6,
+            arm: K.ARM.mouth,
+            armL: K.ARM.wave,
+          });
+          K.shockLines(cx + stumble, manY - 350 * manS, 145 * manS, clamp(lt * 5));
+          const wScale = eob(seg(lt, 0.1, 0.35)) * (isWide ? 0.85 : 1.0);
+          K.warning(isWide ? cx + 440 : cx + 310, isWide ? 300 : 420, wScale);
+          K.arrow(isWide ? cx - 420 : cx - 280, isWide ? 420 : 540, 220, 0.25 + Math.sin(t * 6) * 0.12, 0.9);
+        } else if (beat === 3) {
+          // ACT IV: Psychological Close-Up (Big Head + Stopwatch + Heartbeat + Sweat Drop)
+          K.xray(t);
+          const cuS = isWide ? 1.48 : 1.92;
+          const cuY = isWide ? 940 : 1410;
+          K.man({
+            x: cx, y: cuY, s: cuS,
+            dir: 1,
+            breath: t * 4.5,
+            xray: (i % 2 === 1),
+            xrayHead: wantsBrain,
+            xrayMode: xrMode,
+            eyes: 'wide',
+            mouth: 'flat',
+            brow: 0.9,
+            frown: true,
+            look: Math.sin(t * 3.8) * 0.8,
+            blink: blink(t),
+          });
+          // Rolling sweat bead on temple
+          const headCenterY = cuY - 350 * cuS;
+          const drip = (lt * 110) % 75;
+          circle(cx + 68 * cuS, headCenterY - 40 + drip, 6, C.cyan);
+
+          // Stopwatch ticking + beating heart flanking the hero
+          const swX = isWide ? cx - 460 : 210, swY = isWide ? 440 : 460;
+          K.stopwatch(swX, swY, isWide ? 0.45 : 0.42, t * 4.5);
+          K.heart(isWide ? cx + 460 : W - 210, isWide ? 440 : 460, isWide ? 0.65 : 0.58, Math.abs(Math.sin(t * 6)));
+          K.cinemaBars(1.0);
+        } else if (beat === 4) {
+          // ACT V: High-Speed Kinetic Sprint & RedX Obstacle Shatter
+          K.room(t);
+          const rx = lerp(W * 0.12, W * 0.88, clamp(lt / (d * 0.92)));
+          K.man({
+            x: rx, y: manY, s: manS,
+            dir: 1,
+            walk: lt * 14.5,
+            lean: 16,
+            eyes: 'n',
+            mouth: 'flat',
+            brow: 0.8,
+            look: 0.8,
+          });
+          K.speedLines(rx - 90 * manS, manY - 120 * manS, 0.85);
+          // Flashing red X obstacle left behind as hero sprints past
+          const xAlpha = clamp(1.2 - lt / (d * 0.7));
+          if (xAlpha > 0.05) {
+            K.redX(cx + (isWide ? 360 : 240), cy, isWide ? 0.45 : 0.52, xAlpha * 0.85);
+          }
+        } else if (beat === 5) {
+          // ACT VI: Monumental Breakthrough Climax (Organic Core Burst + Golden Rays)
+          K.insideStomach(t, 0.85);
+          // Expanding golden & cyan resonance waves
+          for (let w = 0; w < 3; w++) {
+            const rr0 = ((lt * 520 + w * 250) % 820);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, rr0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 212, 59, ${(1 - rr0 / 820) * 0.65})`;
+            ctx.lineWidth = 10;
+            ctx.stroke();
+            ctx.restore();
+          }
+          K.burst(cx, cy - 60, 2.2 + Math.sin(t * 6) * 0.25, 0.95);
+          K.man({
+            x: cx, y: manY + 20, s: manS * 1.04,
+            dir: 1,
+            breath: t * 3.5,
+            eyes: 'n',
+            mouth: 'grin',
+            look: 0,
+            arm: K.armPose(K.ARM.down, K.ARM.wave, eo(clamp(lt / 0.5))),
+            armL: K.armPose(K.ARM.down, K.ARM.wave, eo(clamp(lt / 0.5))),
+          });
+          K.cinemaBars(0.8);
+        } else {
+          // ACT VII: Cinematic Letterbox Finale & Direct-to-Camera Hook
+          K.room(t);
+          const turnP = eo(clamp(lt / 0.9));
+          K.man({
+            x: cx, y: manY, s: manS * 1.05,
+            dir: 1,
+            breath: t * 2.8,
+            look: lerp(0.8, 0, turnP),
+            blink: blink(t),
+            eyes: 'n',
+            mouth: 'smirk',
+            smirk: true,
+            arm: K.armPose(K.ARM.down, K.ARM.point, turnP),
+            finger: Math.sin(t * 6) * 0.22,
+          });
+          K.cinemaBars(eo(seg(lt, 0, 0.4)));
         }
-        K.gum(540, 820 + bob, 3.4, Math.sin(lt * 1.7) * 0.12);
-        K.tag('GUM BASE', 540, 500, 540, 700 + bob, 66, lt > base ? eob(seg(lt, base, base + 0.3)) : 0);
-      } });
-    cue(st, 'whoosh'); cue(st + sugar, 'sparkle', { dur: 1.2 }); cue(st + base, 'pop');
-  }
+      }
+    });
 
-  // ── 5 · your body can't break it down (enzymes bounce off) ──────────────
-  {
-    const st = cut(4), end = cut(5), P = 1.05;
-    add({ id: 'S05', at: st, cam: [540, 800], note: 'enzyme chompers bounce off stretchy gum',
-      draw(lt) {
-        ctx.fillStyle = C.bg; ctx.fillRect(-300, -300, W + 600, H + 600);
-        const sx = Math.abs(Math.sin(lt * 3.2));
-        K.gum(540, 780, 4.4, 0, 1 + 0.32 * sx, 1 - 0.16 * sx);
-        K.pill('GUM BASE', 540, 430, 52, C.ink, C.white, eob(seg(lt, 0.1, 0.4)));
-        for (const sd of [-1, 1]) {
-          const cyc = lt % P, first = lt < P, contact = 540 + sd * (250 + sx * 70);
-          const x = cyc < 0.45 ? lerp(first ? 540 + sd * 720 : 540 + sd * 430, contact + sd * 85, eio(cyc / 0.45)) : lerp(contact + sd * 85, 540 + sd * 430, eo((cyc - 0.45) / 0.6));
-          K.chomper(x, 800, 92, 0.12 + 0.5 * Math.abs(Math.sin(lt * 16)), sd > 0);
-          if (cyc > 0.43 && cyc < 0.65) K.burst(contact, 790, 1, 1 - (cyc - 0.43) / 0.22);
-          if (lt > 0.5) K.redX(x, 640, 0.17, Math.min(1, clamp((cyc - 0.45) * 6) * clamp((1 - cyc) * 8)));
-        }
-      } });
-    cue(st, 'whoosh'); for (let k = 0; st + k * P + 0.45 < end; k++) cue(st + k * P + 0.45, 'boing', { gain: 0.7 });
-  }
-
-  // ── 6 · seven years? total myth (X slams on "myth") ─────────────────────
-  {
-    const st = cut(5), slam = Wd('myth', 5) - st - 0.05;
-    add({ id: 'S06', at: st, cam: [540, 800], note: 'calendar 7 YEARS drops, red X slams on "myth"',
-      draw(lt) {
-        ctx.fillStyle = C.bg; ctx.fillRect(-300, -300, W + 600, H + 600);
-        const shake = lt > slam ? Math.sin(lt * 90) * 18 * Math.max(0, 1 - (lt - slam) * 4) : 0;
-        ctx.save(); ctx.translate(shake, 0);
-        const drop = eob(seg(lt, 0, 0.45));
-        K.calendar(540, lerp(-400, 780, drop), 1, '7', 'YEARS', lerp(-0.25, -0.04, drop));
-        if (lt > slam) { const p = seg(lt, slam, slam + 0.2); K.redX(540, 780, lerp(1.9, 1, eo(p)), clamp(p * 3)); }
-        ctx.restore();
-      } });
-    cue(st, 'whoosh'); cue(st + 0.4, 'thud'); cue(st + slam + 0.1, 'slam');
-  }
-
-  // ── 7 · it moves through your gut ───────────────────────────────────────
-  {
-    const st = cut(6), gut = K.makeGut();
-    add({ id: 'S07', at: st, cam: [540, 760], note: 'gum travels the whole x-ray intestine',
-      draw(lt, d, t) {
-        K.xray(t); gut.draw();
-        const u = eio(seg(lt, 0.1, d - 0.1)), [x, y, a] = gut.at(u);
-        ctx.save(); ctx.globalAlpha = 0.35; for (let i = 1; i < 6; i++) { const q = gut.at(Math.max(0, u - i * 0.012)); ctx.beginPath(); ctx.arc(q[0], q[1], 10 - i, 0, 7); ctx.fillStyle = C.cyan; ctx.fill(); } ctx.restore();
-        K.gum(x, y, 1.25, a);
-      } });
-    cue(st, 'whoosh'); cue(st + 0.1, 'slide', { dur: L(7) - st - 0.2, gain: 0.6 });
-  }
-
-  // ── 8 · a few days, and it's out ────────────────────────────────────────
-  {
-    const st = cut(7), out = Wd('out', 7) - st - 0.1, shrink = Math.max(0.6, out - 0.45);
-    add({ id: 'S08', at: st, cam: [540, 760], note: 'stopwatch spins DAY 1-3, gum zips out on "out"',
-      draw(lt) {
-        ctx.fillStyle = C.bg; ctx.fillRect(-300, -300, W + 600, H + 600);
-        const k = eio(seg(lt, shrink, shrink + 0.35));
-        K.stopwatch(lerp(540, 250, k), lerp(720, 560, k), lerp(1, 0.55, k), lt * 14);
-        const day = Math.min(3, 1 + Math.floor(lt / (shrink / 3)));
-        K.pill('DAY ' + day, lerp(540, 250, k), lerp(1130, 820, k), lerp(70, 48, k), C.ink, C.white, lt < 0.25 ? eob(seg(lt, 0, 0.25)) : 1);
-        if (lt > out) { const p = seg(lt, out, out + 0.75), gx = lerp(380, 1300, eio(p)); K.gum(gx, 1010, 2.2, 0, 1.25, 0.85); K.speedLines(gx - 60, 1010, 1 - p * 0.6); }
-      } });
-    cue(st, 'whoosh'); for (let i = 1; i < 3; i++) cue(st + i * shrink / 3, 'tock'); cue(st + out, 'zip');
-  }
-
-  // ── 9 · swallow tons? (gums pile up) ────────────────────────────────────
-  {
-    const st = cut(8), d0 = cut(9) - st;
-    add({ id: 'S09', at: st, cam: [540, 820], note: 'many gums rain into the x-ray stomach',
-      draw(lt, d, t) {
-        K.xray(t);
-        const top = K.stomachTop(560, 780, 3.0);
-        ctx.strokeStyle = C.pink; ctx.lineWidth = 70; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(top[0] + 10, -100); ctx.lineTo(top[0], top[1] + 30); ctx.stroke();
-        K.stomach(560, 780, 3.0);
-        const step = Math.min(0.08, (d0 - 0.6) / 14);
-        for (let i = 0; i < 14; i++) {
-          const p = seg(lt, i * step, i * step + 0.45); if (p <= 0) continue;
-          const tx = 470 + (rnd(i) - 0.5) * 260 + (i > 7 ? 40 : 0), ty = 990 - Math.floor(i / 5) * 55 - rnd(i + 3) * 20;
-          K.gum(lerp(470, tx, eo(p)), lerp(-80, ty, eob(p)), 1.1, rnd(i + 7) * 3 + p);
-        }
-      } });
-    const step = Math.min(0.08, (d0 - 0.6) / 14);
-    cue(st, 'whoosh'); for (let i = 0; i < 14; i += 2) cue(st + i * step + 0.4, 'plop', { gain: 0.5 });
-  }
-
-  // ── 10 · bigger problem: blockage ───────────────────────────────────────
-  {
-    const st = cut(9), warn = Wd('block', 9) - st - 0.1;
-    add({ id: 'S10', at: st, cam: [540, 820], note: 'gum clump blocks the gut, warning pulses',
-      draw(lt, d, t) {
-        K.xray(t); K.gutTube(820, t);
-        for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(120 + i * 24 + Math.sin(t * 3 + i) * 4, 760 + rnd(i) * 120, 16 + rnd(i + 2) * 10, 0, 7); ctx.fillStyle = C.yellow; ctx.fill(); }
-        const pr = Math.sin(lt * 7) * 0.5 + 0.5;
-        ctx.beginPath(); ctx.arc(560, 820, 190 + pr * 30, 0, 7); ctx.strokeStyle = C.red; ctx.globalAlpha = 0.35 + 0.5 * pr; ctx.lineWidth = 18; ctx.stroke(); ctx.globalAlpha = 1;
-        for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; K.gum(560 + Math.cos(an) * 60 + Math.sin(t * 20 + i) * 3, 820 + Math.sin(an) * 50, 1.25, an); }
-        K.gum(560, 820, 1.3, 0.4);
-        K.warning(560, 450, lt > warn ? eob(seg(lt, warn, warn + 0.3)) * (1 + pr * 0.06) : 0);
-      } });
-    cue(st, 'whoosh'); cue(st + warn, 'alarm', { dur: cut(10) - st - warn });
-  }
-
-  // ── 11 · so maybe… spit it out ──────────────────────────────────────────
-  {
-    const st = cut(10), spit = Wd('spit', 10) - st;
-    add({ id: 'S11', at: st, cam: [540, 760], note: 'hero wags his finger at camera',
-      draw(lt) {
-        K.room();
-        const p = eio(seg(lt, 0, 0.5));
-        K.man({ x: 540, y: 1290, s: 2.0, arm: K.armPose(K.ARM.down, K.ARM.point, p), finger: lt > 0.35 ? Math.sin(lt * 11) * 0.35 : 0, mouth: lt > spit ? 'grin' : 'smirk', brow: 0.3, smirk: true });
-      } });
-    cue(st, 'whoosh'); cue(st + spit, 'pop', { gain: 0.6 });
+    if (beat === 2) {
+      cue(st, 'alarm', { dur: 1.4, gain: 0.65 });
+      cue(st, 'slam');
+    } else if (beat === 3) {
+      cue(st, 'tock');
+      cue(st + 0.4, 'tock');
+    } else if (beat === 4) {
+      cue(st, 'zip', { gain: 0.7 });
+      cue(st + 0.25, 'thud');
+    } else if (beat === 5) {
+      cue(st, 'sparkle', { dur: 1.2, gain: 0.7 });
+      cue(st, 'boing', { gain: 0.55 });
+    } else if (beat === 1) {
+      cue(st, 'whoosh');
+      cue(st + 0.25, 'pop');
+    } else {
+      cue(st, 'whoosh', { gain: 0.5 });
+    }
   }
 
   return { shots: S, cues: CUES };

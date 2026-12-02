@@ -2,13 +2,90 @@
   "version": "1.0.0",
   "winners": {
     "backpage": {
-      "shorts": null,
-      "longform": null
+      "shorts": {
+        "winning_style_id": "inside-out",
+        "channel_id": "backpage",
+        "format": "shorts",
+        "locked_at": "2026-12-01T05:12:00+00:00",
+        "sample_size": 5,
+        "metrics": {
+          "count": 5,
+          "total_views": 3379,
+          "avg_views": 675.8,
+          "shorts_views": 3374,
+          "shorts_avg_views": 843.5,
+          "total_likes": 59,
+          "score": 3969
+        },
+        "reason": "All-time #1 highest-viewed style on The Back Page (3,379 views across 5 videos, 843.5 avg Shorts views; >14x ahead of runner-up). Locked as default for Shorts & Long-Form.",
+        "uploads_since_lock": 0
+      },
+      "longform": {
+        "winning_style_id": "inside-out",
+        "channel_id": "backpage",
+        "format": "longform",
+        "locked_at": "2026-12-01T05:12:00+00:00",
+        "sample_size": 5,
+        "metrics": {
+          "count": 5,
+          "total_views": 3379,
+          "avg_views": 675.8,
+          "total_likes": 59,
+          "score": 3969
+        },
+        "reason": "All-time #1 highest-viewed style on The Back Page (3,379 views, 59 likes). Locked across both Shorts and Long-Form Series.",
+        "uploads_since_lock": 0
+      }
     },
     "promptlogic": {
-      "shorts": null,
-      "longform": null
+      "shorts": {
+        "winning_style_id": "primate-econ",
+        "channel_id": "promptlogic",
+        "format": "shorts",
+        "locked_at": "2026-12-01T05:12:00+00:00",
+        "sample_size": 1,
+        "metrics": {
+          "count": 1,
+          "total_views": 529,
+          "avg_views": 529.0,
+          "total_likes": 3,
+          "score": 559
+        },
+        "reason": "All-time #1 highest-viewed style on Practical Tech & Career Lab (529 views on single Short, #1 video on channel). Locked as default for Shorts & Long-Form.",
+        "uploads_since_lock": 0
+      },
+      "longform": {
+        "winning_style_id": "primate-econ",
+        "channel_id": "promptlogic",
+        "format": "longform",
+        "locked_at": "2026-12-01T05:12:00+00:00",
+        "sample_size": 1,
+        "metrics": {
+          "count": 1,
+          "total_views": 529,
+          "avg_views": 529.0,
+          "total_likes": 3,
+          "score": 559
+        },
+        "reason": "All-time #1 highest-viewed style on Practical Tech & Career Lab (529 views). Locked across both Shorts and Long-Form Series.",
+        "uploads_since_lock": 0
+      }
     }
   },
-  "history": []
+  "history": [
+    {
+      "action": "lock_winner",
+      "timestamp": "2026-12-01T05:12:00+00:00",
+      "channel_id": "backpage",
+      "winning_style_id": "inside-out",
+      "reason": "Live YouTube analytics analysis: inside-out achieved 3,379 views (843.5 Shorts avg)"
+    },
+    {
+      "action": "lock_winner",
+      "timestamp": "2026-12-01T05:12:00+00:00",
+      "channel_id": "promptlogic",
+      "winning_style_id": "primate-econ",
+      "reason": "Live YouTube analytics analysis: primate-econ achieved 529 views (#1 channel video)"
+    }
+  ]
 }

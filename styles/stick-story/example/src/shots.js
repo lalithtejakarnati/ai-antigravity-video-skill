@@ -1,148 +1,220 @@
-// WHAT IF THE POWER WENT OUT FOR 3 DAYS? : the shot list (Stick Story example).
-// One picture per clause. A shot: { id, at, cam: [cx, cy], zoom, note, draw(lt, d, t) }. cut(i) = just before line i,
-// Wd('word', i) = when the word is said. Sound: cue(t, type, { gain, dur }).
-import { ctx, W, H, clamp, lerp, seg, eo, eio, eob, rnd, rr, circle, ell, line } from './core/lib.js';
-import { L, Wd, T } from './core/timing.js';
+// Auto-generated production animated movie visuals for Style: stick-story (Channel: backpage)
+// Continuous Living Character Motion & Style-Signature Animation synchronized line-by-line
+import { ctx, C, W, H, clamp, lerp, seg, eo, eio, eob, rnd, circle, ell, line, rr } from './core/lib.js';
+import { L, Le, T } from './core/timing.js';
 import * as K from './core/kit.js';
-const { P, GROUND } = K;
 
-// small set pieces for this story
-function tv(x, y, on) { rr(x - 170, y - 230, 340, 210, 16); ctx.fillStyle = P.ink; ctx.fill(); rr(x - 150, y - 212, 300, 174, 8); ctx.fillStyle = on ? '#7FB8E6' : '#2E3445'; ctx.fill(); rr(x - 120, y - 20, 240, 30, 8); ctx.fillStyle = '#6B4A34'; ctx.fill(); ctx.fillStyle = '#6B4A34'; ctx.fillRect(x - 110, y + 10, 20, 120); ctx.fillRect(x + 90, y + 10, 20, 120); }
-function plug(x, y, inWall) { line([[x - 300, y + 40], [x - 120, y + 60], [x - 10, y + 10]], P.ink, 10); rr(x - 20, y - 22, inWall ? 40 : 56, 44, 8); ctx.fillStyle = '#E8E3D8'; ctx.fill(); ctx.strokeStyle = P.ink; ctx.lineWidth = 5; ctx.stroke(); if (!inWall) { line([[x + 36, y - 10], [x + 56, y - 10]], '#B8A36A', 7); line([[x + 36, y + 10], [x + 56, y + 10]], '#B8A36A', 7); } }
-function socket(x, y) { rr(x - 50, y - 70, 100, 140, 14); ctx.fillStyle = '#F7F1E6'; ctx.fill(); ctx.strokeStyle = '#C9BFA9'; ctx.lineWidth = 5; ctx.stroke(); for (const dy of [-28, 28]) { circle(x, dy + y, 20, '#C9BFA9'); ctx.fillStyle = P.ink; ctx.fillRect(x - 8, y + dy - 8, 5, 14); ctx.fillRect(x + 3, y + dy - 8, 5, 14); } }
-function candle(x, y, s, t) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); rr(-26, -140, 52, 150, 10); ctx.fillStyle = '#F4EEDC'; ctx.fill(); line([[0, -140], [0, -158]], P.ink, 5); const f = 1 + Math.sin(t * 20) * 0.08; ell(0, -190, 20 * f, 38 * f, '#F2B23E'); ell(0, -182, 10, 20, '#FFF3C4'); ctx.restore(); }
-function curtain(x, y, h, wave) { ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k <= 10; k++) ctx.lineTo(x + 200 + Math.sin(k + wave) * 18, y + h * k / 10); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fillStyle = '#C96B5B'; ctx.fill(); }
-function bolt(x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(10, -120); ctx.lineTo(-50, 10); ctx.lineTo(0, 10); ctx.lineTo(-20, 120); ctx.lineTo(60, -20); ctx.lineTo(10, -20); ctx.closePath(); ctx.fillStyle = '#FFD43B'; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = P.ink; ctx.stroke(); ctx.restore(); }
-
-export function buildShots() {
-  const S = [], CUES = [], add = (o) => (S.push(o), o), cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
+export function buildShots(E) {
+  const S = [], CUES = [];
+  const add = (o) => (S.push(o), o);
+  const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.08);
-  const blink = (t) => ((t % 3.1) < 0.12 ? 1 : 0);
+  const blink = (t) => ((t % 3.2) < 0.12 ? 1 : 0);
 
-  // 1 · a normal evening, phone in hand
-  add({ id: 'S01', at: 0, cam: [540, 1100], note: 'evening, hero scrolls phone, looks up', draw(lt, d, t) {
-    K.livingRoom({ night: true, lampOn: true });
-    const up = lt > d * 0.6;
-    K.person({ glow: true, x: 520, y: GROUND, h: 840, mood: up ? 'worried' : 'calm', look: up ? [0.2, -1] : [0.6, 0.6], blink: blink(t), arms: { L: [-6, 14], R: [60, 60] }, hold: (x, y) => K.phone(x + 12, y - 40, 0.55, true) });
-    if (up) K.thought(800, 560, 0.9 * eob(seg(lt, d * 0.6, d * 0.6 + 0.25)), () => bolt(800, 545, 0.75), 640, 760);
-  } });
-  cue(0.2, 'pop', { gain: 0.5 });
+  const isWide = W > H;
+  const BG = '#1E2024';
+  const SURFACE = '#2A2E35';
+  const BORDER = '#3E4450';
+  const ACCENT = '#E5A93C';
+  const CREAM = '#F4EBD9';
+  const SECONDARY = '#B83A4B';
+  const HIGHLIGHT = '#4A90E2';
 
-  // 2 · nine at night … everything goes dark
-  { const st = cut(1), dark = Wd('dark', 1) - st;
-    add({ id: 'S02', at: st, cam: [540, 1000], zoom: 0.1, note: 'lamp on, then BLACKOUT on "dark"', draw(lt, d, t) {
-      const off = lt > dark;
-      K.livingRoom({ night: true, lampOn: !off });
-      if (off) { ctx.fillStyle = 'rgba(5,8,18,0.62)'; ctx.fillRect(-300, -300, W + 600, H + 600); }
-      K.person({ glow: true, x: 520, y: GROUND, h: 840, mood: off ? 'scared' : 'calm', look: off ? [Math.sin(lt * 4), -0.3] : [0.5, 0], blink: off ? 0 : blink(t), arms: off ? { L: [-30, 40], R: [-30, 40] } : undefined });
-      K.counterPill('9:00 P.M.', 540, 300, eob(seg(lt, 0, 0.25)));
-      K.cinemaBars(off ? eo(seg(lt, dark, dark + 0.3)) : 0);
-    } });
-    cue(st, 'whoosh'); cue(st + dark, 'thud'); cue(st + dark + 0.05, 'whoosh', { gain: 0.6 }); }
+  function detectNarrativeBeat(i, total, lineTxt) {
+    if (i === total - 1 && total > 2) return 6; // Cinematic Letterbox Finale
+    if (i === 0) return 0; // Establishing Scene
 
-  // 3 · step one: don't touch the fridge
-  { const st = cut(2), fr = Wd('fridge', 2) - st;
-    add({ id: 'S03', at: st, cam: [400, 1100], note: 'kitchen, hand stops before the fridge', draw(lt, d, t) {
-      K.kitchen({ night: true }); ctx.fillStyle = 'rgba(5,8,18,0.35)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      const reach = eio(seg(lt, 0.1, fr)), stop = lt > fr;
-      K.person({ glow: true, x: 560, y: GROUND, h: 840, dir: -1, mood: stop ? 'determined' : 'calm', look: [-1, 0], arms: { L: [-6, 12], R: [lerp(10, stop ? 40 : 75, reach), 10] }, blink: blink(t) });
-      if (stop) K.cross(260, 760, eob(seg(lt, fr, fr + 0.25)));
-      K.stepCard(1, "DON'T OPEN IT", 540, 300, eob(seg(lt, 0.05, 0.3)));
-    } });
-    cue(st, 'whoosh'); cue(st + 0.05, 'pop'); cue(st + fr, 'boing', { gain: 0.5 }); }
+    // Order prioritizes exact crisis, sprint, tension, and breakthrough triggers without inflection gaps
+    if (/\b(alarm|siren|klaxon|shriek|danger|catastroph|warning|meltdown|overload|explod|panic|slam|crash|collapse|mathematical trap|financial trap|fee)/.test(lineTxt)) {
+      return 2; // Crisis / Danger Alert
+    }
+    if (/\b(sprint|run\b|running|race|racing|rush|leap|flee|escape|chase|hurr|dash|dive|diving|override|deploy)/.test(lineTxt)) {
+      return 4; // High-Speed Action Sprint
+    }
+    if (/\b(trapped|strobe|sweat|realiz|dilemma|heart|ponder|stare|breath|dread|fear|shock|too slow|refus|human hands|ignore)/.test(lineTxt)) {
+      return 3; // Psychological Close-Up
+    }
+    if (/\b(unlock|unseal|climax|revelation|golden light|emerald|triumph|breakthrough|seize|solv|stabiliz|surge|compound|autopilot|cyan light|won\b)/.test(lineTxt)) {
+      return 5; // Breakthrough Climax
+    }
+    if (/\b(flashlight|torch|scan|search|investigat|corridor|step|walk|discover|prying|unroll|probe|wireframe|hologram|look|examin|ledger|dossier|pinpoint|xray|brain|body|stomach|chart|data)/.test(lineTxt)) {
+      return 1; // Investigation / X-Ray / Data Scan
+    }
 
-  // 4 · closed fridge = 4 hours, full freezer = 2 days
-  { const st = cut(3), h4 = Wd('four', 3) - st, fz = Wd('freezer', 3) - st;
-    add({ id: 'S04', at: st, cam: [300, 1050], zoom: 0.08, note: 'fridge with 4 HOURS and 2 DAYS timers', draw(lt, d, t) {
-      K.kitchen({ night: true }); ctx.fillStyle = 'rgba(5,8,18,0.35)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      K.person({ glow: true, x: 640, y: GROUND, h: 840, dir: -1, mood: lt > fz ? 'happy' : 'calm', look: [-1, -0.5], blink: blink(t) });
-      K.counterPill('FRIDGE: 4 HOURS', 330, 560, lt > h4 ? eob(seg(lt, h4, h4 + 0.25)) : 0);
-      K.counterPill('FREEZER: 2 DAYS', 330, 430, lt > fz ? eob(seg(lt, fz, fz + 0.25)) : 0);
-      if (lt > fz + 0.5) K.check(170, 900, eob(seg(lt, fz + 0.5, fz + 0.75)));
-    } });
-    cue(st, 'whoosh'); cue(st + h4, 'pop'); cue(st + fz, 'pop'); cue(st + fz + 0.5, 'sparkle', { dur: 0.6 }); }
+    const cycle = [0, 1, 2, 3, 4, 5, 6];
+    return cycle[i % cycle.length];
+  }
 
-  // 5 · step two: flashlight, not a candle
-  { const st = cut(4), fl = Wd('flashlight', 4) - st, ca = Wd('candle', 4) - st;
-    add({ id: 'S05', at: st, cam: [540, 1100], note: 'flashlight beam on; candle gets a red X', draw(lt, d, t) {
-      K.livingRoom({ night: true, lampOn: false }); ctx.fillStyle = 'rgba(5,8,18,0.5)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      const on = lt > fl;
-      K.person({ glow: true, x: 420, y: GROUND, h: 840, mood: 'determined', look: [1, 0], arms: { L: [-6, 14], R: [80, 10] }, hold: (x, y) => K.flashlight(x + 10, y, 1.2, on, -0.05) });
-      K.stepCard(2, 'FLASHLIGHT', 540, 300, eob(seg(lt, 0.05, 0.3)));
-      if (lt > ca) { candle(860, 1250, 1, t); K.cross(860, 1020, eob(seg(lt, ca, ca + 0.25)) * 0.9); }
-    } });
-    cue(st, 'whoosh'); cue(st + 0.05, 'pop'); cue(st + fl, 'tock'); cue(st + ca, 'boing', { gain: 0.5 }); }
+  const GROUND = isWide ? Math.round(H * 0.82) : Math.round(H * 0.84);
+  const FLOOR = isWide ? Math.round(H * 0.72) : Math.round(H * 0.74);
+  const charH = isWide ? 580 : 820;
 
-  // 6 · candles are a real fire risk (close-up: candle by a curtain)
-  { const st = cut(5);
-    add({ id: 'S06', at: st, cam: [540, 1000], zoom: 0.14, note: 'candle flame licks toward the curtain', draw(lt, d, t) {
-      ctx.fillStyle = P.nWall; ctx.fillRect(-300, -300, W + 600, H + 600); curtain(380, 200, 1150, t * 2);
-      ctx.fillStyle = '#5C4636'; ctx.fillRect(-300, 1380, W + 600, 700);
-      candle(560, 1380, 1.6, t); const glow = ctx.createRadialGradient(560, 1070, 10, 560, 1070, 420); glow.addColorStop(0, 'rgba(242,178,62,0.35)'); glow.addColorStop(1, 'rgba(242,178,62,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 600, W, 900);
-      K.counterPill('FIRE RISK', 540, 330, eob(seg(lt, 0.2, 0.45)));
-    } });
-    cue(st, 'whoosh'); cue(st + 0.2, 'alarm', { dur: 1.2, gain: 0.6 }); }
+  const drawCinemaLetterbox = (factor = 1.0) => {
+    if (factor <= 0) return;
+    const barH = Math.round((isWide ? 84 : 115) * factor);
+    ctx.save();
+    ctx.fillStyle = '#07090C';
+    ctx.fillRect(0, 0, W, barH);
+    ctx.fillRect(0, H - barH, W, barH);
+    ctx.strokeStyle = '#E5A93C55';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, barH); ctx.lineTo(W, barH);
+    ctx.moveTo(0, H - barH); ctx.lineTo(W, H - barH);
+    ctx.stroke();
+    ctx.restore();
+  };
 
-  // 7 · step three: fill bottles with water
-  { const st = cut(6), wt = Wd('water', 6) - st;
-    add({ id: 'S07', at: st, cam: [540, 1100], note: 'bottles pop onto the counter one by one', draw(lt, d, t) {
-      K.kitchen({ night: true }); ctx.fillStyle = 'rgba(5,8,18,0.3)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      K.person({ glow: true, x: 230, y: GROUND, h: 840, mood: 'happy', look: [1, 0], blink: blink(t) });
-      for (let i = 0; i < 6; i++) { const p = seg(lt, 0.3 + i * 0.22, 0.5 + i * 0.22); if (p > 0) K.bottle(470 + i * 95, 1060, eob(p) * 1.05); }
-      K.stepCard(3, 'STORE WATER', 540, 300, eob(seg(lt, 0.05, 0.3)));
-    } });
-    cue(st, 'whoosh'); cue(st + 0.05, 'pop'); for (let i = 0; i < 6; i++) cue(st + 0.32 + i * 0.22, 'plop', { gain: 0.45 }); }
+  const drawAtmosphereParticles = (t, count = 35, color = 'rgba(255, 230, 180, 0.28)') => {
+    ctx.save();
+    for (let p = 0; p < count; p++) {
+      const px = ((p * 79.3 + t * 45) % (W + 200)) - 100;
+      const py = ((p * 113.7 + Math.sin(t * 1.5 + p) * 40 + t * 20) % (H + 200)) - 100;
+      const pr = 1.5 + ((p * 7) % 3.5);
+      circle(px, py, pr, color);
+    }
+    ctx.restore();
+  };
 
-  // 8 · a gallon per person, per day
-  { const st = cut(7);
-    add({ id: 'S08', at: st, cam: [540, 1000], zoom: 0.1, note: 'big rule card: 1 gallon / person / day', draw(lt, d, t) {
-      ctx.fillStyle = P.wall; ctx.fillRect(-300, -300, W + 600, H + 600);
-      K.counterPill('1 GALLON', 540, 520, eob(seg(lt, 0.1, 0.35)) * 1.5);
-      K.counterPill('PER PERSON', 540, 720, eob(seg(lt, 0.5, 0.75)) * 1.2);
-      K.counterPill('EVERY DAY', 540, 890, eob(seg(lt, 0.9, 1.15)) * 1.2);
-      K.person({ x: 280, y: 1560, h: 660, mood: 'happy', look: [1, -0.5] }); K.person({ x: 800, y: 1560, h: 600, mood: 'happy', dir: -1, look: [-1, -0.5], cap: '#E2574C' });
-      for (let i = 0; i < 2; i++) K.bottle(450 + i * 180, 1550, 1.3);
-    } });
-    cue(st + 0.1, 'pop'); cue(st + 0.5, 'pop'); cue(st + 0.9, 'pop'); }
+  const total = T.lines.length;
+  for (let i = 0; i < total; i++) {
+    const st = cut(i);
+    const id = `S${String(i + 1).padStart(2, '0')}`;
+    const lObj = T.lines[i];
+    const rawTxt = lObj ? (typeof lObj === 'string' ? lObj : lObj.text || '') : '';
+    const lineTxt = String(rawTxt).toLowerCase();
+    const beat = detectNarrativeBeat(i, total, lineTxt);
 
-  // 9 · step four: unplug your electronics
-  { const st = cut(8), un = Wd('unplug', 8) - st;
-    add({ id: 'S09', at: st, cam: [600, 1200], note: 'hero pulls the TV plug from the socket', draw(lt, d, t) {
-      K.livingRoom({ night: true, lampOn: false }); ctx.fillStyle = 'rgba(5,8,18,0.4)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      tv(800, 1250, false); socket(560, 1380);
-      const pulled = eio(seg(lt, un, un + 0.4));
-      plug(560 - pulled * 90, 1380, pulled < 0.1);
-      K.person({ glow: true, x: 330, y: GROUND, h: 840, mood: 'determined', look: [1, 0.8], lean: 18, arms: { L: [-6, 14], R: [lerp(60, 50, pulled), 0] } });
-      K.stepCard(4, 'UNPLUG IT', 540, 300, eob(seg(lt, 0.05, 0.3)));
-    } });
-    cue(st, 'whoosh'); cue(st + 0.05, 'pop'); cue(st + un + 0.1, 'pop', { gain: 0.7 }); }
+    let cam = [W / 2, Math.round(H * 0.46)], zoom = 0.05;
+    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.48)]; zoom = 0.08; }
+    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.12; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.42)]; zoom = 0.15; }
+    else if (beat === 4) { cam = [Math.round(W * 0.5), Math.round(H * 0.46)]; zoom = 0.08; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.07; }
 
-  // 10 · a surge can fry them
-  { const st = cut(9), sg = Wd('surge', 9) - st;
-    add({ id: 'S10', at: st, cam: [540, 1100], zoom: 0.12, note: 'power returns: zap on the TV', draw(lt, d, t) {
-      K.livingRoom({ night: true, lampOn: lt > sg }); ctx.fillStyle = 'rgba(5,8,18,0.35)'; ctx.fillRect(-300, -300, W + 600, H + 600);
-      tv(560, 1350, false); socket(880, 1380); plug(880, 1380, true);
-      if (lt > sg) { const p = seg(lt, sg, sg + 0.6); bolt(560, 1050, eob(clamp(p * 2)) * 1.3); if (Math.floor(lt * 14) % 2 === 0) { ctx.fillStyle = 'rgba(255,240,180,0.25)'; ctx.fillRect(0, 0, W, H); } K.cross(800, 860, eob(seg(lt, sg + 0.3, sg + 0.55)) * 0.8); }
-    } });
-    cue(st, 'whoosh'); cue(st + sg, 'zip'); cue(st + sg + 0.05, 'slam', { gain: 0.6 }); }
+    add({
+      id,
+      at: st,
+      cam,
+      zoom,
+      note: `Shot ${i + 1} - Beat ${beat} (stick-story)`,
+      draw(lt, d, t) {
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2, cy = Math.round(H * 0.44);
 
-  // 11 · day three: lights flicker back on
-  { const st = cut(10), on = Wd('flicker', 10) - st;
-    add({ id: 'S11', at: st, cam: [540, 1050], note: 'DAY 3 card, lamp flickers back on', draw(lt, d, t) {
-      const flick = lt > on && (lt > on + 0.8 || Math.floor(lt * 12) % 2 === 0);
-      K.livingRoom({ night: true, lampOn: flick }); if (!flick) { ctx.fillStyle = 'rgba(5,8,18,0.55)'; ctx.fillRect(-300, -300, W + 600, H + 600); }
-      K.person({ glow: true, x: 520, y: GROUND, h: 840, mood: flick ? 'happy' : 'sleepy', look: [-0.6, -0.8], blink: 0, arms: flick ? { L: [150, 10], R: [150, 10] } : undefined });
-      K.counterPill('DAY 3', 540, 300, eob(seg(lt, 0, 0.25)));
-    } });
-    cue(st, 'whoosh'); cue(st + on, 'tock'); cue(st + on + 0.2, 'tock'); cue(st + on + 0.8, 'sparkle', { dur: 0.8 }); }
+        if (true) {
+          let bgType = 'noir_city';
+          if (/\b(ruin|ancient|rome|egypt|temple|pyramid)\b/.test(lineTxt)) bgType = 'ancient_ruins';
+          else if (/\b(bunker|vault|tunnel|shaft|subterranean)\b/.test(lineTxt)) bgType = 'bunker';
+          else if (/\b(office|desk|cabinet|dossier|record)\b/.test(lineTxt)) bgType = 'noir_office';
+          else if (beat === 2 || beat === 4 || beat === 5) bgType = 'bunker';
 
-  // 12 · because you were ready, you're totally fine
-  { const st = cut(11), fine = Wd('fine', 11) - st;
-    add({ id: 'S12', at: st, cam: [540, 1000], zoom: 0.1, note: 'daylight, hero relaxed, big check', draw(lt, d, t) {
-      K.livingRoom({}); K.person({ x: 480, y: GROUND, h: 860, mood: 'happy', look: [0, 0], blink: blink(t), arms: { L: [-20, 30], R: [130, 60] } });
-      K.check(820, 700, lt > fine - 0.3 ? eob(seg(lt, fine - 0.3, fine)) * 1.3 : 0);
-    } });
-    cue(st, 'whoosh'); cue(st + fine - 0.3, 'sparkle', { dur: 1 }); }
+          K.movieBackdrop(bgType, { night: true, t, alarm: (beat === 2 || beat === 4), wheelTurn: (beat === 5) });
+          drawAtmosphereParticles(t, 40, 'rgba(180, 210, 240, 0.35)');
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            const charX = lerp(cx - 360, cx - 40, eo(enterP));
+            const isMoving = enterP < 0.98;
+            K.person({
+              x: charX, y: GROUND + (isMoving ? Math.abs(Math.sin(lt * 6.5)) * 8 : Math.sin(t * 3.0) * 5),
+              h: charH, cap: '#1C1C22', dir: 1, walk: isMoving ? lt * 6.5 : null,
+              lean: isMoving ? 8 : Math.sin(t * 2) * 2, mood: 'calm', look: [isMoving ? 0.8 : 0.2, 0],
+              blink: blink(t), glow: true
+            });
+          } else if (beat === 1) {
+            const charX = lerp(cx - 300, cx + 50, eo(clamp(lt / (d * 0.85))));
+            K.person({
+              x: charX, y: GROUND - Math.abs(Math.sin(lt * 6.0)) * 10, h: charH, cap: '#1C1C22', dir: 1,
+              walk: lt * 6.0, mood: 'curious', look: [1, 0],
+              hold: (hx, hy) => K.flashlight(hx + 10, hy, 1.2, true, -0.06 + Math.sin(t * 2.5) * 0.12)
+            });
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 200, GROUND - 500, 28, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({
+              x: cx - 40 + stumble, y: GROUND, h: charH, cap: '#1C1C22', dir: 1,
+              lean: -16 + Math.sin(t * 6) * 4, mood: 'scared',
+              arms: { L: [-50 + Math.sin(t * 10) * 18, 45], R: [-35 - Math.cos(t * 10) * 18, 50] },
+              look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0
+            });
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+            circle(cx + (isWide ? 45 : 70), closeUpY - 45 + ((lt * 130) % 80), 3.5, 'rgba(255,255,255,0.75)');
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({
+              x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, cap: '#1C1C22',
+              dir: 1, walk: lt * 15, lean: 24, mood: 'determined', arms: { L: [45, 20], R: [-55, 65] }
+            });
+            K.sparks(sprintX - 40, GROUND - 120, 30, t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(242, 178, 62, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            const armRaise = lerp(-20, 65, eo(clamp(lt / 0.8)));
+            K.person({ x: cx - 40, y: GROUND, h: charH, cap: '#1C1C22', dir: 1, mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true });
+          } else {
+            K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+          }
+        } else {
+          let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';
+          K.movieBackdrop(scifiBg, { night: true, t, alarm: (beat === 2 || beat === 4) });
+          drawAtmosphereParticles(t, 35, 'rgba(88, 166, 255, 0.35)');
+          const robotY = GROUND - 420 + Math.sin(t * 5.0) * 22;
+
+          if (beat === 0) {
+            const enterP = clamp(lt / (d * 0.55));
+            K.person({ x: lerp(cx - 360, cx - 40, eo(enterP)), y: GROUND, h: charH, dir: 1, walk: enterP < 0.98 ? lt * 6.5 : null, mood: 'calm', look: [0.4, -0.2], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 170, robotY, 1.15, 'happy', t);
+          } else if (beat === 1) {
+            K.person({ x: lerp(cx - 260, cx - 40, eo(clamp(lt / (d * 0.75)))), y: GROUND, h: charH, dir: 1, walk: lt * 5.5, mood: 'curious', look: [1, 0] });
+            K.hologram(cx + 180, GROUND - 340, 1.1, null, t);
+            K.robotCompanion(cx + 180, robotY - 70, 0.95, 'happy', t);
+          } else if (beat === 2) {
+            K.sirenAlert(t, '#EF4444'); K.sparks(cx + 260, GROUND - 400, 26, t);
+            const stumble = Math.sin(t * 12) * 10;
+            K.person({ x: cx - 40 + stumble, y: GROUND, h: charH, dir: 1, lean: -14, mood: 'scared', look: [Math.sin(t * 8) * 0.35, -0.4], blink: 0 });
+            K.robotCompanion(cx + 160, robotY + stumble, 1.1, 'scared', t);
+          } else if (beat === 3) {
+            const closeUpY = isWide ? 440 : 860;
+            K.movieCloseUp(cx, closeUpY, isWide ? 170 : 250, { mood: 'worried', spotlight: true, look: [Math.sin(t * 3.5) * 0.38, 0] });
+          } else if (beat === 4) {
+            K.speedLines(1, t);
+            const sprintX = lerp(W * 0.08, W * 0.92, clamp(lt / (d * 0.92)));
+            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 15)) * 22, h: charH, dir: 1, walk: lt * 15, lean: 22, mood: 'determined' });
+            K.robotCompanion(sprintX - 140, robotY, 0.95, 'happy', t);
+          } else if (beat === 5) {
+            for (let w = 0; w < 4; w++) {
+              const r = ((lt * 580 + w * 240) % 880);
+              circle(cx, FLOOR - 180, r, 'rgba(52, 211, 153, ' + (1 - r / 880) * 0.42 + ')');
+            }
+            K.person({ x: cx - 40, y: GROUND, h: charH, dir: 1, mood: 'happy', glow: true });
+            K.robotCompanion(cx + 170, robotY - 50, 1.2, 'happy', t);
+          } else {
+            K.person({ x: cx - 40, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+            K.robotCompanion(cx + 160, robotY, 1.05, 'happy', t);
+          }
+        }
+
+        if (beat === 0 || beat === 6) drawCinemaLetterbox(1.0);
+        else if (beat === 3) drawCinemaLetterbox(1.25);
+        else if (beat === 5) drawCinemaLetterbox(0.85);
+        else if (false && (i % 3 === 0)) drawCinemaLetterbox(0.95);
+      }
+    });
+
+    if (beat === 2) { cue(st, 'alarm', { dur: 1.5, gain: 0.7 }); cue(st, 'thud'); }
+    else if (beat === 3) { cue(st, 'heartbeat'); cue(st + 0.35, 'thud', { gain: 0.6 }); }
+    else if (beat === 4) { cue(st, 'whoosh', { gain: 0.75 }); cue(st + 0.25, 'tock'); }
+    else if (beat === 5) { cue(st, 'sparkle', { dur: 1.2, gain: 0.7 }); cue(st, 'whoosh'); }
+    else if (beat === 1) { cue(st, 'pop'); cue(st + 0.3, 'tock'); }
+    else { cue(st, 'whoosh', { gain: 0.5 }); }
+  }
 
   return { shots: S, cues: CUES };
 }
