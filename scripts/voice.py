@@ -161,11 +161,11 @@ def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voi
                 speed = 0.96
                 desc = "warm, authoritative global documentary narrator"
         elif cid in ("promptlogic", "promptlogiclab"):
-            voice = "en-US-BrianMultilingualNeural"
-            rate = "-3%"
-            pitch = "+0Hz"
-            speed = 0.97
-            desc = "smooth, conversational podcast-host delivery"
+            voice = (channel_config.get("long_voice") if channel_config else None) or "en-US-GuyNeural"
+            rate = (channel_config.get("long_rate") if channel_config else None) or "+3%"
+            pitch = (channel_config.get("long_pitch") if channel_config else None) or "+2Hz"
+            speed = (channel_config.get("long_voice_speed") if channel_config else None) or 1.03
+            desc = "bright, lively, energetic tech & finance explainer delivery (Long-Form)"
         else:
             voice = requested_voice or "en-US-AndrewMultilingualNeural"
             rate = "-4%"

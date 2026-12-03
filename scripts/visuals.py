@@ -2868,134 +2868,282 @@ export function buildShots(E) {
             K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
           }
         } else if ('__STYLE__' === 'paint-dude') {
-          // Bright, colorful daylight studio / whiteboard world (zero dark or neon)
+          // Viral Colorful Stickman Explainer World (bright pastel beats, expressive cartoon stickmen, animated props, zero dark/neon)
+          const palBeats = [
+            ['#DBEAFE', '#FEF3C7'], // 0: Sunny sky -> warm cream
+            ['#D1FAE5', '#EFF6FF'], // 1: Fresh mint -> sky
+            ['#FFE4E6', '#FEF3C7'], // 2: Coral alert -> amber
+            ['#EDE9FE', '#DBEAFE'], // 3: Lavender -> sky close-up
+            ['#CFFAFE', '#FEF9C3'], // 4: Kinetic cyan -> yellow
+            ['#A7F3D0', '#FDE68A'], // 5: Emerald-gold payoff
+            ['#E0F2FE', '#FEF3C7'], // 6: Warm daylight outro
+          ];
+          const bp = palBeats[beat] || palBeats[0];
           const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-          bgGrad.addColorStop(0, '#E0F2FE');
-          bgGrad.addColorStop(0.55, '#F8FAFC');
-          bgGrad.addColorStop(1, '#FEF3C7');
+          bgGrad.addColorStop(0, bp[0]);
+          bgGrad.addColorStop(1, bp[1]);
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, W, H);
 
-          // Warm daylight room/studio backdrop on 9:16, clean studio floor on 16:9
-          if (!isWide && (beat === 0 || beat === 6)) {
-            K.livingRoom({ night: false, lampOn: false });
-          } else if (!isWide && (beat === 1 || beat === 4)) {
-            K.hallway({ night: false });
-          } else {
-            ctx.fillStyle = '#E2E8F0';
-            ctx.fillRect(0, GROUND, W, H - GROUND);
-            ctx.fillStyle = '#CBD5E1';
-            ctx.fillRect(0, GROUND, W, 6);
+          // Soft sunlit clouds & warm sun
+          const sunX = W * 0.86, sunY = H * 0.11;
+          circle(sunX, sunY, isWide ? 58 : 44, '#FDE68A');
+          circle(sunX, sunY, isWide ? 40 : 30, '#F59E0B');
+          const cloudDrift = (t * 18) % (W + 240) - 120;
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          ell(cloudDrift, H * 0.13, 75, 28, 'rgba(255,255,255,0.75)');
+          ell(cloudDrift + 45, H * 0.12, 55, 24, 'rgba(255,255,255,0.75)');
+
+          // Clean pastel studio ground
+          const groundCol = beat === 2 ? '#FECDD3' : (beat === 5 ? '#A7F3D0' : '#E2E8F0');
+          ctx.fillStyle = groundCol;
+          ctx.fillRect(0, GROUND, W, H - GROUND);
+          ctx.fillStyle = '#1E293B';
+          ctx.fillRect(0, GROUND, W, 5);
+
+          // Helper: Expressive Colorful Cartoon Stickman (thick ink outline, colored shirt + cap, acting face)
+          function drawColorfulStickman(sx, sy, opts = {}) {
+            const h = opts.h || charH;
+            const sc = h / 420;
+            const dir = opts.dir || 1;
+            const shirt = opts.shirt || '#2563EB';
+            const capCol = opts.cap || '#F59E0B';
+            const mood = opts.mood || 'happy';
+            const walkPhase = opts.walk;
+            const lean = opts.lean || 0;
+            const blinkNow = opts.blink || 0;
+            const look = opts.look || [0.3, -0.1];
+
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.scale(dir * sc, sc);
+            ctx.rotate((lean * Math.PI) / 180);
+
+            // Soft ground shadow
+            ell(0, 4, 65, 14, 'rgba(15, 23, 42, 0.14)');
+
+            const stride = walkPhase != null ? Math.sin(walkPhase) * 44 : 0;
+            const liftL = walkPhase != null ? Math.max(0, Math.cos(walkPhase)) * 18 : 0;
+            const liftR = walkPhase != null ? Math.max(0, -Math.cos(walkPhase)) * 18 : 0;
+
+            // Legs (thick ink)
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-14, -145); ctx.lineTo(-22 - stride, -liftL);
+            ctx.moveTo(14, -145); ctx.lineTo(22 + stride, -liftR);
+            ctx.stroke();
+
+            // Colorful shoes
+            ell(-22 - stride + 8, -liftL - 4, 18, 9, capCol);
+            ell(22 + stride + 8, -liftR - 4, 18, 9, capCol);
+
+            // Arms
+            const armWave = opts.wave ? Math.sin(t * 7) * 35 : 0;
+            const armRaise = opts.raise ? -95 : 0;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 13;
+            ctx.beginPath();
+            ctx.moveTo(-26, -245);
+            ctx.lineTo(-65 - stride * 0.4, -175 + armRaise - armWave);
+            ctx.moveTo(26, -245);
+            ctx.lineTo(68 + stride * 0.4, -185 + armRaise + armWave);
+            ctx.stroke();
+
+            // Colorful Torso / Shirt with thick ink border
+            ctx.fillStyle = shirt;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 8;
+            rr(-34, -265, 68, 125, 26);
+            ctx.fill(); ctx.stroke();
+
+            // White collar / pocket accent
+            ctx.fillStyle = '#FFFFFF';
+            rr(-14, -258, 28, 14, 6);
+            ctx.fill();
+
+            // Expressive Cartoon Head (warm white with thick ink outline)
+            const headY = -325;
+            const headR = 54;
+            circle(0, headY, headR, '#FFFBEB');
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 8;
+            ctx.beginPath(); ctx.arc(0, headY, headR, 0, Math.PI * 2); ctx.stroke();
+
+            // Rosy cheeks
+            circle(-28, headY + 14, 9, 'rgba(244, 63, 94, 0.28)');
+            circle(28, headY + 14, 9, 'rgba(244, 63, 94, 0.28)');
+
+            // Signature colorful cap
+            ctx.fillStyle = capCol;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(0, headY - 12, headR - 2, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+            rr(10, headY - 20, 56, 14, 7);
+            ctx.fill(); ctx.stroke();
+
+            // Eyes & Brows
+            const eyeY = headY + 2;
+            const lx = look[0] * 5, ly = look[1] * 4;
+            if (blinkNow > 0.5) {
+              ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 5;
+              ctx.beginPath();
+              ctx.moveTo(-26, eyeY); ctx.lineTo(-10, eyeY);
+              ctx.moveTo(10, eyeY); ctx.lineTo(26, eyeY);
+              ctx.stroke();
+            } else {
+              circle(-18, eyeY, 10, '#FFFFFF');
+              circle(18, eyeY, 10, '#FFFFFF');
+              ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 3.5;
+              ctx.beginPath(); ctx.arc(-18, eyeY, 10, 0, Math.PI * 2); ctx.stroke();
+              ctx.beginPath(); ctx.arc(18, eyeY, 10, 0, Math.PI * 2); ctx.stroke();
+              circle(-18 + lx, eyeY + ly, 5, '#1E293B');
+              circle(18 + lx, eyeY + ly, 5, '#1E293B');
+            }
+
+            // Mouth
+            ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 5;
+            ctx.beginPath();
+            if (mood === 'scared' || mood === 'worried') {
+              ctx.arc(0, headY + 30, 11, 0, Math.PI * 2);
+            } else if (mood === 'determined') {
+              ctx.moveTo(-14, headY + 28); ctx.lineTo(14, headY + 24);
+            } else {
+              ctx.arc(0, headY + 20, 16, 0.15 * Math.PI, 0.85 * Math.PI);
+            }
+            ctx.stroke();
+            ctx.restore();
           }
 
-          // Colorful floating studio accents (zero text)
-          const sunX = W * 0.85, sunY = H * 0.12;
-          circle(sunX, sunY, isWide ? 62 : 48, '#FDE68A');
-          circle(sunX, sunY, isWide ? 42 : 32, '#F59E0B');
-
-          // Crisp Whiteboard Card with colorful workflow nodes & growth bars
-          const wbW = isWide ? 760 : 860;
-          const wbH = isWide ? 420 : 520;
-          const wbX = (isWide ? W * 0.56 : cx) - wbW / 2;
-          const wbY = isWide ? 110 : 210;
+          // Upper visual prop stage (colorful animated icons/charts — zero static text!)
+          const cardW = isWide ? 620 : 820;
+          const cardH = isWide ? 360 : 440;
+          const cardX = (isWide ? W * 0.62 : cx) - cardW / 2;
+          const cardY = isWide ? 110 : 210;
 
           ctx.save();
           ctx.fillStyle = '#FFFFFF';
-          ctx.strokeStyle = '#94A3B8';
-          ctx.lineWidth = 5;
-          rr(wbX, wbY, wbW, wbH, 24);
+          ctx.strokeStyle = '#1E293B';
+          ctx.lineWidth = 6;
+          rr(cardX, cardY, cardW, cardH, 28);
           ctx.fill(); ctx.stroke();
 
-          // Colorful top header bar on whiteboard (blue, emerald, amber dots)
-          ctx.fillStyle = '#DBEAFE';
-          rr(wbX + 6, wbY + 6, wbW - 12, 46, [18, 18, 0, 0]);
+          // Colorful window bar
+          const headerCol = beat === 2 ? '#FECDD3' : (beat === 5 ? '#A7F3D0' : '#DBEAFE');
+          ctx.fillStyle = headerCol;
+          rr(cardX + 6, cardY + 6, cardW - 12, 46, [22, 22, 0, 0]);
           ctx.fill();
-          circle(wbX + 36, wbY + 29, 9, '#EF4444');
-          circle(wbX + 66, wbY + 29, 9, '#F59E0B');
-          circle(wbX + 96, wbY + 29, 9, '#10B981');
+          circle(cardX + 36, cardY + 29, 9, '#EF4444');
+          circle(cardX + 66, cardY + 29, 9, '#F59E0B');
+          circle(cardX + 96, cardY + 29, 9, '#10B981');
 
-          // Colorful animated flowchart & bar visual inside whiteboard
-          const cardY = wbY + 85;
-          const cardH = wbH - 120;
-          const pad = 34;
-          const colW = (wbW - pad * 4) / 3;
+          const innerX = cardX + 40;
+          const innerY = cardY + 75;
+          const innerW = cardW - 80;
+          const innerH = cardH - 105;
 
-          // Node 1 (Coral/Amber)
-          ctx.fillStyle = '#FEF3C7'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4;
-          rr(wbX + pad, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
-          circle(wbX + pad + colW / 2, cardY + cardH * 0.27, 26, '#F59E0B');
-
-          // Connector 1 -> 2
-          ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(wbX + pad + colW + 4, cardY + cardH * 0.27);
-          ctx.lineTo(wbX + pad * 2 + colW - 4, cardY + cardH * 0.27);
-          ctx.stroke();
-
-          // Node 2 (Royal Blue)
-          ctx.fillStyle = '#DBEAFE'; ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 4;
-          rr(wbX + pad * 2 + colW, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
-          const pulseR = 22 + Math.sin(t * 4) * 5;
-          circle(wbX + pad * 2 + colW * 1.5, cardY + cardH * 0.27, pulseR, '#2563EB');
-
-          // Connector 2 -> 3
-          ctx.strokeStyle = '#10B981'; ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(wbX + pad * 2 + colW * 2 + 4, cardY + cardH * 0.27);
-          ctx.lineTo(wbX + pad * 3 + colW * 2 - 4, cardY + cardH * 0.27);
-          ctx.stroke();
-
-          // Node 3 (Emerald Growth)
-          ctx.fillStyle = '#D1FAE5'; ctx.strokeStyle = '#10B981'; ctx.lineWidth = 4;
-          rr(wbX + pad * 3 + colW * 2, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
-          circle(wbX + pad * 3 + colW * 2.5, cardY + cardH * 0.27, 26, '#10B981');
-
-          // Bottom colorful progress bars
-          const barBaseY = cardY + cardH * 0.92;
-          const barColors = ['#F59E0B', '#2563EB', '#10B981', '#EC4899', '#8B5CF6'];
-          for (let b = 0; b < 5; b++) {
-            const bx = wbX + pad + b * ((wbW - pad * 2) / 5) + 10;
-            const bw = ((wbW - pad * 2) / 5) - 20;
-            const bh = (28 + b * 14) * (0.85 + 0.15 * Math.sin(t * 3 + b));
-            ctx.fillStyle = barColors[b];
-            rr(bx, barBaseY - bh, bw, bh, 8);
-            ctx.fill();
+          if (beat === 2) {
+            // Trap / Loss beat: Red downward bars + warning triangle
+            const barCols = ['#10B981', '#F59E0B', '#F97316', '#EF4444', '#DC2626'];
+            for (let b = 0; b < 5; b++) {
+              const bw = (innerW - 80) / 5;
+              const bx = innerX + 10 + b * (bw + 16);
+              const bh = Math.max(28, (innerH * 0.78) - b * (innerH * 0.13) + Math.sin(t * 5 + b) * 6);
+              ctx.fillStyle = barCols[b];
+              ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 3;
+              rr(bx, innerY + innerH - bh, bw, bh, 10);
+              ctx.fill(); ctx.stroke();
+            }
+          } else if (beat === 5 || beat === 4) {
+            // Growth / Compounding beat: Ascending rainbow bars + floating gold coins
+            const barCols = ['#F59E0B', '#3B82F6', '#8B5CF6', '#EC4899', '#10B981'];
+            for (let b = 0; b < 5; b++) {
+              const bw = (innerW - 80) / 5;
+              const bx = innerX + 10 + b * (bw + 16);
+              const bh = (innerH * 0.22) + b * (innerH * 0.15) * (0.9 + 0.1 * Math.sin(t * 4 + b));
+              ctx.fillStyle = barCols[b];
+              ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 3;
+              rr(bx, innerY + innerH - bh, bw, bh, 10);
+              ctx.fill(); ctx.stroke();
+            }
+            // Floating gold coins
+            for (let c = 0; c < 4; c++) {
+              const coinY = innerY + 35 + Math.sin(t * 4 + c * 1.4) * 14;
+              const coinX = innerX + 70 + c * (innerW / 4.2);
+              circle(coinX, coinY, 22, '#FBBF24');
+              ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.arc(coinX, coinY, 22, 0, Math.PI * 2); ctx.stroke();
+              circle(coinX, coinY, 12, '#FEF08A');
+            }
+          } else {
+            // Workflow / System beat: 3 colorful connected nodes + animated gear
+            const nodeCols = [['#FEF3C7', '#F59E0B'], ['#DBEAFE', '#2563EB'], ['#D1FAE5', '#10B981']];
+            const nw = (innerW - 70) / 3;
+            for (let n = 0; n < 3; n++) {
+              const nx = innerX + n * (nw + 35);
+              const ny = innerY + innerH * 0.22;
+              const nh = innerH * 0.56;
+              ctx.fillStyle = nodeCols[n][0];
+              ctx.strokeStyle = nodeCols[n][1];
+              ctx.lineWidth = 5;
+              rr(nx, ny, nw, nh, 18); ctx.fill(); ctx.stroke();
+              const rPulse = 24 + (n === 1 ? Math.sin(t * 5) * 6 : 0);
+              circle(nx + nw / 2, ny + nh / 2, rPulse, nodeCols[n][1]);
+              if (n < 2) {
+                ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(nx + nw + 4, ny + nh / 2);
+                ctx.lineTo(nx + nw + 31, ny + nh / 2);
+                ctx.stroke();
+              }
+            }
           }
           ctx.restore();
 
-          // Expressive character & cheerful helper in foreground
-          const charX = isWide ? W * 0.18 : cx - 180;
-          const robotX = isWide ? W * 0.86 : cx + 220;
-          const robotY = GROUND - 260 + Math.sin(t * 4.5) * 16;
+          // Foreground Colorful Stickmen (with Beat 2 "Manual vs Autopilot" dual stickman contrast!)
+          const heroX = isWide ? W * 0.18 : cx - 140;
+          const buddyX = isWide ? W * 0.34 : cx + 170;
 
           if (beat === 2) {
-            const stumble = Math.sin(t * 10) * 8;
-            K.person({ x: charX + stumble, y: GROUND, h: charH, cap: '#EF4444', dir: 1, lean: -10, mood: 'scared', look: [0.5, -0.3], blink: 0 });
-            K.robotCompanion(robotX, robotY + stumble, 1.0, 'scared', t);
+            // Dual-stickman contrast: Coral Manual Stickman panicking vs Blue Autopilot Stickman calm
+            const wobble = Math.sin(t * 11) * 8;
+            drawColorfulStickman(heroX + wobble, GROUND, { h: charH, shirt: '#EF4444', cap: '#F59E0B', mood: 'scared', lean: -10, raise: true, blink: 0 });
+            drawColorfulStickman(buddyX, GROUND, { h: charH * 0.94, shirt: '#10B981', cap: '#2563EB', dir: -1, mood: 'happy', blink: blink(t) });
           } else if (beat === 3) {
-            K.person({
-              x: charX + 30, y: GROUND, h: charH * 1.08, cap: '#8B5CF6', dir: 1,
-              mood: 'curious', look: [Math.sin(t * 3) * 0.35, -0.15], blink: blink(t)
-            });
-            K.robotCompanion(robotX, robotY - 15, 1.05, 'happy', t);
+            // Big expressive cartoon close-up (bright lavender background, NO black screen!)
+            drawColorfulStickman(isWide ? W * 0.24 : cx, GROUND + 110, { h: charH * 1.45, shirt: '#8B5CF6', cap: '#F59E0B', mood: 'worried', look: [Math.sin(t * 3) * 0.6, -0.2], blink: blink(t) });
           } else if (beat === 4) {
-            const sprintX = lerp(W * 0.12, W * 0.84, clamp(lt / (d * 0.9)));
-            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 12)) * 18, h: charH, cap: '#2563EB', dir: 1, walk: lt * 12, lean: 18, mood: 'determined' });
-            K.robotCompanion(sprintX - 130, robotY, 0.9, 'happy', t);
+            const sprintX = lerp(W * 0.12, W * 0.82, clamp(lt / (d * 0.9)));
+            drawColorfulStickman(sprintX, GROUND, { h: charH, shirt: '#2563EB', cap: '#10B981', walk: lt * 12, lean: 14, mood: 'determined', blink: blink(t) });
           } else if (beat === 5) {
-            const armRaise = lerp(-15, 60, eo(clamp(lt / 0.7)));
-            K.person({ x: charX + 40, y: GROUND, h: charH, cap: '#10B981', dir: 1, mood: 'happy', arms: { L: [armRaise, -35], R: [-armRaise * 0.4, 25] } });
-            K.robotCompanion(robotX, robotY - 35, 1.15, 'happy', t);
+            // Celebration confetti + waving stickman
+            const confCols = ['#EF4444', '#F59E0B', '#10B981', '#2563EB', '#EC4899'];
+            for (let k = 0; k < 14; k++) {
+              const px = (W * 0.1) + ((k * 97 + t * 80) % (W * 0.8));
+              const py = (H * 0.08) + ((k * 73 + t * 180) % (H * 0.65));
+              circle(px, py, 8, confCols[k % confCols.length]);
+            }
+            drawColorfulStickman(isWide ? W * 0.22 : cx, GROUND, { h: charH * 1.05, shirt: '#10B981', cap: '#F59E0B', mood: 'happy', raise: true, wave: true, blink: blink(t) });
           } else {
             const enterP = clamp(lt / (d * 0.45));
-            K.person({
-              x: beat === 0 ? lerp(charX - 180, charX, eo(enterP)) : charX,
-              y: GROUND + Math.sin(t * 2.8) * 4,
-              h: charH, cap: '#2563EB', dir: 1,
-              walk: (beat === 0 && enterP < 0.95) ? lt * 6 : null,
-              mood: 'happy', look: [0.4, -0.2], blink: blink(t)
-            });
-            K.robotCompanion(robotX, robotY, 1.0, 'happy', t);
+            drawColorfulStickman(
+              beat === 0 ? lerp(heroX - 160, heroX, eo(enterP)) : heroX,
+              GROUND,
+              {
+                h: charH, shirt: '#2563EB', cap: '#F59E0B',
+                walk: (beat === 0 && enterP < 0.95) ? lt * 6 : null,
+                mood: 'happy', wave: (beat === 6), blink: blink(t)
+              }
+            );
+            // Second friendly emerald stickman buddy on wide or intro/outro beats
+            if (isWide || beat === 0 || beat === 6) {
+              drawColorfulStickman(buddyX, GROUND, { h: charH * 0.92, shirt: '#10B981', cap: '#EC4899', dir: -1, mood: 'happy', blink: blink(t + 1.1) });
+            }
           }
         } else {
           let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';
