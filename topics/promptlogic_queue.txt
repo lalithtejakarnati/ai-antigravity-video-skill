@@ -8,7 +8,6 @@
 [SHORT] Category 2: Automated Payday Routing: How to Split Every Dollar in 30 Seconds Before Spending
 [SHORT] Category 1: How One Automated AI Prompt Chain Cuts Weekly Research From 5 Hours to 8 Minutes
 [SHORT] Category 2: The Rule of 72 Exposed: How Fast Small Raises and Index Returns Double Your Wealth
-[LONG] Category 1: Building a One-Person AI Research & Delivery Engine With Zero Paid APIs
 [SHORT] Category 2: Roth vs Traditional Tax Math Visualized: Which Bucket Saves More Over 25 Years
 [SHORT] Category 1: The Self-Updating Google Sheet: Connecting Live Expense Alerts Without Writing Code
 [SHORT] Category 2: Why Selling During a 20% Market Drop Locks In Years of Lost Compounding
