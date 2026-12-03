@@ -1035,7 +1035,8 @@ def resolve_today_longform_context(channel_config: dict) -> dict:
     cid = channel_config["id"]
     ist_tz = ZoneInfo("Asia/Kolkata")
     today_ist = datetime.datetime.now(ist_tz).date()
-    ist_label = channel_config.get("longform_publish_ist_label", "3:15 PM IST" if cid == "backpage" else "4:00 PM IST")
+    raw_ist_label = channel_config.get("longform_publish_ist_label", "3:30 PM IST" if cid == "backpage" else "8:00 PM IST")
+    ist_label = re.sub(r"\s*\([^)]*UTC[^)]*\)", "", raw_ist_label).strip()
 
     # 1. Check today's published or scheduled Long-Form history (local IST date)
     history = load_history(channel_config)
@@ -1086,7 +1087,7 @@ def resolve_today_longform_context(channel_config: dict) -> dict:
         "title": ep_title,
         "series_title": series_title,
         "ist_time": ist_label,
-        "longform_ref": f"{channel_config.get('handle', '')} ({ist_label} episode: {ep_title})",
+        "longform_ref": channel_config.get("handle", ""),
     }
 
 
@@ -1297,16 +1298,21 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         if not lines:
             lines = _get_offline_short_lines(cid, clean_topic_name, longform_ctx)
         if cid == "backpage":
+            lead_line = f"What happens at the breaking point? A 50-second breakdown of {clean_topic_name}."
+        else:
+            lead_line = f"A 50-second breakdown: {clean_topic_name}."
+
+        if longform_ctx.get("watch_url"):
             desc_blurb = (
-                f"What happens at the breaking point? A 50-second breakdown of {clean_topic_name}.\n\n"
-                f"Full {longform_ctx['ist_time']} episode ({longform_ctx['series_title']}): "
-                f"{longform_ctx['title']} — {longform_ctx['longform_ref']}"
+                f"{lead_line}\n\n"
+                f"Full episode ({longform_ctx['series_title']}): {longform_ctx['title']}\n"
+                f"Watch here: {longform_ctx['watch_url']}"
             )
         else:
             desc_blurb = (
-                f"A 50-second systems & math teardown: {clean_topic_name}.\n\n"
-                f"Full {longform_ctx['ist_time']} episode ({longform_ctx['series_title']}): "
-                f"{longform_ctx['title']} — {longform_ctx['longform_ref']}"
+                f"{lead_line}\n\n"
+                f"Full episode ({longform_ctx['series_title']} — {longform_ctx['ist_time']}): "
+                f"{longform_ctx['title']} on {channel_config.get('handle', '')}"
             )
 
     suffix = "" if is_long else " #shorts"

@@ -49,10 +49,10 @@
   "shorts_max_title_chars": 49,
   "shorts_cta": "Subscribe to The Back Page: @onthebackpage #shorts #education #science #facts",
   "shorts_publish_utc": "11:45:00",
-  "shorts_publish_ist_label": "5:15 PM IST (11:45 UTC / 6:45 AM EST)",
+  "shorts_publish_ist_label": "5:15 PM IST",
   "longform_publish_utc": "10:00:00",
-  "longform_publish_ist_label": "3:30 PM IST (10:00 UTC / 5:00 AM EST)",
-  "shorts_pinned_comment_template": "Want the full breakdown? Watch today's 3:30 PM IST episode of {series_title} here: {longform_ref}",
+  "longform_publish_ist_label": "3:30 PM IST",
+  "shorts_pinned_comment_template": "Want the full breakdown? Watch today's episode of {series_title} ({ist_time}) here: {longform_ref}",
   "supported_styles": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
   "tags": [
     "thebackpage",

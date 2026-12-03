@@ -49,10 +49,10 @@
   "shorts_max_title_chars": 49,
   "shorts_cta": "Subscribe to Practical Tech & Career Lab: @promptlogiclab #shorts #productivity #tech #finance",
   "shorts_publish_utc": "17:00:00",
-  "shorts_publish_ist_label": "10:30 PM IST (17:00 UTC / 12:00 PM EST)",
+  "shorts_publish_ist_label": "10:30 PM IST",
   "longform_publish_utc": "14:30:00",
-  "longform_publish_ist_label": "8:00 PM IST (14:30 UTC / 9:30 AM EST)",
-  "shorts_pinned_comment_template": "Want the full 30-year system? Watch today's 8:00 PM IST episode of {series_title} here: {longform_ref}",
+  "longform_publish_ist_label": "8:00 PM IST",
+  "shorts_pinned_comment_template": "Want the full breakdown? Watch today's episode of {series_title} ({ist_time}) here: {longform_ref}",
   "supported_styles": ["primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
   "tags": [
     "promptlogiclab",
