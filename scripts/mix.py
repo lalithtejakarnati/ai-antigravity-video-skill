@@ -197,101 +197,188 @@ def heartbeat(**_):
     return lp(x, 300) * 1.0
 
 
+def subdrop(d=0.65, **_):
+    t = tt(d)
+    f = 115 * np.exp(-t * 5.5) + 34
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.002, 4.5)
+    punch = lp(noise(min(0.08, d)), 600) * env(int(min(0.08, d) * SR), 0.001, 14) * 0.45
+    sub[:len(punch)] += punch
+    return np.tanh(sub * 1.25) * 0.95
+
+
+def chaching(d=0.55, **_):
+    x = np.zeros(int(d * SR))
+    t1 = tt(0.16)
+    bell1 = (np.sin(2 * np.pi * 1318.5 * t1) + 0.4 * np.sin(2 * np.pi * 2637.0 * t1)) * env(len(t1), 0.002, 9)
+    t2 = tt(0.38)
+    bell2 = (np.sin(2 * np.pi * 1760.0 * t2) + 0.45 * np.sin(2 * np.pi * 3520.0 * t2)) * env(len(t2), 0.002, 6)
+    shimmer = bp(noise(0.12), 4000, 9500) * env(int(0.12 * SR), 0.002, 11) * 0.25
+    x[:len(bell1)] += bell1 * 0.55
+    x[:len(shimmer)] += shimmer
+    off = int(0.11 * SR)
+    x[off:off + len(bell2)] += bell2 * 0.75
+    return lp(x, 7500)
+
+
+def tick(**_):
+    d = 0.06
+    t = tt(d)
+    wood = (np.sin(2 * np.pi * 1550 * t) + 0.5 * np.sin(2 * np.pi * 3100 * t)) * env(len(t), 0.001, 18)
+    snap = bp(noise(d), 2200, 5500) * env(len(t), 0.001, 22) * 0.25
+    return (wood + snap) * 0.65
+
+
+def click(**_):
+    d = 0.045
+    t = tt(d)
+    x = sweep(1100, 420, d) * env(len(t), 0.001, 16)
+    return lp(x, 4200) * 0.55
+
+
+def riser(d=1.0, **_):
+    t = tt(d)
+    n = bp(noise(d), 400, 4200)
+    k = np.linspace(0, 1, len(t)) ** 2.2
+    tone = sweep(220, 880, d, shape='exp') * 0.28
+    return (n / (np.abs(n).max() + 1e-9) * 0.45 + tone) * k
+
+
 FX = dict(
     inhale=inhale, heartbeat=heartbeat, whoosh=whoosh, slide=slide, pop=pop, plop=plop,
     gulp=gulp, boing=boing, bubbles=bubbles, sizzle=sizzle, sparkle=sparkle, thud=thud,
-    slam=slam, tock=tock, zip=zip_, alarm=alarm
+    slam=slam, tock=tock, zip=zip_, alarm=alarm,
+    subdrop=subdrop, chaching=chaching, tick=tick, click=click, riser=riser
 )
 
 LEVEL = dict(
-    inhale=-15, heartbeat=-8, whoosh=-17, slide=-19, pop=-14, plop=-15, gulp=-11,
-    boing=-15, bubbles=-21, sizzle=-18, sparkle=-17, thud=-11, slam=-9, tock=-18,
-    zip=-14, alarm=-17
+    inhale=-15, heartbeat=-8, whoosh=-15, slide=-18, pop=-13, plop=-14, gulp=-11,
+    boing=-15, bubbles=-21, sizzle=-18, sparkle=-15, thud=-10, slam=-8, tock=-16,
+    zip=-13, alarm=-16,
+    subdrop=-9, chaching=-13, tick=-17, click=-15, riser=-15
 )
 
 
-# ---------- SLOW CINEMATIC BACKGROUND MUSIC BED ----------
+# ---------- CHANNEL-TUNED VIRAL BACKGROUND MUSIC BEDS ----------
 def music_slow(dur=DUR, cid='backpage'):
-    """Slow cinematic background music bed (~62 BPM):
-    Rich warm analog pads, deep 55 Hz sub-bass, and sparse, gentle bell/chime accents.
+    """Channel-tuned viral background music bed:
+    - backpage (@onthebackpage): 76 BPM dark suspense tension bed (minor pads, 55 Hz sub pulse, clock ticks).
+    - promptlogic (@promptlogiclab): 114 BPM upbeat corporate-tech & finance groove (marimba/pluck arpeggio, warm bass, crisp pulse).
     """
-    bpm = 62.0
-    beat = 60.0 / bpm
-    bar = beat * 4.0  # ~3.87 seconds per chord bar
-
     is_bp = 'backpage' in str(cid).lower()
-    if is_bp:
-        # The Back Page: atmospheric minor/mystery progression (Am9 -> Cmaj7 -> Dm9 -> Bm7)
-        chords = [
-            [110.00, 164.81, 196.00, 246.94],  # A2, E3, G3, B3
-            [130.81, 196.00, 246.94, 329.63],  # C3, G3, B3, E4
-            [146.83, 220.00, 261.63, 329.63],  # D3, A3, C4, E4
-            [123.47, 185.00, 246.94, 293.66],  # B2, F#3, B3, D4
-        ]
-    else:
-        # PromptLogic: ambient cyber/scientific progression (Cmaj9 -> Em7 -> Am9 -> Fmaj7)
-        chords = [
-            [130.81, 196.00, 246.94, 293.66],  # C3, G3, B3, D4
-            [164.81, 246.94, 293.66, 392.00],  # E3, B3, D4, G4
-            [110.00, 164.81, 220.00, 261.63],  # A2, E3, A3, C4
-            [174.61, 220.00, 261.63, 329.63],  # F3, A3, C4, E4
-        ]
-
     total_samples = N
     x = np.zeros(total_samples)
     t_full = np.arange(total_samples) / SR
 
-    # Subtle analog sub drone
-    sub_drone = (
-        np.sin(2 * np.pi * 55.0 * t_full) * 0.14 +
-        np.sin(2 * np.pi * 65.41 * t_full + 0.6) * 0.08
-    )
-    x[:len(sub_drone)] += lp(sub_drone, 150)
+    if is_bp:
+        bpm = 76.0
+        beat = 60.0 / bpm
+        bar = beat * 4.0
+        chords = [
+            [110.00, 164.81, 196.00, 246.94],  # Am9
+            [174.61, 220.00, 261.63, 329.63],  # Fmaj7
+            [146.83, 220.00, 261.63, 329.63],  # Dm9
+            [164.81, 196.00, 246.94, 293.66],  # Em7
+        ]
+        # Deep tension sub-bass drone
+        sub_drone = (
+            np.sin(2 * np.pi * 55.0 * t_full) * 0.16 +
+            np.sin(2 * np.pi * 82.41 * t_full + 0.5) * 0.07
+        )
+        x[:len(sub_drone)] += lp(sub_drone, 160)
 
-    nb = int(np.ceil(dur / bar)) + 1
-    for b in range(nb):
-        st = int(b * bar * SR)
-        if st >= total_samples:
-            break
-        ch = chords[b % len(chords)]
-        bar_len = min(int(bar * SR), total_samples - st)
-        t_bar = np.arange(bar_len) / SR
+        nb = int(np.ceil(dur / bar)) + 1
+        for b in range(nb):
+            st = int(b * bar * SR)
+            if st >= total_samples:
+                break
+            ch = chords[b % len(chords)]
+            bar_len = min(int(bar * SR), total_samples - st)
+            t_bar = np.arange(bar_len) / SR
+            pad_env = np.sin(np.pi * np.linspace(0, 1, bar_len)) ** 1.15
+            pad = np.zeros(bar_len)
+            for f in ch:
+                pad += (
+                    np.sin(2 * np.pi * f * t_bar) * 0.42 +
+                    np.sin(2 * np.pi * (f * 1.0025) * t_bar) * 0.25 +
+                    np.sin(2 * np.pi * (f * 0.9975) * t_bar) * 0.25
+                )
+            x[st:st + bar_len] += pad * pad_env * 0.15
 
-        # Slow breathing swell envelope
-        pad_env = np.sin(np.pi * np.linspace(0, 1, bar_len)) ** 1.3
-        pad = np.zeros(bar_len)
-        for f in ch:
-            # Gentle chorused detune for cinematic width and warmth
-            pad += (
-                np.sin(2 * np.pi * f * t_bar) * 0.45 +
-                np.sin(2 * np.pi * (f * 1.002) * t_bar) * 0.25 +
-                np.sin(2 * np.pi * (f * 0.998) * t_bar) * 0.25
-            )
-        x[st:st + bar_len] += pad * pad_env * 0.16
-
-        # Sparse ambient bell/chime accents (only 2 delicate notes per bar)
-        accent_offsets = [0.25, bar * 0.52]
-        accent_notes = [ch[2] * 2, ch[3] * 2]
-        for note_idx, off_sec in enumerate(accent_offsets):
-            ast = st + int(off_sec * SR)
-            note_len = int(2.6 * SR)
+            # Subtle suspense clock-tick pulse on beats 1 & 3 + eerie bell
+            for bt in (0, 2):
+                tst = st + int(bt * beat * SR)
+                tk = tick() * 0.16
+                if tst + len(tk) <= total_samples:
+                    x[tst:tst + len(tk)] += tk
+            ast = st + int(beat * SR)
+            note_len = int(2.2 * SR)
             if ast + note_len <= total_samples:
                 nt = np.arange(note_len) / SR
-                nf = accent_notes[note_idx]
-                accent = (
-                    np.sin(2 * np.pi * nf * nt) +
-                    0.22 * np.sin(4 * np.pi * nf * nt) +
-                    0.06 * np.sin(6 * np.pi * nf * nt)
-                ) * env(note_len, 0.008, 3.8) * 0.08
+                nf = ch[2] * 2
+                accent = (np.sin(2 * np.pi * nf * nt) + 0.2 * np.sin(4 * np.pi * nf * nt)) * env(note_len, 0.006, 3.8) * 0.08
                 x[ast:ast + note_len] += accent
 
-    x = lp(x, 1900)  # Gentle low-pass keeps it warm and out of vocal range
+        x = lp(x, 2400)
+    else:
+        # Practical Tech & Career Lab: Upbeat 114 BPM motivating tech/finance groove
+        bpm = 114.0
+        beat = 60.0 / bpm
+        bar = beat * 4.0
+        chords = [
+            [130.81, 196.00, 246.94, 293.66],  # Cmaj9
+            [196.00, 246.94, 293.66, 329.63],  # G6
+            [110.00, 164.81, 220.00, 261.63],  # Am7
+            [174.61, 220.00, 261.63, 329.63],  # Fmaj7
+        ]
+        nb = int(np.ceil(dur / bar)) + 1
+        for b in range(nb):
+            st = int(b * bar * SR)
+            if st >= total_samples:
+                break
+            ch = chords[b % len(chords)]
+            bar_len = min(int(bar * SR), total_samples - st)
+            t_bar = np.arange(bar_len) / SR
 
-    # Smooth fade-in and fade-out
-    fi = int(1.2 * SR)
+            # Warm upbeat pad
+            pad_env = np.sin(np.pi * np.linspace(0, 1, bar_len)) ** 0.85
+            pad = sum(np.sin(2 * np.pi * f * t_bar) for f in ch) / len(ch)
+            x[st:st + bar_len] += pad * pad_env * 0.14
+
+            # Driving bass pulse on beats 0, 1.5, 2, 3
+            for b_off in (0.0, 1.5, 2.0, 3.0):
+                bst = st + int(b_off * beat * SR)
+                blen = int(0.32 * SR)
+                if bst + blen <= total_samples:
+                    bt_arr = np.arange(blen) / SR
+                    bf = ch[0] * 0.5
+                    bass = (np.sin(2 * np.pi * bf * bt_arr) + 0.35 * np.sin(4 * np.pi * bf * bt_arr)) * env(blen, 0.004, 6.5) * 0.24
+                    x[bst:bst + blen] += bass
+
+            # Bright marimba/synth-pluck 8th-note arpeggio
+            for step in range(8):
+                pst = st + int(step * (beat * 0.5) * SR)
+                plen = int(0.22 * SR)
+                if pst + plen <= total_samples:
+                    pt_arr = np.arange(plen) / SR
+                    pf = ch[step % len(ch)] * 2.0
+                    pluck = (np.sin(2 * np.pi * pf * pt_arr) + 0.25 * np.sin(4 * np.pi * pf * pt_arr)) * env(plen, 0.003, 9.0) * 0.12
+                    x[pst:pst + plen] += pluck
+
+            # Crisp soft shaker on off-beats
+            for off in (0.5, 1.5, 2.5, 3.5):
+                hst = st + int(off * beat * SR)
+                hlen = int(0.05 * SR)
+                if hst + hlen <= total_samples:
+                    sh = bp(noise(0.05), 5000, 9000) * env(hlen, 0.002, 16) * 0.05
+                    x[hst:hst + hlen] += sh
+
+        x = lp(x, 4800)
+
+    # No-intro-drop: crisp 0.08s micro-ramp at t=0, smooth 2.0s fade-out at end
+    fi = int(0.08 * SR)
     if total_samples > fi:
         x[:fi] *= np.linspace(0, 1, fi)
-    fo = int(2.2 * SR)
+    fo = int(2.0 * SR)
     if total_samples > fo:
         x[-fo:] *= np.linspace(1, 0, fo)
 
@@ -338,15 +425,15 @@ if mus and mus != 'none':
         else:
             m = music_slow(dur=DUR, cid=cid)
 
-    # Music volume: -26 dBFS (warm, calm, non-distracting background bed)
-    m = np.stack([m, m], 1) * db(-26 if voice is not None else -22)
+    # Music volume: -23 dBFS (present, rhythmic, ducked cleanly under voice)
+    m = np.stack([m, m], 1) * db(-23 if voice is not None else -20)
     if voice is not None:
         # Smooth dynamic vocal ducking
         lev = np.abs(voice.mean(1))
         lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev)
         lev /= (lev.max() + 1e-9)
         # Ducks down during speech, gently breathes up during natural pauses
-        m *= (1.0 - 0.50 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
+        m *= (1.0 - 0.60 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
     mix += m
 
 # 3. Procedural Sound Effects

@@ -2226,13 +2226,13 @@ export function buildShots(E) {
     const lineTxt = String(rawTxt).toLowerCase();
     const beat = detectNarrativeBeat(i, total, lineTxt);
 
-    let cam = [W / 2, Math.round(H * 0.45)];
-    let zoom = 0.06;
-    if (beat === 1) { cam = [W / 2, Math.round(H * 0.46)]; zoom = 0.09; }
-    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.43)]; zoom = 0.12; }
-    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.40)]; zoom = 0.14; }
-    else if (beat === 4) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.08; }
-    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.09; }
+    let cam = [W / 2 + Math.sin(i * 1.7) * (isWide ? 90 : 45), Math.round(H * 0.45) + Math.cos(i * 1.3) * 20];
+    let zoom = 0.08 + (i % 3) * 0.04;
+    if (beat === 1) { cam = [W / 2 + (i % 2 === 0 ? -70 : 70), Math.round(H * 0.46)]; zoom = 0.13; }
+    else if (beat === 2) { cam = [W / 2 + Math.sin(i) * 40, Math.round(H * 0.43)]; zoom = 0.16; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.38)]; zoom = 0.18; }
+    else if (beat === 4) { cam = [W / 2 + (i % 2 === 0 ? 80 : -80), Math.round(H * 0.45)]; zoom = 0.11; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.43)]; zoom = 0.13; }
 
     add({
       id,
@@ -2247,6 +2247,16 @@ export function buildShots(E) {
         const wantsBrain = /\b(brain|mind|psycholog|memory|dream|cognit|think|neuron|illusi)\b/.test(lineTxt);
         const wantsHeart = /\b(heart|fear|panic|blood|stress|adrenalin|pulse)\b/.test(lineTxt);
         const xrMode = wantsHeart ? 'heart' : 'stomach';
+
+        // Continuous cinematic dolly & subtle handheld movie drift inside every shot
+        const shotP = clamp(lt / Math.max(d, 0.25));
+        const dolly = 1.0 + shotP * 0.055;
+        const driftX = Math.sin(t * 1.3 + i) * 14;
+        const driftY = Math.cos(t * 1.1 + i) * 8;
+        ctx.save();
+        ctx.translate(cx + driftX, cy + driftY);
+        ctx.scale(dolly, dolly);
+        ctx.translate(-cx, -cy);
 
         if (beat === 0) {
           // ACT I: Bright flat vector room + hero walks smoothly in with living breathing
@@ -2412,26 +2422,31 @@ export function buildShots(E) {
           });
           K.cinemaBars(eo(seg(lt, 0, 0.4)));
         }
+        ctx.restore();
       }
     });
 
-    if (beat === 2) {
-      cue(st, 'alarm', { dur: 1.4, gain: 0.65 });
-      cue(st, 'slam');
+    if (i === 0) {
+      cue(st, 'subdrop', { gain: 0.9 });
+      cue(st, 'whoosh', { gain: 0.8 });
+    } else if (beat === 2) {
+      cue(st, 'subdrop', { gain: 0.85 });
+      cue(st, 'alarm', { dur: 1.4, gain: 0.6 });
     } else if (beat === 3) {
-      cue(st, 'tock');
-      cue(st + 0.4, 'tock');
+      cue(st, 'heartbeat', { gain: 0.85 });
+      cue(st + 0.35, 'tick', { gain: 0.7 });
+      cue(st + 0.85, 'tick', { gain: 0.7 });
     } else if (beat === 4) {
-      cue(st, 'zip', { gain: 0.7 });
-      cue(st + 0.25, 'thud');
+      cue(st, 'whoosh', { gain: 0.8 });
+      cue(st + 0.25, 'riser', { dur: 1.0, gain: 0.65 });
     } else if (beat === 5) {
-      cue(st, 'sparkle', { dur: 1.2, gain: 0.7 });
-      cue(st, 'boing', { gain: 0.55 });
+      cue(st, 'sparkle', { dur: 1.2, gain: 0.75 });
+      cue(st, 'subdrop', { gain: 0.7 });
     } else if (beat === 1) {
-      cue(st, 'whoosh');
-      cue(st + 0.25, 'pop');
+      cue(st, 'whoosh', { gain: 0.7 });
+      cue(st + 0.22, 'click', { gain: 0.75 });
     } else {
-      cue(st, 'whoosh', { gain: 0.5 });
+      cue(st, 'whoosh', { gain: 0.55 });
     }
   }
 
@@ -2791,12 +2806,13 @@ export function buildShots(E) {
     const lineTxt = String(rawTxt).toLowerCase();
     const beat = detectNarrativeBeat(i, total, lineTxt);
 
-    let cam = [W / 2, Math.round(H * 0.46)], zoom = 0.05;
-    if (beat === 1) { cam = [Math.round(W * 0.48), Math.round(H * 0.48)]; zoom = 0.08; }
-    else if (beat === 2) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.12; }
-    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.42)]; zoom = 0.15; }
-    else if (beat === 4) { cam = [Math.round(W * 0.5), Math.round(H * 0.46)]; zoom = 0.08; }
-    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.45)]; zoom = 0.07; }
+    let cam = [W / 2 + Math.sin(i * 1.9) * (isWide ? 95 : 45), Math.round(H * 0.46) + Math.cos(i * 1.4) * 18];
+    let zoom = 0.07 + (i % 3) * 0.04;
+    if (beat === 1) { cam = [Math.round(W * 0.48) + (i % 2 === 0 ? -55 : 55), Math.round(H * 0.47)]; zoom = 0.11; }
+    else if (beat === 2) { cam = [W / 2 + Math.sin(i) * 40, Math.round(H * 0.44)]; zoom = 0.14; }
+    else if (beat === 3) { cam = [W / 2, Math.round(H * 0.41)]; zoom = 0.17; }
+    else if (beat === 4) { cam = [Math.round(W * 0.5) + (i % 2 === 0 ? 70 : -70), Math.round(H * 0.46)]; zoom = 0.10; }
+    else if (beat === 5) { cam = [W / 2, Math.round(H * 0.44)]; zoom = 0.11; }
 
     add({
       id,
@@ -2808,6 +2824,14 @@ export function buildShots(E) {
         ctx.fillStyle = BG;
         ctx.fillRect(0, 0, W, H);
         const cx = W / 2, cy = Math.round(H * 0.44);
+        const shotP = clamp(lt / Math.max(d, 0.25));
+        const dolly = 1.0 + shotP * 0.05;
+        const driftX = Math.sin(t * 1.4 + i) * 12;
+        const driftY = Math.cos(t * 1.2 + i) * 7;
+        ctx.save();
+        ctx.translate(cx + driftX, cy + driftY);
+        ctx.scale(dolly, dolly);
+        ctx.translate(-cx, -cy);
 
         if (__IS_BP__) {
           let bgType = 'noir_city';
@@ -3189,15 +3213,31 @@ export function buildShots(E) {
         else if (beat === 3) drawCinemaLetterbox(1.25);
         else if (beat === 5) drawCinemaLetterbox(0.85);
         else if (__IS_LONG__ && (i % 3 === 0)) drawCinemaLetterbox(0.95);
+        ctx.restore();
       }
     });
 
-    if (beat === 2) { cue(st, 'alarm', { dur: 1.5, gain: 0.7 }); cue(st, 'thud'); }
-    else if (beat === 3) { cue(st, 'heartbeat'); cue(st + 0.35, 'thud', { gain: 0.6 }); }
-    else if (beat === 4) { cue(st, 'whoosh', { gain: 0.75 }); cue(st + 0.25, 'tock'); }
-    else if (beat === 5) { cue(st, 'sparkle', { dur: 1.2, gain: 0.7 }); cue(st, 'whoosh'); }
-    else if (beat === 1) { cue(st, 'pop'); cue(st + 0.3, 'tock'); }
-    else { cue(st, 'whoosh', { gain: 0.5 }); }
+    if (i === 0) {
+      cue(st, 'subdrop', { gain: 0.85 });
+      cue(st, 'whoosh', { gain: 0.8 });
+    } else if (beat === 2) {
+      cue(st, 'subdrop', { gain: 0.8 });
+      cue(st + 0.15, 'alarm', { dur: 1.2, gain: 0.55 });
+    } else if (beat === 3) {
+      cue(st, 'tick', { gain: 0.75 });
+      cue(st + 0.4, 'tick', { gain: 0.75 });
+    } else if (beat === 4) {
+      cue(st, 'whoosh', { gain: 0.85 });
+      cue(st + 0.25, 'riser', { dur: 0.9, gain: 0.65 });
+    } else if (beat === 5) {
+      cue(st, 'chaching', { gain: 0.85 });
+      cue(st + 0.15, 'sparkle', { dur: 1.0, gain: 0.65 });
+    } else if (beat === 1) {
+      cue(st, 'whoosh', { gain: 0.7 });
+      cue(st + 0.22, 'click', { gain: 0.8 });
+    } else {
+      cue(st, 'whoosh', { gain: 0.6 });
+    }
   }
 
   return { shots: S, cues: CUES };
