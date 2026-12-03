@@ -28,7 +28,7 @@ DEFAULT_CONFIDENCE_MARGIN = 0.05  # 5% lead required to lock or switch winner
 
 CHANNEL_DEFAULT_WINNERS = {
     "backpage": "inside-out",
-    "promptlogic": "primate-econ",
+    "promptlogic": "paint-dude",
 }
 
 

@@ -24,16 +24,16 @@ def get_channel_palette(channel_id):
             "HIGHLIGHT": "#4A90E2",    # Deep Oceanic Blue
             "MUTED": "#8C93A0",
         }
-    else:  # promptlogic
+    else:  # promptlogic (Bright, colorful daylight whiteboard & studio palette)
         return {
-            "BG": "#0D1117",           # GitHub Dark Dimmed BG
-            "SURFACE": "#161B22",      # Tech Panel Surface
-            "BORDER": "#30363D",       # Sleek Tech Border
-            "ACCENT": "#58A6FF",       # Cyber Blue
-            "CREAM": "#E6EDF3",        # Clean Monospace Light
-            "SECONDARY": "#3FB950",    # Terminal Mint / Success Green
-            "HIGHLIGHT": "#BC8CFF",    # Purple Synapse
-            "MUTED": "#8B949E",
+            "BG": "#EFF6FF",           # Bright Daylight Sky Tint
+            "SURFACE": "#FFFFFF",      # Crisp Whiteboard Card Surface
+            "BORDER": "#CBD5E1",       # Clean Slate Border
+            "ACCENT": "#2563EB",       # Vibrant Cobalt Blue
+            "CREAM": "#1E293B",        # Crisp Dark Slate Ink for high contrast
+            "SECONDARY": "#10B981",    # Fresh Emerald Green
+            "HIGHLIGHT": "#F59E0B",    # Warm Sunny Amber / Orange
+            "MUTED": "#64748B",
         }
 
 
@@ -2866,6 +2866,136 @@ export function buildShots(E) {
             K.person({ x: cx - 40, y: GROUND, h: charH, cap: '#1C1C22', dir: 1, mood: 'happy', arms: { L: [armRaise, -40], R: [-armRaise * 0.4, 25] }, glow: true });
           } else {
             K.person({ x: cx, y: GROUND + Math.sin(t * 2.8) * 4, h: charH, cap: '#1C1C22', dir: 1, mood: 'calm', look: [lerp(0.8, 0, eo(clamp(lt / 1.1))), 0], blink: blink(t), glow: true });
+          }
+        } else if ('__STYLE__' === 'paint-dude') {
+          // Bright, colorful daylight studio / whiteboard world (zero dark or neon)
+          const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+          bgGrad.addColorStop(0, '#E0F2FE');
+          bgGrad.addColorStop(0.55, '#F8FAFC');
+          bgGrad.addColorStop(1, '#FEF3C7');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Warm daylight room/studio backdrop on 9:16, clean studio floor on 16:9
+          if (!isWide && (beat === 0 || beat === 6)) {
+            K.livingRoom({ night: false, lampOn: false });
+          } else if (!isWide && (beat === 1 || beat === 4)) {
+            K.hallway({ night: false });
+          } else {
+            ctx.fillStyle = '#E2E8F0';
+            ctx.fillRect(0, GROUND, W, H - GROUND);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.fillRect(0, GROUND, W, 6);
+          }
+
+          // Colorful floating studio accents (zero text)
+          const sunX = W * 0.85, sunY = H * 0.12;
+          circle(sunX, sunY, isWide ? 62 : 48, '#FDE68A');
+          circle(sunX, sunY, isWide ? 42 : 32, '#F59E0B');
+
+          // Crisp Whiteboard Card with colorful workflow nodes & growth bars
+          const wbW = isWide ? 760 : 860;
+          const wbH = isWide ? 420 : 520;
+          const wbX = (isWide ? W * 0.56 : cx) - wbW / 2;
+          const wbY = isWide ? 110 : 210;
+
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 5;
+          rr(wbX, wbY, wbW, wbH, 24);
+          ctx.fill(); ctx.stroke();
+
+          // Colorful top header bar on whiteboard (blue, emerald, amber dots)
+          ctx.fillStyle = '#DBEAFE';
+          rr(wbX + 6, wbY + 6, wbW - 12, 46, [18, 18, 0, 0]);
+          ctx.fill();
+          circle(wbX + 36, wbY + 29, 9, '#EF4444');
+          circle(wbX + 66, wbY + 29, 9, '#F59E0B');
+          circle(wbX + 96, wbY + 29, 9, '#10B981');
+
+          // Colorful animated flowchart & bar visual inside whiteboard
+          const cardY = wbY + 85;
+          const cardH = wbH - 120;
+          const pad = 34;
+          const colW = (wbW - pad * 4) / 3;
+
+          // Node 1 (Coral/Amber)
+          ctx.fillStyle = '#FEF3C7'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4;
+          rr(wbX + pad, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
+          circle(wbX + pad + colW / 2, cardY + cardH * 0.27, 26, '#F59E0B');
+
+          // Connector 1 -> 2
+          ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(wbX + pad + colW + 4, cardY + cardH * 0.27);
+          ctx.lineTo(wbX + pad * 2 + colW - 4, cardY + cardH * 0.27);
+          ctx.stroke();
+
+          // Node 2 (Royal Blue)
+          ctx.fillStyle = '#DBEAFE'; ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 4;
+          rr(wbX + pad * 2 + colW, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
+          const pulseR = 22 + Math.sin(t * 4) * 5;
+          circle(wbX + pad * 2 + colW * 1.5, cardY + cardH * 0.27, pulseR, '#2563EB');
+
+          // Connector 2 -> 3
+          ctx.strokeStyle = '#10B981'; ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(wbX + pad * 2 + colW * 2 + 4, cardY + cardH * 0.27);
+          ctx.lineTo(wbX + pad * 3 + colW * 2 - 4, cardY + cardH * 0.27);
+          ctx.stroke();
+
+          // Node 3 (Emerald Growth)
+          ctx.fillStyle = '#D1FAE5'; ctx.strokeStyle = '#10B981'; ctx.lineWidth = 4;
+          rr(wbX + pad * 3 + colW * 2, cardY, colW, cardH * 0.55, 16); ctx.fill(); ctx.stroke();
+          circle(wbX + pad * 3 + colW * 2.5, cardY + cardH * 0.27, 26, '#10B981');
+
+          // Bottom colorful progress bars
+          const barBaseY = cardY + cardH * 0.92;
+          const barColors = ['#F59E0B', '#2563EB', '#10B981', '#EC4899', '#8B5CF6'];
+          for (let b = 0; b < 5; b++) {
+            const bx = wbX + pad + b * ((wbW - pad * 2) / 5) + 10;
+            const bw = ((wbW - pad * 2) / 5) - 20;
+            const bh = (28 + b * 14) * (0.85 + 0.15 * Math.sin(t * 3 + b));
+            ctx.fillStyle = barColors[b];
+            rr(bx, barBaseY - bh, bw, bh, 8);
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Expressive character & cheerful helper in foreground
+          const charX = isWide ? W * 0.18 : cx - 180;
+          const robotX = isWide ? W * 0.86 : cx + 220;
+          const robotY = GROUND - 260 + Math.sin(t * 4.5) * 16;
+
+          if (beat === 2) {
+            const stumble = Math.sin(t * 10) * 8;
+            K.person({ x: charX + stumble, y: GROUND, h: charH, cap: '#EF4444', dir: 1, lean: -10, mood: 'scared', look: [0.5, -0.3], blink: 0 });
+            K.robotCompanion(robotX, robotY + stumble, 1.0, 'scared', t);
+          } else if (beat === 3) {
+            K.person({
+              x: charX + 30, y: GROUND, h: charH * 1.08, cap: '#8B5CF6', dir: 1,
+              mood: 'curious', look: [Math.sin(t * 3) * 0.35, -0.15], blink: blink(t)
+            });
+            K.robotCompanion(robotX, robotY - 15, 1.05, 'happy', t);
+          } else if (beat === 4) {
+            const sprintX = lerp(W * 0.12, W * 0.84, clamp(lt / (d * 0.9)));
+            K.person({ x: sprintX, y: GROUND - Math.abs(Math.sin(lt * 12)) * 18, h: charH, cap: '#2563EB', dir: 1, walk: lt * 12, lean: 18, mood: 'determined' });
+            K.robotCompanion(sprintX - 130, robotY, 0.9, 'happy', t);
+          } else if (beat === 5) {
+            const armRaise = lerp(-15, 60, eo(clamp(lt / 0.7)));
+            K.person({ x: charX + 40, y: GROUND, h: charH, cap: '#10B981', dir: 1, mood: 'happy', arms: { L: [armRaise, -35], R: [-armRaise * 0.4, 25] } });
+            K.robotCompanion(robotX, robotY - 35, 1.15, 'happy', t);
+          } else {
+            const enterP = clamp(lt / (d * 0.45));
+            K.person({
+              x: beat === 0 ? lerp(charX - 180, charX, eo(enterP)) : charX,
+              y: GROUND + Math.sin(t * 2.8) * 4,
+              h: charH, cap: '#2563EB', dir: 1,
+              walk: (beat === 0 && enterP < 0.95) ? lt * 6 : null,
+              mood: 'happy', look: [0.4, -0.2], blink: blink(t)
+            });
+            K.robotCompanion(robotX, robotY, 1.0, 'happy', t);
           }
         } else {
           let scifiBg = (beat === 1 || beat === 4) ? 'server_vault' : 'cyber_deck';

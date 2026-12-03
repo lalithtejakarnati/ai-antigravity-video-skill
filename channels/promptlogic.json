@@ -27,25 +27,25 @@
     "Category 1": "Practical AI Workflows, No-Code Time Savers, Self-Updating Sheets, Solo Income Systems"
   },
   "visual_style": {
-    "summary": "clean dark-mode UI diagrams (#0D1117, #161B22, #58A6FF, #3FB950), workflow architecture cards, and minimal geometric icons with zero text",
-    "theme": "dark-mode-tech",
+    "summary": "bright, colorful daylight whiteboard & studio scenes (#EFF6FF, #FFFFFF, #2563EB, #10B981, #F59E0B), expressive character animation, and clean workflow cards with zero static text",
+    "theme": "colorful-daylight",
     "colors": {
-      "bg": "#0D1117",
-      "surface": "#161B22",
-      "border": "#30363D",
-      "accent": "#58A6FF",
-      "mint": "#3FB950",
-      "purple": "#BC8CFF",
-      "amber": "#D29922"
+      "bg": "#EFF6FF",
+      "surface": "#FFFFFF",
+      "border": "#CBD5E1",
+      "accent": "#2563EB",
+      "mint": "#10B981",
+      "purple": "#8B5CF6",
+      "amber": "#F59E0B"
     },
     "rules": [
-      "Strict zero text on graphics (all node labels, parameters, and flows are conveyed through clean wireframe cards, icons, arrows, and synchronized voice captions).",
-      "Clean modular architectural layout with smooth glowing connectors.",
-      "High-contrast developer dark-mode aesthetic with vibrant status beacons."
+      "Strict zero text on graphics (all node labels, parameters, and flows are conveyed through colorful whiteboard cards, icons, arrows, and synchronized voice captions).",
+      "Bright, colorful daylight aesthetic—no dark or neon glowy backgrounds.",
+      "High-contrast colorful flowchart shapes, clean outlines, and expressive character motion."
     ]
   },
-  "default_style": "primate-econ",
-  "shorts_style": "primate-econ",
+  "default_style": "paint-dude",
+  "shorts_style": "paint-dude",
   "shorts_max_title_chars": 49,
   "shorts_cta": "Subscribe to Practical Tech & Career Lab: @promptlogiclab #shorts #productivity #tech #finance",
   "shorts_publish_utc": "17:00:00",

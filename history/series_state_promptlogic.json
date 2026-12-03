@@ -2,7 +2,7 @@
   "series_number": 3,
   "series_title": "The Autopilot Machine",
   "series_playlist_id": null,
-  "series_style": "primate-econ",
+  "series_style": "paint-dude",
   "current_episode": 2,
   "total_episodes": 5,
   "episode_outline": [
@@ -41,5 +41,5 @@
     "paint-dude",
     "primate-econ"
   ],
-  "finalized_winner_style": "primate-econ"
+  "finalized_winner_style": "paint-dude"
 }
