@@ -18,9 +18,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-MIN_LONG_WORDS = 1850
-TARGET_LONG_WORDS = 2150
-WORDS_PER_MINUTE = 152.0
+MIN_LONG_WORDS = 2250
+TARGET_LONG_WORDS = 2400
+WORDS_PER_MINUTE = 168.0
 MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
