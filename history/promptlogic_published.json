@@ -36,7 +36,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ITNlJaTnKW4",
@@ -44,7 +44,7 @@
     "category_tag": "Category 2",
     "format": "short",
     "style": "deep-dive",
-    "views": 104,
+    "views": 105,
     "likes": 4,
     "comments": 0,
     "published_at": "2026-11-23T03:15:29.221142+00:00",
@@ -75,7 +75,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "c5qmHLqqtfw",
@@ -114,7 +114,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "CrhkOED72tI",
@@ -153,7 +153,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "m8uMEaKCQic",
@@ -191,7 +191,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "gyiYl_teNd4",
@@ -229,7 +229,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "RRc9HLoXKoM",
@@ -267,7 +267,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "Xu68uzjJLRM",
@@ -305,7 +305,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "zTstNRBk1c8",
@@ -345,7 +345,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "uNl2yGzARbI",
@@ -385,7 +385,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ez-R6CO1s3U",
@@ -425,7 +425,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "E2tPZdJc824",
@@ -465,7 +465,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "TfoIZVcu__s",
@@ -505,7 +505,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "O5NpkWKD6XA",
@@ -545,7 +545,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "6aLwef9Tv10",
@@ -585,7 +585,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ZWH4JpSjiAQ",
@@ -625,7 +625,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "wZAk_35x6AY",
@@ -656,9 +656,16 @@
         "views": 9,
         "likes": 2,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 695679,
+        "views": 14,
+        "likes": 2,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ZWPDQC78_oc",
@@ -689,9 +696,16 @@
         "views": 8,
         "likes": 0,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 694468,
+        "views": 8,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ZvTg3RVhvN4",
@@ -722,9 +736,16 @@
         "views": 76,
         "likes": 1,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 626885,
+        "views": 77,
+        "likes": 1,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "58EJHYpM7ts",
@@ -755,9 +776,16 @@
         "views": 0,
         "likes": 0,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 606602,
+        "views": 0,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "SpUEWSEeGgQ",
@@ -788,9 +816,16 @@
         "views": 6,
         "likes": 2,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 606411,
+        "views": 6,
+        "likes": 2,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "uaoRY_l3YlQ",
@@ -823,7 +858,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "ZsyX8Atqky0",
@@ -856,7 +891,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "x1SrcSyEf5Q",
@@ -889,7 +924,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "L0ldZuMlgpM",
@@ -922,7 +957,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "RVyafkQoXYs",
@@ -933,7 +968,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 52.0,
-    "views": 66,
+    "views": 67,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-11-30T10:29:52.596219+00:00",
@@ -955,7 +990,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "lgAa3E0cEY0",
@@ -979,9 +1014,16 @@
         "views": 3,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 348277,
+        "views": 5,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "5W3ExgbY06Q",
@@ -992,8 +1034,8 @@
     "series_id": "Zero-Overhead Systems: 5 Production Automation Architectures",
     "episode_number": 1,
     "duration": 943.0,
-    "views": 34,
-    "likes": 0,
+    "views": 47,
+    "likes": 1,
     "comments": 0,
     "published_at": "2026-11-30T15:48:56.572820+00:00",
     "privacy": "public",
@@ -1005,9 +1047,16 @@
         "views": 12,
         "likes": 0,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 346992,
+        "views": 47,
+        "likes": 1,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "haAM9qvJfJQ",
@@ -1018,7 +1067,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 47.0,
-    "views": 7,
+    "views": 9,
     "likes": 1,
     "comments": 0,
     "published_at": "2026-12-02T02:50:39.344501+00:00",
@@ -1035,7 +1084,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "musBAfl6NXY",
@@ -1046,7 +1095,7 @@
     "series_id": "The Autopilot Machine",
     "episode_number": 1,
     "duration": 855.0,
-    "views": 4,
+    "views": 3,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-12-02T04:41:04.647190+00:00",
@@ -1063,7 +1112,7 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "-buyloH0GvI",
@@ -1074,16 +1123,24 @@
     "series_id": "The Autopilot Machine",
     "episode_number": 2,
     "duration": 781.0,
-    "views": 0,
-    "likes": 0,
+    "views": 2,
+    "likes": 1,
     "comments": 0,
     "published_at": "2026-12-03T08:50:17.207151+00:00",
     "publish_at": "2026-12-03T14:30:00Z",
-    "privacy": "private",
+    "privacy": "public",
     "url": "https://youtu.be/-buyloH0GvI",
     "studio_url": "https://studio.youtube.com/video/-buyloH0GvI/edit",
-    "analytics_snapshots": {},
-    "last_analytics_sync": "2026-12-03T10:35:54.540718+00:00"
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 112911,
+        "views": 2,
+        "likes": 1,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
   },
   {
     "video_id": "RdzJXLGr0l8",
@@ -1093,15 +1150,43 @@
     "style": "paint-dude",
     "series_id": null,
     "episode_number": null,
-    "duration": 42.975,
-    "views": 0,
+    "duration": 43.0,
+    "views": 1,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-12-03T10:37:48.397876+00:00",
     "publish_at": "2026-12-03T17:00:00Z",
-    "privacy": "private",
+    "privacy": "public",
     "url": "https://youtu.be/RdzJXLGr0l8",
     "studio_url": "https://studio.youtube.com/video/RdzJXLGr0l8/edit",
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-12-04T16:12:08.080210+00:00",
+        "age_seconds": 106460,
+        "views": 1,
+        "likes": 0,
+        "comments": 0
+      }
+    },
+    "last_analytics_sync": "2026-12-04T16:12:08.080210+00:00"
+  },
+  {
+    "video_id": "942paRG5qZk",
+    "title": "Why Saving $10 a Day Beats Waiting for a #shorts",
+    "category_tag": "Category 2",
+    "format": "short",
+    "style": "paint-dude",
+    "series_id": null,
+    "episode_number": null,
+    "duration": 45.174,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-12-04T16:13:51.538608+00:00",
+    "publish_at": null,
+    "privacy": "public",
+    "url": "https://youtu.be/942paRG5qZk",
+    "studio_url": "https://studio.youtube.com/video/942paRG5qZk/edit",
     "analytics_snapshots": {}
   }
 ]
