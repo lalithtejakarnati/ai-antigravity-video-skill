@@ -142,7 +142,7 @@ jobs:
             $DRY_RUN_FLAG
 
       - name: Commit and push updated series state, history, and topics
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ always() && inputs.dry_run != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
