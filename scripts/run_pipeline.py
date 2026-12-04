@@ -1021,6 +1021,10 @@ def compute_publish_at_utc(utc_hhmmss: str, now_utc: Optional[datetime.datetime]
             candidate += datetime.timedelta(days=1)
 
         if candidate <= now + datetime.timedelta(minutes=min_lead_minutes):
+            if day_offset == 0 and target_ist_date not in blocked:
+                # Today's scheduled slot already passed (e.g. delayed cron); publish today in 15m instead of skipping today
+                today_fallback = (now + datetime.timedelta(minutes=15)).replace(second=0, microsecond=0)
+                return today_fallback.strftime("%Y-%m-%dT%H:%M:%SZ"), True
             continue
         if target_ist_date in blocked:
             continue

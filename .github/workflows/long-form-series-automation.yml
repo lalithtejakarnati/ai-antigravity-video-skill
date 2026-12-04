@@ -2,7 +2,7 @@ name: Long-Form Series Automation
 
 on:
   schedule:
-    - cron: '30 6 * * *' # 12:00 PM IST (06:30 UTC) daily — builds & schedules both channels before 3:30 PM & 8:00 PM IST
+    - cron: '0 1 * * *' # 6:30 AM IST (01:00 UTC) daily — plenty of buffer before 3:30 PM & 8:00 PM IST slots
   workflow_dispatch:
     inputs:
       channel:
