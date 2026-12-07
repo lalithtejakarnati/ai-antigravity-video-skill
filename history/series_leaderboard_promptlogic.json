@@ -1,7 +1,7 @@
 {
   "channel_id": "promptlogic",
-  "channel_name": "promptlogic",
-  "total_long_videos": 16,
+  "channel_name": "Practical Tech & Career Lab",
+  "total_long_videos": 24,
   "ranked_styles": [
     "paint-dude",
     "bento-ui",
@@ -11,35 +11,35 @@
     "chat-drama"
   ],
   "style_stats": {
+    "primate-econ": {
+      "style": "primate-econ",
+      "video_count": 1,
+      "total_views": 3,
+      "total_likes": 0,
+      "avg_views": 3.0,
+      "avg_likes": 0.0,
+      "score": 3,
+      "tested_in_history": true
+    },
     "paint-dude": {
       "style": "paint-dude",
-      "video_count": 11,
-      "total_views": 145,
-      "total_likes": 5,
-      "avg_views": 13.2,
+      "video_count": 15,
+      "total_views": 164,
+      "total_likes": 7,
+      "avg_views": 10.9,
       "avg_likes": 0.5,
-      "score": 195,
+      "score": 234,
       "tested_in_history": true
     },
     "bento-ui": {
       "style": "bento-ui",
-      "video_count": 0,
-      "total_views": 0,
-      "total_likes": 0,
-      "avg_views": 0.0,
-      "avg_likes": 0.0,
-      "score": 0,
-      "tested_in_history": false
-    },
-    "primate-econ": {
-      "style": "primate-econ",
-      "video_count": 0,
-      "total_views": 0,
-      "total_likes": 0,
-      "avg_views": 0.0,
-      "avg_likes": 0.0,
-      "score": 0,
-      "tested_in_history": false
+      "video_count": 3,
+      "total_views": 58,
+      "total_likes": 1,
+      "avg_views": 19.3,
+      "avg_likes": 0.3,
+      "score": 68,
+      "tested_in_history": true
     },
     "hyper-frame": {
       "style": "hyper-frame",

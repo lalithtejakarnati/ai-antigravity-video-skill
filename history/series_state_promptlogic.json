@@ -1,40 +1,40 @@
 {
-  "series_number": 3,
-  "series_title": "The Autopilot Machine",
+  "series_number": 4,
+  "series_title": "Zero to AI Income Engine",
   "series_playlist_id": null,
   "series_style": "paint-dude",
-  "current_episode": 6,
+  "current_episode": 2,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "Year 1 Paycheck Architecture: Why Two $80K Earners End Up Millions Apart",
-      "display_title": "Why Two $80K Earners End Up Millions Apart (Year 1)",
-      "cliffhanger": "Fixing paycheck leaks in year one saves thousands\u2014but by year five, hidden advisory fees and tax brackets silently devour thirty percent of every raise."
+      "title": "Day 1 AI Research Agent: Automating Daily Market Briefs for Free",
+      "display_title": "Day 1: Building a Free AI Agent That Works Overnight",
+      "cliffhanger": "Our Day 1 agent pulls great research until a single rate-limit timeout wipes its run\u2014in episode two, we fix silent workflow crashes forever."
     },
     {
       "episode": 2,
-      "title": "Year 5 Tax & Fee Arbitrage: Stopping the 30% Silent Wealth Drain",
-      "display_title": "The Hidden Tax Trap Eating 30% of Your Raises (Year 5)",
-      "cliffhanger": "Both earners enter year ten with starkly different portfolios\u2014right before a brutal forty-percent market crash hits in episode three."
+      "title": "Day 7 Bulletproof Flows: Stopping Silent Crashes & Lost Data",
+      "display_title": "Day 7: Stopping Silent Crashes in AI Automations",
+      "cliffhanger": "Now the workflow never drops a run, but it still forgets yesterday's client facts\u2014next, we add free local memory without bloated API bills."
     },
     {
       "episode": 3,
-      "title": "Year 10 Crash Stress Test: Surviving a 40% Drop Without Selling",
-      "display_title": "What Happens to Your Portfolio in a 40% Crash (Year 10)",
-      "cliffhanger": "Surviving the year-ten crash unlocks the strangest mathematical flip in finance\u2014the exact year your money earns more than your job."
+      "title": "Day 14 Free Local Memory: Giving Your AI Agent Zero-Cost Context",
+      "display_title": "Day 14: Giving AI Perfect Memory Without API Bills",
+      "cliffhanger": "With reliable memory wired in, episode four connects automated invoicing, PDF reports, and payout alerts so the machine earns while you sleep."
     },
     {
       "episode": 4,
-      "title": "Year 20 Crossover Point: When Compounding Out-Earns Your Salary",
-      "display_title": "The Exact Year Your Money Out-Earns Your Job (Year 20)",
-      "cliffhanger": "Once compounding crosses living expenses, year thirty reveals the final scoreboard\u2014and the exact math to retire fifteen years early."
+      "title": "Day 21 Automated Cashflow: Connecting Invoices, Sheets & Alerts",
+      "display_title": "Day 21: Automating Client Reports & Payout Alerts",
+      "cliffhanger": "In our finale, we push ten thousand live tasks through the entire Day 1 to Day 21 engine to see what survives."
     },
     {
       "episode": 5,
-      "title": "Year 30 Final Scoreboard: The Exact Math to Retire 15 Years Early",
-      "display_title": "Year 30 Scoreboard: Retiring 15 Years Early on $80K",
-      "cliffhanger": "That completes the 30-year simulation of The Autopilot Machine. Watch all five chapters in order on our playlist."
+      "title": "Day 30 Load Test: The Complete One-Person AI Machine at Scale",
+      "display_title": "Day 30: Stress-Testing a 1-Person AI Income Machine",
+      "cliffhanger": "This concludes Zero to AI Income Engine. Watch the complete 30-day build sequence on our official playlist."
     }
   ],
   "tested_series_styles": [
