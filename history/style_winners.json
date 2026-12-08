@@ -3,71 +3,53 @@
   "winners": {
     "backpage": {
       "shorts": {
-        "winning_style_id": "inside-out",
+        "winning_style_id": "block-story",
         "channel_id": "backpage",
         "format": "shorts",
-        "locked_at": "2026-12-01T05:12:00+00:00",
-        "sample_size": 5,
+        "locked_at": "2026-12-07T15:08:57.426994+00:00",
+        "sample_size": 10,
         "metrics": {
-          "count": 5,
-          "total_views": 3379,
-          "avg_views": 675.8,
-          "shorts_views": 3374,
-          "shorts_avg_views": 843.5,
-          "total_likes": 59,
-          "score": 3969
+          "note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"
         },
-        "reason": "All-time #1 highest-viewed style on The Back Page (3,379 views across 5 videos, 843.5 avg Shorts views; >14x ahead of runner-up). Locked as default for Shorts & Long-Form.",
+        "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)",
         "uploads_since_lock": 0
       },
       "longform": {
-        "winning_style_id": "inside-out",
+        "winning_style_id": "block-story",
         "channel_id": "backpage",
         "format": "longform",
-        "locked_at": "2026-12-01T05:12:00+00:00",
-        "sample_size": 5,
+        "locked_at": "2026-12-07T15:08:57.426994+00:00",
+        "sample_size": 10,
         "metrics": {
-          "count": 5,
-          "total_views": 3379,
-          "avg_views": 675.8,
-          "total_likes": 59,
-          "score": 3969
+          "note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"
         },
-        "reason": "All-time #1 highest-viewed style on The Back Page (3,379 views, 59 likes). Locked across both Shorts and Long-Form Series.",
+        "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)",
         "uploads_since_lock": 0
       }
     },
     "promptlogic": {
       "shorts": {
-        "winning_style_id": "paint-dude",
+        "winning_style_id": "block-story",
         "channel_id": "promptlogic",
         "format": "shorts",
-        "locked_at": "2026-12-03T03:30:00+00:00",
-        "sample_size": 1,
+        "locked_at": "2026-12-07T15:08:57.426994+00:00",
+        "sample_size": 10,
         "metrics": {
-          "count": 1,
-          "total_views": 529,
-          "avg_views": 529.0,
-          "total_likes": 3,
-          "score": 559
+          "note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"
         },
-        "reason": "Switched to colorful daylight whiteboard style 'paint-dude' per user preference (Shorts & Long-Form).",
+        "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)",
         "uploads_since_lock": 0
       },
       "longform": {
-        "winning_style_id": "paint-dude",
+        "winning_style_id": "block-story",
         "channel_id": "promptlogic",
         "format": "longform",
-        "locked_at": "2026-12-03T03:30:00+00:00",
-        "sample_size": 1,
+        "locked_at": "2026-12-07T15:08:57.426994+00:00",
+        "sample_size": 10,
         "metrics": {
-          "count": 1,
-          "total_views": 529,
-          "avg_views": 529.0,
-          "total_likes": 3,
-          "score": 559
+          "note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"
         },
-        "reason": "Switched to colorful daylight whiteboard style 'paint-dude' per user preference (Shorts & Long-Form).",
+        "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)",
         "uploads_since_lock": 0
       }
     }
@@ -86,6 +68,11 @@
       "channel_id": "promptlogic",
       "winning_style_id": "primate-econ",
       "reason": "Live YouTube analytics analysis: primate-econ achieved 529 views (#1 channel video)"
+    },
+    {
+      "action": "upgrade_3d_block_world",
+      "timestamp": "2026-12-07T15:08:57.426994+00:00",
+      "style_id": "block-story"
     }
   ]
 }

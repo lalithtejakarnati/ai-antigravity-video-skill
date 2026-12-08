@@ -1,45 +1,51 @@
 {
+  "channel_id": "promptlogic",
   "series_number": 4,
-  "series_title": "Zero to AI Income Engine",
-  "series_playlist_id": null,
-  "series_style": "paint-dude",
-  "current_episode": 2,
+  "series_title": "In This Simulation: Unreal World Rules",
+  "category_tag": "Category 1",
+  "description": "Multi-story 3D surreal sci-fi & simulation anthology compilations featuring bizarre world rules, hidden consequences, and shocking plot twists.",
+  "series_style": "block-story",
+  "current_episode": 1,
   "total_episodes": 5,
+  "series_playlist_id": null,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "Day 1 AI Research Agent: Automating Daily Market Briefs for Free",
-      "display_title": "Day 1: Building a Free AI Agent That Works Overnight",
-      "cliffhanger": "Our Day 1 agent pulls great research until a single rate-limit timeout wipes its run\u2014in episode two, we fix silent workflow crashes forever."
+      "title": "In This World, You Earn $100 Every Blink (6 Unreal Stories Compilation)",
+      "display_title": "In This World You Earn $100 Per Blink (Compilation)",
+      "cliffhanger": "Six surreal rules down\u2014next in Episode Two, every lie costs $1,000 straight out of your bank account."
     },
     {
       "episode": 2,
-      "title": "Day 7 Bulletproof Flows: Stopping Silent Crashes & Lost Data",
-      "display_title": "Day 7: Stopping Silent Crashes in AI Automations",
-      "cliffhanger": "Now the workflow never drops a run, but it still forgets yesterday's client facts\u2014next, we add free local memory without bloated API bills."
+      "title": "In This City, Every Lie Costs $1,000 (6 Surreal Stories Compilation)",
+      "display_title": "In This City Every Lie Costs $1,000 (Compilation)",
+      "cliffhanger": "In Episode Three, everyone wakes up with a glowing Life Level HUD hovering above their head."
     },
     {
       "episode": 3,
-      "title": "Day 14 Free Local Memory: Giving Your AI Agent Zero-Cost Context",
-      "display_title": "Day 14: Giving AI Perfect Memory Without API Bills",
-      "cliffhanger": "With reliable memory wired in, episode four connects automated invoicing, PDF reports, and payout alerts so the machine earns while you sleep."
+      "title": "What If Everyone Had A Life Level HUD? (6 Strange World Stories)",
+      "display_title": "Everyone Has A Life Level HUD (6 Stories)",
+      "cliffhanger": "In Episode Four, phones start showing tomorrow's mistakes twenty-four hours early."
     },
     {
       "episode": 4,
-      "title": "Day 21 Automated Cashflow: Connecting Invoices, Sheets & Alerts",
-      "display_title": "Day 21: Automating Client Reports & Payout Alerts",
-      "cliffhanger": "In our finale, we push ten thousand live tasks through the entire Day 1 to Day 21 engine to see what survives."
+      "title": "What If Your Phone Showed Tomorrow? (6 AI & Glitch Stories)",
+      "display_title": "Your Phone Shows Tomorrow (6 Surreal Stories)",
+      "cliffhanger": "In our finale, every citizen is born with 1,000 Luck Points\u2014and running out changes reality forever."
     },
     {
       "episode": 5,
-      "title": "Day 30 Load Test: The Complete One-Person AI Machine at Scale",
-      "display_title": "Day 30: Stress-Testing a 1-Person AI Income Machine",
-      "cliffhanger": "This concludes Zero to AI Income Engine. Watch the complete 30-day build sequence on our official playlist."
+      "title": "In This World, Everyone Starts With 1000 Luck (Season Finale Stories)",
+      "display_title": "Everyone Starts With 1000 Luck (Finale Compilation)",
+      "cliffhanger": "This concludes In This Simulation: Unreal World Rules. Binge all five chapters on our official playlist."
     }
   ],
+  "uploaded_episodes": [],
   "tested_series_styles": [
     "paint-dude",
-    "primate-econ"
+    "primate-econ",
+    "block-story"
   ],
-  "finalized_winner_style": "paint-dude"
+  "updated_at": "2026-12-08T02:05:25.814355+00:00",
+  "finalized_winner_style": "block-story"
 }

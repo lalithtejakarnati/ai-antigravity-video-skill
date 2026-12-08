@@ -15,6 +15,7 @@ Write numbers the way they're SAID. Then run words.py for the word timings.
 import argparse, json, os, re, sys, urllib.request
 from pathlib import Path
 import numpy as np
+from scipy import signal
 from scipy.io import wavfile
 
 HOME = Path(os.environ.get('FACELESS_HOME', Path.home() / '.faceless-shorts'))
@@ -30,6 +31,7 @@ GOOD = {
     'bf_emma': 'UK female, calm',
 }
 SR = 24000
+_KOKORO_CACHE = {}
 
 
 def ensure_models():
@@ -39,6 +41,24 @@ def ensure_models():
         if p.exists() and p.stat().st_size > 1_000_000: continue
         print(f'downloading {name} (once)...', flush=True)
         tmp = p.with_suffix('.part'); urllib.request.urlretrieve(url, tmp); tmp.rename(p)
+
+
+def _get_kokoro():
+    ensure_models()
+    if 'inst' not in _KOKORO_CACHE:
+        from kokoro_onnx import Kokoro
+        _KOKORO_CACHE['inst'] = Kokoro(str(KDIR / 'kokoro-v1.0.onnx'), str(KDIR / 'voices-v1.0.bin'))
+    return _KOKORO_CACHE['inst']
+
+
+def _load_kokoro_voice_vec(voice_spec):
+    """Support single voice ID or viral blend specs like 'am_puck+am_adam'."""
+    d = np.load(KDIR / 'voices-v1.0.bin')
+    parts = [p.strip() for p in str(voice_spec).split('+') if p.strip()]
+    vecs = [d[p] for p in parts if p in d.files]
+    if not vecs:
+        vecs = [d['am_puck']]
+    return sum(vecs) / float(len(vecs))
 
 
 def trim(x, thr=0.008):
@@ -61,8 +81,69 @@ def silences(x, thr=0.012, min_len=0.06):
     return out
 
 
-def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None):
-    import asyncio, edge_tts, tempfile, subprocess, time
+def _apply_question_inflection(x, rise_semitones=1.35):
+    """Subtle upward pitch glide over the final ~260ms so questions naturally lift like human speech."""
+    if len(x) < int(0.35 * SR):
+        return x
+    tail_n = min(int(0.26 * SR), len(x) // 2)
+    head = x[:-tail_n]
+    tail = x[-tail_n:].astype(np.float64)
+    ratio = 2.0 ** (rise_semitones / 12.0)
+    src_x = np.cumsum(np.linspace(1.0, min(1.11, 1.0 + (ratio - 1.0) * 0.72), tail_n))
+    src_x = np.clip(src_x, 0, tail_n - 1)
+    warped = np.interp(src_x, np.arange(tail_n), tail)
+    xf = min(int(0.03 * SR), tail_n // 3)
+    w = np.linspace(0, 1, xf)
+    warped[:xf] = tail[:xf] * (1 - w) + warped[:xf] * w
+    return np.concatenate([head, warped])
+
+
+def _polish_voice(x, presence_db=2.2):
+    """Studio crispness EQ: high-pass rumble cut (<85Hz), gentle presence shelf (~3.4kHz), smooth glue."""
+    if len(x) < 100:
+        return x
+    bh, ah = signal.butter(2, 85.0 / (SR / 2.0), 'high')
+    y = signal.lfilter(bh, ah, x.astype(np.float64))
+    f0, Q = 3400.0, 1.1
+    A = 10.0 ** (presence_db / 40.0)
+    w0 = 2.0 * np.pi * f0 / SR
+    alpha = np.sin(w0) / (2.0 * Q)
+    b0, b1, b2 = 1.0 + alpha * A, -2.0 * np.cos(w0), 1.0 - alpha * A
+    a0, a1, a2 = 1.0 + alpha / A, -2.0 * np.cos(w0), 1.0 - alpha / A
+    y = signal.lfilter([b0 / a0, b1 / a0, b2 / a0], [1.0, a1 / a0, a2 / a0], y)
+    return np.tanh(y * 1.15) / 1.15
+
+
+def _parse_pct(s, default=0):
+    m = re.search(r'([+-]?\d+)', str(s or ''))
+    return int(m.group(1)) if m else default
+
+
+def _classify_vocal_expression(text, idx=0, total=10):
+    """Map narrative line to viral @Gneef / @therealkai37 vocal delivery (emotion, rate_d, pitch_d, vol_d, pre_pause)."""
+    low = text.lower().strip()
+    is_q = low.endswith('?')
+    is_ex = low.endswith('!')
+
+    if idx == 0 or re.search(r'\b(story (?:one|two|three|four|five|six|seven)|in this (?:town|world|city)|what if|rule one)\b', low):
+        return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +2, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q}
+    if re.search(r'\b(wait|suddenly|boom|clang|zap|before she can|out of nowhere|turned|actually|plot twist)\b', low):
+        if re.search(r'\b(scream|chase|bees|siren|alarm|flashes red|sparks|fire|dives|sprint|nine, eight)\b', low):
+            return {'expr': 'panic', 'rate_d': +7, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.14, 'q': is_q}
+        return {'expr': 'twist', 'rate_d': -4, 'pitch_d': -3, 'vol_d': +2, 'pre_pause': 0.16, 'q': is_q}
+    if re.search(r'\b(chase|sprints?|racing|panic|scream|alarm|flashes red|angry|furious|stampede|sweat|sparks|fire|dives|nine,\s*eight|three,\s*two|step one)\b', low):
+        return {'expr': 'panic', 'rate_d': +7, 'pitch_d': +3, 'vol_d': +5, 'pre_pause': 0.04, 'q': is_q}
+    if re.search(r'\b(hit zero|solid stone|freeze|midnight|shadow|clone|whisper|dark|trapped|locked|past due)\b', low):
+        return {'expr': 'eerie_deadpan', 'rate_d': -5, 'pitch_d': -3, 'vol_d': -1, 'pre_pause': 0.09, 'q': is_q}
+    if re.search(r'\b(meanwhile|smartly|instead|pretend|billionaire|nobody|so )\b', low):
+        return {'expr': 'sarcastic_smug', 'rate_d': +1, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'q': is_q}
+    if re.search(r'\b(hero|gold|emerald|buys the entire|escapes|comment|follow|subscribe|like|part two)\b', low) or is_ex:
+        return {'expr': 'win_hyped', 'rate_d': +3, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'q': is_q}
+    return {'expr': 'casual', 'rate_d': 0, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q}
+
+
+def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None, volume=None, kokoro_voice='am_puck+am_adam', is_question=False):
+    import asyncio, edge_tts, tempfile, subprocess
     if rate is not None:
         rate_str = str(rate).strip()
         if not rate_str.endswith('%'):
@@ -82,38 +163,59 @@ def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None):
     else:
         pitch_str = "+0Hz"
 
+    vol_str = None
+    if volume is not None:
+        v = str(volume).strip()
+        if not v.endswith('%'):
+            v += '%'
+        if not (v.startswith('+') or v.startswith('-')):
+            v = f"+{v}"
+        vol_str = v
+
     with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f_mp3, \
          tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f_wav:
         mp3_path = f_mp3.name
         wav_path = f_wav.name
 
     async def _save():
-        for attempt in range(5):
-            try:
-                comm = edge_tts.Communicate(text, voice, rate=rate_str, pitch=pitch_str)
-                await comm.save(mp3_path)
-                if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 100:
-                    return
-            except Exception as e:
-                if attempt == 4:
-                    raise
-                await asyncio.sleep(1.0 * (attempt + 1))
+        kwargs_list = []
+        if vol_str and 'multilingual' not in voice.lower():
+            kwargs_list.append({'rate': rate_str, 'pitch': pitch_str, 'volume': vol_str, 'connect_timeout': 8})
+        kwargs_list.append({'rate': rate_str, 'pitch': pitch_str, 'connect_timeout': 8})
+        last_err = None
+        for kw in kwargs_list:
+            for attempt in range(3):
+                try:
+                    comm = edge_tts.Communicate(text, voice, **kw)
+                    await comm.save(mp3_path)
+                    if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 100:
+                        return
+                except Exception as e:
+                    last_err = e
+                    await asyncio.sleep(0.45 * (attempt + 1))
+        if last_err:
+            raise last_err
 
     try:
         try:
             asyncio.run(_save())
         except Exception as err:
-            print(f"[voice] Edge-TTS notice: {err}. Falling back to high-fidelity local Kokoro voice...", flush=True)
-            ensure_models()
-            from kokoro_onnx import Kokoro
-            k = Kokoro(str(KDIR / 'kokoro-v1.0.onnx'), str(KDIR / 'voices-v1.0.bin'))
-            return trim(np.asarray(k.create(text, voice='am_michael', speed=speed, lang='en-us')[0], dtype=np.float64))
+            print(f"[voice] Edge-TTS notice: {err}. Falling back to expressive Kokoro blend ({kokoro_voice})...", flush=True)
+            k = _get_kokoro()
+            vec = _load_kokoro_voice_vec(kokoro_voice)
+            k_lang = 'en-gb' if str(kokoro_voice).startswith('b') else 'en-us'
+            raw = trim(np.asarray(k.create(text, voice=vec, speed=speed, lang=k_lang)[0], dtype=np.float64))
+            if is_question:
+                raw = _apply_question_inflection(raw)
+            return _polish_voice(raw)
 
         subprocess.run(["ffmpeg", "-y", "-i", mp3_path, "-ar", str(SR), "-ac", "1", wav_path],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
         sr, arr = wavfile.read(wav_path)
-        arr = arr.astype(np.float64) / 32768.0
-        return trim(arr)
+        arr = trim(arr.astype(np.float64) / 32768.0)
+        if is_question:
+            arr = _apply_question_inflection(arr, rise_semitones=1.35)
+        return _polish_voice(arr)
     finally:
         if os.path.exists(mp3_path): os.unlink(mp3_path)
         if os.path.exists(wav_path): os.unlink(wav_path)
@@ -149,49 +251,64 @@ def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voi
     if is_long:
         if cid in ("backpage", "onthebackpage"):
             if style == "block-story":
-                voice = "en-US-BrianMultilingualNeural"
-                rate = "+2%"
-                pitch = "-2Hz"
-                speed = 1.02
-                desc = "calm, deadpan 'In This Town' storytelling voice (block-story style override)"
+                voice = (channel_config.get("long_voice") if channel_config else None) or "en-US-AndrewMultilingualNeural"
+                rate = (channel_config.get("long_rate") if channel_config else None) or "+10%"
+                pitch = (channel_config.get("long_pitch") if channel_config else None) or "+1Hz"
+                speed = (channel_config.get("long_voice_speed") if channel_config else None) or 1.10
+                kokoro_voice = "am_puck+am_adam"
+                desc = "expressive 'In This Town' viral storytelling narrator (@Gneef / @therealkai37 cadence)"
             else:
                 voice = "en-US-AndrewMultilingualNeural"
                 rate = "-4%"
                 pitch = "-1Hz"
                 speed = 0.96
+                kokoro_voice = "am_michael"
                 desc = "warm, authoritative global documentary narrator"
         elif cid in ("promptlogic", "promptlogiclab"):
-            voice = (channel_config.get("long_voice") if channel_config else None) or "en-US-GuyNeural"
-            rate = (channel_config.get("long_rate") if channel_config else None) or "+3%"
-            pitch = (channel_config.get("long_pitch") if channel_config else None) or "+2Hz"
-            speed = (channel_config.get("long_voice_speed") if channel_config else None) or 1.03
-            desc = "bright, lively, energetic tech & finance explainer delivery (Long-Form)"
+            if style == "block-story":
+                voice = (channel_config.get("long_voice") if channel_config else None) or "en-US-GuyNeural"
+                rate = (channel_config.get("long_rate") if channel_config else None) or "+11%"
+                pitch = (channel_config.get("long_pitch") if channel_config else None) or "+2Hz"
+                speed = (channel_config.get("long_voice_speed") if channel_config else None) or 1.11
+                kokoro_voice = "am_puck+am_liam"
+                desc = "bright, animated surreal simulation storyteller"
+            else:
+                voice = (channel_config.get("long_voice") if channel_config else None) or "en-US-GuyNeural"
+                rate = (channel_config.get("long_rate") if channel_config else None) or "+3%"
+                pitch = (channel_config.get("long_pitch") if channel_config else None) or "+2Hz"
+                speed = (channel_config.get("long_voice_speed") if channel_config else None) or 1.03
+                kokoro_voice = "am_michael"
+                desc = "bright, lively, energetic tech & finance explainer delivery (Long-Form)"
         else:
             voice = requested_voice or "en-US-AndrewMultilingualNeural"
-            rate = "-4%"
-            pitch = "-1Hz"
-            speed = 0.96
+            rate = "+8%"
+            pitch = "+0Hz"
+            speed = 1.08
+            kokoro_voice = "am_puck+am_adam"
             desc = "default long-form voice"
     else:
         # Shorts (--format short)
         if cid in ("backpage", "onthebackpage"):
-            voice = (channel_config.get("shorts_voice") if channel_config else None) or "en-US-BrianMultilingualNeural"
-            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+3%"
-            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "-1Hz"
-            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.03
-            desc = "crisp, deadpan 'In This Town' / viral storytelling cadence tailored for global US/UK/CA/AU Shorts feeds"
+            voice = (channel_config.get("shorts_voice") if channel_config else None) or "en-US-AndrewMultilingualNeural"
+            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+15%"
+            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "+1Hz"
+            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.15
+            kokoro_voice = "am_puck+am_adam"
+            desc = "snappy expressive 'In This Town' viral Shorts storyteller (@Gneef / @therealkai37 style)"
         elif cid in ("promptlogic", "promptlogiclab"):
             voice = (channel_config.get("shorts_voice") if channel_config else None) or "en-US-GuyNeural"
-            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+4%"
-            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "+0Hz"
-            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.04
-            desc = "fast, energetic, crystal-clear tech & finance delivery (Shorts)"
+            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+15%"
+            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "+2Hz"
+            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.15
+            kokoro_voice = "am_puck+am_liam"
+            desc = "bright, animated sci-fi/simulation viral Shorts storyteller"
         else:
-            voice = (channel_config.get("shorts_voice") if channel_config else None) or requested_voice or "am_michael"
-            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+0%"
-            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "+0Hz"
-            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.0
-            desc = "default explainer"
+            voice = (channel_config.get("shorts_voice") if channel_config else None) or requested_voice or "en-US-AndrewMultilingualNeural"
+            rate = (channel_config.get("shorts_rate") if channel_config else None) or "+15%"
+            pitch = (channel_config.get("shorts_pitch") if channel_config else None) or "+1Hz"
+            speed = (channel_config.get("shorts_voice_speed") if channel_config else None) or 1.15
+            kokoro_voice = "am_puck+am_adam"
+            desc = "default storyteller"
 
     if requested_voice:
         voice = requested_voice
@@ -207,6 +324,7 @@ def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voi
         "rate": rate,
         "pitch": pitch,
         "speed": speed,
+        "kokoro_voice": kokoro_voice,
         "description": desc,
     }
 
@@ -238,9 +356,11 @@ def main():
     rate = a.rate or S.get('rate')
     pitch = a.pitch or S.get('pitch')
 
+    kokoro_fb = 'am_puck'
     if not voice or (cid and not a.voice):
         vcfg = resolve_voice_config(channel_id=cid, fmt=fmt, style=style, requested_voice=voice, requested_rate=rate, requested_pitch=pitch, requested_speed=speed)
         voice = vcfg["voice"]
+        kokoro_fb = vcfg.get("kokoro_voice", "am_puck")
         if rate is None: rate = vcfg["rate"]
         if pitch is None: pitch = vcfg["pitch"]
         if speed is None: speed = vcfg["speed"]
@@ -248,28 +368,51 @@ def main():
     if speed is None:
         speed = 1.0
 
+    base_rate_pct = _parse_pct(rate, int(round((speed - 1.0) * 100)))
+    base_pitch_hz = _parse_pct(pitch, 0)
+    expressive = S.get('voice_expressions', style == 'block-story' or not style)
+
     if 'neural' in voice.lower() or voice.startswith('en-'):
-        say = lambda text: synthesize_edge(text, voice=voice, speed=speed, rate=rate, pitch=pitch)
+        def say_group(text, expr_cfg=None):
+            e = expr_cfg or {}
+            rt = f"{base_rate_pct + int(e.get('rate_d', 0)):+d}%"
+            pt = f"{base_pitch_hz + int(e.get('pitch_d', 0)):+d}Hz"
+            vd = f"{int(e.get('vol_d', 0)):+d}%" if e.get('vol_d') else None
+            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            return synthesize_edge(text, voice=voice, speed=sp, rate=rt, pitch=pt, volume=vd, kokoro_voice=kokoro_fb, is_question=bool(e.get('q')))
     else:
-        ensure_models()
-        from kokoro_onnx import Kokoro
-        k = Kokoro(str(KDIR / 'kokoro-v1.0.onnx'), str(KDIR / 'voices-v1.0.bin'))
+        k = _get_kokoro()
+        vec = _load_kokoro_voice_vec(voice)
         lang = 'en-gb' if voice.startswith('b') else 'en-us'
-        say = lambda text: trim(np.asarray(k.create(text, voice=voice, speed=speed, lang=lang)[0], dtype=np.float64))
+        def say_group(text, expr_cfg=None):
+            e = expr_cfg or {}
+            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            raw = trim(np.asarray(k.create(text, voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))
+            if e.get('q'):
+                raw = _apply_question_inflection(raw)
+            return _polish_voice(raw)
+
     # group the lines into whole sentences (a line ending in . ? ! closes one; "break": true forces a close)
     groups, cur = [], []
     for i, ln in enumerate(S['lines']):
         cur.append(i)
         if re.search(r'[.?!]["\')]*$', ln['text'].strip()) or ln.get('break') or i == len(S['lines']) - 1: groups.append(cur); cur = []
     out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(S['lines'])
+    total_lines = len(S['lines'])
     for g in groups:
-        x = say(' '.join(S['lines'][i]['text'] for i in g))
+        grp_text = ' '.join(S['lines'][i]['text'] for i in g)
+        expr_cfg = _classify_vocal_expression(grp_text, idx=g[0], total=total_lines) if expressive else {'expr': 'neutral', 'rate_d': 0, 'pitch_d': 0, 'vol_d': 0, 'pre_pause': 0.0, 'q': grp_text.strip().endswith('?')}
+        if expr_cfg['pre_pause'] > 0 and g[0] > 0:
+            pause_arr = np.zeros(int(expr_cfg['pre_pause'] * SR))
+            out.append(pause_arr)
+            t += len(pause_arr) / SR
+        x = say_group(grp_text, expr_cfg=expr_cfg)
         cuts = [0.0]
         if len(g) > 1:                                    # find each cut inside the sentence
             if 'neural' in voice.lower() or voice.startswith('en-'):
                 lens = np.array([max(1.0, float(len(S['lines'][i]['text'].split()))) for i in g], dtype=float)
             else:
-                lens = np.array([len(say(S['lines'][i]['text'])) for i in g], dtype=float)
+                lens = np.array([len(say_group(S['lines'][i]['text'], expr_cfg=expr_cfg)) for i in g], dtype=float)
             pauses = silences(x)
             for c in np.cumsum(lens)[:-1] / lens.sum() * len(x) / SR:
                 near = [p for p in pauses if abs((p[0] + p[1]) / 2 - c) < 0.4]
@@ -278,8 +421,8 @@ def main():
         n = len(x) / SR
         for j, i in enumerate(g):
             a = 0.0 if j == 0 else cuts[j][1]; b = n if j == len(g) - 1 else cuts[j + 1][0]
-            lines[i] = {'i': i, 'text': S['lines'][i]['text'], 'start': round(t + a, 3), 'end': round(t + b, 3)}
-            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f}  {S["lines"][i]["text"]}', flush=True)
+            lines[i] = {'i': i, 'text': S['lines'][i]['text'], 'start': round(t + a, 3), 'end': round(t + b, 3), 'expr': expr_cfg['expr']}
+            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] {S["lines"][i]["text"]}', flush=True)
         gap = np.zeros(int(float(S['lines'][g[-1]].get('gap', S.get('gap', 0.3))) * SR))
         out += [x, gap]; t += (len(x) + len(gap)) / SR
     outro = np.zeros(int(float(S.get('outro', 0.9)) * SR)); out.append(outro)

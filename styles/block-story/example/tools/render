@@ -1,6 +1,6 @@
 #!/bin/bash
 # Unified render script for videos: handles QA check, sound mixing, frame capture, and MP4 encoding.
-# Supports 9:16 vertical (1080x1920, 40–50s) for Shorts (default) and 16:9 widescreen (1920x1080, 8–12 min) for long-form.
+# Supports 9:16 vertical (1080x1920, 40–50s) for Shorts (default) and 16:9 widescreen (1920x1080, minimum 10 to 15 min) for long-form.
 #
 # Usage:
 #   render [out.mp4] [options]                      (from project directory)

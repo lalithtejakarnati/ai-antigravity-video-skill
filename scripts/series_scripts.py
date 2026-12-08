@@ -228,14 +228,229 @@ def get_promptlogic_year1_paycheck_script() -> List[Dict[str, str]]:
     ]
 
 
+def get_backpage_surreal_compilation_ep1() -> List[Dict[str, str]]:
+    """Series 4, Episode 1 (Back Page): 7 Forbidden World Stories Compilation."""
+    return [
+        # STORY #1: IN THIS TOWN, YOU GET 1,000,000 STEPS (~400 words)
+        {"text": "Story One: In this town, you only get one million steps for your entire life.", "caps": "STORY *ONE | ONE *MILLION *STEPS"},
+        {"text": "Right on your chest, a glowing blue counter ticks down every single time your foot touches the ground.", "caps": "GLOWING *CHEST *COUNTER | TICKS *DOWN"},
+        {"text": "The moment that number hits zero, your legs turn into heavy solid stone forever.", "caps": "HITS *ZERO | TURNS *TO *STONE"},
+        {"text": "Because nobody wants to freeze at twenty-five, the whole town invents ridiculous ways to travel without walking.", "caps": "RIDICULOUS *TRICKS | ZERO *STEPS"},
+        {"text": "Kids ride shiny red wagons pulled by golden retrievers straight into the school hallway.", "caps": "WAGONS *IN *SCHOOL | SAVING *STEPS"},
+        {"text": "Grandma refuses to buy groceries on foot—so she hooks a pulley onto telephone wires and zip-lines across Main Street.", "caps": "GRANDMA *ZIPLINES | ACROSS *TOWN"},
+        {"text": "Even the mailman swaps his boots for a squeaky spring pogo stick, because bouncing twice only registers one step on his chest.", "caps": "POGO *MAILMAN | CHEATING *THE *COUNTER"},
+        {"text": "Red metal signs posted on every wooden fence scream one warning: No Running, Emergencies Only.", "caps": "NO *RUNNING | EMERGENCIES *ONLY"},
+        {"text": "Leo, however, is twelve years old and treats his giant counter like infinite pocket change.", "caps": "LEO *TWELVE | WASTING *STEPS"},
+        {"text": "While classmates crawl through math class on rolling office chairs, Leo races stray dogs around the oak tree and dances down the stairs.", "caps": "RACING *DOGS | NUMBERS *DROPPING"},
+        {"text": "One sunny Tuesday, an angry swarm of bees drops straight from a branch beside the schoolyard gate.", "caps": "ANGRY *BEES | SPRINT *FOR *LIFE"},
+        {"text": "Leo sprints past two hundred terrified kids at full speed while his chest badge flashes red like an alarm.", "caps": "FLASHING *RED | ALMOST *EMPTY"},
+        {"text": "Nine, eight, seven—his sneakers slam against the asphalt faster as he dives toward the front porch.", "caps": "NINE *EIGHT *SEVEN | RUNNING *OUT"},
+        {"text": "At step two, Leo leaps in the air off the bottom porch rail and lands belly-first on his living room rug.", "caps": "TWO *STEPS *LEFT | DIVING *INSIDE"},
+        {"text": "Number one flickers brightly over his shirt while he refuses to ever stand up again.", "caps": "ONE *FINAL *STEP | TOO *SCARED"},
+        {"text": "Wait—his little sister walks through the hallway carrying a birthday cake covered in sparks and yells fire in the kitchen.", "caps": "FIRE *ALARM | ONE *STEP *LEFT"},
+        {"text": "Leo stands up on his toes, grabs his sister with both arms, and takes that final step straight out the back door.", "caps": "HERO *STEP | TURNS *TO *STONE"},
+        {"text": "Now Leo stands frozen like a hero statue in the garden—right next to Grandma swinging overhead on her grocery zip-line.", "caps": "FROZEN *HERO | GARDEN *STATUE."},
+
+        # STORY #2: NEVER BE THE LAST TO LEAVE ROOM NINE (~390 words)
+        {"text": "Story Two: Never, under any circumstance, become the very last student left inside Classroom Nine.", "caps": "STORY *TWO | CLASSROOM *NINE"},
+        {"text": "Every morning in Maplewood High looks normal—bright yellow walls, checkered blue floors, and wooden desks lined in neat rows.", "caps": "BRIGHT *CLASSROOM | NORMAL *MORNING"},
+        {"text": "Only one rule hangs painted above the chalkboard in giant red block letters: Empty By Three O'Clock.", "caps": "EMPTY *BY *THREE | RED *WARNING"},
+        {"text": "Most students pack their backpacks five full minutes early, staring nervously at the ticking round clock above the door.", "caps": "STARING *AT *THE *CLOCK | PACKING *EARLY"},
+        {"text": "When the afternoon bell rings at three sharp, thirty teenagers stampede through the narrow doorway like a tornado.", "caps": "THREE *SHARP | MAD *STAMPEDE"},
+        {"text": "Maya, however, accidentally drops her silver house key beneath the last wooden desk in the back row.", "caps": "DROPPED *HER *KEY | BACK *ROW"},
+        {"text": "By the time she crawls up clutching the key, the hallway echoes completely silent—every single shoe is gone.", "caps": "COMPLETELY *SILENT | NOBODY *LEFT"},
+        {"text": "She spins toward the exit, but the heavy oak door slams shut by itself with a thunderous metallic boom.", "caps": "DOOR *SLAMS *SHUT | TRAPPED *ALONE"},
+        {"text": "Suddenly, the wall clock hands begin spinning backward while the cheerful yellow paint peels into dark charcoal shadow.", "caps": "CLOCK *SPINS *BACK | DARK *SHADOW"},
+        {"text": "Every empty wooden chair slowly turns around toward her, even though nobody is sitting in a single seat.", "caps": "CHAIRS *TURN *AROUND | INVISIBLE *CROWD"},
+        {"text": "A cold whisper floats straight from the green chalkboard: You stayed for detention, Maya, now pass the final test.", "caps": "CHALKBOARD *WHISPER | FINAL *TEST"},
+        {"text": "Bright white letters scribble themselves across the board without a hand holding chalk: Name one rule you never broke.", "caps": "GHOST *WRITING | NAME *ONE *RULE"},
+        {"text": "Maya freezes, staring at the countdown ticking from ten seconds toward zero above the door.", "caps": "TEN *SECOND *TIMER | ZERO *HOPE"},
+        {"text": "Wait—suddenly she spots a tiny sticker taped underneath the front desk left behind by yesterday's missing student.", "caps": "TINY *STICKER | HIDDEN *CLUE"},
+        {"text": "The sticker reads a bizarre riddle: A room is never empty if someone refuses to look behind the curtain.", "caps": "BEHIND *THE *CURTAIN | STRANGE *RIDDLE"},
+        {"text": "At two seconds left, Maya rips the window drape sideways—revealing a glowing mirror reflecting three previous lost kids.", "caps": "GLOWING *MIRROR | THREE *OTHERS"},
+        {"text": "The moment Maya whispers I see you, the mirror shatters into harmless golden sparkles and the classroom door unlocks wide open.", "caps": "MIRROR *SHATTERS | DOOR *UNLOCKS"},
+        {"text": "Since that Friday, nobody drops a pencil inside Classroom Nine ever again—unless they want to meet who sits behind the glass.", "caps": "NOBODY *STAYS | PAST *THREE *PM."},
+
+        # STORY #3: IN THIS WORLD, EVERYONE SEES YOUR LIES (~380 words)
+        {"text": "Story Three: In this world, every single lie you speak turns a patch of your skin bright neon glowing blue.", "caps": "STORY *THREE | GLOWING *LIES"},
+        {"text": "Tiny white lies like I brushed my teeth leave a small glowing dot on your cheek for twenty-four hours.", "caps": "WHITE *LIES | SMALL *GLOWING *DOT"},
+        {"text": "Giant betrayals light up your entire face like a roaring neon police beacon across a dark street.", "caps": "GIANT *BETRAYAL | NEON *BEACON"},
+        {"text": "So at school and at dinner tables, nobody dares to bluff—until Sam discovers a dangerous gray loophole.", "caps": "SAM *DISCOVERS | A *LOOPHOLE"},
+        {"text": "Sam paints thick tan costume makeup across his forehead every morning, hiding bright electric stripes from his closest friends.", "caps": "CONCEALER *MASK | HIDING *GLOW"},
+        {"text": "Pretty soon, Sam wins student president by promising free soda machines, no homework on Fridays, and golden lockers.", "caps": "FAKE *PROMISES | WINS *ELECTION"},
+        {"text": "During his huge victory assembly under hot gym spotlights, everyone cheers while three thousand eyes stare up at the stage.", "caps": "VICTORY *SPEECH | STAGE *SPOTLIGHT"},
+        {"text": "Sam steps up to the silver microphone and grins: I swear I never cheated on a single test in my entire life.", "caps": "SPEAKS *ON *MIC | TOTAL *LIE"},
+        {"text": "Suddenly, overhead sprinklers hiss alive from a harmless prank in the ceiling vents, raining cool water right onto the podium.", "caps": "WATER *SPRINKLERS | MAKEUP *MELTS"},
+        {"text": "As the costume paint streams down his chin, his entire head ignites blinding neon cyan brighter than a stadium scoreboard.", "caps": "BLINDING *CYAN | ENTIRE *GYM *GASPS"},
+        {"text": "Wait—even worse, the school principal steps onstage behind him to calm the screaming crowd.", "caps": "PRINCIPAL *STEPS *UP | UNEXPECTED *TWIST"},
+        {"text": "I promise every student this school always tells the total truth, the principal declares into the microphone.", "caps": "PRINCIPAL *SPEAKS | PROMISES *TRUTH"},
+        {"text": "Before he even finishes the sentence, the principal's entire suit glows blinding blue through his shirt sleeves.", "caps": "SLEEVES *GLOW *BLUE | SECRET *EXPOSED"},
+        {"text": "Turns out half the adults in town wore full-body gloves every single winter for a terrifying secret reason.", "caps": "WHOLE *TOWN *WEARS | HIDDEN *GLOVES"},
+        {"text": "Which brings up one wild question for the comments: how blue would your hand look before lunch today?", "caps": "COMMENT *BELOW | HOW *BLUE *ARE *YOU?"},
+
+        # STORY #4: IN THIS TOWN, SLEEP IS ILLEGAL AFTER MIDNIGHT (~380 words)
+        {"text": "Story Four: In this town, anyone caught sleeping past midnight wakes up inside an identical empty clone of their neighborhood.", "caps": "STORY *FOUR | SLEEP *AFTER *MIDNIGHT"},
+        {"text": "At eleven fifty-nine every night, loud town sirens wail across rooftops while neighbors brew triple pots of pitch-black coffee.", "caps": "MIDNIGHT *SIRENS | BREWING *COFFEE"},
+        {"text": "Streetlamps stay flooded at maximum blinding brightness while kids jump on backyard trampolines just to keep eyelids open.", "caps": "JUMPING *AWAKE | BLINDING *STREETS"},
+        {"text": "Why? Because last October, Owen accidentally drifted off for twelve minutes on his living room couch at twelve-oh-five.", "caps": "OWEN *DOZED *OFF | TWELVE *MINUTES"},
+        {"text": "When he blinked awake, his bedroom window still showed the exact same oak tree and mailbox outside.", "caps": "SAME *STREET | SAME *MAILBOX"},
+        {"text": "Except zero cars sat on the avenue, zero birds flew through the purple sky, and the moon stood frozen dead-center.", "caps": "ZERO *PEOPLE | FROZEN *MOON"},
+        {"text": "Worse, hanging from every single front porch in town stood red paper signs reading: Past Due, Return Before Two AM.", "caps": "PAST *DUE *SIGNS | EVERY *PORCH"},
+        {"text": "From down the misty boulevard, heavy wooden footsteps began echoing rhythmically toward Owen's screen door.", "caps": "HEAVY *FOOTSTEPS | COMING *CLOSER"},
+        {"text": "Owen sprinted barefoot down the dark staircase and spotted a shadowy figure wearing his exact blue hoodie standing under a streetlamp.", "caps": "HIS *OWN *CLONE | UNDER *STREETLIGHT"},
+        {"text": "Every time Owen turned left around a house corner, the silent clone copied the exact step one block closer behind him.", "caps": "MIRROR *CHASE | CLOSING *IN"},
+        {"text": "Desperate, Owen spotted his kitchen alarm clock glowing inside the window at one fifty-eight AM.", "caps": "ONE *FIFTY-EIGHT | TWO *MINUTES *LEFT"},
+        {"text": "Instead of running farther down empty asphalt, Owen ran straight toward a tall backyard trampoline and jumped as high as his roof.", "caps": "HUGE *LEAP | BREAKING *GRAVITY"},
+        {"text": "Wait—instead of falling asleep again to escape, Owen slammed an icy bucket of porch rainwater over his own head.", "caps": "ICE *WATER *SHOCK | WAKING *UP"},
+        {"text": "With a sharp gasp, he tumbled straight off his living room sofa at two AM back among loud cheerful neighbors.", "caps": "BACK *IN *REALITY | SAVED *AT *TWO *AM"},
+        {"text": "To this day, Owen keeps a bright neon bucket of ice beside every pillow—just in case his eyelids ever slip.", "caps": "ICE *BUCKET | BESIDE *HIS *BED."},
+
+        # STORY #5: NOBODY CAN MAKE A SOUND (~380 words)
+        {"text": "Story Five: In this quiet valley town, nobody is allowed to cross forty decibels—not even a tiny sneeze.", "caps": "STORY *FIVE | ZERO *SOUND"},
+        {"text": "Giant glass sound meters stand along every sidewalk corner, humming softly in emerald green whenever leaves whisper.", "caps": "SOUND *METERS | ON *EVERY *CORNER"},
+        {"text": "People wear thick fluffy foam slippers everywhere and communicate entirely with floating chalkboards and exaggerated hand waves.", "caps": "FOAM *SLIPPERS | HAND *SIGNALS"},
+        {"text": "Even laughing too hard triggers an instant orange warning flash from the tall tower above Town Hall.", "caps": "LOUD *LAUGHTER | ORANGE *WARNING"},
+        {"text": "What happens if someone hits red? Nobody remembers, because whoever triggers the tower simply vanishes with zero footprints.", "caps": "HITS *RED | VANISHES *INSTANTLY"},
+        {"text": "Clara lives peacefully above the bakery—until one morning she buys a brand-new crunchy bag of kettle potato chips.", "caps": "CRUNCHY *CHIPS | HUGE *DANGER"},
+        {"text": "While sneaking one crisp bite behind locked pillows, her goofy golden puppy bounds through the bedroom and bumps a glass vase.", "caps": "PUPPY *BUMPS | FALLING *VASE"},
+        {"text": "Time slows right down like thick honey while the spinning crystal vase drops toward the hard wooden floor.", "caps": "SLOW *MOTION | HEADED *FOR *FLOOR"},
+        {"text": "Clara dives sideways across the rug, catching the trembling vase two millimeters above impact—just as her elbow hits a metal toaster.", "caps": "CATCHES *VASE | HITS *TOASTER"},
+        {"text": "CLANG—the silver lever pops upward and the street meter outside instantly flashes blinding danger crimson.", "caps": "CLANG *ALERT | FLASHING *RED"},
+        {"text": "The heavy brass front door swings slowly open by itself, flooding the cozy apartment with bright purple searchlights.", "caps": "FRONT *DOOR *OPENS | PURPLE *BEAM"},
+        {"text": "Clara squeezes her eyes shut waiting to disappear—until a tiny cheerful voice speaks from the giant tower speaker.", "caps": "TOWER *SPEAKER | TINY *VOICE"},
+        {"text": "Congratulations, Clara, the hidden announcer laughs: you broke fifty decibels trying to save a puppy, so you win VIP soundproof headphones.", "caps": "SURPRISE *TWIST | VIP *REWARD"},
+        {"text": "Turns out the spooky Silence Tower was actually built by a grumpy mayor who just hated morning alarm clocks and loud leaf blowers.", "caps": "GRUMPY *MAYOR | HATED *LEAF *BLOWERS."},
+
+        # STORY #6: EVERY PERSON HAS A STRING ON THEIR BACK (~380 words)
+        {"text": "Story Six: In this strange city, every person is born with a bright white yarn string hanging straight from between their shoulders.", "caps": "STORY *SIX | STRING *ON *YOUR *BACK"},
+        {"text": "Rule number one taught in kindergarten is simple: whatever happens in your life, never pull your own string.", "caps": "NEVER *PULL | YOUR *OWN *STRING"},
+        {"text": "Doctors explain the string connects directly to your hidden luck, personality, or weirdest talent.", "caps": "CONNECTED *TO | HIDDEN *TALENT"},
+        {"text": "Most people tuck their soft yarn neatly underneath heavy jackets and forget it exists for eighty quiet years.", "caps": "TUCKED *UNDER *COAT | EIGHTY *YEARS"},
+        {"text": "Noa, however, stares in the bathroom mirror every evening watching his bright red string dangle an inch longer than everyone else's.", "caps": "BRIGHT *RED *STRING | LONGER *THAN *MOST"},
+        {"text": "When his friend dares him after gym class, Noa wraps two fingers around the shiny loop and gives one sharp tug.", "caps": "ONE *SHARP *TUG | UNRAVELS"},
+        {"text": "ZIP—three feet of thread unravel instantly across the locker room floor like a spinning top.", "caps": "UNRAVELS *FAST | ACROSS *THE *FLOOR"},
+        {"text": "Suddenly, Noa completely forgets how to tie shoelaces—while simultaneously mastering four-ball juggling out of nowhere.", "caps": "TRADES *SKILLS | INSTANT *JUGGLING"},
+        {"text": "Wait—every inch he pulls swaps one boring everyday habit for an outrageous impossible stunt.", "caps": "EACH *PULL | NEW *SUPER *STUNT"},
+        {"text": "Greedy for more, Noa yanks ten whole feet during algebra class, floating three inches above his desk chair in front of twenty shocked classmates.", "caps": "FLOATING *IN *CLASS | TWENTY *GASPS"},
+        {"text": "Until suddenly the very last bright knot slips loose from behind his collar with a soft pop.", "caps": "LAST *KNOT | SLIPS *LOOSE"},
+        {"text": "Before Noa falls back into gravity, his teacher grins and points to her own back—where zero strings remain.", "caps": "TEACHER *GRINS | ZERO *STRINGS *LEFT"},
+        {"text": "Pulling the final knot did not erase Noa—it simply set him free from every written town rule forever.", "caps": "SET *FREE | FROM *TOWN *RULES"},
+        {"text": "Which leaves our final Story Seven twist coming right now.", "caps": "FINAL *STORY | STORY *SEVEN"},
+
+        # STORY #7: YOUR SHADOW CONTROLS YOU (~380 words)
+        {"text": "Story Seven: In this sunlit town, your dark shadow on the pavement stops copying you precisely at noon.", "caps": "STORY *SEVEN | ROGUE *SHADOW"},
+        {"text": "Between twelve and one PM, everyone rushes inside windowless basements because shadows begin acting out whatever secret wish you hid all morning.", "caps": "SHADOWS *ACT | YOUR *SECRET *WISH"},
+        {"text": "If you secretly hated your geometry homework, your black shadow grabs your backpack and flings it straight into a fountain.", "caps": "TOSSES *BACKPACK | IN *FOUNTAIN"},
+        {"text": "If you secretly wanted ice cream, your shadow marches your feet straight down Main Street toward the parlor counter without asking.", "caps": "MARCHES *FEET | TO *ICE *CREAM"},
+        {"text": "Elena always walks carefully into the dim gym before eleven fifty-five—until a locked hallway door traps her beneath a bright skylight at noon sharp.", "caps": "TRAPPED *AT *NOON | UNDER *SKYLIGHT"},
+        {"text": "Twelve chimes loudly across the courtyard, and Elena's shadow peels upward off bright concrete tiles like a three-dimensional twin.", "caps": "PEELS *UPWARD | LIVING *TWIN"},
+        {"text": "Instead of wrecking lockers or sprinting away, the dark silhouette gently reaches down and hands Elena a glowing golden door key.", "caps": "HANDS *ELENA | GOLDEN *KEY"},
+        {"text": "What? Elena whispers, unlocking the forbidden rooftop stairs where forty cheering classmates stand beside a massive celebration cake.", "caps": "SECRET *PARTY | ON *THE *ROOF"},
+        {"text": "Turns out her shadow knew everyone planned a surprise birthday bash—while Elena only remembered hiding in basements out of fear.", "caps": "SURPRISE *PARTY | NO *NEED *TO *HIDE"},
+        {"text": "Smash that like button if Story One, Three, or Seven surprised you—and comment your favorite story number below before Episode Two!", "caps": "LIKE *AND *COMMENT | WATCH *EPISODE *TWO!"},
+    ]
+
+
+def get_promptlogic_surreal_compilation_ep1() -> List[Dict[str, str]]:
+    """Series 4, Episode 1 (PromptLogic): In This World You Earn $100 Every Blink (6 Unreal Stories)."""
+    return [
+        # STORY #1: IN THIS WORLD, YOU EARN $100 EVERY BLINK (~400 words)
+        {"text": "Story One: In this neon world, a glowing green bank counter above your head pays you one hundred dollars every single time you blink.", "caps": "STORY *ONE | HUNDRED *PER *BLINK"},
+        {"text": "Nobody bothers working boring nine-to-five desk shifts anymore when sitting on a park bench blinking buys an electric sports car before sunset.", "caps": "NO *DESK *JOBS | RICH *BY *SUNSET"},
+        {"text": "Wait—here is the catch printed in giant glowing letters across every city skyscraper: Prices Multiply With Your Balance.", "caps": "ONE *CATCH | PRICES *MULTIPLY"},
+        {"text": "If your floating HUD shows ten thousand dollars, a plain bottle of cold water costs five hundred crisp bills at the vending machine.", "caps": "WATER *BOTTLE | FIVE *HUNDRED *DOLLARS"},
+        {"text": "So billionaires walk around with taped eyelids wearing giant black sunglasses just to avoid earning another expensive dollar.", "caps": "BILLIONAIRES *STARE | REFUSING *TO *BLINK"},
+        {"text": "Meanwhile, Kai starts Monday morning with zero dollars, dry eyes, and one brilliant plan using a tiny desk fan.", "caps": "KAI *ZERO *CASH | TINY *FAN *TRICK"},
+        {"text": "While wealthy executives stare unblinking in boardrooms, Kai stands in front of cool wind fluttering his eyelashes twenty times per second.", "caps": "TWENTY *BLINKS | PER *SECOND"},
+        {"text": "Bing, bing, bing—gold numbers rocket upward over Kai's hair while city prices instantly climb for everyone on his block.", "caps": "NUMBERS *ROCKET | PRICES *SURGE"},
+        {"text": "Wait—suddenly an alarm tower sirens across the cyber plaza as Kai crosses ten million dollars before lunch.", "caps": "TEN *MILLION | ALARM *TRIGGERS"},
+        {"text": "Every pizza slice on the boulevard jumps to fifty thousand dollars, leaving hungry billionaires furious in luxury suits.", "caps": "PIZZA *COSTS | FIFTY *THOUSAND"},
+        {"text": "Instead of hoarding cash, Kai walks straight to an empty automated charity kiosk and donates nine million back to zero.", "caps": "DONATES *BACK | RESETS *BALANCE"},
+        {"text": "The instant Kai's personal HUD drops to zero, his prices plummet back to one dollar—letting him buy an entire pizza shop while keeping the receipt.", "caps": "ZERO *PRICES | BUYS *THE *SHOP"},
+        {"text": "In a simulation built to trap greedy hoarders, resetting the counter beats every billionaire.", "caps": "SMARTEST *HACK | BEAT *SYSTEM."},
+
+        # STORY #2: IN THIS CITY, EVERY LIE COSTS $1,000 (~390 words)
+        {"text": "Story Two: In this futuristic city, an AI microphone bracelet zaps one thousand dollars out of your bank account every time you tell a lie.", "caps": "STORY *TWO | LIES *COST *CASH"},
+        {"text": "Say your dog ate your project report and boom—your phone chimes loudly while instant rent money vanishes into thin air.", "caps": "FAKE *EXCUSE | MONEY *VANISHES"},
+        {"text": "Politicians speak in ultra-careful two-word answers, car salespeople whisper nervously, and awkward first dates turn brutally honest.", "caps": "BRUTAL *HONESTY | NO *FAKE *SALES"},
+        {"text": "Liam works as a junior coder barely saving twelve hundred dollars while surrounded by flashy coworkers bragging about fake salaries.", "caps": "LIAM *CODER | SMALL *SAVINGS"},
+        {"text": "One rainy Friday, his loud boss storms onto the office floor demanding to know who accidentally deleted the main client database.", "caps": "CLIENT *DATABASE | WIPED *OUT"},
+        {"text": "Everybody freezes at their glowing keyboards while red alarm beacons spin across the server racks.", "caps": "RED *ALARMS | SERVER *FLOOR"},
+        {"text": "The boss points directly at quiet Liam and barks: I heard you stayed late tinkering with backup drives last night, didn't you?", "caps": "BOSS *BLAMES | QUIET *LIAM"},
+        {"text": "Instead of panicking, Liam calmly stares straight at his boss's glowing bracelet and answers loudly: No, and I can prove our manager deleted it.", "caps": "CALM *ANSWER | ZERO *ZAP"},
+        {"text": "Click—his bracelet stays silent emerald green while everyone in the glass conference room turns toward the stunned manager.", "caps": "BRACELET *GREEN | SPOKE *TRUTH"},
+        {"text": "Wait—now the panicked manager steps forward, sweating bullets, and yells: That is impossible, I never even opened that admin folder!", "caps": "MANAGER *LIES | WATCH *BRACELET"},
+        {"text": "ZAP, BEEP, DING—bright crimson sparks pop three times off the manager's wrist as three thousand dollars drain instantly onto the big projector.", "caps": "RED *SPARKS | THREE *GRAND *GONE"},
+        {"text": "Not only does Liam keep his job—the shocked company owner promotes him straight to chief truth officer with double pay.", "caps": "INSTANT *PROMOTION | DOUBLE *SALARY."},
+
+        # STORY #3: FLOATING PRICES ABOVE EVERYONE'S HEAD (~390 words)
+        {"text": "Story Three: What if every human walked through neon streets carrying a giant glowing price tag floating over their hair?", "caps": "STORY *THREE | FLOATING *PRICE *TAGS"},
+        {"text": "A friendly neighbor who shares umbrellas walks past glowing twenty thousand dollars; a viral musician lights up at ten million.", "caps": "PRICE *SHOWS | SECRET *VALUE"},
+        {"text": "Wait—your number does not measure your bank account; the system calculates how desperately tomorrow needs your exact skills.", "caps": "TOMORROW *VALUE | SYSTEM *TAG"},
+        {"text": "High schoolers obsess over boosting their number with flashy gadgets, expensive shoes, and nonstop productivity apps.", "caps": "CHASING *HIGHER | GLOWING *NUMBERS"},
+        {"text": "Only Maya walks down hallway lockers wearing a cracked phone case with zero digits glowing—literally showing Error Unknown.", "caps": "MAYA *SHOWS | ERROR *UNKNOWN"},
+        {"text": "Everybody snickers past Maya at lunch, assuming the simulation glitched on someone useless.", "caps": "KIDS *LAUGH | UNKNOWN *TAG"},
+        {"text": "Until Tuesday morning, when a solar blackout freezes every hovering delivery drone, self-driving train, and automated power door across town.", "caps": "SOLAR *BLACKOUT | CITY *FREEZES"},
+        {"text": "Millions of helpless citizens stare up at dark locked doors because nobody remembers how to repair an analog copper circuit by hand.", "caps": "HIGH-VALUE *KIDS | LOCKED *OUT"},
+        {"text": "Maya pulls a rusty ten-dollar screwdriver from her backpack, pops open the main emergency junction box, and hot-wires backup turbines manually.", "caps": "RUSTY *DRIVER | MANUAL *REBOOT"},
+        {"text": "The exact second emerald grid power hums back to life across a hundred buildings, Maya's dull gray tag explodes into gold.", "caps": "POWER *RETURNS | TAG *GOES *GOLD"},
+        {"text": "Nine, zero, zero, infinite—her floating crown lights up bright neon cyan like a walking lighthouse.", "caps": "INFINITE *VALUE | GOLD *CROWN"},
+        {"text": "Because in any automated world, whoever actually knows how things work underneath never stays replaceable.", "caps": "TRUE *MASTERY | CANNOT *FAIL."},
+
+        # STORY #4: 24 HOURS OF INFINITE IQ (~390 words)
+        {"text": "Story Four: In this world, once on your eighteenth birthday, a golden microchip unlocks twenty-four hours of infinite IQ.", "caps": "STORY *FOUR | INFINITE *IQ *DAY"},
+        {"text": "At dawn, tiny blue sparks dance around your temples while every math theorem, coding language, and stock formula clicks crystal clear.", "caps": "CRYSTAL *CLEAR | EVERY *FORMULA"},
+        {"text": "Most teenagers sprint straight toward casinos, Wall Street trading terminals, or trivia halls hoping to cash in billions before midnight.", "caps": "GREEDY *TEENS | RUSH *CASINOS"},
+        {"text": "Wait—if everybody turns super-smart for one day, the market algorithms automatically block anyone trying quick billionaire trades.", "caps": "MARKET *BLOCKS | GREEDY *TRADES"},
+        {"text": "So when Zoe wakes up at six AM on her birthday with five-hundred IQ pulsing inside her eyes, she ignores stock charts completely.", "caps": "ZOE *IGNORES | STOCK *MARKETS"},
+        {"text": "Instead, she opens a blank notebook and asks the strangest question nobody else bothered solving: Why do memories fade after day one?", "caps": "STRANGE *QUESTION | SAVING *GENIUS"},
+        {"text": "Six hours later, Zoe discovers she can write a tiny twenty-line personal AI coach using only free local scripts tailored to her own mistakes.", "caps": "WRITES *AN *AI | CUSTOM *COACH"},
+        {"text": "She feeds the tiny program every shortcut, mental checklist, and habit trigger she sees while operating at peak clarity.", "caps": "RECORDS *HABITS | WHILE *GENIUS"},
+        {"text": "At eleven fifty-nine PM, the golden countdown hits zero and Zoe drops straight back to ordinary teenage brainpower.", "caps": "MIDNIGHT *HITS | BACK *TO *NORMAL"},
+        {"text": "Her rich classmates wake up exhausted with empty pockets and zero memory of their big theories.", "caps": "CLASSMATES *LOST | EVERYTHING"},
+        {"text": "Zoe simply taps Run on her desktop coach—which guides her step by step all year using the blueprint her genius self left behind.", "caps": "RUNS *HER *COACH | KEEPS *GENIUS"},
+        {"text": "Would you spend twenty-four infinite IQ hours chasing fast cash—or building a permanent tool?", "caps": "COMMENT *CHOICE | CASH *OR *TOOL?"},
+
+        # STORY #5: IN THIS TOWN, LAZINESS PAYS MILLIONS (~380 words)
+        {"text": "Story Five: In this bizarre sci-fi town, doing extra busywork drains money while true laziness pays massive bonuses.", "caps": "STORY *FIVE | LAZINESS *PAYS"},
+        {"text": "Sensors measure every unnecessary meeting, redundant spreadsheet, and panicked late-night click—charging ten bucks per pointless task.", "caps": "BUSYWORK *COSTS | TEN *DOLLARS *EACH"},
+        {"text": "Meanwhile, anyone who solves an entire week's workload in fifteen calm automated minutes collects a glowing gold efficiency payout.", "caps": "CALM *AUTOMATION | GOLD *BONUS"},
+        {"text": "Evan works next to Todd, who proudly hammers forty thousand frantic keystrokes a day copying and pasting invoices manually.", "caps": "TODD *GRINDS | BLEEDING *CASH"},
+        {"text": "By Friday, Todd's furious typing puts him eight hundred dollars in debt while steam practically pours out of his ears.", "caps": "HUSTLE *FAILS | DEBT *CLIMBS"},
+        {"text": "Evan, drinking iced coffee in a hoodie, takes one calm morning to wire three smart scripts linking inbox attachments straight to his cloud ledger.", "caps": "THREE *SCRIPTS | LINKED *CLEANLY"},
+        {"text": "Zero clicks, zero overtime, zero stress—until suddenly the giant office ceiling screen flashes Evan's desk bright blinding emerald.", "caps": "DESK *GLOWS *GREEN | HUGE *REWARD"},
+        {"text": "Every time Evan naps on his beanbag chair while his tiny automation runs cleanly overnight, his chest badge ticks upward another thousand.", "caps": "EARNS *ASLEEP | THOUSANDS *TICK"},
+        {"text": "Shocked, Todd tries taking a long nap without automating anything first—only to watch every angry client ticket pile red minus signs over his chair.", "caps": "FAKE *NAP *FAILS | CLIENTS *ANGRY"},
+        {"text": "In this world, true laziness is never doing nothing—it is refusing to do work a simple machine already handles better.", "caps": "SMART *SYSTEMS | BEAT *BUSYWORK."},
+
+        # STORY #6: DELETING A FILE ERASES A REAL MEMORY (~400 words)
+        {"text": "Story Six: In this dark simulation city, every file sitting inside your laptop directly mirrors an actual human memory inside your brain.", "caps": "STORY *SIX | DELETE *EQUALS *FORGET"},
+        {"text": "Drag an embarrassing vacation photo into the digital trash bin and boom—the whole sunny afternoon vanishes straight out of your skull.", "caps": "EMPTY *TRASH | MEMORY *WIPED"},
+        {"text": "At first, stressed-out students treat the feature like magic, deleting awkward speeches, bad grades, and embarrassing hallway trips before dinner.", "caps": "DELETING *AWKWARD | MOMENTS *FAST"},
+        {"text": "Wait—every gigabyte deleted also secretly deletes hidden foundational lessons wired to those clumsy mistakes.", "caps": "HIDDEN *TRAP | LOSING *LESSONS"},
+        {"text": "Elena wants maximum disk speed before finals, so she hits Select All on every failed practice quiz and clicks Permanent Delete.", "caps": "PERMANENT *DELETE | FAILED *QUIZZES"},
+        {"text": "Purple glitch sparks ripple across her dark apartment screen while her laptop fan spins weirdly silent.", "caps": "PURPLE *GLITCH | SILENT *SCREEN"},
+        {"text": "The next morning, Elena walks confidently into the giant glass exam hall and opens her glowing holographic test sheet.", "caps": "EXAM *MORNING | OPENS *TEST"},
+        {"text": "Every formula looks completely alien—not because she never studied, but because deleting her failed quizzes erased every fix she learned from them.", "caps": "WIPED *EVERY *FIX | BLANK *MIND"},
+        {"text": "Panicking with three minutes left, Elena notices an encrypted read-only recovery folder tucked behind an old system icon.", "caps": "RECOVERY *FOLDER | HIDDEN *ICON"},
+        {"text": "Turns out an offline local backup drive sitting beside her desk lamp refused to sync the careless wipe.", "caps": "OFFLINE *BACKUP | REFUSED *WIPE"},
+        {"text": "Clicking Restore floods golden neon lightning back through the room as every hard-won lesson clicks back into crisp focus.", "caps": "GOLDEN *RESTORE | WISDOM *RETURNS"},
+        {"text": "Never delete your failures cleanly—without scar tissue, even smart minds make the exact same bug twice.", "caps": "KEEP *YOUR *MISTAKES | SUBSCRIBE *FOR *MORE!"},
+    ]
+
+
 def get_curated_episode_script(channel_id: str, topic: str) -> Optional[List[Dict[str, str]]]:
     """Return a curated, zero-filler full-length script when topic matches an active series episode."""
     t = (topic or "").lower()
     cid = (channel_id or "").lower()
     if "backpage" in cid:
+        if "1,000,000 steps" in t or "forbidden world stories" in t:
+            return get_backpage_surreal_compilation_ep1()
         if "72 hours without sleep" in t or ("72 hours" in t and "sleep" in t):
             return get_backpage_72_hours_sleep_script()
     elif "promptlogic" in cid:
+        if "$100 every blink" in t or "unreal stories" in t or "unreal world" in t:
+            return get_promptlogic_surreal_compilation_ep1()
         if "80k earners" in t or "paycheck architecture" in t or "autopilot paycheck blueprint" in t:
             return get_promptlogic_year1_paycheck_script()
     return None

@@ -19,8 +19,8 @@ HISTORY_DIR = ROOT_DIR / "history"
 FH = Path(os.environ.get("FACELESS_HOME", Path.home() / ".faceless-shorts"))
 
 CHANNEL_SERIES_STYLES = {
-    "backpage": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
-    "promptlogic": ["primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
+    "backpage": ["block-story", "inside-out", "stick-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
+    "promptlogic": ["block-story", "primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
 }
 
 
@@ -574,6 +574,81 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                     },
                 ],
             },
+        }
+        catalogs[4] = {
+            "series_title": "In This Simulation: Unreal World Rules",
+            "category_tag": "Category 1",
+            "description": "Multi-story 3D surreal sci-fi & simulation anthology compilations featuring bizarre world rules, hidden consequences, and shocking plot twists.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "title": "In This World, You Earn $100 Every Blink (6 Unreal Stories Compilation)",
+                    "display_title": "In This World You Earn $100 Per Blink (Compilation)",
+                    "cliffhanger": "Six surreal rules down—next in Episode Two, every lie costs $1,000 straight out of your bank account.",
+                },
+                {
+                    "episode": 2,
+                    "title": "In This City, Every Lie Costs $1,000 (6 Surreal Stories Compilation)",
+                    "display_title": "In This City Every Lie Costs $1,000 (Compilation)",
+                    "cliffhanger": "In Episode Three, everyone wakes up with a glowing Life Level HUD hovering above their head.",
+                },
+                {
+                    "episode": 3,
+                    "title": "What If Everyone Had A Life Level HUD? (6 Strange World Stories)",
+                    "display_title": "Everyone Has A Life Level HUD (6 Stories)",
+                    "cliffhanger": "In Episode Four, phones start showing tomorrow's mistakes twenty-four hours early.",
+                },
+                {
+                    "episode": 4,
+                    "title": "What If Your Phone Showed Tomorrow? (6 AI & Glitch Stories)",
+                    "display_title": "Your Phone Shows Tomorrow (6 Surreal Stories)",
+                    "cliffhanger": "In our finale, every citizen is born with 1,000 Luck Points—and running out changes reality forever.",
+                },
+                {
+                    "episode": 5,
+                    "title": "In This World, Everyone Starts With 1000 Luck (Season Finale Stories)",
+                    "display_title": "Everyone Starts With 1000 Luck (Finale Compilation)",
+                    "cliffhanger": "This concludes In This Simulation: Unreal World Rules. Binge all five chapters on our official playlist.",
+                },
+            ],
+        }
+    if cid == "backpage":
+        catalogs[4] = {
+            "series_title": "In This Town: Forbidden World Rules",
+            "category_tag": "Category 4",
+            "description": "Multi-story 3D surreal 'In This Town / In This World' story compilations packed with bizarre rules, unexpected humor, and jaw-dropping plot twists.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "title": "In This Town, You Get 1,000,000 Steps (7 Forbidden World Stories)",
+                    "display_title": "In This Town You Get 1,000,000 Steps (Compilation)",
+                    "cliffhanger": "Those seven bizarre town rules were only the warmup—in Episode Two, lying turns your skin neon blue.",
+                },
+                {
+                    "episode": 2,
+                    "title": "In This World, Everyone Sees Your Lies (6 Bizarre Town Stories)",
+                    "display_title": "Everyone Sees Your Lies (6 Town Stories)",
+                    "cliffhanger": "In Episode Three, a whole classroom learns why nobody may ever be the last to leave Room Nine.",
+                },
+                {
+                    "episode": 3,
+                    "title": "Never Be The Last To Leave Room Nine (6 Surreal Town Stories)",
+                    "display_title": "Never Leave Room Nine Last (6 Stories Compilation)",
+                    "cliffhanger": "In Episode Four, every resident wakes up after midnight—where falling asleep triggers a silent countdown.",
+                },
+                {
+                    "episode": 4,
+                    "title": "In This Town, Sleep Is Illegal At Midnight (6 Strange Rules)",
+                    "display_title": "Sleep Is Illegal At Midnight (6 Stories)",
+                    "cliffhanger": "In our season finale, shadows detach at noon and start making decisions for their humans.",
+                },
+                {
+                    "episode": 5,
+                    "title": "In This World, Your Shadow Controls You (7 Finale Town Stories)",
+                    "display_title": "Your Shadow Controls You (Finale Compilation)",
+                    "cliffhanger": "This concludes In This Town: Forbidden World Rules. Binge all five episodes on our official playlist.",
+                },
+            ],
         }
 
     # Fallback generator for series beyond pre-curated catalog

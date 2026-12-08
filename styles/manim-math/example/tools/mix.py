@@ -197,101 +197,293 @@ def heartbeat(**_):
     return lp(x, 300) * 1.0
 
 
+def subdrop(d=0.65, **_):
+    t = tt(d)
+    f = 115 * np.exp(-t * 5.5) + 34
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.002, 4.5)
+    punch = lp(noise(min(0.08, d)), 600) * env(int(min(0.08, d) * SR), 0.001, 14) * 0.45
+    sub[:len(punch)] += punch
+    return np.tanh(sub * 1.25) * 0.95
+
+
+def chaching(d=0.55, **_):
+    x = np.zeros(int(d * SR))
+    t1 = tt(0.16)
+    bell1 = (np.sin(2 * np.pi * 1318.5 * t1) + 0.4 * np.sin(2 * np.pi * 2637.0 * t1)) * env(len(t1), 0.002, 9)
+    t2 = tt(0.38)
+    bell2 = (np.sin(2 * np.pi * 1760.0 * t2) + 0.45 * np.sin(2 * np.pi * 3520.0 * t2)) * env(len(t2), 0.002, 6)
+    shimmer = bp(noise(0.12), 4000, 9500) * env(int(0.12 * SR), 0.002, 11) * 0.25
+    x[:len(bell1)] += bell1 * 0.55
+    x[:len(shimmer)] += shimmer
+    off = int(0.11 * SR)
+    x[off:off + len(bell2)] += bell2 * 0.75
+    return lp(x, 7500)
+
+
+def tick(**_):
+    d = 0.06
+    t = tt(d)
+    wood = (np.sin(2 * np.pi * 1550 * t) + 0.5 * np.sin(2 * np.pi * 3100 * t)) * env(len(t), 0.001, 18)
+    snap = bp(noise(d), 2200, 5500) * env(len(t), 0.001, 22) * 0.25
+    return (wood + snap) * 0.65
+
+
+def click(**_):
+    d = 0.045
+    t = tt(d)
+    x = sweep(1100, 420, d) * env(len(t), 0.001, 16)
+    return lp(x, 4200) * 0.55
+
+
+def riser(d=1.0, **_):
+    t = tt(d)
+    n = bp(noise(d), 400, 4200)
+    k = np.linspace(0, 1, len(t)) ** 2.2
+    tone = sweep(220, 880, d, shape='exp') * 0.28
+    return (n / (np.abs(n).max() + 1e-9) * 0.45 + tone) * k
+
+
+def boom(d=0.9, **_):
+    """Viral cinematic 808 Vine-Boom impact for surreal plot twists and rule reveals."""
+    t = tt(d)
+    f = 135 * np.exp(-t * 14.0) + 33.0
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(t), 0.002, 3.6)
+    knock = sweep(240, 58, min(0.14, d), shape='exp') * env(int(min(0.14, d) * SR), 0.001, 12.0) * 0.65
+    air = lp(noise(min(0.12, d)), 450) * env(int(min(0.12, d) * SR), 0.001, 10.0) * 0.45
+    sub[:len(knock)] += knock
+    sub[:len(air)] += air
+    return np.tanh(sub * 1.45) * 0.96
+
+
+def chime(d=0.85, **_):
+    """Eerie surreal crystal music-box / discovery chime."""
+    t = tt(d)
+    f0 = 783.99  # G5
+    tone = (
+        np.sin(2 * np.pi * f0 * t) * 0.6 +
+        np.sin(2 * np.pi * (f0 * 1.5) * t) * 0.35 +
+        np.sin(2 * np.pi * (f0 * 2.002) * t) * 0.22
+    ) * env(len(t), 0.003, 5.2)
+    return lp(tone, 6200) * 0.72
+
+
+def glitch(d=0.28, **_):
+    """Short surreal reality-glitch burst."""
+    t = tt(d)
+    carrier = bp(noise(d), 900, 5200)
+    gate = ((np.sin(2 * np.pi * 28.0 * t) > 0).astype(np.float64) * 0.8 + 0.2)
+    tone = sweep(1200, 260, d, shape='linear') * 0.35
+    return np.tanh((carrier * gate * 0.65 + tone) * 1.2) * env(len(t), 0.002, 8.0) * 0.78
+
+
 FX = dict(
     inhale=inhale, heartbeat=heartbeat, whoosh=whoosh, slide=slide, pop=pop, plop=plop,
     gulp=gulp, boing=boing, bubbles=bubbles, sizzle=sizzle, sparkle=sparkle, thud=thud,
-    slam=slam, tock=tock, zip=zip_, alarm=alarm
+    slam=slam, tock=tock, zip=zip_, alarm=alarm,
+    subdrop=subdrop, chaching=chaching, tick=tick, click=click, riser=riser,
+    boom=boom, vineboom=boom, chime=chime, glitch=glitch
 )
 
 LEVEL = dict(
-    inhale=-15, heartbeat=-8, whoosh=-17, slide=-19, pop=-14, plop=-15, gulp=-11,
-    boing=-15, bubbles=-21, sizzle=-18, sparkle=-17, thud=-11, slam=-9, tock=-18,
-    zip=-14, alarm=-17
+    inhale=-15, heartbeat=-8, whoosh=-14, slide=-18, pop=-12, plop=-14, gulp=-11,
+    boing=-15, bubbles=-21, sizzle=-18, sparkle=-14, thud=-10, slam=-8, tock=-16,
+    zip=-13, alarm=-15,
+    subdrop=-9, chaching=-13, tick=-16, click=-15, riser=-14,
+    boom=-8, vineboom=-8, chime=-13, glitch=-13
 )
 
 
-# ---------- SLOW CINEMATIC BACKGROUND MUSIC BED ----------
+# ---------- CHANNEL-TUNED VIRAL SURREAL STORY BGM BEDS ----------
+def _dream_epiano_chord(t_arr, freqs):
+    """Hazy detuned lo-fi electric piano chord (Temporex 'Numbers' / bedroom-pop storytime warmth)."""
+    out = np.zeros_like(t_arr)
+    hammer_env = env(len(t_arr), 0.012, 2.3)
+    bell_env = env(len(t_arr), 0.004, 10.5)
+    for idx, f in enumerate(freqs):
+        # Gentle analog chorus & nostalgic tape flutter (~0.68 Hz)
+        wobble = 1.0 + 0.0024 * np.sin(2 * np.pi * 0.68 * t_arr + idx * 0.9)
+        phase_a = 2 * np.pi * np.cumsum(f * wobble) / SR
+        phase_b = 2 * np.pi * np.cumsum((f * 1.0028) * wobble) / SR
+        warm = (np.sin(phase_a) + 0.65 * np.sin(phase_b)) * 0.55 * hammer_env
+        tine = (np.sin(phase_a * 2.0) * 0.20 + np.sin(phase_a * 3.0) * 0.08) * bell_env
+        out += warm + tine
+    return out / max(1, len(freqs))
+
+
 def music_slow(dur=DUR, cid='backpage'):
-    """Slow cinematic background music bed (~62 BPM):
-    Rich warm analog pads, deep 55 Hz sub-bass, and sparse, gentle bell/chime accents.
+    """Viral @therealkai37 / @Gneef / @DripDyl / @GreenBroRants surreal storytelling BGM bed:
+    - backpage (@onthebackpage): 94 BPM F#maj7 Temporex-'Numbers'-inspired hazy detuned e-piano + nostalgic bell hook + cozy lo-fi indie groove.
+    - promptlogic (@promptlogiclab): 100 BPM Gmaj/Em9 quirky dream-synth keys + marimba pluck arpeggio + warm bounce bass.
     """
-    bpm = 62.0
-    beat = 60.0 / bpm
-    bar = beat * 4.0  # ~3.87 seconds per chord bar
-
     is_bp = 'backpage' in str(cid).lower()
-    if is_bp:
-        # The Back Page: atmospheric minor/mystery progression (Am9 -> Cmaj7 -> Dm9 -> Bm7)
-        chords = [
-            [110.00, 164.81, 196.00, 246.94],  # A2, E3, G3, B3
-            [130.81, 196.00, 246.94, 329.63],  # C3, G3, B3, E4
-            [146.83, 220.00, 261.63, 329.63],  # D3, A3, C4, E4
-            [123.47, 185.00, 246.94, 293.66],  # B2, F#3, B3, D4
-        ]
-    else:
-        # PromptLogic: ambient cyber/scientific progression (Cmaj9 -> Em7 -> Am9 -> Fmaj7)
-        chords = [
-            [130.81, 196.00, 246.94, 293.66],  # C3, G3, B3, D4
-            [164.81, 246.94, 293.66, 392.00],  # E3, B3, D4, G4
-            [110.00, 164.81, 220.00, 261.63],  # A2, E3, A3, C4
-            [174.61, 220.00, 261.63, 329.63],  # F3, A3, C4, E4
-        ]
-
     total_samples = N
     x = np.zeros(total_samples)
-    t_full = np.arange(total_samples) / SR
 
-    # Subtle analog sub drone
-    sub_drone = (
-        np.sin(2 * np.pi * 55.0 * t_full) * 0.14 +
-        np.sin(2 * np.pi * 65.41 * t_full + 0.6) * 0.08
-    )
-    x[:len(sub_drone)] += lp(sub_drone, 150)
+    if is_bp:
+        # 94 BPM — iconic Temporex "Numbers" / @Gneef / @therealkai37 hazy bedroom-pop feel (F# Major)
+        bpm = 94.0
+        beat = 60.0 / bpm
+        bar = beat * 4.0
+        # F#maj7 -> D#m9 -> Bmaj7 -> C#6
+        chords = [
+            [185.00, 233.08, 277.18, 349.23],
+            [155.56, 185.00, 233.08, 277.18],
+            [123.47, 155.56, 185.00, 233.08],
+            [138.59, 174.61, 207.65, 233.08],
+        ]
+        # Nostalgic, slightly uncanny sing-song synth-key top melody motif
+        melody = [
+            [(0.0, 554.37), (0.75, 466.16), (1.5, 369.99), (2.25, 415.30), (3.0, 466.16), (3.5, 554.37)],
+            [(0.0, 466.16), (0.75, 369.99), (1.5, 311.13), (2.25, 369.99), (3.0, 415.30), (3.5, 466.16)],
+            [(0.0, 493.88), (0.75, 466.16), (1.5, 369.99), (2.25, 311.13), (3.0, 369.99), (3.5, 415.30)],
+            [(0.0, 466.16), (0.75, 415.30), (1.5, 349.23), (2.25, 415.30), (3.0, 466.16), (3.5, 554.37)],
+        ]
+        bass_roots = [92.50, 77.78, 61.74, 69.30]
 
-    nb = int(np.ceil(dur / bar)) + 1
-    for b in range(nb):
-        st = int(b * bar * SR)
-        if st >= total_samples:
-            break
-        ch = chords[b % len(chords)]
-        bar_len = min(int(bar * SR), total_samples - st)
-        t_bar = np.arange(bar_len) / SR
+        nb = int(np.ceil(dur / bar)) + 1
+        for b in range(nb):
+            st = int(b * bar * SR)
+            if st >= total_samples:
+                break
+            idx = b % len(chords)
+            ch = chords[idx]
+            bar_len = min(int(bar * SR), total_samples - st)
+            t_bar = np.arange(bar_len) / SR
 
-        # Slow breathing swell envelope
-        pad_env = np.sin(np.pi * np.linspace(0, 1, bar_len)) ** 1.3
-        pad = np.zeros(bar_len)
-        for f in ch:
-            # Gentle chorused detune for cinematic width and warmth
-            pad += (
-                np.sin(2 * np.pi * f * t_bar) * 0.45 +
-                np.sin(2 * np.pi * (f * 1.002) * t_bar) * 0.25 +
-                np.sin(2 * np.pi * (f * 0.998) * t_bar) * 0.25
-            )
-        x[st:st + bar_len] += pad * pad_env * 0.16
+            # Warm detuned e-piano comping (hit beat 0 and soft re-strike at beat 2.5)
+            ep1 = _dream_epiano_chord(t_bar, ch)
+            x[st:st + bar_len] += ep1 * 0.42
+            off25 = st + int(2.5 * beat * SR)
+            if off25 < total_samples:
+                rem = min(int(1.8 * beat * SR), total_samples - off25)
+                if rem > 10:
+                    x[off25:off25 + rem] += _dream_epiano_chord(np.arange(rem) / SR, ch) * 0.25
 
-        # Sparse ambient bell/chime accents (only 2 delicate notes per bar)
-        accent_offsets = [0.25, bar * 0.52]
-        accent_notes = [ch[2] * 2, ch[3] * 2]
-        for note_idx, off_sec in enumerate(accent_offsets):
-            ast = st + int(off_sec * SR)
-            note_len = int(2.6 * SR)
-            if ast + note_len <= total_samples:
-                nt = np.arange(note_len) / SR
-                nf = accent_notes[note_idx]
-                accent = (
-                    np.sin(2 * np.pi * nf * nt) +
-                    0.22 * np.sin(4 * np.pi * nf * nt) +
-                    0.06 * np.sin(6 * np.pi * nf * nt)
-                ) * env(note_len, 0.008, 3.8) * 0.08
-                x[ast:ast + note_len] += accent
+            # Playful hazy bell-key hook notes
+            for b_off, mf in melody[idx]:
+                nst = st + int(b_off * beat * SR)
+                nlen = min(int(0.55 * SR), total_samples - nst)
+                if nlen > 10:
+                    nt = np.arange(nlen) / SR
+                    drift = 1.0 + 0.002 * np.sin(2 * np.pi * 5.0 * nt)
+                    note = (
+                        np.sin(2 * np.pi * mf * drift * nt) * 0.65 +
+                        np.sin(2 * np.pi * (mf * 2.0) * nt) * 0.22 * np.exp(-nt * 8.0)
+                    ) * env(nlen, 0.005, 5.2)
+                    x[nst:nst + nlen] += note * 0.22
 
-    x = lp(x, 1900)  # Gentle low-pass keeps it warm and out of vocal range
+            # Cozy rounded indie bounce bass on beats 0, 1.5, 2.0, 3.0
+            rf = bass_roots[idx]
+            for b_off, amp in ((0.0, 0.28), (1.5, 0.20), (2.0, 0.26), (3.0, 0.18)):
+                bst = st + int(b_off * beat * SR)
+                blen = min(int(0.45 * SR), total_samples - bst)
+                if blen > 10:
+                    bt_arr = np.arange(blen) / SR
+                    bass = (np.sin(2 * np.pi * rf * bt_arr) + 0.30 * np.sin(4 * np.pi * rf * bt_arr)) * env(blen, 0.008, 4.8)
+                    x[bst:bst + blen] += bass * amp
 
-    # Smooth fade-in and fade-out
-    fi = int(1.2 * SR)
+            # Soft muffled lo-fi pocket groove (muted kick on 0 & 2.5, light brush shaker on 1 & 3)
+            for k_off in (0.0, 2.5):
+                kst = st + int(k_off * beat * SR)
+                klen = min(int(0.14 * SR), total_samples - kst)
+                if klen > 10:
+                    kt = np.arange(klen) / SR
+                    kf = 105.0 * np.exp(-kt * 28.0) + 46.0
+                    kick = np.sin(2 * np.pi * np.cumsum(kf) / SR) * env(klen, 0.002, 12.0) * 0.26
+                    x[kst:kst + klen] += kick
+            for s_off in (1.0, 2.0, 3.0):
+                sst = st + int(s_off * beat * SR)
+                slen = min(int(0.08 * SR), total_samples - sst)
+                if slen > 10:
+                    amp = 0.09 if s_off in (1.0, 3.0) else 0.035
+                    rim = lp(bp(noise(0.08), 1600, 4800), 3400)[:slen] * env(slen, 0.002, 16.0) * amp
+                    x[sst:sst + slen] += rim
+
+        # Subtle nostalgic vinyl texture (-41 dBFS)
+        air = lp(bp(noise(dur + 0.2), 200, 2000), 1700)[:total_samples]
+        x += air * 0.014
+        x = lp(x, 3800)
+    else:
+        # PromptLogic: 100 BPM Quirky Cyber Dream-Pop Keys & Bouncy Glitch-Pluck (@therealkai37 / @dylanstoriesyt feel)
+        bpm = 100.0
+        beat = 60.0 / bpm
+        bar = beat * 4.0
+        # Cmaj9 -> Bm7 -> Em9 -> D6 (bright surreal intrigue without heaviness)
+        chords = [
+            [130.81, 164.81, 196.00, 246.94, 293.66],
+            [123.47, 146.83, 185.00, 220.00],
+            [164.81, 196.00, 246.94, 293.66],
+            [146.83, 185.00, 220.00, 246.94],
+        ]
+        melody = [
+            [(0.0, 587.33), (0.5, 523.25), (1.0, 493.88), (2.0, 587.33), (2.5, 659.25), (3.0, 783.99)],
+            [(0.0, 587.33), (0.5, 493.88), (1.0, 440.00), (2.0, 493.88), (2.5, 587.33), (3.0, 659.25)],
+            [(0.0, 659.25), (0.5, 587.33), (1.0, 493.88), (2.0, 587.33), (2.5, 659.25), (3.0, 739.99)],
+            [(0.0, 587.33), (0.5, 493.88), (1.0, 440.00), (2.0, 587.33), (2.5, 659.25), (3.0, 587.33)],
+        ]
+        bass_roots = [65.41, 61.74, 82.41, 73.42]
+        nb = int(np.ceil(dur / bar)) + 1
+        for b in range(nb):
+            st = int(b * bar * SR)
+            if st >= total_samples:
+                break
+            idx = b % len(chords)
+            ch = chords[idx]
+            bar_len = min(int(bar * SR), total_samples - st)
+            t_bar = np.arange(bar_len) / SR
+
+            x[st:st + bar_len] += _dream_epiano_chord(t_bar, [f * 1.5 for f in ch[:4]]) * 0.36
+            rf = bass_roots[idx]
+            for b_off, amp in ((0.0, 0.28), (1.5, 0.20), (2.0, 0.25), (3.25, 0.18)):
+                bst = st + int(b_off * beat * SR)
+                blen = min(int(0.42 * SR), total_samples - bst)
+                if blen > 10:
+                    bt_arr = np.arange(blen) / SR
+                    bass = (np.sin(2 * np.pi * rf * bt_arr) + 0.28 * np.sin(4 * np.pi * rf * bt_arr)) * env(blen, 0.006, 5.0)
+                    x[bst:bst + blen] += bass * amp
+
+            for b_off, mf in melody[idx]:
+                pst = st + int(b_off * beat * SR)
+                plen = min(int(0.36 * SR), total_samples - pst)
+                if plen > 10:
+                    pt_arr = np.arange(plen) / SR
+                    pluck = (np.sin(2 * np.pi * mf * pt_arr) + 0.24 * np.sin(4 * np.pi * mf * pt_arr)) * env(plen, 0.003, 7.2) * 0.21
+                    x[pst:pst + plen] += pluck
+
+            for off in (0.0, 2.0):
+                kst = st + int(off * beat * SR)
+                klen = min(int(0.11 * SR), total_samples - kst)
+                if klen > 10:
+                    kt = np.arange(klen) / SR
+                    kick = np.sin(2 * np.pi * np.cumsum(110.0 * np.exp(-kt * 30.0) + 48.0) / SR) * env(klen, 0.002, 13.0) * 0.22
+                    x[kst:kst + klen] += kick
+            for off in (0.5, 1.0, 1.5, 2.5, 3.0, 3.5):
+                hst = st + int(off * beat * SR)
+                hlen = min(int(0.05 * SR), total_samples - hst)
+                if hlen > 10:
+                    amp = 0.07 if off in (1.0, 3.0) else 0.03
+                    sh = bp(noise(0.05), 3200, 6800)[:hlen] * env(hlen, 0.002, 16) * amp
+                    x[hst:hst + hlen] += sh
+
+        x = lp(x, 4500)
+
+    # Viral abrupt BGM cutout right on plot-twist Vine-Boom / Glitch cues!
+    for c in cj.get('cues', []):
+        if c.get('type') in ('boom', 'vineboom', 'glitch', 'subdrop') and float(c.get('t', 0)) > 2.2:
+            tc = float(c['t'])
+            s_a = max(0, int((tc - 0.04) * SR))
+            s_b = min(total_samples, int((tc + 0.34) * SR))
+            s_c = min(total_samples, int((tc + 0.66) * SR))
+            if s_b > s_a:
+                x[s_a:s_b] *= 0.05
+            if s_c > s_b:
+                x[s_b:s_c] *= np.linspace(0.05, 1.0, s_c - s_b)
+
+    # Smooth micro-ramp at t=0 so hook lands cleanly, 1.8s fade-out at end
+    fi = int(0.06 * SR)
     if total_samples > fi:
         x[:fi] *= np.linspace(0, 1, fi)
-    fo = int(2.2 * SR)
+    fo = int(1.8 * SR)
     if total_samples > fo:
         x[-fo:] *= np.linspace(1, 0, fo)
 
@@ -338,15 +530,15 @@ if mus and mus != 'none':
         else:
             m = music_slow(dur=DUR, cid=cid)
 
-    # Music volume: -26 dBFS (warm, calm, non-distracting background bed)
-    m = np.stack([m, m], 1) * db(-26 if voice is not None else -22)
+    # Music volume: -19.5 dBFS (catchy @Gneef/@therealkai37 surreal keys bed, ducked smoothly under voice)
+    m = np.stack([m, m], 1) * db(-19.5 if voice is not None else -17.5)
     if voice is not None:
         # Smooth dynamic vocal ducking
         lev = np.abs(voice.mean(1))
         lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev)
         lev /= (lev.max() + 1e-9)
-        # Ducks down during speech, gently breathes up during natural pauses
-        m *= (1.0 - 0.50 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
+        # Ducks down ~52% during speech, breathes right back up during pauses
+        m *= (1.0 - 0.52 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
     mix += m
 
 # 3. Procedural Sound Effects

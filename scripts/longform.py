@@ -47,13 +47,13 @@ def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
         return None
 
     theme_guide = (
-        "Channel 'The Back Page' — Theme: 'Inside the Breaking Point'. "
-        "Explain what physically, psychologically, or systemically happens step-by-step when the human body, "
-        "mind, or world hits an extreme threshold. Conversational documentary narrator, zero fictional spy-vault chases."
+        "Channel 'The Back Page' — Style: Viral '@therealkai37 / @Gneef' Surreal Storytelling Compilation. "
+        "Tell 6 to 7 back-to-back unforgettable, unrealistic, bizarre-world stories ('In this town...', 'In this world...', 'Never break Rule #...'). "
+        "Each story needs an instant 1-line hook, concrete surreal rules, relatable blocky-character names (Leo, Maya, Sam, Owen, Grandma), escalating chaos, and a shocking plot twist ending."
         if cid == "backpage"
-        else "Channel 'Practical Tech & Career Lab' — Theme: 'The Autopilot Machine'. "
-        "Explain concrete numbers, workflows, money routing, and AI leverage using clear before-vs-after math "
-        "and real-world examples. Zero fictional sci-fi drone chases."
+        else "Channel 'Practical Tech & Career Lab' — Style: Viral '@therealkai37 / @Miko' Unreal Sci-Fi & Money Simulation Compilation. "
+        "Tell 6 to 7 back-to-back surreal futuristic stories ('In this world you earn $100 every blink...', 'Every lie costs $1,000...', 'Floating prices over heads...'). "
+        "Each story needs an instant rule hook, wild loopholes, smart underdogs outsmarting billionaire/AI traps, and a jaw-dropping twist."
     )
     series_ctx = ""
     if series_info:
@@ -62,20 +62,20 @@ def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
         stitle = series_info.get("series_title", "")
         cliff = series_info.get("cliffhanger", "")
         series_ctx = (
-            f"This is Episode {ep} of {tot} in the continuing series '{stitle}'. "
-            f"Open immediately with a cold-open curiosity hook (no greeting on line 1), anchor '{stitle}' around line 3, "
-            f"include 4 escalating curiosity turns across Acts I-V, and end with a causal handoff leading directly into: {cliff}"
+            f"This is Episode {ep} of {tot} in the continuing anthology '{stitle}'. "
+            f"Open immediately on Story One's hook (no greeting on line 1), label transitions as 'Story Two:', 'Story Three:', etc., "
+            f"ask viewers once near the end to like & comment which story shocked them most, and close on a teaser leading into: {cliff}"
         )
 
     prompt = (
-        f"Write a narrated YouTube video script on the topic: '{topic}'.\n"
+        f"Write a narrated YouTube multi-story surreal compilation on the theme: '{topic}'.\n"
         f"{theme_guide}\n{series_ctx}\n"
         "Requirements:\n"
-        "- Target 1,900 to 2,150 total spoken words across 95 to 125 lines.\n"
-        "- Write numbers as spoken words (e.g., 'seventy-two', 'eighty thousand').\n"
-        "- Conversational flowing prose with connecting words ('Wait,', 'Here is why', 'By contrast').\n"
+        "- Target 2,300 to 2,500 total spoken words across 115 to 145 punchy narrative lines.\n"
+        "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
+        "- Fast, visual storytelling sentences with clear action ('Leo sprints', 'alarms flash', 'the door locks shut', 'a floating counter ticks zero').\n"
         "- Return ONLY a JSON array of objects, each with keys 'text' (narration sentence) and 'caps' "
-        "(short uppercase visual cue formatted as 'FIRST *PART | SECOND *PART', 4-6 words max, 1-2 starred words).\n"
+        "(short punchy visual cue formatted as 'FIRST *PART | SECOND *PART', 3-5 words max, 1-2 starred emphasis words).\n"
     )
 
     payload = json.dumps({
@@ -122,48 +122,52 @@ def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.3
     return speech_seconds + pause_seconds + lead_outro
 
 
-def _expand_backpage(topic, current_lines, target_words=1900):
-    expansion = [
-        {"text": f"Looking closer at {topic}, every major threshold shares the exact same three-stage failure pattern beneath the surface.", "caps": "THREE-STAGE *PATTERN | BENEATH *THE *SURFACE"},
-        {"text": "Stage one is silent strain: compensatory backups work overtime so everything still looks completely normal on the outside.", "caps": "STAGE *ONE | SILENT *COMPENSATION"},
-        {"text": "Stage two is invisible overload: small delays compound across connected systems until margins shrink close to zero.", "caps": "STAGE *TWO | MARGINS *SHRINK"},
-        {"text": "Stage three is the visible snap: a tiny trigger that normally passes unnoticed tips the entire structure past recovery.", "caps": "STAGE *THREE | THE *VISIBLE *SNAP"},
-        {"text": "Notice how humans almost always misread stage one as safety and stage two as harmless noise.", "caps": "MISREADING *WARNINGS | UNTIL *TOO *LATE"},
-        {"text": "By the time an unmistakable alarm finally rings in stage three, the underlying damage has already compounded for hours, days, or years.", "caps": "ALARM *RINGS *LATE | DAMAGE *COMPOUNDED"},
-        {"text": "Scientists studying extreme human limits see this nonlinear cliff across biology, psychology, and complex networks alike.", "caps": "NONLINEAR *CLIFF | ACROSS *SYSTEMS"},
-        {"text": "Up to eighty percent of capacity, performance degrades slowly in a gentle, predictable line.", "caps": "EIGHTY *PERCENT | GENTLE *DECLINE"},
-        {"text": "Cross that hidden threshold, and the drop turns nearly vertical within minutes.", "caps": "CROSSED *THRESHOLD | VERTICAL *DROP"},
-        {"text": "Even more surprising, recovery rarely follows the breaking path in reverse.", "caps": "ASYMMETRIC *RECOVERY | NOT *SIMPLE *REVERSE"},
-        {"text": "Fixing an overloaded system takes calm triage—repairing foundational bottlenecks before restarting peak demand.", "caps": "CALM *TRIAGE | REPAIR *FOUNDATION *FIRST"},
-        {"text": f"Once you map the hidden breaking point inside {topic}, seemingly sudden collapses suddenly become completely predictable.", "caps": "HIDDEN *THRESHOLD | COMPLETELY *PREDICTABLE."},
+def _expand_backpage(topic, current_lines, target_words=2250):
+    bonus_stories = [
+        {"text": f"Bonus Story: In another strange corner of {topic}, mirrors never reflect what stands in front of them right now.", "caps": "BONUS *STORY | TIME *MIRRORS"},
+        {"text": "Every hallway mirror shows twenty-four hours into tomorrow afternoon—including every clumsy mistake you have not made yet.", "caps": "TOMORROW *REFLECTION | HIDDEN *MISTAKES"},
+        {"text": "Wait—trying to dodge tomorrow inside the glass only forces the mirror reflection to frown and tap backwards on the frame.", "caps": "GLASS *TAPS | REFLECTION *FROWNS"},
+        {"text": "Leo learns the only safe move at sunset is covering every mirror in warm wool blankets before midnight strikes.", "caps": "COVER *MIRRORS | BEFORE *MIDNIGHT"},
+        {"text": "Next Story: In this bizarre floating town, nobody ever walks outside without tying their shoes straight onto oak trees.", "caps": "TIED *SHOES | ZERO *GRAVITY"},
+        {"text": "Every odd Friday, town gravity gently reverses between nine and ten AM, sending lazy skateboarders bobbing lazily past clouds.", "caps": "GRAVITY *FLIPS | FLOATING *TO *CLOUDS"},
+        {"text": "Maya forgets to clip her ankle rope before homeroom bell—rising straight up into clear sunlight while classmates catch her with jump ropes.", "caps": "CATCH *HER | JUMP *ROPES"},
+        {"text": "Next Story: In this noisy neighborhood, every spoken compliment turns into a real floating bright gold coin.", "caps": "COMPLIMENTS | BECOME *GOLD *COINS"},
+        {"text": "Greedy bankers try shouting fake loud cheers into empty megaphones—only to discover insincere praise crumbles into cold gray pebbles.", "caps": "FAKE *PRAISE | TURNS *TO *ROCKS"},
+        {"text": "Meanwhile a shy baker who genuinely cheers up sad kids wakes up burying his porch underneath piles of pure shining gold.", "caps": "TRUE *KINDNESS | SHINING *GOLD"},
+        {"text": "Next Story: In this chilly village, shadows freeze solid whenever town bells chime thirteen times at dawn.", "caps": "THIRTEEN *BELLS | FROZEN *SHADOWS"},
+        {"text": "Forget which backyard fence your dark shadow stands near, and your shoes stay glued across chilly grass until noon arrives.", "caps": "GLUED *SHOES | UNTIL *NOON"},
+        {"text": "Next Story: Never answer a polite yellow envelope stamped Return To Sender sitting quietly inside an empty locker.", "caps": "YELLOW *LETTER | LOCKED *INSIDE"},
+        {"text": "Opening the paper flap swaps your voice seamlessly with the principal's loud stadium announcement microphone all Tuesday.", "caps": "VOICE *SWAPPED | STADIUM *SPEAKER"},
+        {"text": "Story Finale Note: Which rule inside this strange town collection would you actually survive for thirty whole days?", "caps": "WOULD *YOU *SURVIVE | THIRTY *DAYS?"},
     ]
     lines = list(current_lines)
     idx = 0
     while _wc(lines) < target_words:
-        item = expansion[idx % len(expansion)]
-        lines.append(item)
+        lines.append(bonus_stories[idx % len(bonus_stories)])
         idx += 1
     return lines
 
 
-def _expand_promptlogic(topic, current_lines, target_words=1900):
-    expansion = [
-        {"text": f"Step back and look at the underlying math behind {topic}: every sustainable advantage comes from replacing repeated manual effort with deterministic rules.", "caps": "DETERMINISTIC *RULES | REPLACE *MANUAL *EFFORT"},
-        {"text": "When an operation relies on memory or Friday-night willpower, failure is only a matter of one busy week.", "caps": "WILLPOWER *FAILS | ONE *BUSY *WEEK"},
-        {"text": "By contrast, an automated system executes the exact same decision in milliseconds whether you feel motivated, exhausted, or asleep.", "caps": "RUNS *ON *RULES | EVEN *WHILE *ASLEEP"},
-        {"text": "Look at the compounding side effect over twelve months, five years, and thirty years.", "caps": "COMPOUNDING *EFFECT | ACROSS *DECADES"},
-        {"text": "Saving even five hours a week frees two hundred and sixty hours a year—over six full workweeks returned directly to high-leverage skill or asset building.", "caps": "SIX *WORKWEEKS | RETURNED *EVERY *YEAR"},
-        {"text": "Routing just fifteen to twenty-five percent of income automatically before spending guarantees your net worth climbs every single month without daily stress.", "caps": "AUTOMATED *ROUTING | CLIMBS *EVERY *MONTH"},
-        {"text": "Most people reverse the equation: they spend first, manually scramble second, and promise to automate once life slows down.", "caps": "REVERSED *EQUATION | WAITING *FOR *LATER"},
-        {"text": "Life never slows down—so the gap between manual grinders and system builders widens geometrically every single quarter.", "caps": "GEOMETRIC *GAP | EVERY *QUARTER"},
-        {"text": "Building a machine does not require giant capital or advanced engineering degrees; it requires wiring one small automated loop cleanly and letting time do the heavy lifting.", "caps": "WIRE *ONE *LOOP | LET *TIME *COMPOUND"},
-        {"text": f"Apply that exact principle to {topic}, protect your downside with simple guardrails, and watch small automated habits compound into irreversible freedom.", "caps": "SIMPLE *GUARDRAILS | IRREVERSIBLE *FREEDOM."},
+def _expand_promptlogic(topic, current_lines, target_words=2250):
+    bonus_stories = [
+        {"text": f"Bonus Simulation Story: Inside {topic}, a glowing pixel timer above every school desk pays extra life minutes for solving smart logic riddles.", "caps": "BONUS *STORY | RIDDLE *TIMER"},
+        {"text": "Guess blindly three times in a row and heavy neon bars slam downward over your keyboard until backup hints unlock.", "caps": "BLIND *GUESSING | BARS *LOCK"},
+        {"text": "Kira learns one simple rule—testing tiny experiments offline before pressing Deploy earns four hundred extra bonus minutes overnight.", "caps": "TINY *TESTS | BONUS *MINUTES"},
+        {"text": "Next Story: In this city simulation, every careless unread notification doubles its weight inside your virtual backpack.", "caps": "UNREAD *WEIGHT | HEAVY *BACKPACK"},
+        {"text": "Hustlers ignoring five thousand ping alerts get pinned face-first to glowing crosswalk tiles while calm minimalists jog past weightlessly.", "caps": "PINNED *BY *PINGS | LIGHT *FOOT"},
+        {"text": "Todd whispers an emergency filter script during lunch break—instantly floating fifty feet upward as zero-inbox peace takes hold.", "caps": "FILTER *SCRIPT | ZERO *INBOX"},
+        {"text": "Next Story: What if every sleeping citizen dreamed inside the exact same neon strategy server until alarm clocks rang?", "caps": "SHARED *DREAMS | STRATEGY *SERVER"},
+        {"text": "While scared kids waste eight nocturnal hours dodging giant maze drones, smart teammates build automatic bridges nobody destroys at sunrise.", "caps": "AUTO *BRIDGES | TEAM *WINS"},
+        {"text": "Next Story: In this future market, hoarding stale unused skills triggers a bright purple rust meter across your badge.", "caps": "SKILL *RUST | PURPLE *METER"},
+        {"text": "Sharing just one helpful shortcut openly with classmates doubles both students' neon XP multiplier simultaneously.", "caps": "SHARING *SKILLS | DOUBLE *BONUS"},
+        {"text": "Next Story: Never press Undo Twice inside a holographic city grid after midnight without checking your local state snapshot.", "caps": "UNDO *TWICE | GLITCH *RISK"},
+        {"text": "Sam accidentally rewinds Monday coffee right back into dry roasted beans while gravity flashes pale magenta.", "caps": "REWINDS *MONDAY | FLASHES *MAGENTA"},
+        {"text": "Comment your favorite bizarre world rule below and subscribe so next episode's strange simulation plays automatically.", "caps": "COMMENT *FAVORITE | SUBSCRIBE *NOW."},
     ]
     lines = list(current_lines)
     idx = 0
     while _wc(lines) < target_words:
-        item = expansion[idx % len(expansion)]
-        lines.append(item)
+        lines.append(bonus_stories[idx % len(bonus_stories)])
         idx += 1
     return lines
 
@@ -351,29 +355,22 @@ def get_promptlogic_index_funds_script():
 
 
 def build_generic_backpage_script(topic, category_tag):
-    """Theme-aligned 5-Act fallback documentary script ('Inside the Breaking Point')."""
+    """Viral @therealkai37 / @Gneef multi-story surreal anthology compilation fallback."""
     lines = [
-        # Act I: The Breaking Point Hook & The Illusion of Stability
-        {"text": f"Every system that looks rock-solid from the outside has a hidden breaking point—and {topic} reveals exactly where it snaps.", "caps": "HIDDEN *BREAKING *POINT | WHERE *IT *SNAPS"},
-        {"text": "Most observers only pay attention when the collapse hits headlines, assuming the failure arrived out of nowhere.", "caps": "OUT *OF *NOWHERE | SURFACE *ILLUSION"},
-        {"text": "In reality, biological, psychological, and structural collapses build silently long before a single alarm bell sounds.", "caps": "SILENT *BUILDUP | LONG *BEFORE *ALARMS"},
-        {"text": "For the first eighty percent of the stress curve, internal backups absorb the pressure and disguise the damage.", "caps": "BACKUP *SYSTEMS | DISGUISING *THE *DAMAGE"},
-        {"text": "To trace why {topic} unfolds so dramatically, we have to step inside the mechanism hour by hour and measure what gives out first.", "caps": "STEP *INSIDE | HOUR *BY *HOUR"},
-        # Act II: The First Threshold & Silent Compensation
-        {"text": f"The first hidden shift inside {topic} happens before any outward symptom becomes visible.", "caps": "FIRST *THRESHOLD | ZERO *OUTWARD *SIGNS"},
-        {"text": "Reserve energy stores and regulatory feedback loops quietly run overtime to keep outward performance looking steady.", "caps": "RESERVES *OVERWORKED | STEADY *ON *SURFACE"},
-        {"text": "Because everything still appears calm on the surface, human intuition misreads danger as resilience.", "caps": "DANGER *MISREAD | AS *RESILIENCE"},
-        {"text": "Yet deep inside the system, recovery buffers are draining faster than they can refill.", "caps": "BUFFERS *DRAINING | FASTER *THAN *REFILL"},
-        # Act III: The Cascade Mechanism
-        {"text": f"Once those primary buffers empty, {topic} crosses from linear strain into a cascading feedback loop.", "caps": "CASCADING *LOOP | LINEAR *TURNS *VERTICAL"},
-        {"text": "One stressed subsystem pushes excess load onto its neighbor, triggering secondary bottlenecks that never trigger under normal conditions.", "caps": "SECONDARY *BOTTLENECKS | CHAIN *REACTION"},
-        {"text": "Signal noise climbs, reaction speed slows, and the built-in self-correction check fails to recognize its own decline.", "caps": "SELF-CHECK *FAILS | RISING *SIGNAL *NOISE"},
-        # Act IV: Peak Overload & Turning Point
-        {"text": f"At the extreme edge of {topic}, the gap between perceived safety and actual failure becomes overwhelming.", "caps": "EXTREME *EDGE | PERCEPTION *VS *REALITY"},
-        {"text": "Micro-failures stack one atop another until a tiny everyday stress finally flips the whole system over the cliff.", "caps": "TINY *TRIGGER | OVER *THE *CLIFF"},
-        # Act V: Recovery Physics & Next Threshold
-        {"text": f"Understanding the true mechanics of {topic} proves that sudden breakdowns are rarely random accidents.", "caps": "RARELY *RANDOM | PREDICTABLE *MECHANICS"},
-        {"text": "Every hidden limit leaves early warning signals—if you know exactly where inside the structure to look.", "caps": "EARLY *WARNINGS | KNOW *WHERE *TO *LOOK."},
+        {"text": f"Story One: {topic.rstrip('.?!')}.", "caps": "STORY *ONE | FORBIDDEN *WORLD"},
+        {"text": "Right above Main Street, glowing warning signs enforce a rule that nobody in town ever dares question out loud.", "caps": "GLOWING *SIGNS | STRANGE *TOWN *RULE"},
+        {"text": "Kids invent wild shortcuts on pogo sticks and wagons while suspicious neighbors watch from behind bright living room curtains.", "caps": "WILD *SHORTCUTS | WATCHING *NEIGHBORS"},
+        {"text": "Only Leo decides to test what actually triggers at sunset when the golden courtyard clock ticks zero.", "caps": "LEO *TESTS | SUNSET *TIMER"},
+        {"text": "Alarm bells clang across every rooftop as heavy vault doors swing open down the empty street.", "caps": "ROOFTOP *ALARMS | VAULT *DOORS *OPEN"},
+        {"text": "Running at full sprint past barking dogs and spinning streetlamps, Leo spots one glowing loophole nobody noticed before.", "caps": "HIDDEN *LOOPHOLE | FULL *SPRINT"},
+        {"text": "The moment he taps the hidden switch, the entire cursed rule flips upside down—turning the whole town into chaos.", "caps": "RULE *FLIPS | TOTAL *CHAOS"},
+        {"text": "Story Two: In this town, every time someone breaks a promise after midnight, another bedroom door locks permanently shut.", "caps": "STORY *TWO | LOCKED *DOORS"},
+        {"text": "Maya counts three red padlocks hovering over her closet while heavy slow footsteps climb straight up the wooden staircase.", "caps": "THREE *PADLOCKS | HEAVY *STEPS"},
+        {"text": "Wait—instead of hiding under her desk, Maya opens the bedroom window and throws a ringing alarm clock onto the lawn.", "caps": "CLEVER *TRICK | WINDOW *ESCAPE"},
+        {"text": "Every shadow in the hallway chases the noise outside while Maya slips free into crisp golden morning light.", "caps": "CHASES *NOISE | SAVED *AT *DAWN."},
+        {"text": "Story Three: In this bizarre school, anyone who whispers an honest secret grows three inches taller right in the classroom.", "caps": "STORY *THREE | GROWING *TRUTH"},
+        {"text": "Short kids spill silly pranks during algebra until Sam accidentally whispers a six-foot-tall confession straight into the principal's mic.", "caps": "CONFESSION *ON *MIC | RISES *TO *CEILING"},
+        {"text": "His messy hair pokes clean through the auditorium ceiling tiles before the cheering crowd erupts into nonstop laughter.", "caps": "THROUGH *THE *ROOF | CROWD *LAUGHS."},
     ]
     return lines
 
@@ -429,28 +426,18 @@ def get_promptlogic_learning_script(topic):
 
 
 def build_generic_promptlogic_script(topic, category_tag):
-    """Theme-aligned 5-Act fallback systems script ('The Autopilot Machine')."""
+    """Viral @therealkai37 / @Miko sci-fi simulation multi-story compilation fallback."""
     lines = [
-        # Act I: The Manual Grind Trap & Core Promise
-        {"text": f"Most smart professionals spend years working harder inside broken manual routines—until they wire {topic} into a repeatable system.", "caps": "BROKEN *ROUTINES | BUILD *A *SYSTEM"},
-        {"text": "Compare two earners with identical salaries and identical hours in the day: one relies on willpower, while the other relies on automated rules.", "caps": "WILLPOWER *VS *RULES | IDENTICAL *STARTING *LINE"},
-        {"text": "Every time a decision requires manual memory, late-night spreadsheets, or emotional timing, tiny friction leaks drain away hours and money.", "caps": "FRICTION *LEAKS | HOURS *AND *MONEY"},
-        {"text": f"In this breakdown of {topic}, we map the exact manual leaks versus the automated flywheel that compounds quietly in the background.", "caps": "MANUAL *LEAKS | AUTOMATED *FLYWHEEL"},
-        # Act II: Finding the Silent Leaks
-        {"text": "Step one is spotting where high-value time and cash disappear before you notice.", "caps": "STEP *ONE | SPOT *THE *LEAKS"},
-        {"text": "Unrouted income evaporates through lifestyle drift, hidden percentage fees, and inflation sitting in near-zero checking accounts.", "caps": "UNROUTED *CASH | EVAPORATES *QUIETLY"},
-        {"text": "Unautomated work evaporates through repetitive inbox triage, copy-paste reporting, and context switching every fifteen minutes.", "caps": "REPETITIVE *WORK | CONTEXT *SWITCHING"},
-        # Act III: Wiring the Autopilot Loop
-        {"text": f"Step two replaces fragile manual effort in {topic} with three simple automated triggers.", "caps": "STEP *TWO | AUTOMATED *TRIGGERS"},
-        {"text": "First, separate incoming flow at the source so survival obligations, compounding investments, and guilt-free spending never share one bucket.", "caps": "SEPARATE *AT *SOURCE | DISTINCT *BUCKETS"},
-        {"text": "Second, let lightweight AI workflows handle the predictable first draft—summarizing, categorizing, and routing data before your workday even starts.", "caps": "LIGHTWEIGHT *AI | HANDLES *FIRST *DRAFT"},
-        {"text": "Third, track one clean weekly metric instead of obsessing over noisy daily fluctuations.", "caps": "ONE *CLEAN *METRIC | IGNORE *DAILY *NOISE"},
-        # Act IV: Stress-Testing Under Pressure
-        {"text": "The real test of any money or AI machine is not a calm sunny week—it is what happens during a sudden market drop or deadline crunch.", "caps": "STRESS *TEST | UNDER *PRESSURE"},
-        {"text": "Because rules execute automatically without panic, downturns become automated buying opportunities and busy weeks never stall your pipeline.", "caps": "ZERO *PANIC | RULES *HOLD *STEADY"},
-        # Act V: Compounding Over Time
-        {"text": f"Over twelve months, five years, and three decades, applying {topic} on autopilot builds a geometric lead over manual effort.", "caps": "GEOMETRIC *LEAD | ACROSS *DECADES"},
-        {"text": "Stop trying to out-grind broken defaults—build the machine once and let compounding carry the weight.", "caps": "BUILD *IT *ONCE | LET *MATH *COMPOUND."},
+        {"text": f"Story One: {topic.rstrip('.?!')}.", "caps": "STORY *ONE | UNREAL *SIMULATION"},
+        {"text": "Every citizen in this glowing cyber metropolis wakes up wearing a holographic HUD floating smoothly above their hair.", "caps": "FLOATING *HUD | CYBER *CITY"},
+        {"text": "While flashy millionaires panic over dropping neon numbers, a quiet coder named Kai spots an absurd mathematical glitch in the code.", "caps": "KAI *SPOTS | SYSTEM *GLITCH"},
+        {"text": "Red alarm drones swarm down empty grid boulevards as Kai races inside a towering glass vault before midnight hits.", "caps": "ALARM *DRONES | SERVER *VAULT"},
+        {"text": "With three seconds left on the glowing counter, Kai reverses the rule cleanly—turning everyone's zero into an overnight jackpot.", "caps": "REVERSES *RULE | MASSIVE *JACKPOT."},
+        {"text": "Story Two: In this simulated neighborhood, every tiny decision displays its exact dollar value in bright neon sky letters.", "caps": "STORY *TWO | FUTURE *VALUES"},
+        {"text": "Choosing lazy scrolling sparks instant red minus signs across your wrist while smart automated systems shower golden coins down from clouds.", "caps": "RED *DRAINS | GOLD *SYSTEMS"},
+        {"text": "Maya builds one clever overnight script that frees every teenager on her block to chase wild creative inventions.", "caps": "ONE *SCRIPT | FREES *THE *BLOCK."},
+        {"text": "Story Three: What if time worked like prepaid mobile data, draining faster every single time you complained out loud?", "caps": "STORY *THREE | COMPLAINTS *COST *TIME"},
+        {"text": "Grumpy bosses accidentally burn away decades in traffic jams while optimistic tinkerers earn extra sunlit weekends forever.", "caps": "GRUMPY *LOSS | OPTIMISTS *WIN."},
     ]
     return lines
 
@@ -498,16 +485,16 @@ def build_long_form_script(channel_config, topic_entry):
     if cid == "backpage":
         lines = _pad_to_target(raw_lines, _expand_backpage, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
         desc_blurb = (
-            f"Inside the Breaking Point — {topic}.\n\n"
-            f"The Back Page investigates what happens inside the human body, mind, "
-            f"and complex systems when pushed past their hidden limits."
+            f"IN THIS TOWN / IN THIS WORLD STORIES COMPILATION — {topic}.\n\n"
+            f"Sit back and enjoy surreal, bizarre, and dramatic 3D stories packed with unexpected plot twists!\n"
+            f"Comment which story (#1-#7) shocked or surprised you most!"
         )
     else:
         lines = _pad_to_target(raw_lines, _expand_promptlogic, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
         desc_blurb = (
-            f"The Autopilot Machine — {topic}.\n\n"
-            f"Practical Tech & Career Lab visualizes repeatable money systems and AI workflows "
-            f"that replace manual work and compound income."
+            f"UNREAL SIMULATION & SCI-FI STORIES COMPILATION — {topic}.\n\n"
+            f"Watch surreal futuristic world rules, crazy money hacks, and mind-bending AI plot twists come to life!\n"
+            f"Like & subscribe for more weird-world story compilations!"
         )
 
     # If part of a 5-episode web series, preserve the cold-open hook first,

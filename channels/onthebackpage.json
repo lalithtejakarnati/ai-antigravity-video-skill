@@ -5,16 +5,16 @@
   "channel_id": "UCnNlqx4Cu7OgNrpLAJ8iJRQ",
   "category_id": "27",
   "category_name": "Education",
-  "voice": "en-US-AndrewNeural",
-  "voice_speed": 0.96,
-  "shorts_voice": "en-US-BrianMultilingualNeural",
-  "shorts_rate": "+3%",
-  "shorts_pitch": "-1Hz",
-  "shorts_voice_speed": 1.03,
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_speed": 1.10,
+  "shorts_voice": "en-US-AndrewMultilingualNeural",
+  "shorts_rate": "+15%",
+  "shorts_pitch": "+1Hz",
+  "shorts_voice_speed": 1.15,
   "long_voice": "en-US-AndrewMultilingualNeural",
-  "long_voice_speed": 0.96,
-  "long_rate": "-4%",
-  "long_pitch": "-1Hz",
+  "long_voice_speed": 1.10,
+  "long_rate": "+10%",
+  "long_pitch": "+1Hz",
   "gap": 0.45,
   "lead": 0.45,
   "outro": 0.95,
@@ -45,15 +45,23 @@
       "High-contrast dramatic lighting between dark charcoal backgrounds and warm amber focal points."
     ]
   },
-  "default_style": "inside-out",
-  "shorts_style": "inside-out",
+  "default_style": "block-story",
+  "shorts_style": "block-story",
   "shorts_max_title_chars": 49,
-  "shorts_cta": "Subscribe to The Back Page: @onthebackpage #shorts #education #science #facts",
+  "shorts_cta": "Would you survive this town? Subscribe for daily 3D surreal stories! @onthebackpage #shorts #storytime #inthisworld",
   "shorts_publish_utc": "13:45:00",
   "shorts_publish_ist_label": "7:15 PM IST (13:45 UTC)",
   "longform_publish_ist_label": "3:15 PM IST",
-  "shorts_pinned_comment_template": "Want the full breakdown? Watch today's 3:15 PM IST episode of {series_title} here: {longform_ref}",
-  "supported_styles": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
+  "shorts_pinned_comment_template": "Which rule shocked you most? Watch today's full 7-story compilation at {ist_time}: {longform_ref}",
+  "supported_styles": [
+    "block-story",
+    "inside-out",
+    "stick-story",
+    "cutout-collage",
+    "tier-pyramid",
+    "one-take",
+    "body-cam"
+  ],
   "tags": [
     "thebackpage",
     "education",
@@ -64,5 +72,7 @@
     "business",
     "didyouknow",
     "shorts"
-  ]
+  ],
+  "locked_style": "block-story",
+  "long_default_style": "block-story"
 }

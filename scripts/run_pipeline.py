@@ -363,8 +363,8 @@ def sync_analytics(channel_config):
 
 
 CHANNEL_STYLE_POOLS = {
-    "backpage": ["inside-out", "stick-story", "block-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
-    "promptlogic": ["primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
+    "backpage": ["block-story", "inside-out", "stick-story", "cutout-collage", "tier-pyramid", "one-take", "body-cam"],
+    "promptlogic": ["block-story", "primate-econ", "paint-dude", "bento-ui", "hyper-frame", "manim-math", "chat-drama"],
 }
 
 
@@ -594,85 +594,50 @@ def record_posted_topic(channel_id, topic, style=""):
 
 REFILL_POOLS = {
     "backpage": [
-        # History
-        "[SHORT] Category 3: The Lost Legion of Crassus: Did Roman Soldiers Settle in Ancient China?",
-        "[SHORT] Category 3: Why Napoleon's Army Lost 300,000 Men to Tin Buttons in Russia",
-        "[SHORT] Category 3: The Defenestrations of Prague: How Tossing Officials Out Windows Sparked a War",
-        "[SHORT] Category 3: The War of the Bucket: When Two Italian Cities Fought Over a Wooden Pail",
-        "[LONG] Category 3: The Bronze Age Collapse: Why Every Mediterranean Empire Fell in 50 Years",
-        "[LONG] Category 3: The Submerged Metropolis: Forensic Archaeology of the Lost City of Heracleion",
-        # Mysteries
-        "[SHORT] Category 3: The Dancing Plague of 1518: When 400 People Danced Until They Collapsed",
-        "[SHORT] Category 3: The Mary Celeste Enigma: The Abandoned Ghost Ship with Untouched Cargo",
-        "[SHORT] Category 3: The Missing 18.5 Minutes: Audio Forensics of the Watergate Tapes",
-        "[SHORT] Category 3: The Voynich Manuscript: What Advanced Cryptographic AI Models Found",
-        "[LONG] Category 3: The Dyatlov Pass Incident: Modern Forensic Avalanche Models Reexamined",
-        "[LONG] Category 3: The Antikythera Mechanism: A 2,000-Year-Old Astronomical Computer",
-        # Corporate Collapses
-        "[SHORT] Category 2: How WeWork Burned 47 Billion Dollars on Charisma and Free Beer",
-        "[SHORT] Category 2: The Polaroid Tragedy: How the Inventor of Instant Photography Went Bankrupt",
-        "[SHORT] Category 2: The Collapse of Silicon Valley Bank: A 36-Hour Digital Bank Run",
-        "[SHORT] Category 2: The Pan Am Bankruptcy: How Luxury Aviation Vanished Overnight",
-        "[LONG] Category 2: How Nokia Built the Touchscreen 3 Years Before Apple and Lost Everything",
-        "[LONG] Category 2: The Fall of Sears: How the Original Amazon Destroyed Itself from Within",
-        # Disasters
-        "[SHORT] Category 3: The Lake Peigneur Catastrophe: When a Drilling Rig Drained a 1,300-Acre Lake",
-        "[SHORT] Category 3: The Boston Molasses Flood: The Physics of a 35-MPH Deadly Sugar Wave",
-        "[SHORT] Category 3: The Centralia Mine Fire: The Underground Coal Blaze Burning Since 1962",
-        "[SHORT] Category 3: The Banqiao Dam Breach: The Catastrophe Erased from Official Records",
-        "[LONG] Category 3: The Chernobyl Disaster: The 40 Seconds That Destroyed Reactor 4",
-        "[LONG] Category 3: The Hyatt Regency Disaster: The Fatal 2-Cent Design Change That Killed 114",
-        # Psychology
-        "[SHORT] Category 4: The Zeigarnik Effect: Why Unfinished Tasks Haunt Your Brain at Night",
-        "[SHORT] Category 4: The Pratfall Effect: Why Small Mistakes Make High Achievers More Likable",
-        "[SHORT] Category 4: The Spotlight Effect: Why Nobody Noticed Your Most Embarrassing Moment",
-        "[SHORT] Category 4: Choice Overload: Why Having 24 Options Made People Buy 10 Times Less",
-        "[LONG] Category 4: The Normalization of Deviance: Why Engineering Teams Ignore Catastrophe",
-        "[LONG] Category 4: The Sunk Cost Fallacy: The Psychological Anatomy of Doubling Down on Failure",
-        # Space
-        "[SHORT] Category 4: Why Time Passes Measurably Slower on GPS Satellites in Orbit",
-        "[SHORT] Category 4: The Moon Dust Danger: Why Lunar Soil Cuts Lung Tissue Like Broken Glass",
-        "[SHORT] Category 4: The Kugelblitz: Why Concentrating Pure Light Can Create a Black Hole",
-        "[SHORT] Category 8: Did You Know Apollo Astronauts Left Behind Laser Reflectors on the Moon?",
-        "[LONG] Category 4: The Fermi Paradox Solved: What the Silence of the Universe Truly Means",
-        "[LONG] Category 4: The Great Attractor: The Invisible Monster Pulling Our Entire Galaxy",
+        # Viral "In This Town / In This World" Surreal Rule Stories
+        "[SHORT] Category 4: In This Town You Get 1,000,000 Steps",
+        "[SHORT] Category 4: In This World Everyone Sees Your Lies",
+        "[SHORT] Category 4: In This Town Nobody Can Make A Sound",
+        "[SHORT] Category 4: Never Be The Last To Leave Room Nine",
+        "[SHORT] Category 4: Every Person Has A String On Their Back",
+        "[SHORT] Category 4: In This Town Sleep Is Illegal After 12",
+        "[SHORT] Category 4: You Are Born With One Forbidden Word",
+        "[SHORT] Category 4: Never Answer Three Knocks At 3 AM",
+        "[SHORT] Category 4: In This Town If You Breath You Freeze",
+        "[SHORT] Category 4: In This World Your Shadow Controls You",
+        "[SHORT] Category 4: In This Town Everyone Lives In One Bus",
+        "[SHORT] Category 4: In This World You Swap Lives Daily",
+        "[SHORT] Category 4: In This Town Looking Up Is Banned",
+        "[SHORT] Category 4: Every House Has A Secret Magic Line",
+        "[SHORT] Category 4: In This World You Restart At Zero",
+        "[SHORT] Category 4: In This Town The Sun Checks Who Sleeps",
+        "[LONG] Category 4: In This Town / In This World Stories Compilation (7 Bizarre Rules)",
+        "[LONG] Category 4: What If Every Person Had Floating Rules Over Their Head (6 Stories)",
+        "[LONG] Category 4: Never Break These 6 Midnight Town Rules (Surreal Stories Compilation)",
+        "[LONG] Category 4: In This World Nobody Dares Look Behind Curtain Nine (6 Stories)",
     ],
     "promptlogic": [
-        # AI Workflows
-        "[SHORT] Category 1: The 3-Agent LangGraph Architecture That Automates Daily Competitor Research",
-        "[SHORT] Category 1: How to Build a Local RAG Pipeline with ChromaDB in Under 10 Minutes",
-        "[SHORT] Category 1: The Prompt Chaining Pattern That Completely Eliminates LLM Hallucinations",
-        "[SHORT] Category 1: How to Automate Google Sheets with Gemini 2.5 API Webhooks in 60 Seconds",
-        "[LONG] Category 1: The Autonomous Task Engine: Decoupled Webhook Pipelines with Zero Maintenance",
-        "[LONG] Category 1: Building Self-Healing Agent Architectures with Circuit Breakers & Retries",
-        # Automation
-        "[SHORT] Category 1: The 1-Click Invoice Processor: OCR to Stripe Payouts on Autopilot",
-        "[SHORT] Category 1: Building a Headless Notification Bus with Discord and Telegram Webhooks",
-        "[SHORT] Category 1: Zero-Maintenance Webhook Catchers: Cloud Run vs AWS Lambda",
-        "[SHORT] Category 1: Automated Daily Database Backups with S3 and Cloudflare R2",
-        "[LONG] Category 1: Zero-Overhead Systems: 5 Production Automation Architectures",
-        "[LONG] Category 1: Event-Driven Cloud Run Ingestors: Handling 100k Payloads Without Servers",
-        # Coding
-        "[SHORT] Category 1: 5 Python Anti-Patterns That Silently Drain RAM in Production Systems",
-        "[SHORT] Category 1: Why Modern Backend Engineers Are Replacing Heavy ORMs with Raw SQL",
-        "[SHORT] Category 1: The Dependency Injection Pattern Visualized in 45 Seconds",
-        "[SHORT] Category 1: Why Top Teams Use Pydantic V2 for Strict API Payload Contracts",
-        "[LONG] Category 1: Type-Safe Python Architecture: Pydantic Contracts and Runtime Validation",
-        "[LONG] Category 1: SQLite to Distributed Postgres: Zero-Downtime Migration Playbook",
-        # Personal Finance
-        "[SHORT] Category 2: The Mega-Backdoor Roth IRA: How to Shield $40,000 Extra Tax-Free Every Year",
-        "[SHORT] Category 2: The Expense Ratio Trap: How a 1% Fee Destroys 30% of Lifetime Compounding",
-        "[SHORT] Category 2: Treasury Bills vs High-Yield Savings: Maximizing State-Tax-Free Yield",
-        "[SHORT] Category 2: The 3-Fund Boglehead Core: VTI, VXUS, and BND Asset Allocation",
-        "[LONG] Category 2: The Automated Balance Sheet: Index Fund Routing & Tax-Advantaged Compounding",
-        "[LONG] Category 2: Safe Withdrawal Rate Simulation Engines: The 4% Rule Stress-Tested",
-        # Career Lab
-        "[SHORT] Category 4: The Asymmetrical Career Bet: How to Position for Double Promotion in Tech",
-        "[SHORT] Category 4: The STAR-L Interview Framework: Answering High-Stakes Architecture Questions",
-        "[SHORT] Category 4: Why Senior Engineers Write Documentation: Turning Architecture into Leverage",
-        "[SHORT] Category 4: The 4-Hour Deep Work Protocol: Eliminating Context Switching Fatigue",
-        "[LONG] Category 4: The Autonomous Career Architecture: Systems Thinkers vs Manual Operators",
-        "[LONG] Category 4: The 10x Developer Operating System: Terminal Mastery & Cognitive Flow",
+        # Viral Surreal Sci-Fi, AI & Money Simulation World Stories
+        "[SHORT] Category 1: In This World You Earn $100 Every Blink",
+        "[SHORT] Category 2: In This City Every Lie Costs $1,000",
+        "[SHORT] Category 1: What If AI Chose Your Entire Life",
+        "[SHORT] Category 2: You See Floating Prices Over People",
+        "[SHORT] Category 1: In This World Deleting Files Erases You",
+        "[SHORT] Category 2: In This Town Laziness Pays Millions",
+        "[SHORT] Category 1: What If Everyone Had A Life Level HUD",
+        "[SHORT] Category 2: In This World You Buy Extra Hours",
+        "[SHORT] Category 1: What If Your Phone Showed Tomorrow",
+        "[SHORT] Category 2: In This City You Are Paid To Sleep",
+        "[SHORT] Category 1: In This World Errors Charge Real Cash",
+        "[SHORT] Category 2: What If Gravity Cost Ten Dollars",
+        "[SHORT] Category 1: In This Town Only 1 Person Knows Code",
+        "[SHORT] Category 1: You Get 24 Hours Of Infinite IQ",
+        "[SHORT] Category 2: In This World Time Is Your Bank Card",
+        "[SHORT] Category 1: What If Every Lie Subtracted One Level",
+        "[LONG] Category 1: In This Simulation: 6 Unreal AI & Money Rules Compilation",
+        "[LONG] Category 2: What If Everyone Had Floating Prices & Level HUDs (6 Stories)",
+        "[LONG] Category 1: In This City, Every Glitch Changes Reality (6 Sci-Fi Stories)",
+        "[LONG] Category 2: In This World Your Bank Account Controls Gravity (6 Stories)",
     ],
 }
 
@@ -853,23 +818,23 @@ def invent_topic_with_gemini(channel_config, requested_format="auto", top_perfor
     fmt = "short" if requested_format == "short" else ("long" if requested_format == "long" else "short")
     categories_desc = "\n".join([f"- {k}: {v}" for k, v in channel_config.get("allowed_categories", {}).items()])
 
-    # Seed variations if API is unavailable or offline (strictly aligned to channel theme)
+    # Seed variations tailored to @therealkai37 / @Gneef surreal storytelling style
     seeds = {
         "backpage": [
-            ("Category 4", "What Happens to Your Body After 72 Hours Without Sleep"),
-            ("Category 4", "What Happens Inside Your Brain If You Don't Blink for 10 Minutes"),
-            ("Category 4", "Why Time Slows Down in Your Brain During a Sudden Crisis"),
-            ("Category 4", "Why 3 Days Without Water Breaks the Body Faster Than 3 Weeks Without Food"),
+            ("Category 4", "In This Town You Get 1,000,000 Steps"),
+            ("Category 4", "In This World Everyone Sees Your Lies"),
+            ("Category 4", "Never Be The Last To Leave Room Nine"),
+            ("Category 4", "In This Town Sleep Is Illegal After 12"),
         ],
         "promptlogic": [
-            ("Category 2", "How a 1% Hidden Investment Fee Silently Eats 30% of Your Retirement"),
-            ("Category 1", "The 2-Minute AI Calendar Audit That Buys Back 6 Hours Every Week"),
-            ("Category 2", "Automated Payday Routing: Split Every Dollar in 30 Seconds Before Spending"),
-            ("Category 1", "The Midnight Inbox Filter: Letting AI Summarize 50 Emails Before Breakfast"),
+            ("Category 1", "In This World You Earn $100 Every Blink"),
+            ("Category 2", "In This City Every Lie Costs $1,000"),
+            ("Category 1", "What If Everyone Had A Life Level HUD"),
+            ("Category 2", "In This Town Laziness Pays Millions"),
         ],
     }
 
-    pool = seeds.get(cid, [("Category 2", f"The Autopilot System Breakdown for {channel_config['name']}")])
+    pool = seeds.get(cid, [("Category 4", f"In This Strange World #{channel_config['name']}")])
     for cat_tag, topic_cand in pool:
         if topic_cand.lower() not in [p.lower() for p in published_topics]:
             return {
@@ -883,9 +848,9 @@ def invent_topic_with_gemini(channel_config, requested_format="auto", top_perfor
     # Dynamic fallback
     epoch = int(time.time()) % 1000
     fallback_topic = (
-        f"Inside the Breaking Point: Hidden Threshold #{epoch}"
+        f"In This Town Rule #{epoch} Is Forbidden"
         if cid == "backpage"
-        else f"The Autopilot Money & AI Blueprint #{epoch}"
+        else f"In This Simulation Rule #{epoch} Flips"
     )
     fallback_cat = "Category 4" if cid == "backpage" else "Category 2"
     return {
@@ -939,11 +904,12 @@ def format_short_title(clean_topic_name: str, max_chars: int = 49) -> str:
 
 
 def sanitize_youtube_description(text: str) -> str:
-    """Strip or replace '<' and '>' characters so YouTube Data API never raises invalidDescription."""
+    """Strip control chars and replace '<' and '>' so YouTube Data API never raises invalidDescription."""
     if not text:
         return ""
     cleaned = str(text).replace("<->", "—").replace("->", "—").replace("<-", "—")
     cleaned = cleaned.replace("<", "(").replace(">", ")")
+    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", cleaned)
     return cleaned[:5000]
 
 
@@ -1128,33 +1094,33 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
     if not api_key:
         return None
 
-    series_title = longform_ctx.get("series_title", "Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine")
+    series_title = longform_ctx.get("series_title", "In This Town: Forbidden World Rules" if cid == "backpage" else "In This Simulation: Unreal World Rules")
     if cid == "backpage":
         channel_guide = (
-            "Channel: The Back Page (@onthebackpage). Style: X-ray anatomy / extreme threshold micro-story. "
-            "Use a Tier-1 retention loop: (1) Immediate 0-2s hook question or threshold scenario, "
-            "(2) Relatable metric anchor or X-ray inside-the-body cascade (e.g. brain, bloodstream, heart, microsleeps), "
-            "(3) Punchy ending line that loops seamlessly and bridges curiosity into the full episode "
-            f"'{series_title}' (without saying 'like and subscribe'). Zero fictional spy-vault chases."
+            "Channel: The Back Page (@onthebackpage). Style: Viral '@therealkai37 / @Gneef' 3D surreal 'In This Town / In This World' story. "
+            "Follow this exact viral structure: (1) Open on word 1 with a surreal world rule ('In this town...', 'In this world...'), zero greeting! "
+            "(2) Show 2 funny/visual examples of townspeople dodging the rule with concrete props (wagons, pogo sticks, glowing chest badges, doors, clocks). "
+            "(3) Follow one named protagonist (Leo, Maya, Sam, or Owen) breaking the rule in an exciting visual crisis (running, alarms, shadows, classroom). "
+            "(4) Drop a shocking plot twist ending + brief 5-word curiosity hook (e.g. 'Would you survive here?')."
         )
     else:
         channel_guide = (
-            "Channel: Practical Tech & Career Lab (@promptlogiclab). Style: High-retention AI workflow / compounding math teardown. "
-            "Use a Tier-1 visual hook pattern: (1) Immediate 0-2s binary cost/wealth delta or 'What if...' hook, "
-            "(2) Concrete before-vs-after numbers and step-by-step system mechanics, "
-            "(3) Punchy ending takeaway pairing directly with the full episode "
-            f"'{series_title}' (without saying 'like and subscribe'). Zero fictional sci-fi drone chases."
+            "Channel: The Prompt & Logic Lab (@promptlogiclab). Style: Viral '@therealkai37 / @Miko' unreal sci-fi / money / simulation story. "
+            "Follow this exact viral structure: (1) Open on word 1 with a wild sci-fi/wealth world rule ('In this world...', 'What if...'), zero greeting! "
+            "(2) Show 2 vivid examples of how greedy rich characters or AI drones react vs floating HUD counters over people's heads. "
+            "(3) Follow one clever protagonist (Kai, Maya, Liam, or Zoe) discovering a shocking loophole during a city-wide blackout or alarm crisis. "
+            "(4) Drop a jaw-dropping twist ending + brief 5-word comment hook (e.g. 'What would you choose first?')."
         )
 
     prompt = (
         f"Write a 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}'.\n"
         f"{channel_guide}\n"
         "Strict rules:\n"
-        "- Total spoken words MUST be between 110 and 130 words across 9 to 11 lines.\n"
-        "- Write numbers the way they are spoken ('twenty-four', 'eighty thousand', 'seven percent').\n"
-        "- Natural conversational sentences split across cuts at pauses; no bullet lists.\n"
+        "- Total spoken words MUST be between 135 and 155 words across 10 to 13 punchy narrative lines.\n"
+        "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
+        "- Every line must describe visible 3D action ('sprints', 'slams', 'glows red', 'floats upward') so the 3D scene animates it.\n"
         "- Output ONLY a JSON array of objects, each with 'text' (spoken line) and 'caps' "
-        "(short uppercase caption cue like 'HOUR *TWENTY-FOUR | BRAIN *SLOWS').\n"
+        "(1-3 word dynamic pop cues separated by '|' with '*' marking key twist words, e.g. 'In this *town | *one *million | steps').\n"
     )
 
     payload = json.dumps({
@@ -1185,7 +1151,7 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
                     })
             wc = sum(len(x["text"].split()) for x in clean)
             if wc >= 85:
-                clean = _trim_short_lines_to_target(clean, max_words=135)
+                clean = _trim_short_lines_to_target(clean, max_words=155)
                 final_wc = sum(len(x["text"].split()) for x in clean)
                 print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
                 return clean
@@ -1198,77 +1164,142 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
     """Topic-faithful 45-55s (~115-128 word) Short scripts when Gemini is unavailable."""
     low = clean_topic_name.lower()
     if cid == "backpage":
-        if "hour 24" in low or ("24" in low and ("awake" in low or "sleep" in low)):
+        if "million" in low or "step" in low:
             return [
-                {"text": "What actually happens inside your brain the exact hour you stay awake for twenty-four straight hours?", "caps": "TWENTY-FOUR *HOURS | ZERO *SLEEP"},
-                {"text": "Right around hour sixteen, a waste chemical called adenosine begins clamping down on your firing neurons.", "caps": "ADENOSINE *BUILDUP | CLAMPING *NEURONS"},
-                {"text": "By hour twenty-four, your reaction speed drops to match someone legally over the driving alcohol limit.", "caps": "LEGALLY *IMPAIRED | REACTIONS *DROP"},
-                {"text": "Inside an x-ray scan, blood flow cools behind your forehead where impulse control lives.", "caps": "PREFRONTAL *CORTEX | COOLING *DOWN"},
-                {"text": "Meanwhile, your deep emotional alarm center spikes sixty percent hotter at tiny stressors.", "caps": "AMYGDALA *SPIKE | SIXTY *PERCENT"},
-                {"text": "Then comes the trickiest trap: your brain floods adrenaline, creating a fake second wind.", "caps": "ADRENALINE *TRAP | FAKE *SECOND WIND"},
-                {"text": "You feel strangely wired, even while your memory recorder starts dropping entire sentences.", "caps": "MEMORY *DROPS | FEELING *WIRED"},
-                {"text": "Push past hour twenty-four toward seventy-two, and your brain stops asking permission to shut down.", "caps": "HOUR *SEVENTY-TWO | THE *BREAKING POINT"},
-                {"text": "See the full hour-by-hour collapse inside our Breaking Point episode.", "caps": "INSIDE THE *BREAKING POINT"},
+                {"text": "In this town, everyone only gets one million steps for their entire life!", "caps": "In this *town | *1,000,000 | *steps"},
+                {"text": "A glowing number on your chest counts down every single time your foot touches the ground.", "caps": "Chest *counter | ticks *down"},
+                {"text": "Hit zero, and your legs freeze into solid stone forever.", "caps": "Hit *ZERO | solid *stone"},
+                {"text": "Meanwhile, kids ride red wagons to school, grandma zip-lines over traffic, and nobody runs.", "caps": "Grandma *ziplines | nobody *runs"},
+                {"text": "Smartly, giant street signs warn everyone every single morning: No running, emergencies only!", "caps": "No *RUNNING | emergencies *ONLY"},
+                {"text": "But twelve-year-old Leo smugly wastes his counter racing dogs past the schoolyard bees.", "caps": "Leo *races | *WASTING *STEPS"},
+                {"text": "Suddenly, angry bees chase him screaming down the sidewalk as his chest badge flashes crimson red!", "caps": "Bees *SWARM | Flashing *RED"},
+                {"text": "Nine, eight, three, two—he dives headfirst onto his living room rug at step one.", "caps": "ONE *step | *LEFT"},
+                {"text": "Wait—fire sparks inside his kitchen, so Leo grabs his sister and takes that final heroic step outside.", "caps": "*HERO *step | frozen *outside"},
+                {"text": "How many steps would you have left right now? Drop a comment and follow for Part Two!", "caps": "Your *steps? | *COMMENT!"},
             ]
-        if "microsleep" in low or "open eyes" in low:
+        if "lie" in low or "lies" in low:
             return [
-                {"text": "Your eyes can be wide open while your brain secretly shuts down for four full seconds.", "caps": "EYES *OPEN | BRAIN *OFFLINE"},
-                {"text": "Scientists call this local sleep, or a microsleep, and you never feel it happen.", "caps": "LOCAL *SLEEP | ZERO *WARNING"},
-                {"text": "Inside your cortex, exhausted clusters of neurons simply flip offline to clear toxic buildup.", "caps": "EXHAUSTED *CLUSTERS | FLIPPING *OFFLINE"},
-                {"text": "On a highway at sixty miles an hour, four blind seconds equals an entire football field.", "caps": "FOUR *SECONDS | FOOTBALL *FIELD"},
-                {"text": "Worse, your visual cortex stitches missing frames together so smoothly you swear you stayed alert.", "caps": "STITCHED *FRAMES | FALSE *ALERTNESS"},
-                {"text": "Heart rate dips, eyelids flutter half a millimeter, and short-term memory wipes clean.", "caps": "MEMORY *WIPED | TINY *FLUTTER"},
-                {"text": "By day two without sleep, those stolen blackouts hit several times every single minute.", "caps": "DAY *TWO | STOLEN *BLACKOUTS"},
-                {"text": "And by hour seventy-two, waking reality starts blending straight into dream signals.", "caps": "HOUR *SEVENTY-TWO | REALITY *BLENDS"},
-                {"text": "Watch how far the human body holds on inside our Breaking Point deep dive.", "caps": "INSIDE THE *BREAKING POINT"},
+                {"text": "In this world, every single lie turns your skin bright neon glowing blue.", "caps": "Every *LIE | glows *BLUE"},
+                {"text": "Tiny white lies leave a spot on your cheek, while massive betrayals light up like a siren.", "caps": "White *lies | massive *siren"},
+                {"text": "So Sam covers his forehead with thick stage paint to win student council president.", "caps": "Thick *paint | fake *promises"},
+                {"text": "During his huge speech in front of three thousand cheering students, Sam steps toward the mic.", "caps": "Three *thousand | *watching"},
+                {"text": "I never cheated once, Sam grins into the auditorium spotlights.", "caps": "I *NEVER | *cheated"},
+                {"text": "Suddenly, overhead sprinklers hiss alive from a ceiling prank—washing straight through his makeup.", "caps": "*SPRINKLERS | wash *paint"},
+                {"text": "His whole face explodes blinding neon cyan while every student screams in shock.", "caps": "Blinding *CYAN | gym *gasps"},
+                {"text": "Wait—the principal runs up yelling we never tell lies here, and his entire suit glows bright blue.", "caps": "Principal *GLOWS | *SECRET"},
+                {"text": "How bright blue would your face shine before dinner? Drop a comment and follow for more!", "caps": "*HOW *BLUE | *COMMENT!"},
+            ]
+        if "sound" in low or "noise" in low:
+            return [
+                {"text": "In this quiet valley town, nobody can make a single sound above forty decibels.", "caps": "Forty *decibels | *SILENT *TOWN"},
+                {"text": "Glowing red sound meters line every sidewalk, ready to trigger town hall alarms.", "caps": "Sound *METERS | every *corner"},
+                {"text": "People wear fluffy foam slippers and whisper in handwritten classroom signs all day.", "caps": "Foam *slippers | hand *signs"},
+                {"text": "Clara sneaks home clutching a crispy bag of loud kettle potato chips behind pillows.", "caps": "Crispy *CHIPS | secret *bite"},
+                {"text": "Suddenly, her silly golden puppy leaps onto the table and knocks over a crystal glass vase.", "caps": "Puppy *BUMPS | glass *vase"},
+                {"text": "Clara dives mid-air and catches it inches above wood—just as her elbow slams the metal toaster.", "caps": "*SLAMS | *TOASTER"},
+                {"text": "CLANG—every street meter outside flashes blinding crimson while heavy front doors creak wide open.", "caps": "Blinding *RED | door *opens"},
+                {"text": "She squeezes her eyes shut waiting for the worst—until a cheerful voice laughs on speaker.", "caps": "*SURPRISE | speaker *laughs"},
+                {"text": "Turns out breaking the rule to save a puppy wins golden VIP headphones! Comment what you thought!", "caps": "Saved *PUPPY | *COMMENT!"},
+            ]
+        if "room nine" in low or "last" in low:
+            return [
+                {"text": "Rule one at Maplewood School: never become the very last student inside Classroom Nine.", "caps": "Never *LAST | Classroom *Nine"},
+                {"text": "When the three o'clock bell rings, thirty kids stampede out toward sunny buses immediately.", "caps": "Three *o'clock | everyone *runs"},
+                {"text": "Maya drops her silver locker key beneath a desk in the empty back corner.", "caps": "Dropped *KEY | back *row"},
+                {"text": "Before she can stand up, the heavy oak door slams locked all by itself.", "caps": "*DOOR *SLAMS | locked *in"},
+                {"text": "Yellow walls turn pitch dark while every wooden chair spins straight toward her silently.", "caps": "Chairs *TURN | *SILENTLY"},
+                {"text": "A ten-second countdown flashes red above the blackboard as cold wind shakes the curtains.", "caps": "Ten *SECONDS | left *red"},
+                {"text": "At two seconds left, Maya spots a note hidden beneath the desk reading: Open the curtain!", "caps": "Hidden *NOTE | open *curtain"},
+                {"text": "She rips the drape open—revealing a glowing golden portal straight back into sunny hallway.", "caps": "Golden *PORTAL | *ESCAPES"},
+                {"text": "Nobody ever dropped a pencil in Room Nine again! Subscribe so Episode Two plays next!", "caps": "Room *Nine | *SUBSCRIBE!"},
+            ]
+        if "sleep" in low or "midnight" in low or "12" in low or "three knocks" in low or "knocks" in low:
+            return [
+                {"text": "In this town, falling asleep past midnight drops you inside a silent empty clone neighborhood.", "caps": "Past *MIDNIGHT | clone *town"},
+                {"text": "Neighbors chug giant espresso mugs and bounce on trampolines just to stay awake past twelve.", "caps": "Stay *AWAKE | past *twelve"},
+                {"text": "Owen accidentally nods off on his cozy living room sofa for five short minutes.", "caps": "Owen *SLEEPS | five *minutes"},
+                {"text": "When he blinks awake, every car vanished, moons hang frozen, and red Past Due signs lock every porch.", "caps": "Moon *FROZEN | *PAST *DUE"},
+                {"text": "Heavy footsteps echo behind him—a dark clone wearing his exact blue hoodie rounds the corner.", "caps": "Dark *CLONE | chasing *fast"},
+                {"text": "Owen sprints full speed up to his porch at one fifty-nine AM with nowhere else to hide.", "caps": "One *minute | *NOWHERE *LEFT"},
+                {"text": "Wait—remembering how dreams work, Owen slams an icy bucket of rainwater over his own head.", "caps": "Ice *WATER | *SHOCK"},
+                {"text": "With a sharp gasp, he wakes straight back inside noisy sunny morning reality safely.", "caps": "Wakes *UP | *SAVED!"},
+                {"text": "Could you stay awake until two AM? Like and comment before sleep hits!", "caps": "Could *YOU | *COMMENT!"},
             ]
         return [
-            {"text": f"What actually happens inside your body when {clean_topic_name.rstrip('?')} hits a hidden biological limit?", "caps": "HIDDEN *LIMIT | INSIDE *YOUR BODY"},
-            {"text": "At first, backup hormones mask the warning signs so everything looks calm from the outside.", "caps": "BACKUP *HORMONES | MASKING *STRAIN"},
-            {"text": "Beneath the surface, inside your bloodstream and brain tissue, small delays begin stacking up fast.", "caps": "SMALL *DELAYS | STACKING *FAST"},
-            {"text": "Heart rate climbs, stress signals spike, and your prefrontal cortex burns through emergency reserves.", "caps": "HEART *CLIMBS | BURNING *RESERVES"},
-            {"text": "Most people think willpower decides how long you last, right up until the threshold snaps.", "caps": "THRESHOLD *SNAPS | WILLPOWER *FAILS"},
-            {"text": "Cross that tipping point, and involuntary survival reflexes take control away from conscious thought.", "caps": "SURVIVAL *REFLEX | TAKES *CONTROL"},
-            {"text": "Recovery never happens instantaneously either—repair signals take hours or days to reset.", "caps": "SLOW *RESET | REPAIR *DELAYED"},
-            {"text": "Once you see the exact sequence inside, sudden collapses stop looking random.", "caps": "EXACT *SEQUENCE | NOTHING *RANDOM"},
-            {"text": "Catch the full breakdown inside today's episode of Inside the Breaking Point.", "caps": "INSIDE THE *BREAKING POINT"},
+            {"text": f"In this strange world, {clean_topic_name.rstrip('.?!')} turns ordinary life into chaos.", "caps": "In this *world | *PURE *CHAOS"},
+            {"text": "Nobody dares break the glowing floating rule painted above every corner on Main Street.", "caps": "Floating *RULE | Main *Street"},
+            {"text": "Most neighbors play it safe using ridiculous tricks, backpacks, and midnight alarms.", "caps": "Play it *SAFE | midnight *tricks"},
+            {"text": "Only Leo decides to test what actually triggers at sunset when nobody is watching.", "caps": "Leo *TESTS | at *sunset"},
+            {"text": "Suddenly, red alarms flash across dark rooftops as heavy vault doors swing wide open.", "caps": "*RED *ALARMS | doors *open"},
+            {"text": "Running at full sprint past stunned townspeople, Leo spots one glowing secret switch nobody saw.", "caps": "Full *SPRINT | hidden *switch"},
+            {"text": "Wait—pressing the hidden switch flips the entire bizarre town rule completely upside down.", "caps": "Flips *UPSIDE | *DOWN"},
+            {"text": "Now everyone wakes up amazed—asking why nobody questioned the strange sign before!", "caps": "*NOBODY *ASKED | until *today"},
+            {"text": "Would you break the rule or follow it forever? Like and follow for more weird worlds!", "caps": "Break *RULE? | *FOLLOW!"},
         ]
 
     # promptlogic
-    if "80k" in low or "paycheck" in low or "millions apart" in low:
+    if "blink" in low or "100" in low:
         return [
-            {"text": "Two people earn the exact same eighty-thousand-dollar salary, yet retire millions apart.", "caps": "SAME *SALARY | MILLIONS *APART"},
-            {"text": "The difference is rarely stock picking—it is what happens in the first thirty seconds on payday.", "caps": "FIRST *THIRTY SECONDS | ON *PAYDAY"},
-            {"text": "Earner one waits until month-end to invest whatever cash survives rent, bills, and impulse buys.", "caps": "WAITING *FOR LEFTOVERS | ZERO *LEFT"},
-            {"text": "Earner two sets an autopilot rule routing just twenty dollars a day into low-fee index funds first.", "caps": "TWENTY *A DAY | AUTOMATED *FIRST"},
-            {"text": "Over thirty years at seven percent, those quiet daily transfers contribute roughly two hundred twenty thousand.", "caps": "TWO HUNDRED *TWENTY K | CONTRIBUTED"},
-            {"text": "Yet compounding growth adds over five hundred thousand on top—crossing seven hundred fifty thousand total.", "caps": "COMPOUNDING *ADDS | SEVEN HUNDRED *FIFTY K"},
-            {"text": "Stretch that same automated rule across raises and a household, and the gap crosses two million.", "caps": "CROSSES *TWO MILLION | AUTOMATIC *MATH"},
-            {"text": "Willpower breaks on busy weeks, while automated bank rules never miss a single paycheck.", "caps": "SYSTEMS *WIN | WILLPOWER *BREAKS"},
-            {"text": "See the complete thirty-year blueprint in today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+            {"text": "In this neon city, a glowing HUD pays you one hundred dollars every single blink.", "caps": "Hundred *DOLLARS | every *BLINK"},
+            {"text": "At first, everyone celebrates walking past golden cyber billboards fluttering their eyelashes rapidly.", "caps": "Easy *CASH | billboards *glow"},
+            {"text": "Meanwhile rich billionaires stare wide-eyed refusing to touch overpriced diamond water bottles.", "caps": "Rich *STARE | sky *prices"},
+            {"text": "Then Kai spots tiny glowing print beneath his HUD: All store prices scale directly with your bank.", "caps": "Prices *SCALE | *WITH *CASH"},
+            {"text": "Smartly, Kai sits beside a strong cool desk fan fluttering his eyelashes twenty times a second.", "caps": "Desk *FAN | *FAST *BLINKS"},
+            {"text": "Ding, ding, ding—his glowing badge shoots past ten million dollars right before the noon alarm hits.", "caps": "Ten *MILLION | before *noon"},
+            {"text": "Suddenly, one slice of pepperoni pizza climbs to fifty thousand dollars—making billionaires furious!", "caps": "Pizza *COSTS | fifty *K"},
+            {"text": "Nobody in the entire city can afford lunch, groceries, or bus tickets without going broke fast.", "caps": "Everyone *STUCK | prices *high"},
+            {"text": "Instead of hoarding cash, Kai donates every single dollar to zero at an empty cyber kiosk.", "caps": "Resets to *ZERO | *SMART *HACK"},
+            {"text": "Instantly prices plummet back to one buck, letting him buy the entire pizza franchise legally!", "caps": "Prices *ONE | buys *SHOP"},
+            {"text": "Wait—one final blink pays a hundred bucks right after he signs the deed! Drop a comment and follow!", "caps": "Free *PIZZA | *FOLLOW!"},
         ]
-    if "subscription" in low or "audit" in low or "2-minute" in low:
+    if "lie" in low or "1,000" in low or "1000" in low:
         return [
-            {"text": "A silent one-hundred-twenty-dollar monthly leak could be costing you over ninety thousand dollars.", "caps": "SILENT *LEAK | NINETY *THOUSAND"},
-            {"text": "Run a two-minute AI tool audit on your bank statement and look at overlapping paid apps.", "caps": "TWO-MINUTE *AUDIT | OVERLAPPING *APPS"},
-            {"text": "Most knowledge workers pay for three writing assistants, two cloud drives, and idle automation tiers.", "caps": "STACKED *FEES | PAID *TWICE"},
-            {"text": "Modern free local tools and lightweight API triggers now replace eighty percent of those monthly plans.", "caps": "FREE *WORKFLOWS | ZERO *SUBSCRIPTIONS"},
-            {"text": "Cut just one hundred twenty dollars a month and route it straight into an index fund automatically.", "caps": "ROUTE *ONE TWENTY | ON *AUTOPILOT"},
-            {"text": "Over twenty-five years compounding at eight percent, that single cleanup grows past ninety-four thousand.", "caps": "NINETY-FOUR *THOUSAND | COMPOUND *SWING"},
-            {"text": "One hour sorting tools on Sunday builds a permanent raise without asking your boss.", "caps": "PERMANENT *RAISE | ZERO *EXTRA HOURS"},
-            {"text": "Stop paying recurring fees for tasks a simple automated workflow handles for free.", "caps": "STOP *LEAKS | AUTOMATE *FREE"},
-            {"text": "Watch the full system breakdown in today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+            {"text": "In this city, a smart AI bracelet steals one thousand dollars whenever you tell a lie.", "caps": "Each *LIE | costs *$1,000"},
+            {"text": "Politicians whisper in two-word sentences and flashy salespeople stay sweating silently at desks.", "caps": "Brutal *HONESTY | silent *sales"},
+            {"text": "One Friday, Liam's angry boss storms down server racks screaming who wiped the client drive.", "caps": "Database *WIPED | server *alarms"},
+            {"text": "He points at Liam yelling: Admit you stayed late breaking files last night!", "caps": "Boss *BLAMES | quiet *Liam"},
+            {"text": "Liam smiles calmly toward the bracelet and speaks loudly: No, our manager deleted it at eight.", "caps": "Speaks *TRUTH | *ZERO *ZAP"},
+            {"text": "His wristband stays bright emerald green while the panicked manager starts sweating bullets.", "caps": "Band *GREEN | manager *sweats"},
+            {"text": "That is impossible, I never even opened that admin folder, the manager yells back.", "caps": "Manager *LIES | watch *wrist"},
+            {"text": "Once at dusk, three red sparks wipe three grand straight off his bracelet onto the giant projector.", "caps": "ZAP *THREE | *GRAND *GONE"},
+            {"text": "Meanwhile Liam's spotless emerald wristband earns a bonus prize from the stunned company board.", "caps": "Honest *WIN | emerald *GLOW"},
+            {"text": "How much cash would your lies cost this week? Like and comment honestly!", "caps": "Lost *CASH? | *COMMENT!"},
+        ]
+    if "price" in low or "floating" in low or "level" in low or "hud" in low:
+        return [
+            {"text": "What if every human walked down cyber streets with their secret value glowing overhead?", "caps": "Secret *VALUE | glowing *HUD"},
+            {"text": "Pop stars flash neon ten million while quiet coder Maya walks hallway tiles reading Error Zero.", "caps": "Maya *READS | *ERROR *ZERO"},
+            {"text": "Clumsy rich classmates laugh past her lockers—until a solar blackout freezes every AI drone.", "caps": "Solar *BLACKOUT | drones *drop"},
+            {"text": "Every smart glass door slams shut across town with zero power or Wi-Fi anywhere.", "caps": "Doors *LOCKED | zero *signal"},
+            {"text": "Everyone panics at dead touchscreens because nobody remembers manual wiring anymore.", "caps": "Smart *KIDS | trapped *cold"},
+            {"text": "Maya pulls a rusty screwdriver out of her bag and hotwires backup emergency relays by hand.", "caps": "Rusty *TOOL | *MANUAL *FIX"},
+            {"text": "Boom—emerald grid lights roar across fifty skyscrapers while Maya's HUD explodes pure gold!", "caps": "Power *BACK | turns *GOLD"},
+            {"text": "Nine, zero, infinite—her glowing gold crown outshines every luxury penthouse tower in sight.", "caps": "*INFINITE | beats *hype"},
+            {"text": "Soon quiet coders everywhere trade shiny badges for real practical skills nobody else practiced.", "caps": "Real *SKILLS | *VICTORY"},
+            {"text": "What would your floating number say today? Follow and comment below!", "caps": "Your *NUMBER? | *FOLLOW!"},
+        ]
+    if "iq" in low or "24 hours" in low or "laziness" in low or "sleep" in low or "phone" in low:
+        return [
+            {"text": "In this world, once on your birthday, a microchip gives twenty-four hours of infinite IQ.", "caps": "One *DAY | *INFINITE *IQ"},
+            {"text": "Most teenagers sprint toward casinos or stock charts trying to print billions before midnight.", "caps": "Greedy *TEENS | rush *charts"},
+            {"text": "Wait—smart city firewalls freeze every greedy account trying instant market trades at dawn.", "caps": "Market *BLOCKS | fast *trades"},
+            {"text": "So Zoe wakes up at six AM with lightning blue eyes and completely ignores Wall Street.", "caps": "Zoe *IGNORES | easy *cash"},
+            {"text": "Instead, she codes a tiny custom AI coach recording every smart shortcut she spots today.", "caps": "Builds *COACH | saves *brain"},
+            {"text": "At midnight, her temporary superpower shuts off and classmates wake up totally confused.", "caps": "*MIDNIGHT | power *gone"},
+            {"text": "Zoe simply taps Run—letting her genius custom script print quiet automated income every week!", "caps": "Taps *RUN | wins *YEAR"},
+            {"text": "Instead of racing human hustle, she builds systems that keep multiplying long after midnight.", "caps": "Smart *SYSTEM | never *sleeps"},
+            {"text": "What would you build in twenty-four hours of infinite IQ? Comment below!", "caps": "Your *BUILD? | *COMMENT!"},
         ]
     return [
-        {"text": f"Here is the real math behind {clean_topic_name} in under sixty seconds.", "caps": "REAL *MATH | UNDER *SIXTY SECONDS"},
-        {"text": "Most people rely on manual effort and willpower, losing hours and compounding returns every week.", "caps": "MANUAL *EFFORT | LOSING *COMPOUNDING"},
-        {"text": "When every step waits for human memory, small delays quietly drain time and cash.", "caps": "HIDDEN *DRAIN | TIME AND *CASH"},
-        {"text": "Flip the workflow upside down by wiring one clean automated rule that fires on schedule.", "caps": "ONE *CLEAN RULE | RUNS ON *SCHEDULE"},
-        {"text": "Saving five hours a week returns two hundred sixty focused hours every single year.", "caps": "TWO HUNDRED *SIXTY HOURS | RETURNED *YEARLY"},
-        {"text": "Routing small daily dollars automatically compounds across decades without extra stress.", "caps": "SMALL *DOLLARS | COMPOUND *DECADES"},
-        {"text": "You remove friction once, and the system executes identically every day you sleep.", "caps": "ZERO *FRICTION | RUNS *WHILE ASLEEP"},
-        {"text": "That tiny architectural shift separates stagnant paychecks from runaway leverage.", "caps": "ARCHITECTURAL *SHIFT | RUNAWAY *LEVERAGE"},
-        {"text": "Explore the full automated blueprint inside today's episode of The Autopilot Machine.", "caps": "THE *AUTOPILOT MACHINE"},
+        {"text": f"In this neon world, {clean_topic_name.rstrip('.?!')} flips every normal human rule upside down.", "caps": "Unreal *WORLD | flips *rules"},
+        {"text": "Floating holographic counters glow above every citizen rushing down futuristic neon streets.", "caps": "Glowing *HUD | cyber *city"},
+        {"text": "While flashy millionaires panic over dropping red numbers, quiet tinkerer Kai spots a loophole.", "caps": "Kai *SPOTS | hidden *glitch"},
+        {"text": "Suddenly, drone sirens flash crimson across tall glass towers as systems go haywire.", "caps": "*ALARM *DRONES | city *locks"},
+        {"text": "Kai sprints inside the server vault with three seconds left on his glowing chest timer.", "caps": "Three *SECONDS | sprints *in"},
+        {"text": "Tapping one tiny override key flips every red drain straight into emerald compounding!", "caps": "Flips *GREEN | *HUGE *WIN"},
+        {"text": "The whole simulation watches in shock as one quiet underdog outsmarts the entire algorithm.", "caps": "Underdog *WINS | *SIMULATION"},
+        {"text": "Red sirens freeze into bright gold fireworks while billboards flash a brand-new server rule.", "caps": "Gold *FIREWORKS | new *RULE"},
+        {"text": "Would you survive this glitch or crack the code faster? Like and follow for Part Two!", "caps": "Crack *CODE? | *FOLLOW!"},
     ]
 
 
@@ -1302,9 +1333,9 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         if not lines:
             lines = _get_offline_short_lines(cid, clean_topic_name, longform_ctx)
         if cid == "backpage":
-            lead_line = f"What happens at the breaking point? A 50-second breakdown of {clean_topic_name}."
+            lead_line = f"{clean_topic_name} — In This Town / In This World 3D Surreal Story!"
         else:
-            lead_line = f"A 50-second breakdown: {clean_topic_name}."
+            lead_line = f"{clean_topic_name} — Unreal 3D Simulation & Sci-Fi Story!"
 
         if longform_ctx.get("watch_url"):
             desc_blurb = (
@@ -1337,21 +1368,23 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         max_title_chars = int(channel_config.get("shorts_max_title_chars", 49))
         title = format_short_title(clean_topic_name, max_chars=max_title_chars)
 
-    voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 0.93 if cid == "promptlogic" else (0.96 if is_long else 1.0))
-    gap = 0.32 if not is_long else channel_config.get("gap", 0.48)
-    lead = channel_config.get("lead", 0.45)
-    outro = 0.90 if not is_long else channel_config.get("outro", 1.0)
+    voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 1.11 if not is_long else 1.07)
+    is_block3d = (style == "block-story")
+    gap = 0.14 if (not is_long and is_block3d) else (0.20 if (is_long and is_block3d) else (0.32 if not is_long else channel_config.get("gap", 0.48)))
+    lead = 0.16 if is_block3d else channel_config.get("lead", 0.45)
+    outro = 0.45 if (not is_long and is_block3d) else (0.90 if not is_long else channel_config.get("outro", 1.0))
 
     if is_long:
+        tags_str = "#stories #animation #inthisworld #inthistown #storytime"
         description = sanitize_youtube_description(
-            f"{desc_blurb}\n\n#productivity #tech #education\nSubscribe to {channel_config['name']}: {channel_config['handle']}"
+            f"{desc_blurb}\n\n{tags_str}\nSubscribe to {channel_config['name']}: {channel_config['handle']}"
         )
         pinned_comment = None
     else:
         default_cta = (
-            "Subscribe to The Back Page: @onthebackpage #shorts #education #science #facts"
+            "Subscribe to The Back Page: @onthebackpage #shorts #storytime #inthisworld #inthistown #animation"
             if cid == "backpage"
-            else "Subscribe to Practical Tech & Career Lab: @promptlogiclab #shorts #productivity #tech #finance"
+            else "Subscribe to The Prompt & Logic Lab: @promptlogiclab #shorts #storytime #inthisworld #scifi #animation"
         )
         shorts_cta = channel_config.get("shorts_cta", default_cta)
         description = sanitize_youtube_description(f"{desc_blurb}\n\n{shorts_cta}")
@@ -1376,6 +1409,7 @@ def generate_channel_script(channel_config, topic_entry, style=None):
             "channel": cid,
             "format": fmt,
             "style": style,
+            "voice_expressions": bool(is_block3d),
             "voice": voice,
             "speed": voice_speed,
             "rate": voice_rate,
@@ -1393,7 +1427,7 @@ def generate_channel_script(channel_config, topic_entry, style=None):
 def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     """Write src/shots.js with high-retention animations strictly complying with zero-text rules."""
     if not style:
-        style = channel_config.get("default_style", "inside-out")
+        style = channel_config.get("default_style", "block-story")
     try:
         from scripts.visuals import generate_shots_js
     except ImportError:
@@ -1541,13 +1575,30 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
 
 def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_info=None, publish_at=None):
     """Upload rendered MP4 to YouTube Data API with optional publishAt scheduling and series playlist sequencing."""
+    from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
+    import socket
+    import ssl
+    import time
 
     yt = get_youtube_service(channel_config)
     mp4_path = build_result["mp4_path"]
     title = str(build_result["title"]).replace("<", "").replace(">", "")
+    title = re.sub(r"[\x00-\x1f\x7f]", " ", title).strip()[:100]
     desc = sanitize_youtube_description(build_result["description"])
-    tags = list(channel_config.get("tags", []))
+    raw_tags = [
+        re.sub(r"[\x00-\x1f\x7f<>]", "", str(t)).strip()
+        for t in channel_config.get("tags", [])
+        if str(t).strip()
+    ]
+    tags = []
+    tag_chars = 0
+    for tag in raw_tags:
+        extra = len(tag) + (2 if "," in tag or " " in tag else 0) + (1 if tags else 0)
+        if tag_chars + extra > 450:
+            break
+        tags.append(tag)
+        tag_chars += extra
     category_id = str(channel_config.get("category_id", "22"))
 
     effective_privacy = privacy
@@ -1588,6 +1639,8 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
     print(f"  Format: {build_result['format'].upper()} ({build_result['aspect']})")
 
     response = None
+    prev_timeout = socket.getdefaulttimeout()
+    socket.setdefaulttimeout(180)
     try:
         request = yt.videos().insert(
             part="snippet,status",
@@ -1595,11 +1648,36 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
             media_body=media,
         )
 
+        consecutive_errors = 0
+        max_chunk_retries = 6
+        retryable_http_codes = {408, 429, 500, 502, 503, 504}
         while response is None:
-            status, response = request.next_chunk()
-            if status:
-                pct = int(status.progress() * 100)
-                print(f"  Uploading... {pct}%", flush=True)
+            try:
+                status, response = request.next_chunk()
+                consecutive_errors = 0
+                if status:
+                    pct = int(status.progress() * 100)
+                    print(f"  Uploading... {pct}%", flush=True)
+            except HttpError as he:
+                status_code = getattr(getattr(he, "resp", None), "status", None)
+                err_msg = str(he)
+                if "uploadLimitExceeded" in err_msg or "quotaExceeded" in err_msg:
+                    raise
+                if status_code in retryable_http_codes and consecutive_errors < max_chunk_retries:
+                    consecutive_errors += 1
+                    wait_s = min(60, 2 ** consecutive_errors)
+                    print(f"  [upload] Transient HTTP {status_code}; retrying chunk ({consecutive_errors}/{max_chunk_retries}) in {wait_s}s...", flush=True)
+                    time.sleep(wait_s)
+                    continue
+                raise
+            except (TimeoutError, socket.timeout, ssl.SSLError, OSError) as net_err:
+                if consecutive_errors < max_chunk_retries:
+                    consecutive_errors += 1
+                    wait_s = min(60, 2 ** consecutive_errors)
+                    print(f"  [upload] Transient network timeout/error ({net_err}); retrying chunk ({consecutive_errors}/{max_chunk_retries}) in {wait_s}s...", flush=True)
+                    time.sleep(wait_s)
+                    continue
+                raise
     except Exception as e:
         err_msg = str(e)
         if "uploadLimitExceeded" in err_msg or "quotaExceeded" in err_msg:
@@ -1607,6 +1685,8 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
             return {"status": "upload_limit_exceeded", "error": err_msg}
         print(f"[{channel_config['name']}] Upload failed: {e}", file=sys.stderr)
         return None
+    finally:
+        socket.setdefaulttimeout(prev_timeout)
 
     video_id = response.get("id")
     watch_url = f"https://youtu.be/{video_id}"
@@ -1678,30 +1758,44 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
 
 
 def git_commit_history(channel_id):
-    """Commit and push updated history and topics to git if remote exists."""
+    """Commit and push updated history, series state, style state, and topics to git if remote exists."""
     if os.environ.get("GITHUB_ACTIONS") == "true":
         print("[git] Running in GitHub Actions CI; skipping local git commit.")
         return
 
-    history_file = f"history/{channel_id}_published.json"
-    topic_file = f"topics/{channel_id}_queue.txt"
-    state_file = f"history/style_state_{channel_id}.json"
+    tracked_candidates = [
+        f"history/{channel_id}_published.json",
+        f"topics/{channel_id}_queue.txt",
+        f"history/style_state_{channel_id}.json",
+        f"history/series_state_{channel_id}.json",
+        f"history/series_leaderboard_{channel_id}.json",
+        "history/style_winners.json",
+    ]
+    existing_files = [rel for rel in tracked_candidates if (ROOT / rel).exists()]
+    if not existing_files:
+        return
+
     try:
         check_git = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
                                    cwd=str(ROOT), capture_output=True, text=True)
         if check_git.returncode != 0:
             return
 
-        subprocess.run(["git", "add", history_file, topic_file, state_file], cwd=str(ROOT), check=True)
-        status = subprocess.run(["git", "status", "--porcelain", history_file, topic_file, state_file],
+        subprocess.run(["git", "add", *existing_files], cwd=str(ROOT), check=True)
+        status = subprocess.run(["git", "status", "--porcelain", *existing_files],
                                 cwd=str(ROOT), capture_output=True, text=True)
         if status.stdout.strip():
             msg = f"chore(publish): record {channel_id} published video & update queue [skip ci]"
             subprocess.run(["git", "commit", "-m", msg], cwd=str(ROOT), check=True)
             remotes = subprocess.run(["git", "remote"], cwd=str(ROOT), capture_output=True, text=True)
             if remotes.stdout.strip():
-                print(f"Pushing history commit to git remote...")
-                subprocess.run(["git", "push"], cwd=str(ROOT), check=True)
+                print("Syncing with git remote and pushing history commit...")
+                subprocess.run(
+                    ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+                    cwd=str(ROOT),
+                    check=False,
+                )
+                subprocess.run(["git", "push", "origin", "main"], cwd=str(ROOT), check=True)
     except Exception as e:
         print(f"Note: Git commit/push skipped: {e}")
 

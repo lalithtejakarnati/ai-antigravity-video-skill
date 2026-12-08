@@ -1,45 +1,50 @@
 {
-  "series_number": 3,
-  "series_title": "Inside the Breaking Point",
-  "series_playlist_id": null,
-  "series_style": "inside-out",
-  "current_episode": 6,
+  "channel_id": "backpage",
+  "series_number": 4,
+  "series_title": "In This Town: Forbidden World Rules",
+  "category_tag": "Category 4",
+  "description": "Multi-story 3D surreal 'In This Town / In This World' story compilations packed with bizarre rules, unexpected humor, and jaw-dropping plot twists.",
+  "series_style": "block-story",
+  "current_episode": 1,
   "total_episodes": 5,
+  "series_playlist_id": null,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "72 Hours Without Sleep: What Actually Happens Inside Your Brain",
-      "display_title": "What Happens to Your Body After 72 Hours Without Sleep",
-      "cliffhanger": "At hour seventy-two, the brain forces tiny micro-sleeps while your eyes stay open\u2014so what happens if someone forces themselves awake for eleven straight days?"
+      "title": "In This Town, You Get 1,000,000 Steps (7 Forbidden World Stories)",
+      "display_title": "In This Town You Get 1,000,000 Steps (Compilation)",
+      "cliffhanger": "Those seven bizarre town rules were only the warmup\u2014in Episode Two, lying turns your skin neon blue."
     },
     {
       "episode": 2,
-      "title": "11 Days Awake: The 1964 Sleep Deprivation Experiment Autopsy",
-      "display_title": "What Happens If You Stay Awake for 11 Straight Days",
-      "cliffhanger": "Total sleep loss makes a healthy brain hallucinate in broad daylight\u2014but cutting every outside sense to zero rewires reality even faster in thirty days of darkness."
+      "title": "In This World, Everyone Sees Your Lies (6 Bizarre Town Stories)",
+      "display_title": "Everyone Sees Your Lies (6 Town Stories)",
+      "cliffhanger": "In Episode Three, a whole classroom learns why nobody may ever be the last to leave Room Nine."
     },
     {
       "episode": 3,
-      "title": "30 Days in Total Darkness: How Sensory Deprivation Rewires Reality",
-      "display_title": "What Happens to Your Brain in 30 Days of Darkness",
-      "cliffhanger": "Once external light and sound vanish, the brain invents its own signals\u2014next, we go inside your organs when water runs out in just seventy-two hours."
+      "title": "Never Be The Last To Leave Room Nine (6 Surreal Town Stories)",
+      "display_title": "Never Leave Room Nine Last (6 Stories Compilation)",
+      "cliffhanger": "In Episode Four, every resident wakes up after midnight\u2014where falling asleep triggers a silent countdown."
     },
     {
       "episode": 4,
-      "title": "3 Days Without Water vs 3 Weeks Without Food: The Organ Triage Cascade",
-      "display_title": "Why 3 Days Without Water Breaks the Body Faster Than Food",
-      "cliffhanger": "Every survival clock seems hard-wired to fail within days\u2014except for one medical case where a human heart stopped for eighteen minutes and came back."
+      "title": "In This Town, Sleep Is Illegal At Midnight (6 Strange Rules)",
+      "display_title": "Sleep Is Illegal At Midnight (6 Stories)",
+      "cliffhanger": "In our season finale, shadows detach at noon and start making decisions for their humans."
     },
     {
       "episode": 5,
-      "title": "18 Minutes Clinically Dead: How Extreme Cold Hacks the Human Brain",
-      "display_title": "How One Human Survived 18 Minutes Clinically Dead",
-      "cliffhanger": "Every system inside the human body has a hidden breaking point. Watch all five chapters of Inside the Breaking Point in order on our playlist."
+      "title": "In This World, Your Shadow Controls You (7 Finale Town Stories)",
+      "display_title": "Your Shadow Controls You (Finale Compilation)",
+      "cliffhanger": "This concludes In This Town: Forbidden World Rules. Binge all five episodes on our official playlist."
     }
   ],
+  "uploaded_episodes": [],
   "tested_series_styles": [
     "block-story",
     "inside-out"
   ],
-  "finalized_winner_style": "inside-out"
+  "updated_at": "2026-12-08T02:05:25.814355+00:00",
+  "finalized_winner_style": "block-story"
 }

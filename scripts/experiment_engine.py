@@ -27,8 +27,8 @@ DEFAULT_REEVALUATION_INTERVAL = 20
 DEFAULT_CONFIDENCE_MARGIN = 0.05  # 5% lead required to lock or switch winner
 
 CHANNEL_DEFAULT_WINNERS = {
-    "backpage": "inside-out",
-    "promptlogic": "paint-dude",
+    "backpage": "block-story",
+    "promptlogic": "block-story",
 }
 
 

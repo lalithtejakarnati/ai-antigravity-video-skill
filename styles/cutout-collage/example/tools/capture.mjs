@@ -100,7 +100,7 @@ async function openPage(port) {
     `--window-size=${W},${H}`,
     '--ignore-gpu-blocklist',
     '--enable-unsafe-swiftshader',
-    ...(process.env.SOFTWARE_GL ? ['--use-angle=swiftshader'] : []),
+    ...(process.env.SOFTWARE_GL || (isCI && process.platform === 'linux') ? ['--use-angle=swiftshader'] : []),
     ...(process.getuid?.() === 0 || isCI ? ['--no-sandbox', '--disable-setuid-sandbox'] : []),
     ...(isCI ? ['--disable-dev-shm-usage'] : []),
     '--disable-background-timer-throttling',
