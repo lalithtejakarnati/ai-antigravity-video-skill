@@ -18,9 +18,9 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-MIN_LONG_WORDS = 2250
-TARGET_LONG_WORDS = 2400
-WORDS_PER_MINUTE = 168.0
+MIN_LONG_WORDS = 2620
+TARGET_LONG_WORDS = 2760
+WORDS_PER_MINUTE = 190.0
 MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -122,22 +122,38 @@ def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.3
     return speech_seconds + pause_seconds + lead_outro
 
 
-def _expand_backpage(topic, current_lines, target_words=2250):
+def _expand_backpage(topic, current_lines, target_words=TARGET_LONG_WORDS):
     bonus_stories = [
-        {"text": f"Bonus Story: In another strange corner of {topic}, mirrors never reflect what stands in front of them right now.", "caps": "BONUS *STORY | TIME *MIRRORS"},
-        {"text": "Every hallway mirror shows twenty-four hours into tomorrow afternoon—including every clumsy mistake you have not made yet.", "caps": "TOMORROW *REFLECTION | HIDDEN *MISTAKES"},
+        {"text": f"Bonus Story: In another quiet street of {topic}, hallway mirrors never reflect what stands in front of them right now.", "caps": "BONUS *STORY | TIME *MIRRORS"},
+        {"text": "Every glass pane shows twenty-four hours into tomorrow afternoon—including every clumsy mistake you have not made yet.", "caps": "TOMORROW *REFLECTION | HIDDEN *MISTAKES"},
         {"text": "Wait—trying to dodge tomorrow inside the glass only forces the mirror reflection to frown and tap backwards on the frame.", "caps": "GLASS *TAPS | REFLECTION *FROWNS"},
-        {"text": "Leo learns the only safe move at sunset is covering every mirror in warm wool blankets before midnight strikes.", "caps": "COVER *MIRRORS | BEFORE *MIDNIGHT"},
+        {"text": "Leo learns the only safe move at sunset is covering every mirror in thick wool blankets before midnight strikes.", "caps": "COVER *MIRRORS | BEFORE *MIDNIGHT"},
         {"text": "Next Story: In this bizarre floating town, nobody ever walks outside without tying their shoes straight onto oak trees.", "caps": "TIED *SHOES | ZERO *GRAVITY"},
-        {"text": "Every odd Friday, town gravity gently reverses between nine and ten AM, sending lazy skateboarders bobbing lazily past clouds.", "caps": "GRAVITY *FLIPS | FLOATING *TO *CLOUDS"},
-        {"text": "Maya forgets to clip her ankle rope before homeroom bell—rising straight up into clear sunlight while classmates catch her with jump ropes.", "caps": "CATCH *HER | JUMP *ROPES"},
-        {"text": "Next Story: In this noisy neighborhood, every spoken compliment turns into a real floating bright gold coin.", "caps": "COMPLIMENTS | BECOME *GOLD *COINS"},
-        {"text": "Greedy bankers try shouting fake loud cheers into empty megaphones—only to discover insincere praise crumbles into cold gray pebbles.", "caps": "FAKE *PRAISE | TURNS *TO *ROCKS"},
-        {"text": "Meanwhile a shy baker who genuinely cheers up sad kids wakes up burying his porch underneath piles of pure shining gold.", "caps": "TRUE *KINDNESS | SHINING *GOLD"},
-        {"text": "Next Story: In this chilly village, shadows freeze solid whenever town bells chime thirteen times at dawn.", "caps": "THIRTEEN *BELLS | FROZEN *SHADOWS"},
-        {"text": "Forget which backyard fence your dark shadow stands near, and your shoes stay glued across chilly grass until noon arrives.", "caps": "GLUED *SHOES | UNTIL *NOON"},
-        {"text": "Next Story: Never answer a polite yellow envelope stamped Return To Sender sitting quietly inside an empty locker.", "caps": "YELLOW *LETTER | LOCKED *INSIDE"},
-        {"text": "Opening the paper flap swaps your voice seamlessly with the principal's loud stadium announcement microphone all Tuesday.", "caps": "VOICE *SWAPPED | STADIUM *SPEAKER"},
+        {"text": "Every odd Friday, town gravity gently reverses between nine and ten AM, sending lazy skateboarders bobbing right past clouds.", "caps": "GRAVITY *FLIPS | FLOATING *CLOUDS"},
+        {"text": "Maya forgets to clip her ankle rope before homeroom bell—rising straight up into clear sunlight while classmates rescue her with jump ropes.", "caps": "RESCUE *ROPE | CLEAR *SKY"},
+        {"text": "Next Story: In this noisy neighborhood, every spoken compliment turns into a real heavy floating gold coin.", "caps": "COMPLIMENTS | BECOME *GOLD *COINS"},
+        {"text": "Greedy bankers try shouting fake loud cheers into brass megaphones—only to watch insincere praise crumble into cold gray pebbles.", "caps": "FAKE *PRAISE | TURNS *TO *ROCKS"},
+        {"text": "Meanwhile a shy baker who genuinely cheers up sad kids wakes up finding his wooden porch buried underneath gleaming gold.", "caps": "TRUE *KINDNESS | SHINING *GOLD"},
+        {"text": "Next Story: In this chilly mountain village, shadows freeze solid whenever old brass bells chime thirteen times at dawn.", "caps": "THIRTEEN *BELLS | FROZEN *SHADOWS"},
+        {"text": "Forget which backyard fence your dark shadow stands near, and your sneakers stay glued to frosty grass until high noon arrives.", "caps": "GLUED *SHOES | UNTIL *NOON"},
+        {"text": "Wait—when Toby leans over a warm bakery vent, his icy shadow melts right off the bricks and runs ahead to save him a donut.", "caps": "FROZEN *SHADOW | SAVES *A *DONUT"},
+        {"text": "Next Story: Never open a bright yellow envelope stamped Return To Sender resting quietly inside an empty metal locker.", "caps": "YELLOW *LETTER | LOCKED *INSIDE"},
+        {"text": "Breaking the wax seal swaps your speaking voice cleanly with the principal's loud stadium announcement microphone all Tuesday.", "caps": "VOICE *SWAPPED | STADIUM *SPEAKER"},
+        {"text": "Every sleepy whisper during history lecture booms across three city blocks until you find the original sender before sunset.", "caps": "THREE *BLOCKS | FIND *THE *SENDER"},
+        {"text": "Next Story: In this coastal harbor town, raindrops fall straight upward whenever anybody breaks a serious secret promise.", "caps": "UPWARD *RAIN | BROKEN *PROMISE"},
+        {"text": "Everyone instantly spots who spilled a secret at lunch because silver puddles drift straight toward purple storm clouds above their umbrella.", "caps": "SILVER *PUDDLES | FLOAT *UPWARD"},
+        {"text": "Next Story: Every public park bench here remembers exact conversations spoken there for the past one hundred years.", "caps": "MEMORY *BENCHES | HEAR *THE *PAST"},
+        {"text": "Sit down eating ice cream at noon and soft echoes whisper forgotten treasure clues hidden beneath the fountain bricks since nineteen twenty.", "caps": "TREASURE *CLUE | BENEATH *BRICKS"},
+        {"text": "Wait—Eli digs beneath the loose third cobblestone and pulls up a rusted tin lunchbox filled with sparkling sapphire marbles.", "caps": "RUSTED *BOX | SAPPHIRE *MARBLES"},
+        {"text": "Next Story: In this sleepy valley town, every wristwatch runs backward strictly while you feel jealous of your neighbor.", "caps": "BACKWARD *WATCH | ENVY *CLOCK"},
+        {"text": "Bitter gossips accidentally rewind themselves back to third-grade pop quizzes until they start genuinely cheering for other people.", "caps": "BACK *TO *SCHOOL | CHEER *INSTEAD"},
+        {"text": "Next Story: Nobody here owns an alarm clock—instead, a tiny glowing paper crane knocks on your windowpane precisely when destiny calls.", "caps": "PAPER *CRANE | DESTINY *KNOCKS"},
+        {"text": "Chase the folded white bird down misty alleys and you always arrive thirty seconds before someone drops an armored suitcase or adopts a stray puppy.", "caps": "THIRTY *SECONDS | RIGHT *ON *TIME"},
+        {"text": "Wait—one brave kid tapes a tiny thank-you note to the crane's wing, and next morning forty golden origami cranes guard his front porch.", "caps": "FORTY *CRANES | GOLDEN *REWARD"},
+        {"text": "Next Story: On Maple Lane, forgetting to say please freezes every soup spoon in midair until polite manners return.", "caps": "FROZEN *SPOONS | POLITE *MAGIC"},
+        {"text": "One loud spoiled cousin visits for Thanksgiving dinner and ends up chewing cold celery sticks while every fork hovers four feet above his plate.", "caps": "HOVERING *FORKS | LEARN *MANNERS"},
+        {"text": "Next Story: At midnight in the old town library, book characters quietly step down off pages whenever nobody signs the visitor sheet.", "caps": "MIDNIGHT *BOOKS | CHARACTERS *WALK"},
+        {"text": "Stay hiding behind oak shelves past closing chimes and you might share warm cocoa with detectives, pirates, and three annoyed space wizards.", "caps": "SPACE *WIZARDS | MIDNIGHT *COCOA"},
         {"text": "Story Finale Note: Which rule inside this strange town collection would you actually survive for thirty whole days?", "caps": "WOULD *YOU *SURVIVE | THIRTY *DAYS?"},
     ]
     lines = list(current_lines)
@@ -148,21 +164,37 @@ def _expand_backpage(topic, current_lines, target_words=2250):
     return lines
 
 
-def _expand_promptlogic(topic, current_lines, target_words=2250):
+def _expand_promptlogic(topic, current_lines, target_words=TARGET_LONG_WORDS):
     bonus_stories = [
         {"text": f"Bonus Simulation Story: Inside {topic}, a glowing pixel timer above every school desk pays extra life minutes for solving smart logic riddles.", "caps": "BONUS *STORY | RIDDLE *TIMER"},
         {"text": "Guess blindly three times in a row and heavy neon bars slam downward over your keyboard until backup hints unlock.", "caps": "BLIND *GUESSING | BARS *LOCK"},
         {"text": "Kira learns one simple rule—testing tiny experiments offline before pressing Deploy earns four hundred extra bonus minutes overnight.", "caps": "TINY *TESTS | BONUS *MINUTES"},
-        {"text": "Next Story: In this city simulation, every careless unread notification doubles its weight inside your virtual backpack.", "caps": "UNREAD *WEIGHT | HEAVY *BACKPACK"},
+        {"text": "Next Story: In this city simulation, every careless unread notification doubles its physical weight inside your virtual backpack.", "caps": "UNREAD *WEIGHT | HEAVY *BACKPACK"},
         {"text": "Hustlers ignoring five thousand ping alerts get pinned face-first to glowing crosswalk tiles while calm minimalists jog past weightlessly.", "caps": "PINNED *BY *PINGS | LIGHT *FOOT"},
-        {"text": "Todd whispers an emergency filter script during lunch break—instantly floating fifty feet upward as zero-inbox peace takes hold.", "caps": "FILTER *SCRIPT | ZERO *INBOX"},
+        {"text": "Todd writes an emergency mute-filter script during lunch break—instantly floating fifty feet upward as zero-inbox peace takes hold.", "caps": "FILTER *SCRIPT | ZERO *INBOX"},
         {"text": "Next Story: What if every sleeping citizen dreamed inside the exact same neon strategy server until alarm clocks rang?", "caps": "SHARED *DREAMS | STRATEGY *SERVER"},
         {"text": "While scared kids waste eight nocturnal hours dodging giant maze drones, smart teammates build automatic bridges nobody destroys at sunrise.", "caps": "AUTO *BRIDGES | TEAM *WINS"},
-        {"text": "Next Story: In this future market, hoarding stale unused skills triggers a bright purple rust meter across your badge.", "caps": "SKILL *RUST | PURPLE *METER"},
+        {"text": "Wait—when morning hits at seven sharp, whoever reached the crystal server spire wakes up knowing five fluent languages instantly.", "caps": "FIVE *LANGUAGES | CRYSTAL *SPIRE"},
+        {"text": "Next Story: In this future market, hoarding stale unused skills triggers a bright purple rust meter hovering over your badge.", "caps": "SKILL *RUST | PURPLE *METER"},
         {"text": "Sharing just one helpful shortcut openly with classmates doubles both students' neon XP multiplier simultaneously.", "caps": "SHARING *SKILLS | DOUBLE *BONUS"},
         {"text": "Next Story: Never press Undo Twice inside a holographic city grid after midnight without checking your local state snapshot.", "caps": "UNDO *TWICE | GLITCH *RISK"},
-        {"text": "Sam accidentally rewinds Monday coffee right back into dry roasted beans while gravity flashes pale magenta.", "caps": "REWINDS *MONDAY | FLASHES *MAGENTA"},
-        {"text": "Comment your favorite bizarre world rule below and subscribe so next episode's strange simulation plays automatically.", "caps": "COMMENT *FAVORITE | SUBSCRIBE *NOW."},
+        {"text": "Sam accidentally rewinds Monday coffee right back into dry roasted beans while office gravity flashes pale magenta.", "caps": "REWINDS *MONDAY | FLASHES *MAGENTA"},
+        {"text": "Next Story: In sector seven, every time you postpone a five-minute chore, a bright holographic twin spawns on your couch playing video games.", "caps": "LAZY *CLONE | COUCH *PENALTY"},
+        {"text": "Skip washing breakfast dishes for four straight mornings and twelve noisy clones eat your entire fridge while arguing over controllers.", "caps": "TWELVE *CLONES | EMPTY *FRIDGE"},
+        {"text": "Wait—Nora schedules five tiny two-minute sprints on Saturday morning, watching every loud clone dissolve into harmless green bonus tokens.", "caps": "CLONES *VANISH | GREEN *TOKENS"},
+        {"text": "Next Story: Every digital password inside this simulation turns into a real steel padlock weighing down your winter jacket.", "caps": "PASSWORD *LOCKS | HEAVY *JACKET"},
+        {"text": "People reusing one-two-three-four get pockets ripped clean open by neon pickpocket drones while cautious builders breeze past featherlight.", "caps": "WEAK *LOCKS | DRONE *RAID"},
+        {"text": "Next Story: Imagine if every honest compliment sent on social feeds restored one percent battery life to whoever read it.", "caps": "KIND *COMMENTS | BATTERY *BOOST"},
+        {"text": "Cynical trolls sitting at two percent charge suddenly scramble to write helpful tutorials before their whole visor powers black at dusk.", "caps": "HELPFUL *POSTS | POWER *SAVED"},
+        {"text": "Next Story: Inside Academy Nine, textbooks are completely blank until you genuinely explain an idea aloud to a confused friend.", "caps": "BLANK *PAGES | TEACH *TO *UNLOCK"},
+        {"text": "Silent loners stare at glowing white paper for six hours straight—while study partners watch glowing diagrams spring alive in three dimensions.", "caps": "TEACH *OTHERS | 3D *DIAGRAMS"},
+        {"text": "Wait—even explaining basic algebra to a sleepy golden retriever unlocks secret bonus formulas hidden in the margins.", "caps": "PUPPY *STUDENT | SECRET *MARGINS"},
+        {"text": "Next Story: What if every unfinished browser tab turned into an actual open door following behind you down Main Street?", "caps": "OPEN *TABS | FLOATING *DOORS"},
+        {"text": "Tab hoarders drag ninety-seven creaking oak hallways behind their sneakers until closing all stale windows blasts rocket speed into their heels.", "caps": "CLOSE *THE *TABS | ROCKET *SPEED"},
+        {"text": "Next Story: On Pixel Island, stepping onto red tiles pauses real-world aging while stepping onto blue tiles runs twice as fast.", "caps": "RED *TILES | FROZEN *TIME"},
+        {"text": "Billionaires buy entire red warehouses sitting idle forever—until they realize zero curiosity leaves green experience meters stuck at level one.", "caps": "LEVEL *ONE | NO *CURIOSITY"},
+        {"text": "Smart inventors dance cheerfully across glowing tiles anyway, building flying skateboards instead of hiding inside dull crimson vaults.", "caps": "INVENTORS *FLY | BEYOND *VAULTS"},
+        {"text": "Comment your favorite bizarre simulation rule below and subscribe so next episode's unreal server glitch plays automatically.", "caps": "COMMENT *FAVORITE | SUBSCRIBE *NOW."},
     ]
     lines = list(current_lines)
     idx = 0
