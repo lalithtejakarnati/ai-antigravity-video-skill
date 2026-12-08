@@ -12,7 +12,7 @@ spoken in ONE pass, so the intonation flows naturally; then every cut inside a s
 to the nearest pause, else placed by length). "gap" (on a sentence's last line) = the pause after that sentence.
 Write numbers the way they're SAID. Then run words.py for the word timings.
 """
-import argparse, json, os, re, sys, urllib.request
+import argparse, asyncio, json, os, random, re, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
 import numpy as np
 from scipy import signal
@@ -142,75 +142,86 @@ def _classify_vocal_expression(text, idx=0, total=10):
     return {'expr': 'casual', 'rate_d': 0, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q}
 
 
-def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None, volume=None, kokoro_voice='am_puck+am_adam', is_question=False):
-    import asyncio, edge_tts, tempfile, subprocess
-    if rate is not None:
-        rate_str = str(rate).strip()
-        if not rate_str.endswith('%'):
-            rate_str += '%'
-        if not (rate_str.startswith('+') or rate_str.startswith('-')):
-            rate_str = f"+{rate_str}"
-    else:
-        rate_pct = int(round((speed - 1.0) * 100))
-        rate_str = f"+{rate_pct}%" if rate_pct >= 0 else f"{rate_pct}%"
-
-    if pitch is not None:
-        pitch_str = str(pitch).strip()
-        if not pitch_str.lower().endswith('hz'):
-            pitch_str += 'Hz'
-        if not (pitch_str.startswith('+') or pitch_str.startswith('-')):
-            pitch_str = f"+{pitch_str}"
-    else:
-        pitch_str = "+0Hz"
-
+def _normalize_edge_prosody(voice, rate_pct, pitch_hz, vol_pct=None):
+    """Build valid Edge-TTS rate/pitch/volume strings avoiding 0Hz rejections on Multilingual voices."""
+    r_pct = max(-25, min(40, int(rate_pct)))
+    p_hz = max(-10, min(10, int(pitch_hz)))
+    if p_hz == 0 and 'multilingual' in str(voice).lower():
+        p_hz = 1
+    rate_str = f"{r_pct:+d}%"
+    pitch_str = f"{p_hz:+d}Hz"
     vol_str = None
-    if volume is not None:
-        v = str(volume).strip()
-        if not v.endswith('%'):
-            v += '%'
-        if not (v.startswith('+') or v.startswith('-')):
-            v = f"+{v}"
-        vol_str = v
+    if vol_pct is not None and int(vol_pct) != 0 and 'multilingual' not in str(voice).lower():
+        vol_str = f"{max(-20, min(20, int(vol_pct))):+d}%"
+    return rate_str, pitch_str, vol_str
+
+
+def _clean_edge_text(text):
+    """Sanitize characters (em-dashes/curly quotes) that occasionally cause Bing Edge NoAudioReceived."""
+    cleaned = str(text).replace("—", ", ").replace("–", ", ")
+    cleaned = cleaned.replace("“", '"').replace("”", '"').replace("’", "'")
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
+
+
+async def _synthesize_edge_async(text, voice, speed=1.0, rate=None, pitch=None, volume=None, is_question=False, sem=None):
+    import edge_tts
+
+    r_pct = _parse_pct(rate, int(round((speed - 1.0) * 100))) if rate is not None else int(round((speed - 1.0) * 100))
+    p_hz = _parse_pct(pitch, 1 if 'multilingual' in str(voice).lower() else 0) if pitch is not None else (1 if 'multilingual' in str(voice).lower() else 0)
+    v_pct = _parse_pct(volume, 0) if volume is not None else None
+    rate_str, pitch_str, vol_str = _normalize_edge_prosody(voice, r_pct, p_hz, v_pct)
+    safe_rate, safe_pitch, _ = _normalize_edge_prosody(voice, max(-15, min(25, r_pct)), 1 if p_hz >= 0 else -1, None)
+
+    kwargs_candidates = []
+    if vol_str:
+        kwargs_candidates.append((text, {'rate': rate_str, 'pitch': pitch_str, 'volume': vol_str}))
+    kwargs_candidates.append((text, {'rate': rate_str, 'pitch': pitch_str}))
+    if (safe_rate, safe_pitch) != (rate_str, pitch_str):
+        kwargs_candidates.append((text, {'rate': safe_rate, 'pitch': safe_pitch}))
+    cleaned_txt = _clean_edge_text(text)
+    kwargs_candidates.append((cleaned_txt, {'rate': '+10%', 'pitch': '+1Hz'}))
+    kwargs_candidates.append((cleaned_txt, {'rate': '+8%', 'pitch': '-1Hz'}))
 
     with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f_mp3, \
          tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f_wav:
         mp3_path = f_mp3.name
         wav_path = f_wav.name
 
-    async def _save():
-        kwargs_list = []
-        if vol_str and 'multilingual' not in voice.lower():
-            kwargs_list.append({'rate': rate_str, 'pitch': pitch_str, 'volume': vol_str, 'connect_timeout': 8})
-        kwargs_list.append({'rate': rate_str, 'pitch': pitch_str, 'connect_timeout': 8})
-        last_err = None
-        for kw in kwargs_list:
-            for attempt in range(3):
-                try:
-                    comm = edge_tts.Communicate(text, voice, **kw)
-                    await comm.save(mp3_path)
-                    if os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 100:
-                        return
-                except Exception as e:
-                    last_err = e
-                    await asyncio.sleep(0.45 * (attempt + 1))
-        if last_err:
-            raise last_err
+    async def _attempt_once(txt, kw):
+        comm = edge_tts.Communicate(txt, voice, connect_timeout=12, receive_timeout=25, **kw)
+        await comm.save(mp3_path)
+        return os.path.exists(mp3_path) and os.path.getsize(mp3_path) > 100
 
     try:
-        try:
-            asyncio.run(_save())
-        except Exception as err:
-            print(f"[voice] Edge-TTS notice: {err}. Falling back to expressive Kokoro blend ({kokoro_voice})...", flush=True)
-            k = _get_kokoro()
-            vec = _load_kokoro_voice_vec(kokoro_voice)
-            k_lang = 'en-gb' if str(kokoro_voice).startswith('b') else 'en-us'
-            raw = trim(np.asarray(k.create(text, voice=vec, speed=speed, lang=k_lang)[0], dtype=np.float64))
-            if is_question:
-                raw = _apply_question_inflection(raw)
-            return _polish_voice(raw)
+        last_err = None
+        # Retry across rounds with gentle jittered backoff (clears Bing anti-burst throttling cleanly)
+        for attempt in range(5):
+            txt, kw = kwargs_candidates[min(attempt, len(kwargs_candidates) - 1)]
+            try:
+                if sem is not None:
+                    async with sem:
+                        await asyncio.sleep(random.uniform(0.05, 0.18))
+                        ok = await _attempt_once(txt, kw)
+                else:
+                    ok = await _attempt_once(txt, kw)
+                if ok:
+                    last_err = None
+                    break
+            except Exception as e:
+                last_err = e
+                wait_s = min(6.0, 0.7 * (attempt + 1) + random.uniform(0.15, 0.55))
+                await asyncio.sleep(wait_s)
+        if last_err is not None or not os.path.exists(mp3_path) or os.path.getsize(mp3_path) <= 100:
+            raise last_err or RuntimeError("Edge-TTS produced empty audio")
 
-        subprocess.run(["ffmpeg", "-y", "-i", mp3_path, "-ar", str(SR), "-ac", "1", wav_path],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+        await asyncio.to_thread(
+            subprocess.run,
+            ["ffmpeg", "-y", "-i", mp3_path, "-ar", str(SR), "-ac", "1", wav_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
         sr, arr = wavfile.read(wav_path)
         arr = trim(arr.astype(np.float64) / 32768.0)
         if is_question:
@@ -219,6 +230,92 @@ def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None, volume=None, 
     finally:
         if os.path.exists(mp3_path): os.unlink(mp3_path)
         if os.path.exists(wav_path): os.unlink(wav_path)
+
+
+def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None, volume=None, kokoro_voice='am_puck+am_adam', is_question=False):
+    try:
+        return asyncio.run(_synthesize_edge_async(text, voice, speed=speed, rate=rate, pitch=pitch, volume=volume, is_question=is_question))
+    except Exception as err:
+        print(f"[voice] Edge-TTS unavailable ({err}). Using expressive Kokoro ({kokoro_voice})...", flush=True)
+        k = _get_kokoro()
+        vec = _load_kokoro_voice_vec(kokoro_voice)
+        k_lang = 'en-gb' if str(kokoro_voice).startswith('b') else 'en-us'
+        raw = trim(np.asarray(k.create(text, voice=vec, speed=speed, lang=k_lang)[0], dtype=np.float64))
+        if is_question:
+            raw = _apply_question_inflection(raw)
+        return _polish_voice(raw)
+
+
+async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, speed, kokoro_voice='am_puck+am_adam', max_concurrency=4):
+    """Synthesize all sentence groups concurrently with a single consistent Edge voice (or clean full-track Kokoro offline fallback)."""
+    sem = asyncio.Semaphore(max_concurrency)
+
+    async def _run_job(idx, text, expr_cfg):
+        e = expr_cfg or {}
+        rt_pct = base_rate_pct + int(e.get('rate_d', 0))
+        pt_hz = base_pitch_hz + int(e.get('pitch_d', 0))
+        if pt_hz == 0 and 'multilingual' in str(voice).lower():
+            pt_hz = -1 if int(e.get('pitch_d', 0)) < 0 else 1
+        rt = f"{rt_pct:+d}%"
+        pt = f"{pt_hz:+d}Hz"
+        vd = f"{int(e.get('vol_d', 0)):+d}%" if e.get('vol_d') else None
+        sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+        try:
+            arr = await _synthesize_edge_async(text, voice=voice, speed=sp, rate=rt, pitch=pt, volume=vd, is_question=bool(e.get('q')), sem=sem)
+            return idx, arr, None
+        except Exception as err:
+            return idx, None, err
+
+    results = await asyncio.gather(*(_run_job(idx, txt, cfg) for idx, txt, cfg in jobs))
+    ordered = [None] * len(jobs)
+    failed = []
+    for idx, arr, err in results:
+        if arr is not None:
+            ordered[idx] = arr
+        else:
+            failed.append((idx, jobs[idx][1], jobs[idx][2], err))
+
+    # Retry isolated failures one by one after a brief cooldown so we NEVER switch speakers mid-video
+    if failed and len(failed) < len(jobs):
+        print(f"[voice] Retrying {len(failed)} transient Edge-TTS item(s) with primary voice {voice}...", flush=True)
+        await asyncio.sleep(2.5)
+        still_failed = []
+        for idx, txt, cfg, prev_err in failed:
+            e = cfg or {}
+            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            try:
+                arr = await _synthesize_edge_async(
+                    _clean_edge_text(txt),
+                    voice=voice,
+                    speed=sp,
+                    rate=f"{max(-10, min(20, base_rate_pct)):+d}%",
+                    pitch="+1Hz" if base_pitch_hz >= 0 else "-1Hz",
+                    volume=None,
+                    is_question=bool(e.get('q')),
+                    sem=None,
+                )
+                ordered[idx] = arr
+            except Exception as err2:
+                still_failed.append((idx, txt, cfg, err2))
+        failed = still_failed
+
+    if failed:
+        if len(failed) == len(jobs):
+            print(f"[voice] Edge-TTS unreachable offline; rendering entire track consistently with Kokoro ({kokoro_voice}).", flush=True)
+        else:
+            print(f"[voice] Warning: {len(failed)} sentence(s) fell back to Kokoro after repeated Edge failures.", flush=True)
+        k = _get_kokoro()
+        vec = _load_kokoro_voice_vec(kokoro_voice)
+        k_lang = 'en-gb' if str(kokoro_voice).startswith('b') else 'en-us'
+        for idx, txt, cfg, _ in failed:
+            e = cfg or {}
+            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            raw = trim(np.asarray(k.create(txt, voice=vec, speed=sp, lang=k_lang)[0], dtype=np.float64))
+            if e.get('q'):
+                raw = _apply_question_inflection(raw)
+            ordered[idx] = _polish_voice(raw)
+
+    return ordered
 
 
 def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voice=None, requested_rate=None, requested_pitch=None, requested_speed=None, channel_config=None):
@@ -371,48 +468,54 @@ def main():
     base_rate_pct = _parse_pct(rate, int(round((speed - 1.0) * 100)))
     base_pitch_hz = _parse_pct(pitch, 0)
     expressive = S.get('voice_expressions', style == 'block-story' or not style)
-
-    if 'neural' in voice.lower() or voice.startswith('en-'):
-        def say_group(text, expr_cfg=None):
-            e = expr_cfg or {}
-            rt = f"{base_rate_pct + int(e.get('rate_d', 0)):+d}%"
-            pt = f"{base_pitch_hz + int(e.get('pitch_d', 0)):+d}Hz"
-            vd = f"{int(e.get('vol_d', 0)):+d}%" if e.get('vol_d') else None
-            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
-            return synthesize_edge(text, voice=voice, speed=sp, rate=rt, pitch=pt, volume=vd, kokoro_voice=kokoro_fb, is_question=bool(e.get('q')))
-    else:
-        k = _get_kokoro()
-        vec = _load_kokoro_voice_vec(voice)
-        lang = 'en-gb' if voice.startswith('b') else 'en-us'
-        def say_group(text, expr_cfg=None):
-            e = expr_cfg or {}
-            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
-            raw = trim(np.asarray(k.create(text, voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))
-            if e.get('q'):
-                raw = _apply_question_inflection(raw)
-            return _polish_voice(raw)
+    is_edge = ('neural' in voice.lower() or voice.startswith('en-'))
 
     # group the lines into whole sentences (a line ending in . ? ! closes one; "break": true forces a close)
     groups, cur = [], []
     for i, ln in enumerate(S['lines']):
         cur.append(i)
         if re.search(r'[.?!]["\')]*$', ln['text'].strip()) or ln.get('break') or i == len(S['lines']) - 1: groups.append(cur); cur = []
-    out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(S['lines'])
+
     total_lines = len(S['lines'])
-    for g in groups:
-        grp_text = ' '.join(S['lines'][i]['text'] for i in g)
-        expr_cfg = _classify_vocal_expression(grp_text, idx=g[0], total=total_lines) if expressive else {'expr': 'neutral', 'rate_d': 0, 'pitch_d': 0, 'vol_d': 0, 'pre_pause': 0.0, 'q': grp_text.strip().endswith('?')}
+    group_texts = [' '.join(S['lines'][i]['text'] for i in g) for g in groups]
+    group_exprs = [
+        _classify_vocal_expression(group_texts[idx], idx=g[0], total=total_lines)
+        if expressive else {'expr': 'neutral', 'rate_d': 0, 'pitch_d': 0, 'vol_d': 0, 'pre_pause': 0.0, 'q': group_texts[idx].strip().endswith('?')}
+        for idx, g in enumerate(groups)
+    ]
+
+    if is_edge:
+        batch_jobs = [(idx, group_texts[idx], group_exprs[idx]) for idx in range(len(groups))]
+        group_audio = asyncio.run(_synthesize_edge_batch(batch_jobs, voice, base_rate_pct, base_pitch_hz, speed, kokoro_voice=kokoro_fb, max_concurrency=4))
+    else:
+        k = _get_kokoro()
+        vec = _load_kokoro_voice_vec(voice)
+        lang = 'en-gb' if voice.startswith('b') else 'en-us'
+        group_audio = []
+        for idx, grp_text in enumerate(group_texts):
+            e = group_exprs[idx]
+            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            raw = trim(np.asarray(k.create(grp_text, voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))
+            if e.get('q'):
+                raw = _apply_question_inflection(raw)
+            group_audio.append(_polish_voice(raw))
+
+    out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(S['lines'])
+    for idx, g in enumerate(groups):
+        expr_cfg = group_exprs[idx]
         if expr_cfg['pre_pause'] > 0 and g[0] > 0:
             pause_arr = np.zeros(int(expr_cfg['pre_pause'] * SR))
             out.append(pause_arr)
             t += len(pause_arr) / SR
-        x = say_group(grp_text, expr_cfg=expr_cfg)
+        x = group_audio[idx]
         cuts = [0.0]
         if len(g) > 1:                                    # find each cut inside the sentence
-            if 'neural' in voice.lower() or voice.startswith('en-'):
+            if is_edge:
                 lens = np.array([max(1.0, float(len(S['lines'][i]['text'].split()))) for i in g], dtype=float)
             else:
-                lens = np.array([len(say_group(S['lines'][i]['text'], expr_cfg=expr_cfg)) for i in g], dtype=float)
+                e = expr_cfg
+                sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+                lens = np.array([len(trim(np.asarray(k.create(S['lines'][i]['text'], voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))) for i in g], dtype=float)
             pauses = silences(x)
             for c in np.cumsum(lens)[:-1] / lens.sum() * len(x) / SR:
                 near = [p for p in pauses if abs((p[0] + p[1]) / 2 - c) < 0.4]
