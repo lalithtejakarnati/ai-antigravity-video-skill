@@ -58,6 +58,63 @@ if "BLOX_WIDTH" not in patched:
 if patched != text:
     sets_py.write_text(patched, encoding="utf-8")
     print(f"blox-kit CI patch applied to {sets_py}", file=sys.stderr)
+
+# Surface Blender errors in CI logs: upstream render_par.py sends renderer
+# stderr to DEVNULL and run.py hides compile/render logs on failure, which
+# made the 2026-12-10 CI failure (0 frames, no diagnostics) undebuggable.
+run_py = target / "run.py"
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    old_sh = "    if r.returncode: sys.exit(f'failed ({r.returncode}) {log or \"\"}')"
+    new_sh = (
+        "    if r.returncode:\n"
+        "        if log:\n"
+        "            try: print(open(log, encoding='utf8', errors='replace').read()[-6000:])\n"
+        "            except Exception: pass\n"
+        "        sys.exit(f'failed ({r.returncode}) {log or \"\"}')"
+    )
+    if old_sh in rtext:
+        run_py.write_text(rtext.replace(old_sh, new_sh, 1), encoding="utf-8")
+        print(f"blox-kit CI patch applied to {run_py}", file=sys.stderr)
+
+rp_py = target / "blox" / "render_par.py"
+if rp_py.is_file():
+    ptext = rp_py.read_text(encoding="utf-8")
+    old_ps = (
+        "ps = [subprocess.Popen(c, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT) for c in cmds]\n"
+        "for p in ps: p.wait()\n"
+    )
+    new_ps = (
+        "log_paths = [os.path.join(ep, f'render_proc{i}.log') for i in range(len(cmds))]\n"
+        "log_files = [open(p, 'w') for p in log_paths]\n"
+        "ps = [subprocess.Popen(c, stdout=log_files[i], stderr=subprocess.STDOUT) for i, c in enumerate(cmds)]\n"
+        "rcs = [p.wait() for p in ps]\n"
+        "for lf in log_files: lf.close()\n"
+        "print('render returncodes', rcs)\n"
+        "if any(rc != 0 for rc in rcs):\n"
+        "    for lp in log_paths:\n"
+        "        print('---', lp); print(open(lp, encoding='utf8', errors='replace').read()[-3000:])\n"
+        "    sys.exit(3)\n"
+    )
+    if old_ps in ptext:
+        rp_py.write_text(ptext.replace(old_ps, new_ps, 1), encoding="utf-8")
+        print(f"blox-kit CI patch applied to {rp_py}", file=sys.stderr)
+
+# Headless GL: EEVEE/Workbench frame rendering needs an OpenGL context;
+# on display-less CI runners Blender dies instantly (0 frames). Wrap the
+# render processes with xvfb-run when available.
+if rp_py.is_file():
+    ptext = rp_py.read_text(encoding="utf-8")
+    if "XVFB" not in ptext:
+        ptext = ptext.replace(
+            "BL = os.environ.get('BLENDER') or 'blender'",
+            "BL = os.environ.get('BLENDER') or 'blender'\nXVFB = ['/usr/bin/xvfb-run', '-a'] if os.path.exists('/usr/bin/xvfb-run') else []",
+            1,
+        )
+        ptext = ptext.replace("cmds = [[BL, '-b', blend,", "cmds = [XVFB + [BL, '-b', blend,", 1)
+        ptext = ptext.replace("cmds.append(args)", "cmds.append(XVFB + args)", 1)
+        rp_py.write_text(ptext, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {rp_py} (xvfb)", file=sys.stderr)
 PY
 }
 
