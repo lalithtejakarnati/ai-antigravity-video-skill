@@ -48,7 +48,11 @@ concurrency:
 jobs:
   produce-shorts:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
+    env:
+      IN_THIS_TOWN_BLENDER: "1"
+      IN_THIS_TOWN_BLENDER_REPLACE: "1"
+      BLOX_ENGINE: BLENDER_EEVEE_NEXT
 
     steps:
       - name: Checkout repository
@@ -87,12 +91,13 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Fetch blox-kit and viral SFX (best-effort)
+      - name: Fetch blox-kit (best-effort)
         continue-on-error: true
-        run: |
-          blender --version || true
-          bash scripts/fetch_blox_kit.sh || true
-          bash scripts/fetch_sfx.sh || true
+        run: bash scripts/fetch_blox_kit.sh
+
+      - name: Fetch viral SFX (best-effort)
+        continue-on-error: true
+        run: bash scripts/fetch_sfx.sh
 
       - name: Reconstruct secrets and tokens
         env:

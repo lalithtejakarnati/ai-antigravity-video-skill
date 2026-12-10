@@ -64,17 +64,23 @@ stages ``shots voice compile stills render post`` (``all`` = everything);
 internally it runs ``blender -b --factory-startup -P blox/compile.py --``
 and parallel frame renders, then ``post.py`` writes ``<project>/out/<name>.mp4``.
 Upstream hardcodes 1080x1920 @ 30 fps EEVEE in ``blox/sets.py:setup_render``
-and accepts no width/engine flags -- hence env-based overrides above.
-This module invokes it headlessly as
-``blender -b --python blox-kit/run.py -- <staged_project> shots voice compile render post``
-per the integration spec; if a Blender build's ``sys.argv`` handling differs,
-swap the leading ``[blender_bin, "-b", "--python"]`` for ``[sys.executable]``
-(the stages/env/plan are identical). Fetch the kit with
-``scripts/fetch_blox_kit.sh`` (never committed; see ``.gitignore``).
+and accepts no width/engine flags. ``scripts/fetch_blox_kit.sh`` therefore
+applies a small CI patch making setup_render honour BLOX_WIDTH/BLOX_HEIGHT/
+BLOX_FPS/BLOX_ENGINE from the environment.
+
+This module invokes the kit with the current Python interpreter:
+``python blox-kit/run.py <staged_project> shots voice compile render``
+(run.py then shells out to Blender itself via $BLENDER/PATH). The ``post``
+stage is deliberately not used: it would burn in blox's own captions/music,
+while the pipeline owns the final mix and caption burn-in. Instead this
+module encodes the rendered JPEG frames to a silent MP4 with FFmpeg.
+Fetch the kit with ``scripts/fetch_blox_kit.sh`` (never committed;
+see ``.gitignore``).
 """
 from __future__ import annotations
 
 import json
+import math
 import os
 import shlex
 import shutil
@@ -342,6 +348,26 @@ def _placeholder_words(manifest: dict[str, Any]) -> list[list[Any]]:
     return words
 
 
+def _convert_pipeline_words(words_path: Path) -> list[list[Any]]:
+    """Convert pipeline words.json dicts to blox-kit [[word, start, end], ...]."""
+    try:
+        data = json.loads(words_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(data, list):
+        return []
+    converted: list[list[Any]] = []
+    for item in data:
+        try:
+            if isinstance(item, dict):
+                converted.append([str(item["w"]), round(float(item["s"]), 3), round(float(item["e"]), 3)])
+            elif isinstance(item, (list, tuple)) and len(item) >= 3:
+                converted.append([str(item[0]), round(float(item[1]), 3), round(float(item[2]), 3)])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return converted
+
+
 def stage_blox_project(project_dir: Path, manifest: dict[str, Any]) -> Path:
     """Stage a blox-kit project under data/blender_project/ and return its path."""
     staged = project_dir / "data" / "blender_project"
@@ -358,8 +384,11 @@ def stage_blox_project(project_dir: Path, manifest: dict[str, Any]) -> Path:
     )
 
     words_path = project_dir / "data" / "words.json"
-    if words_path.is_file():
-        shutil.copyfile(words_path, staged / "words.json")
+    converted_words = _convert_pipeline_words(words_path) if words_path.is_file() else []
+    if converted_words:
+        # blox compile.py unpacks [word, start, end] triples; pipeline dicts
+        # would crash lip-sync. Pipeline post.py-style dicts are normalised here.
+        (staged / "words.json").write_text(json.dumps(converted_words), encoding="utf-8")
     else:
         (staged / "words.json").write_text(
             json.dumps(_placeholder_words(manifest)), encoding="utf-8"
@@ -388,18 +417,19 @@ def build_render_command(
     Resolution/fps/engine travel in env (see module docstring: upstream
     run.py defines no such flags) and are echoed in render_plan.json.
     """
+    # run.py is a plain-Python orchestrator: it expects sys.argv[1] to be the
+    # project dir, which Blender's own --python argv layout would break.
+    # Invoke it with this interpreter; run.py shells out to $BLENDER itself.
+    # The post stage is excluded (see module docstring): frames are encoded
+    # to a silent MP4 by _encode_frames so the pipeline's mix/captions win.
     command = [
-        blender_bin,
-        "-b",
-        "--python",
+        sys.executable,
         str(kit_run_py),
-        "--",
         str(blox_project_dir),
         "shots",
         "voice",
         "compile",
         "render",
-        "post",
     ]
     env = {
         "BLENDER": blender_bin,
@@ -414,6 +444,39 @@ def build_render_command(
 def _write_json(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def _expected_frame_count(manifest: dict[str, Any]) -> int:
+    total = float(manifest.get("total_duration") or 0.0)
+    return int(math.ceil(total * FPS)) if total > 0 else 0
+
+
+def _encode_frames(staged_project: Path, output_path: Path, manifest: dict[str, Any]) -> list[str]:
+    """Encode blox rendered JPEG frames to a silent MP4; fail if incomplete.
+
+    blox's render_par.py does not propagate Blender subprocess failures, so
+    frame completeness is verified here before accepting the render.
+    """
+    frames_dir = staged_project / "frames"
+    expected = _expected_frame_count(manifest)
+    frame_files = sorted(frames_dir.glob("*.jpg")) if frames_dir.is_dir() else []
+    if expected == 0 or len(frame_files) != expected:
+        raise RuntimeError(
+            f"incomplete blox frames in {frames_dir}: got {len(frame_files)}, expected {expected}"
+        )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg", "-y",
+        "-framerate", str(FPS),
+        "-i", str(frames_dir / "%05d.jpg"),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p",
+        str(output_path),
+    ]
+    result = subprocess.run(cmd, check=False)
+    if getattr(result, "returncode", 1) != 0 or not output_path.is_file():
+        raise RuntimeError(f"ffmpeg frame encode failed (returncode={getattr(result, 'returncode', 1)})")
+    return cmd
 
 
 def render_project(
@@ -469,6 +532,8 @@ def render_project(
         skip_reason = f"blender binary not found: {blender_bin!r} (install Blender or set blender_bin)"
     elif kit_run_py is None:
         skip_reason = "blox-kit not found: run scripts/fetch_blox_kit.sh"
+    elif shutil.which("ffmpeg") is None:
+        skip_reason = "ffmpeg not found on PATH (required to encode rendered frames)"
 
     plan: dict[str, Any] = {
         "status": "skipped" if skip_reason else "pending",
@@ -484,6 +549,8 @@ def render_project(
         "is_long": is_long,
         "output": str(output_path),
         "blox_output": str(blox_output),
+        "frames_dir": str(staged_project / "frames"),
+        "expected_frames": _expected_frame_count(manifest),
         "manifest": str(manifest_path),
         "blender_project": str(staged_project),
         "scene_count": len(manifest["scenes"]),
@@ -518,23 +585,31 @@ def render_project(
     plan["attempts"] = attempts
     plan["engine"] = attempts[-1]["engine"] if attempts else resolved_engine
     succeeded = bool(attempts) and attempts[-1]["returncode"] == 0
-    plan["status"] = "rendered" if succeeded else "failed"
-    _write_json(data_dir / "render_plan.json", plan)
 
     if not succeeded:
+        plan["status"] = "failed"
+        _write_json(data_dir / "render_plan.json", plan)
         message = f"blender render failed (attempts: {attempts}); see blox-kit logs in {staged_project}"
         if strict:
             raise RuntimeError(message)
         _warn(message)
         return output_path
 
-    if blox_output.is_file():
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(blox_output, output_path)
+    try:
+        plan["encode_command"] = _encode_frames(staged_project, output_path, manifest)
+    except Exception as exc:
+        plan["status"] = "failed"
+        plan["encode_error"] = str(exc)
+        _write_json(data_dir / "render_plan.json", plan)
+        message = f"blender frame encode failed ({exc}); see blox-kit logs in {staged_project}"
+        if strict:
+            raise RuntimeError(message) from exc
+        _warn(message)
         return output_path
 
-    _warn(f"blender render reported success but kit output not found at {blox_output}")
-    return blox_output
+    plan["status"] = "rendered"
+    _write_json(data_dir / "render_plan.json", plan)
+    return output_path
 
 
 if __name__ == "__main__":

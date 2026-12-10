@@ -1447,12 +1447,14 @@ def generate_channel_script(channel_config, topic_entry, style=None):
     }
 
 
-def _try_blender_visuals(proj_dir, is_long=False):
+def _try_blender_visuals(proj_dir, is_long=False, dry_run=False):
     """Best-effort headless Blender render; never breaks the Canvas pipeline.
 
     Disabled with IN_THIS_TOWN_BLENDER=0. Without Blender/blox-kit installed,
     blender_visuals.render_project (strict=False) only writes the scene
-    manifest + render plan and returns the intended output path.
+    manifest + render plan and returns the intended output path. The
+    pre-voice call passes dry_run=True (plan only) so CI renders frames once,
+    after voice/word timings exist.
     """
     if os.environ.get("IN_THIS_TOWN_BLENDER", "1").strip().lower() in ("0", "false", "no", "off"):
         return None
@@ -1464,7 +1466,7 @@ def _try_blender_visuals(proj_dir, is_long=False):
         except ImportError:
             return None
     try:
-        out = render_project(proj_dir, is_long=is_long)
+        out = render_project(proj_dir, is_long=is_long, dry_run=dry_run)
         print(f"  Blender visuals ({'long' if is_long else 'short'}): {out}")
         return out
     except Exception as exc:
@@ -1562,7 +1564,9 @@ def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     code = generate_shots_js(channel_config, style=style, is_long=is_long)
     shots_js = proj_dir / "src" / "shots.js"
     shots_js.write_text(code, encoding="utf-8")
-    _try_blender_visuals(proj_dir, is_long=is_long)
+    # Plan-only here: narration timings do not exist yet, and a real render
+    # before voice.py would duplicate the post-words Blender render in CI.
+    _try_blender_visuals(proj_dir, is_long=is_long, dry_run=True)
 
 
 def generate_thumbnail(mp4_path, thumb_path):
@@ -1666,7 +1670,10 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     out_mp4 = proj_dir / "renders" / f"{slug}.mp4"
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     print(f"[{channel_config['name']}] Rendering video to {out_mp4.name}...")
-    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "").strip().lower() in ("1", "true", "yes", "on")
+    # Automatic by default (GitHub Actions included): a real Blender render
+    # becomes the visual master; missing/failed Blender falls back to Canvas.
+    # Opt out only with IN_THIS_TOWN_BLENDER_REPLACE=0/false/no/off.
+    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "1").strip().lower() not in ("0", "false", "no", "off")
     replaced = (
         blender_replace
         and blender_mp4 is not None
@@ -1675,7 +1682,7 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
         and _mux_blender_replace(proj_dir, Path(blender_mp4), out_mp4, is_long=is_long)
     )
     if replaced:
-        print(f"  Blender visual master used (IN_THIS_TOWN_BLENDER_REPLACE=1): {out_mp4}")
+        print(f"  Blender visual master used: {out_mp4}")
     else:
         render_cmd = ["bash", str(ROOT / "scripts" / "render"), str(proj_dir), str(out_mp4)]
         if draft:

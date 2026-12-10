@@ -48,18 +48,25 @@ class BlenderVisualsTest(unittest.TestCase):
             {"text": "Leo takes one final step outside.", "caps": "One *STEP"},
         ]
 
-    def _render_ok(self, **kwargs):
+    def _render_ok(self, create_frames=True, **kwargs):
         """Run render_project with blender found and subprocess mocked to succeed."""
         created = {}
 
         def fake_run(cmd, env=None, check=False):
+            if cmd and cmd[0] == "ffmpeg":
+                Path(cmd[-1]).write_bytes(b"fake-mp4")
+                return _completed(0)
             created["cmd"] = cmd
             created["env"] = env
-            # Simulate kit writing <staged>/out/blender_project.mp4
-            staged = Path(cmd[cmd.index("--") + 1])
-            out = staged / "out" / "blender_project.mp4"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_bytes(b"fake-mp4")
+            if create_frames:
+                # Simulate kit rendering <staged>/frames/00000.jpg...
+                staged = Path(cmd[2])
+                duration = float(json.loads((staged / "timed.json").read_text())["dur"])
+                frame_count = int(duration * 30) + (1 if duration * 30 != int(duration * 30) else 0)
+                frames = staged / "frames"
+                frames.mkdir(parents=True, exist_ok=True)
+                for i in range(frame_count):
+                    (frames / f"{i:05d}.jpg").write_bytes(b"fake-jpg")
             return _completed(0)
 
         with mock.patch.object(bv.shutil, "which", return_value="/fake/blender"), mock.patch.object(
@@ -76,13 +83,14 @@ class BlenderVisualsTest(unittest.TestCase):
         result, created = self._render_ok(is_long=False, blender_bin="blender")
 
         cmd = created["cmd"]
-        self.assertEqual(cmd[0], "/fake/blender")
-        self.assertIn("-b", cmd)
-        self.assertIn("--python", cmd)
-        self.assertTrue(any(part.endswith("blox-kit/run.py") for part in cmd))
-        self.assertIn("--", cmd)
-        for stage in ("shots", "voice", "compile", "render", "post"):
+        self.assertEqual(cmd[0], sys.executable)
+        self.assertNotIn("-b", cmd)
+        self.assertNotIn("--python", cmd)
+        self.assertTrue(cmd[1].endswith("blox-kit/run.py"))
+        self.assertTrue(cmd[2].endswith("blender_project"))
+        for stage in ("shots", "voice", "compile", "render"):
             self.assertIn(stage, cmd)
+        self.assertNotIn("post", cmd)  # pipeline owns final mix/captions
 
         env = created["env"]
         self.assertEqual(env["BLOX_WIDTH"], "1080")
@@ -127,13 +135,19 @@ class BlenderVisualsTest(unittest.TestCase):
         calls = []
 
         def flaky_run(cmd, env=None, check=False):
+            if cmd and cmd[0] == "ffmpeg":
+                Path(cmd[-1]).write_bytes(b"fake-mp4")
+                return _completed(0)
             calls.append(env["BLOX_ENGINE"])
             if len(calls) == 1:
                 return _completed(1)
-            staged = Path(cmd[cmd.index("--") + 1])
-            out = staged / "out" / "blender_project.mp4"
-            out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_bytes(b"fake-mp4")
+            staged = Path(cmd[2])
+            duration = float(json.loads((staged / "timed.json").read_text())["dur"])
+            frame_count = int(duration * 30) + (1 if duration * 30 != int(duration * 30) else 0)
+            frames = staged / "frames"
+            frames.mkdir(parents=True, exist_ok=True)
+            for i in range(frame_count):
+                (frames / f"{i:05d}.jpg").write_bytes(b"fake-jpg")
             return _completed(0)
 
         with mock.patch.object(bv.shutil, "which", return_value="/fake/blender"), mock.patch.object(
@@ -169,8 +183,10 @@ class BlenderVisualsTest(unittest.TestCase):
         plan = json.loads(plan_path.read_text())
         self.assertEqual(plan["status"], "planned")
         self.assertEqual(plan["reason"], "dry_run")
-        self.assertEqual(plan["command"][1:3], ["-b", "--python"])
-        self.assertIn("blender", plan["command_str"])
+        self.assertEqual(plan["command"][0], sys.executable)
+        self.assertTrue(plan["command"][1].endswith("blox-kit/run.py"))
+        self.assertNotIn("--python", plan["command"])
+        self.assertEqual(plan["env"]["BLENDER"], "/fake/blender")
         self.assertEqual(plan["env"]["BLOX_ENGINE"], "BLENDER_EEVEE_NEXT")
 
     # -- missing blender fallback -----------------------------------------
@@ -257,6 +273,28 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertEqual(spec["shots"][0]["subject"], "Lead")
         self.assertTrue((staged / "shots.py").is_file())
         self.assertTrue((staged / "words.json").is_file())
+
+
+    def test_incomplete_frames_fail_encode(self):
+        self._write_script(self._default_lines())
+        result, _created = self._render_ok(create_frames=False, blender_bin="blender")
+        self.assertFalse(result.exists())
+        plan = json.loads((self.project / "data" / "render_plan.json").read_text())
+        self.assertEqual(plan["status"], "failed")
+        self.assertIn("incomplete blox frames", plan["encode_error"])
+
+    def test_staged_words_converted_to_blox_triples(self):
+        self._write_script(self._default_lines())
+        (self.project / "data" / "words.json").write_text(
+            json.dumps([
+                {"w": "In", "line": 0, "s": 0.1, "e": 0.3},
+                {"w": "town", "line": 0, "s": 0.3, "e": 0.6},
+            ])
+        )
+        manifest = bv.build_scenes(self.project)
+        staged = bv.stage_blox_project(self.project, manifest)
+        words = json.loads((staged / "words.json").read_text())
+        self.assertEqual(words, [["In", 0.1, 0.3], ["town", 0.3, 0.6]])
 
 
 if __name__ == "__main__":
