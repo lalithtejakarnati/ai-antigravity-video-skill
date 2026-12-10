@@ -12,7 +12,7 @@ spoken in ONE pass, so the intonation flows naturally; then every cut inside a s
 to the nearest pause, else placed by length). "gap" (on a sentence's last line) = the pause after that sentence.
 Write numbers the way they're SAID. Then run words.py for the word timings.
 """
-import argparse, asyncio, json, os, random, re, subprocess, sys, tempfile, urllib.request
+import argparse, asyncio, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request
 from pathlib import Path
 import numpy as np
 from scipy import signal
@@ -32,6 +32,22 @@ GOOD = {
 }
 SR = 24000
 _KOKORO_CACHE = {}
+
+# Viral voice profile (both channels, both formats). See resolve_voice_config
+# for the precedence contract: explicit requested_* > these VIRAL_* defaults >
+# legacy channel_config values (shorts_*/long_* carrying Andrew/Guy voices).
+VIRAL_VOICE = "en-US-ChristopherNeural"
+VIRAL_RATE = "+15%"
+VIRAL_PITCH = "+18Hz"
+VIRAL_SPEED = 1.15  # exactly consistent with VIRAL_RATE (+15%)
+
+# Edge-TTS prosody bounds. Pitch is normalised to [-25, +25] Hz (the old
+# [-10, +10] Hz clamp silently truncated the viral +18Hz); per-line expressive
+# variation is additionally capped at VIRAL_SAFE_PITCH_MAX_HZ so a hook/panic
+# inflection (+4 Hz over the +18 Hz base) stays at +22 Hz instead of overshooting.
+EDGE_RATE_MIN_PCT, EDGE_RATE_MAX_PCT = -25, 40
+EDGE_PITCH_MIN_HZ, EDGE_PITCH_MAX_HZ = -25, 25
+VIRAL_SAFE_PITCH_MAX_HZ = 22
 
 
 def ensure_models():
@@ -79,6 +95,82 @@ def silences(x, thr=0.012, min_len=0.06):
             if (f - st) * 0.01 >= min_len: out.append((st * 0.01, f * 0.01))
             st = None
     return out
+
+
+# Dead-air strip (exact FFmpeg filter chain):
+#   silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:start_silence=0.02:stop_periods=-1:stop_duration=0.05:stop_threshold=-50dB:stop_silence=0.02
+#     trims leading dead air and collapses internal silences longer than
+#     stop_duration to ~stop_silence (a short breath is kept, long pauses go);
+#   areverse + the same leading trim + areverse again
+#     applies the leading trim to the (reversed) tail, i.e. trims trailing
+#     dead air, then restores sample order.
+DEAD_AIR_FILTER = (
+    "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:start_silence=0.02"
+    ":stop_periods=-1:stop_duration=0.05:stop_threshold=-50dB:stop_silence=0.02,"
+    "areverse,"
+    "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:start_silence=0.02,"
+    "areverse"
+)
+
+
+def strip_dead_air(src, dst, ffmpeg="ffmpeg"):
+    """Strip dead air from wav ``src`` into ``dst`` via FFmpeg silenceremove/areverse.
+
+    Returns True on success. Graceful no-op (returns False, input preserved:
+    copied to ``dst`` when ``dst`` differs from ``src``) when ffmpeg is not on
+    PATH or the FFmpeg run fails -- callers must keep working on the original
+    audio, just without the tightened pacing.
+    """
+    src, dst = str(src), str(dst)
+    if shutil.which(ffmpeg) is None:
+        print(f"[voice] WARNING: ffmpeg not found; skipping dead-air strip ({src})", flush=True)
+        if dst != src and os.path.exists(src):
+            shutil.copyfile(src, dst)
+        return False
+    cmd = [ffmpeg, "-y", "-i", src, "-af", DEAD_AIR_FILTER, "-ar", str(SR), "-ac", "1", dst]
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
+    except (OSError, subprocess.CalledProcessError) as err:
+        print(f"[voice] WARNING: dead-air strip failed ({err}); keeping original audio ({src})", flush=True)
+        if dst != src and os.path.exists(src):
+            shutil.copyfile(src, dst)
+        return False
+    if not (os.path.exists(dst) and os.path.getsize(dst) > 0):
+        print(f"[voice] WARNING: dead-air strip produced no output; keeping original audio ({src})", flush=True)
+        if dst != src and os.path.exists(src):
+            shutil.copyfile(src, dst)
+        return False
+    return True
+
+
+def _strip_dead_air_array(x):
+    """In-memory wrapper around strip_dead_air for one sentence-group array.
+
+    Applied to every group BEFORE line cuts/timings are measured in main(), so
+    data/lines.json stays exact on the trimmed audio. The synthetic
+    lead/gap/outro/pre_pause silences are inserted during assembly *after*
+    this runs, so their semantics are untouched. No-op fallback (original
+    array returned unchanged) when ffmpeg is unavailable/fails.
+    """
+    if x is None or len(x) < int(0.1 * SR):
+        return x
+    tmp_in = tmp_out = None
+    try:
+        fd, tmp_in = tempfile.mkstemp(suffix=".wav"); os.close(fd)
+        fd, tmp_out = tempfile.mkstemp(suffix=".wav"); os.close(fd)
+        pcm = (np.clip(np.asarray(x, dtype=np.float64), -1.0, 1.0) * 32767).astype(np.int16)
+        wavfile.write(tmp_in, SR, pcm)
+        if not strip_dead_air(tmp_in, tmp_out):
+            return x
+        _, arr = wavfile.read(tmp_out)
+        return arr.astype(np.float64) / 32768.0
+    except Exception as err:
+        print(f"[voice] WARNING: dead-air strip skipped ({err}); keeping original audio", flush=True)
+        return x
+    finally:
+        for p in (tmp_in, tmp_out):
+            if p and os.path.exists(p):
+                os.unlink(p)
 
 
 def _apply_question_inflection(x, rise_semitones=1.35):
@@ -143,9 +235,14 @@ def _classify_vocal_expression(text, idx=0, total=10):
 
 
 def _normalize_edge_prosody(voice, rate_pct, pitch_hz, vol_pct=None):
-    """Build valid Edge-TTS rate/pitch/volume strings avoiding 0Hz rejections on Multilingual voices."""
-    r_pct = max(-25, min(40, int(rate_pct)))
-    p_hz = max(-10, min(10, int(pitch_hz)))
+    """Build valid Edge-TTS rate/pitch/volume strings avoiding 0Hz rejections on Multilingual voices.
+
+    Pitch is clamped to [-25, +25] Hz so the viral +18Hz survives intact (the
+    previous [-10, +10] Hz clamp truncated it to +10Hz); the Multilingual
+    0 Hz -> +1 Hz safe fallback is preserved below.
+    """
+    r_pct = max(EDGE_RATE_MIN_PCT, min(EDGE_RATE_MAX_PCT, int(rate_pct)))
+    p_hz = max(EDGE_PITCH_MIN_HZ, min(EDGE_PITCH_MAX_HZ, int(pitch_hz)))
     if p_hz == 0 and 'multilingual' in str(voice).lower():
         p_hz = 1
     rate_str = f"{r_pct:+d}%"
@@ -154,6 +251,28 @@ def _normalize_edge_prosody(voice, rate_pct, pitch_hz, vol_pct=None):
     if vol_pct is not None and int(vol_pct) != 0 and 'multilingual' not in str(voice).lower():
         vol_str = f"{max(-20, min(20, int(vol_pct))):+d}%"
     return rate_str, pitch_str, vol_str
+
+
+def _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, expr_cfg=None, speed=1.15):
+    """Effective per-line Edge-TTS prosody: base +/- expressive deltas, clamped sane.
+
+    Effective pitch is capped at VIRAL_SAFE_PITCH_MAX_HZ (+22 Hz) on the high
+    side (base +18 Hz + panic/hook +4 Hz lands exactly on the cap) and floored
+    at EDGE_PITCH_MIN_HZ (-25 Hz); rate is clamped to [-25%, +40%]. The
+    returned speed stays consistent with the *delta-adjusted* rate (existing
+    derivation: ``speed * (1 + rate_d/100)``, clamped to [0.85, 1.32]) so the
+    Kokoro fallback and Edge rate never disagree about tempo.
+    """
+    e = expr_cfg or {}
+    rate_d, pitch_d = int(e.get('rate_d', 0)), int(e.get('pitch_d', 0))
+    rate_pct = max(EDGE_RATE_MIN_PCT, min(EDGE_RATE_MAX_PCT, int(base_rate_pct) + rate_d))
+    pitch_hz = max(EDGE_PITCH_MIN_HZ, min(VIRAL_SAFE_PITCH_MAX_HZ, int(base_pitch_hz) + pitch_d))
+    if pitch_hz == 0 and 'multilingual' in str(voice).lower():
+        pitch_hz = -1 if pitch_d < 0 else 1
+    rate_str, pitch_str, vol_str = _normalize_edge_prosody(
+        voice, rate_pct, pitch_hz, int(e.get('vol_d', 0)) if e.get('vol_d') else None)
+    eff_speed = max(0.85, min(1.32, float(speed) * (1.0 + rate_d / 100.0)))
+    return {'rate': rate_str, 'pitch': pitch_str, 'volume': vol_str, 'speed': eff_speed}
 
 
 def _clean_edge_text(text):
@@ -252,16 +371,11 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
 
     async def _run_job(idx, text, expr_cfg):
         e = expr_cfg or {}
-        rt_pct = base_rate_pct + int(e.get('rate_d', 0))
-        pt_hz = base_pitch_hz + int(e.get('pitch_d', 0))
-        if pt_hz == 0 and 'multilingual' in str(voice).lower():
-            pt_hz = -1 if int(e.get('pitch_d', 0)) < 0 else 1
-        rt = f"{rt_pct:+d}%"
-        pt = f"{pt_hz:+d}Hz"
-        vd = f"{int(e.get('vol_d', 0)):+d}%" if e.get('vol_d') else None
-        sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+        # Per-line prosody: base +/- expressive deltas, pitch clamped to the
+        # documented safe max (+22 Hz), rate clamped sane, speed consistent.
+        eff = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)
         try:
-            arr = await _synthesize_edge_async(text, voice=voice, speed=sp, rate=rt, pitch=pt, volume=vd, is_question=bool(e.get('q')), sem=sem)
+            arr = await _synthesize_edge_async(text, voice=voice, speed=eff['speed'], rate=eff['rate'], pitch=eff['pitch'], volume=eff['volume'], is_question=bool(e.get('q')), sem=sem)
             return idx, arr, None
         except Exception as err:
             return idx, None, err
@@ -282,7 +396,7 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
         still_failed = []
         for idx, txt, cfg, prev_err in failed:
             e = cfg or {}
-            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            sp = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)['speed']
             try:
                 arr = await _synthesize_edge_async(
                     _clean_edge_text(txt),
@@ -309,7 +423,7 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
         k_lang = 'en-gb' if str(kokoro_voice).startswith('b') else 'en-us'
         for idx, txt, cfg, _ in failed:
             e = cfg or {}
-            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
+            sp = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)['speed']
             raw = trim(np.asarray(k.create(txt, voice=vec, speed=sp, lang=k_lang)[0], dtype=np.float64))
             if e.get('q'):
                 raw = _apply_question_inflection(raw)
@@ -321,7 +435,20 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
 def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voice=None, requested_rate=None, requested_pitch=None, requested_speed=None, channel_config=None):
     """Resolve the voice profile based on channel, format (short/long), and visual style.
 
-    Enforces:
+    Viral profile takes precedence for BOTH channels and BOTH formats.
+    Precedence (highest first, per dimension):
+      1. Explicit ``requested_voice`` / ``requested_rate`` / ``requested_pitch``
+         / ``requested_speed`` arguments.
+      2. VIRAL defaults: VIRAL_VOICE (en-US-ChristopherNeural), VIRAL_RATE
+         (+15%), VIRAL_PITCH (+18Hz), speed 1.15 (consistent with +15%).
+      3. Legacy channel_config values (``shorts_voice``/``long_voice`` etc.,
+         which still carry the old Andrew/Guy voices) and the historical
+         per-channel defaults described below -- only reached if a VIRAL_*
+         constant were ever emptied; the viral overlay below supersedes them.
+    The per-channel branches below compute that legacy tier; the viral
+    overlay and then the explicit requested_* overrides are applied after.
+
+    Legacy profiles (superseded by the viral overlay above):
     1. The Back Page (backpage / @onthebackpage) — Long-Form (--format long):
        - Default voice: en-US-AndrewMultilingualNeural with rate="-4%" (0.96x) and pitch="-1Hz"
          (warm, authoritative global documentary narrator).
@@ -407,10 +534,25 @@ def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voi
             kokoro_voice = "am_puck+am_adam"
             desc = "default storyteller"
 
+    # Viral overlay (tier 2): BOTH channels, BOTH formats. Supersedes every
+    # legacy branch value above, including channel_config shorts_*/long_*
+    # Andrew/Guy values. ``VIRAL_* or legacy`` keeps the legacy tier as the
+    # documented fallback if a viral constant is ever emptied.
+    voice = VIRAL_VOICE or voice
+    rate = VIRAL_RATE or rate
+    pitch = VIRAL_PITCH or pitch
+    if requested_rate is None and requested_speed is None:
+        speed = VIRAL_SPEED  # 1.15, exactly consistent with VIRAL_RATE +15%
+    desc = f"viral {VIRAL_VOICE} narrator (rate {VIRAL_RATE}, pitch {VIRAL_PITCH}); legacy profile: {desc}"
+
+    # Explicit overrides (tier 1) win per-dimension over the viral defaults.
     if requested_voice:
         voice = requested_voice
     if requested_rate:
         rate = requested_rate
+        if requested_speed is None:
+            # Keep speed consistent with the requested rate (+15% -> 1.15).
+            speed = round(1.0 + _parse_pct(requested_rate, _parse_pct(VIRAL_RATE, 15)) / 100.0, 4)
     if requested_pitch:
         pitch = requested_pitch
     if requested_speed is not None:
@@ -437,6 +579,7 @@ def main():
         print(f'{"en-US-BrianMultilingualNeural":30s} MS Edge Neural, Crisp Deadpan Storyteller (The Back Page Shorts; Long-Form Block-Story / Prompt Logic Long-Form)')
         print(f'{"en-US-GuyNeural":30s} MS Edge Neural, Fast Energetic Tech Male (Prompt & Logic Lab Shorts)')
         print(f'{"en-US-AndrewMultilingualNeural":30s} MS Edge Neural, Warm Authoritative Documentary (The Back Page Long-Form)')
+        print(f'{VIRAL_VOICE:30s} MS Edge Neural, Viral narrator rate {VIRAL_RATE} pitch {VIRAL_PITCH} (default: both channels, short + long)')
         return
     if a.download:
         ensure_models()
@@ -499,6 +642,12 @@ def main():
             if e.get('q'):
                 raw = _apply_question_inflection(raw)
             group_audio.append(_polish_voice(raw))
+
+    # Strip dead air from each sentence-group BEFORE any line timing is
+    # measured, so data/lines.json stays exact on the trimmed audio. The
+    # lead/gap/outro/pre_pause silences are inserted during assembly below
+    # (after this strip), so their semantics are preserved exactly.
+    group_audio = [_strip_dead_air_array(x) for x in group_audio]
 
     out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(S['lines'])
     for idx, g in enumerate(groups):
