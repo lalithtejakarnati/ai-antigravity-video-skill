@@ -134,6 +134,16 @@ def _warn(message: str) -> None:
     print(f"warning: {message}", file=sys.stderr)
 
 
+def _render_timeout_seconds() -> int | None:
+    """Per-attempt Blender timeout from BLOX_RENDER_TIMEOUT_SECONDS (0/unset = none)."""
+    raw = os.environ.get("BLOX_RENDER_TIMEOUT_SECONDS", "").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
 def _resolve_engine(engine: str | None) -> str:
     resolved = engine or os.environ.get("BLOX_ENGINE") or DEFAULT_ENGINE
     return str(resolved).strip().upper() or DEFAULT_ENGINE
@@ -574,9 +584,16 @@ def render_project(
         engines_to_try.append(FALLBACK_ENGINE)
 
     attempts: list[dict[str, Any]] = []
+    timeout_s = _render_timeout_seconds()
     for attempt_engine in engines_to_try:
         attempt_env = {**os.environ, **env_overrides, "BLOX_ENGINE": attempt_engine}
-        result = subprocess.run(list(command), env=attempt_env, check=False)
+        try:
+            result = subprocess.run(list(command), env=attempt_env, check=False, timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            # A timed-out attempt must not cascade into a second full render
+            # attempt; record it and let the caller fall back (Canvas).
+            attempts.append({"engine": attempt_engine, "returncode": -9, "timeout_seconds": timeout_s})
+            break
         returncode = getattr(result, "returncode", 1)
         attempts.append({"engine": attempt_engine, "returncode": returncode})
         if returncode == 0:

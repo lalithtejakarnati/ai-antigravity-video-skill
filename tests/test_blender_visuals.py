@@ -1,5 +1,6 @@
 """Tests for scripts/blender_visuals.py -- subprocess is always mocked."""
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -52,7 +53,7 @@ class BlenderVisualsTest(unittest.TestCase):
         """Run render_project with blender found and subprocess mocked to succeed."""
         created = {}
 
-        def fake_run(cmd, env=None, check=False):
+        def fake_run(cmd, env=None, check=False, timeout=None):
             if cmd and cmd[0] == "ffmpeg":
                 Path(cmd[-1]).write_bytes(b"fake-mp4")
                 return _completed(0)
@@ -134,7 +135,7 @@ class BlenderVisualsTest(unittest.TestCase):
         self._write_script(self._default_lines())
         calls = []
 
-        def flaky_run(cmd, env=None, check=False):
+        def flaky_run(cmd, env=None, check=False, timeout=None):
             if cmd and cmd[0] == "ffmpeg":
                 Path(cmd[-1]).write_bytes(b"fake-mp4")
                 return _completed(0)
@@ -274,6 +275,25 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertTrue((staged / "shots.py").is_file())
         self.assertTrue((staged / "words.json").is_file())
 
+
+    def test_render_timeout_stops_attempts_and_falls_back(self):
+        self._write_script(self._default_lines())
+
+        def timeout_run(cmd, env=None, check=False, timeout=None):
+            raise subprocess.TimeoutExpired(cmd, timeout)
+
+        with mock.patch.dict(bv.os.environ, {"BLOX_RENDER_TIMEOUT_SECONDS": "5"}), mock.patch.object(
+            bv.shutil, "which", return_value="/fake/blender"
+        ), mock.patch.object(bv.subprocess, "run", side_effect=timeout_run) as run_mock:
+            result = bv.render_project(self.project, blender_bin="blender", strict=False)
+
+        self.assertEqual(run_mock.call_count, 1)  # no fallback-engine retry after timeout
+        self.assertFalse(result.exists())
+        plan = json.loads((self.project / "data" / "render_plan.json").read_text())
+        self.assertEqual(plan["status"], "failed")
+        self.assertEqual(len(plan["attempts"]), 1)
+        self.assertEqual(plan["attempts"][0]["returncode"], -9)
+        self.assertEqual(plan["attempts"][0]["timeout_seconds"], 5)
 
     def test_incomplete_frames_fail_encode(self):
         self._write_script(self._default_lines())

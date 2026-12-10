@@ -100,6 +100,25 @@ if rp_py.is_file():
         rp_py.write_text(ptext.replace(old_ps, new_ps, 1), encoding="utf-8")
         print(f"blox-kit CI patch applied to {rp_py}", file=sys.stderr)
 
+# Linux RAM detection: upstream free_gb() is Windows-only and falls back to
+# 8 GB on Linux, forcing 1 render process. Read /proc/meminfo instead so CI
+# runners (16 GB) use 2 parallel Blender processes.
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    if "MemAvailable" not in rtext and "def free_gb():" in rtext:
+        rtext = rtext.replace(
+            "def free_gb():\n    try:",
+            "def free_gb():\n"
+            "    try:\n"
+            "        for line in open('/proc/meminfo'):\n"
+            "            if line.startswith('MemAvailable:'): return int(line.split()[1]) / 1048576\n"
+            "    except Exception: pass\n"
+            "    try:",
+            1,
+        )
+        run_py.write_text(rtext, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {run_py} (free_gb)", file=sys.stderr)
+
 # Headless GL: EEVEE/Workbench frame rendering needs an OpenGL context;
 # on display-less CI runners Blender dies instantly (0 frames). Wrap the
 # render processes with xvfb-run when available.
