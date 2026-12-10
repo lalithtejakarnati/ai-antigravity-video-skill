@@ -38,6 +38,7 @@ token*.json
 *.env
 
 # Large render outputs & temp files
+blox-kit/
 renders/
 review/
 *.mp4
