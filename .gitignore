@@ -45,3 +45,4 @@ review/
 *.wav
 *.part
 *.log
+assets/sfx/*.mp3
