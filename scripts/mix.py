@@ -1,39 +1,295 @@
 """Slow Cinematic Soundtrack Mixer for Videos.
 
-Synthesizes:
+Primary (viral) path, when downloaded SFX assets are present: ONE ffmpeg mix of
+narration + looped Numbers-TEMPOREX BGM at 22% + Vine-Boom (bam) at 85% on every
+major scene cut + Huss-Huss-Huss at 100% on the final twist. Run
+scripts/fetch_sfx.sh once to populate assets/sfx/ (see SFX resolution below).
+
+Fallback (exact synthesized path below), when any asset is missing:
 1. Spoken narration (normalized to -19 dBFS).
 2. Soft procedural sound effects matched to visual cues (whoosh, alarm, thud, sparkle, pop, tock).
 3. Slow, warm, atmospheric cinematic background music bed (~62 BPM) ducked smoothly under the voice.
 
 All synthesized locally with numpy and scipy (zero external audio files or downloads needed).
+
+Invocation contract (unchanged): ``tools/mix.py .`` run inside a project dir
+holding data/cues.json, optional script.json and data/narration.wav; writes
+data/mix.wav.
 """
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import sys
 from pathlib import Path
-import numpy as np
-from scipy import signal
-from scipy.io import wavfile
+from typing import Mapping, Optional, Sequence, Union
+
+try:
+    import numpy as np
+    from scipy import signal
+    from scipy.io import wavfile
+except ImportError:  # viral helpers stay importable/testable without numpy+scipy
+    np = None  # type: ignore[assignment]
+    signal = None  # type: ignore[assignment]
+    wavfile = None  # type: ignore[assignment]
 
 P = Path(sys.argv[1] if len(sys.argv) > 1 else '.')
 SR = 48000
-rng = np.random.default_rng(11)
+rng = None  # set in main() before the synthesized path runs
+DUR = 50.0  # set from cues.json in main(); music_slow() defaults to this
+N = 0  # set in main()
+cj: dict = {}
+script: dict = {}
 
-cues_path = P / 'data' / 'cues.json'
-script_path = P / 'script.json'
+# ---------- Viral SFX path (pure helpers: stdlib only, no I/O beyond stat) ----------
+BGM_VOLUME = 0.22
+BAM_VOLUME = 0.85
+HUSS_VOLUME = 1.0
 
-if not cues_path.exists():
-    print(f"Error: {cues_path} not found. Run 'node tools/capture.mjs cues' first.", file=sys.stderr)
-    sys.exit(1)
+BGM_FILE = 'bgm.mp3'
+BAM_FILE = 'bam.mp3'
+HUSS_FILE = 'huss.mp3'
+SFX_FILES = (BGM_FILE, BAM_FILE, HUSS_FILE)
+FETCH_SFX_CMD = 'bash scripts/fetch_sfx.sh'
 
-cj = json.loads(cues_path.read_text(encoding='utf-8'))
-script = json.loads(script_path.read_text(encoding='utf-8')) if script_path.exists() else {}
+PathLike = Union[str, Path]
 
-DUR = float(cj.get('duration', 50.0))
-N = int(DUR * SR) + SR // 10
+
+def _fmt_volume(volume: float) -> str:
+    return '1.0' if float(volume) == 1.0 else f'{float(volume):g}'
+
+
+def _num(value: object) -> Optional[float]:
+    try:
+        number = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _cue_time(entry: object) -> Optional[float]:
+    """Time of a cut/cue entry: a number, or a dict's t/at/start/time/s field."""
+    if isinstance(entry, (int, float)):
+        return _num(entry)
+    if isinstance(entry, Mapping):
+        for key in ('t', 'at', 'start', 'time', 's'):
+            if key in entry:
+                return _num(entry[key])
+    return None
+
+
+def sfx_search_dirs(
+    project_dir: Optional[PathLike] = None,
+    repo_dir: Optional[PathLike] = None,
+    env: Optional[Mapping[str, str]] = None,
+) -> list[Path]:
+    """SFX dirs in documented resolution order (first hit per file wins):
+
+    1. $SFX_DIR (directory holding the mp3s directly)
+    2. <repo>/assets/sfx/   (repo = parent of this file's scripts/ or tools/ dir)
+    3. <project>/assets/sfx/
+    4. ./assets/sfx/        (relative to the current working directory)
+    """
+    environ = os.environ if env is None else env
+    project = Path(project_dir) if project_dir is not None else Path('.')
+    repo = Path(repo_dir) if repo_dir is not None else Path(__file__).resolve().parent.parent
+    candidates: list[Path] = []
+    if environ.get('SFX_DIR'):
+        candidates.append(Path(environ['SFX_DIR']).expanduser())
+    candidates += [repo / 'assets' / 'sfx', project / 'assets' / 'sfx', Path('assets') / 'sfx']
+    seen: set[str] = set()
+    dirs: list[Path] = []
+    for candidate in candidates:
+        key = os.path.normpath(str(candidate))
+        if key not in seen:
+            seen.add(key)
+            dirs.append(candidate)
+    return dirs
+
+
+def find_sfx_assets(
+    project_dir: Optional[PathLike] = None,
+    repo_dir: Optional[PathLike] = None,
+    env: Optional[Mapping[str, str]] = None,
+) -> tuple[dict[str, Path], list[str]]:
+    """Resolve each SFX file independently via sfx_search_dirs() order.
+
+    Only existing, non-empty files count. Returns (present, missing) where
+    present maps filename -> path and missing lists filenames not found.
+    """
+    dirs = sfx_search_dirs(project_dir=project_dir, repo_dir=repo_dir, env=env)
+    present: dict[str, Path] = {}
+    missing: list[str] = []
+    for filename in SFX_FILES:
+        found: Optional[Path] = None
+        for directory in dirs:
+            candidate = directory / filename
+            try:
+                if candidate.is_file() and candidate.stat().st_size > 0:
+                    found = candidate
+                    break
+            except OSError:
+                continue
+        if found is None:
+            missing.append(filename)
+        else:
+            present[filename] = found
+    return present, missing
+
+
+def _explicit_times(data: object, *keys: str) -> list[float]:
+    if not isinstance(data, Mapping):
+        return []
+    for key in keys:
+        raw = data.get(key)
+        if isinstance(raw, (list, tuple)):
+            times = [t for t in (_cue_time(item) for item in raw) if t is not None]
+            if times:
+                return times
+        elif raw is not None:
+            single = _cue_time(raw)
+            if single is not None:
+                return [single]
+    return []
+
+
+def extract_major_cuts(
+    cues_data: object,
+    lines_data: object = None,
+) -> tuple[list[float], Optional[float]]:
+    """Return (major_cut_times, twist_time) for the viral mix.
+
+    Cuts, in priority order: an explicit major_cuts/cuts list in cues.json;
+    cues flagged major/is_major/scene_cut/major_cut or typed *cut*; plus
+    boom / vineboom cues (impact/reveal beats) when present; otherwise
+    data/lines.json line starts (boundaries) excluding t=0. Twist: an explicit twist* field or
+    twist-flagged cue if present, else the last major cut, else None.
+    Times are sorted, de-duplicated and >= 0.
+    """
+    cues: list = []
+    if isinstance(cues_data, Mapping):
+        raw_cues = cues_data.get('cues', [])
+        cues = list(raw_cues) if isinstance(raw_cues, (list, tuple)) else []
+    elif isinstance(cues_data, (list, tuple)):
+        cues = list(cues_data)
+
+    cuts = _explicit_times(cues_data, 'major_cuts', 'majorCuts', 'cuts')
+    boom_times: list[float] = []
+    twist_times: list[float] = []
+    for cue in cues:
+        if not isinstance(cue, Mapping):
+            continue
+        t = _cue_time(cue)
+        if t is None:
+            continue
+        cue_type = str(cue.get('type', '')).lower()
+        if cue.get('major') or cue.get('is_major') or cue.get('major_cut') or cue.get('scene_cut'):
+            cuts.append(t)
+        elif 'cut' in cue_type:
+            cuts.append(t)
+        if cue_type in ('boom', 'vineboom'):
+            boom_times.append(t)
+        if cue.get('twist') or cue.get('is_twist') or cue_type == 'twist':
+            twist_times.append(t)
+
+    cuts.extend(boom_times)
+    if not cuts and lines_data is not None:
+        lines = lines_data.get('lines', []) if isinstance(lines_data, Mapping) else lines_data
+        if isinstance(lines, (list, tuple)):
+            cuts = [t for t in (_cue_time(line) for line in lines) if t is not None and t > 0]
+
+    major_cuts = sorted({t for t in cuts if t >= 0})
+    explicit_twist = _explicit_times(cues_data, 'twist_at', 'twist_time', 'twist')
+    if twist_times:
+        twist: Optional[float] = twist_times[-1]
+    elif explicit_twist:
+        twist = explicit_twist[-1]
+    elif major_cuts:
+        twist = major_cuts[-1]
+    else:
+        twist = None
+    return major_cuts, twist
+
+
+def build_viral_mix_command(
+    narration: PathLike,
+    bgm: PathLike,
+    bam: Optional[PathLike],
+    huss: Optional[PathLike],
+    output: PathLike,
+    duration: float,
+    major_cuts: Sequence[float] = (),
+    twist: Optional[float] = None,
+) -> list[str]:
+    """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers).
+
+    BGM is stream_loop-ed and trimmed to ``duration`` at BGM_VOLUME under the
+    narration; bam is delayed (adelay) to each major cut at BAM_VOLUME; huss
+    is delayed to the twist at HUSS_VOLUME. Streams are normalised to stereo
+    48 kHz, mixed with amix normalize=0, then soft-limited with alimiter
+    (mirrors the synthesized path's tanh limiter + -1 dBFS peak).
+    Bam/huss inputs are omitted when they have no placement.
+    """
+    duration = float(duration)
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError(f'duration must be a positive number, got {duration!r}')
+    cuts = sorted({float(t) for t in major_cuts if _num(t) is not None and 0 <= float(t) < duration})
+    twist_time: Optional[float] = None
+    if twist is not None:
+        parsed = _num(twist)
+        if parsed is not None and 0 <= parsed < duration:
+            twist_time = parsed
+
+    has_bam = bam is not None and bool(cuts)
+    has_huss = huss is not None and twist_time is not None
+    idx_bam = 2 if has_bam else None
+    idx_huss = (3 if has_bam else 2) if has_huss else None
+
+    dur_s = f'{duration:.3f}'
+    norm = f'aresample={SR},aformat=channel_layouts=stereo'
+    filters: list[str] = [
+        f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[narr]',
+        f'[1:a]{norm},volume={_fmt_volume(BGM_VOLUME)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm]',
+    ]
+    labels = ['narr', 'bgm']
+    if has_bam:
+        splits = ''.join(f'[bamraw{i}]' for i in range(len(cuts)))
+        filters.append(f'[{idx_bam}:a]{norm},asplit={len(cuts)}{splits}')
+        for i, cut in enumerate(cuts):
+            delay_ms = int(round(cut * 1000))
+            filters.append(
+                f'[bamraw{i}]volume={_fmt_volume(BAM_VOLUME)},adelay={delay_ms}|{delay_ms},'
+                f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bam{i}]'
+            )
+            labels.append(f'bam{i}')
+    if has_huss:
+        delay_ms = int(round(float(twist_time) * 1000))  # type: ignore[arg-type]
+        filters.append(
+            f'[{idx_huss}:a]{norm},volume={_fmt_volume(HUSS_VOLUME)},adelay={delay_ms}|{delay_ms},'
+            f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[huss]'
+        )
+        labels.append('huss')
+
+    mix_inputs = ''.join(f'[{label}]' for label in labels)
+    filters.append(
+        f'{mix_inputs}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0[mixraw]'
+    )
+    filters.append('[mixraw]alimiter=limit=0.89[out]')
+
+    argv: list[str] = ['ffmpeg', '-v', 'error', '-y', '-i', str(narration), '-stream_loop', '-1', '-i', str(bgm)]
+    if has_bam:
+        argv += ['-i', str(bam)]
+    if has_huss:
+        argv += ['-i', str(huss)]
+    argv += [
+        '-filter_complex', ';'.join(filters),
+        '-map', '[out]',
+        '-c:a', 'pcm_s16le', '-ar', str(SR),
+        str(output),
+    ]
+    return argv
 
 
 def lp(x, f, o=2):
@@ -500,66 +756,143 @@ def load_audio(f):
 
 
 # ---------- Master Audio Assembly ----------
-mix = np.zeros((N, 2))
+def main() -> None:
+    global DUR, N, cj, script, rng
+    cues_path = P / 'data' / 'cues.json'
+    script_path = P / 'script.json'
 
-# 1. Voice Narration
-vf = P / 'data' / 'narration.wav'
-voice = None
-if vf.exists():
-    v = load_audio(vf)[:N]
-    voice = np.zeros((N, 2))
-    voice[:len(v)] = v
-    rms = np.sqrt(np.mean(voice ** 2) + 1e-12)
-    voice *= db(-19) / rms  # Broadcast standard voice level
-    mix += voice
+    if not cues_path.exists():
+        print(f"Error: {cues_path} not found. Run 'node tools/capture.mjs cues' first.", file=sys.stderr)
+        sys.exit(1)
 
-# 2. Slow Cinematic Background Music Bed
-mus = script.get('music', 'slow')
-if mus and mus != 'none':
-    cid = script.get('channel', 'backpage')
-    if mus in ('slow', 'bed', 'ambient', 'tension'):
-        m = music_slow(dur=DUR, cid=cid)
-    else:
-        # Custom external audio file
-        custom_file = P / mus
-        if custom_file.exists():
-            a = load_audio(custom_file)[:N]
-            m = np.zeros(N)
-            m[:len(a)] = a.mean(1)
-            m /= (np.abs(m).max() + 1e-9)
+    cj = json.loads(cues_path.read_text(encoding='utf-8'))
+    script = json.loads(script_path.read_text(encoding='utf-8')) if script_path.exists() else {}
+
+    DUR = float(cj.get('duration', 50.0))
+    N = int(DUR * SR) + SR // 10
+
+    out_wav = P / 'data' / 'mix.wav'
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    narration_path = P / 'data' / 'narration.wav'
+    mus = script.get('music', 'slow')
+
+    # Viral path first: needs no numpy/scipy. Any failure falls through to the
+    # exact synthesized mix below, so runs without downloads never break.
+    if mus and mus != 'none':
+        present, missing = find_sfx_assets(project_dir=P)
+        try:
+            has_narration = narration_path.is_file() and narration_path.stat().st_size > 0
+        except OSError:
+            has_narration = False
+        if not missing and has_narration:
+            lines_data: object = None
+            lines_path = P / 'data' / 'lines.json'
+            if lines_path.exists():
+                try:
+                    lines_data = json.loads(lines_path.read_text(encoding='utf-8'))
+                except (OSError, ValueError):
+                    lines_data = None
+            major_cuts, twist = extract_major_cuts(cj, lines_data)
+            viral_cmd = build_viral_mix_command(
+                narration=narration_path,
+                bgm=present[BGM_FILE],
+                bam=present[BAM_FILE],
+                huss=present[HUSS_FILE],
+                output=out_wav,
+                duration=DUR,
+                major_cuts=major_cuts,
+                twist=twist,
+            )
+            try:
+                subprocess.run(viral_cmd, check=True)
+                print(
+                    f"data/mix.wav: {DUR:.2f} s · viral mix · BGM {BGM_FILE} @ {BGM_VOLUME:g} looped · "
+                    f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts · huss @ {_fmt_volume(HUSS_VOLUME)} "
+                    f"at twist {twist if twist is not None else 'n/a'}"
+                )
+                return
+            except (OSError, subprocess.CalledProcessError) as exc:
+                print(
+                    f"Warning: viral ffmpeg mix failed ({exc}); falling back to synthesized mix.",
+                    file=sys.stderr,
+                )
         else:
+            reasons: list[str] = []
+            if missing:
+                reasons.append(f"missing SFX assets: {', '.join(missing)}")
+            if not has_narration:
+                reasons.append(f"missing narration: {narration_path}")
+            print(
+                f"Warning: {'; '.join(reasons)}; using synthesized mix. "
+                f"Fetch viral SFX with: {FETCH_SFX_CMD} (writes assets/sfx/bgm.mp3, bam.mp3, huss.mp3).",
+                file=sys.stderr,
+            )
+
+    if np is None or signal is None or wavfile is None:
+        raise SystemExit('Error: numpy and scipy are required for the synthesized mix (install requirements.txt).')
+    rng = np.random.default_rng(11)
+
+    mix = np.zeros((N, 2))
+
+    # 1. Voice Narration
+    vf = P / 'data' / 'narration.wav'
+    voice = None
+    if vf.exists():
+        v = load_audio(vf)[:N]
+        voice = np.zeros((N, 2))
+        voice[:len(v)] = v
+        rms = np.sqrt(np.mean(voice ** 2) + 1e-12)
+        voice *= db(-19) / rms  # Broadcast standard voice level
+        mix += voice
+
+    # 2. Slow Cinematic Background Music Bed
+    if mus and mus != 'none':
+        cid = script.get('channel', 'backpage')
+        if mus in ('slow', 'bed', 'ambient', 'tension'):
             m = music_slow(dur=DUR, cid=cid)
+        else:
+            # Custom external audio file
+            custom_file = P / mus
+            if custom_file.exists():
+                a = load_audio(custom_file)[:N]
+                m = np.zeros(N)
+                m[:len(a)] = a.mean(1)
+                m /= (np.abs(m).max() + 1e-9)
+            else:
+                m = music_slow(dur=DUR, cid=cid)
 
-    # Music volume: -19.5 dBFS (catchy @Gneef/@therealkai37 surreal keys bed, ducked smoothly under voice)
-    m = np.stack([m, m], 1) * db(-19.5 if voice is not None else -17.5)
-    if voice is not None:
-        # Smooth dynamic vocal ducking
-        lev = np.abs(voice.mean(1))
-        lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev)
-        lev /= (lev.max() + 1e-9)
-        # Ducks down ~52% during speech, breathes right back up during pauses
-        m *= (1.0 - 0.52 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
-    mix += m
+        # Music volume: -19.5 dBFS (catchy @Gneef/@therealkai37 surreal keys bed, ducked smoothly under voice)
+        m = np.stack([m, m], 1) * db(-19.5 if voice is not None else -17.5)
+        if voice is not None:
+            # Smooth dynamic vocal ducking
+            lev = np.abs(voice.mean(1))
+            lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev)
+            lev /= (lev.max() + 1e-9)
+            # Ducks down ~52% during speech, breathes right back up during pauses
+            m *= (1.0 - 0.52 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
+        mix += m
 
-# 3. Procedural Sound Effects
-for c in cj.get('cues', []):
-    fn = FX.get(c['type'])
-    if not fn:
-        continue
-    x = fn(**({'d': c['dur']} if c.get('dur') else {}))
-    x = lp(x, 5000) * db(LEVEL.get(c['type'], -16)) * c.get('gain', 1.0) / (np.abs(x).max() + 1e-9) * 0.9
-    i = int(c['t'] * SR)
-    n = min(len(x), N - i)
-    if n > 0 and i >= 0:
-        pan = c.get('pan', 0.0)
-        mix[i:i + n, 0] += x[:n] * (1.0 - max(0.0, pan))
-        mix[i:i + n, 1] += x[:n] * (1.0 + min(0.0, pan))
+    # 3. Procedural Sound Effects
+    for c in cj.get('cues', []):
+        fn = FX.get(c['type'])
+        if not fn:
+            continue
+        x = fn(**({'d': c['dur']} if c.get('dur') else {}))
+        x = lp(x, 5000) * db(LEVEL.get(c['type'], -16)) * c.get('gain', 1.0) / (np.abs(x).max() + 1e-9) * 0.9
+        i = int(c['t'] * SR)
+        n = min(len(x), N - i)
+        if n > 0 and i >= 0:
+            pan = c.get('pan', 0.0)
+            mix[i:i + n, 0] += x[:n] * (1.0 - max(0.0, pan))
+            mix[i:i + n, 1] += x[:n] * (1.0 + min(0.0, pan))
 
-# 4. Master Limiter & Normalization (-1 dBFS peak)
-mix = np.tanh(mix * 1.2) / 1.2
-mix *= db(-1) / (np.abs(mix).max() + 1e-9)
+    # 4. Master Limiter & Normalization (-1 dBFS peak)
+    mix = np.tanh(mix * 1.2) / 1.2
+    mix *= db(-1) / (np.abs(mix).max() + 1e-9)
 
-out_wav = P / 'data' / 'mix.wav'
-out_wav.parent.mkdir(parents=True, exist_ok=True)
-wavfile.write(out_wav, SR, (mix * 32767).astype(np.int16))
-print(f"data/mix.wav: {DUR:.2f} s · voice: {'yes' if voice is not None else 'NO'} · music: {mus} (slow cinematic bed) · {len(cj.get('cues', []))} cues")
+    wavfile.write(out_wav, SR, (mix * 32767).astype(np.int16))
+    print(f"data/mix.wav: {DUR:.2f} s · voice: {'yes' if voice is not None else 'NO'} · music: {mus} (slow cinematic bed) · {len(cj.get('cues', []))} cues")
+
+
+if __name__ == '__main__':
+    main()
