@@ -72,6 +72,13 @@ try:
     from scripts.voice import resolve_voice_config
 except ImportError:
     from voice import resolve_voice_config
+try:
+    from scripts.in_this_town import build_long_prompt, build_short_prompt, validate_script
+except ImportError:
+    try:
+        from in_this_town import build_long_prompt, build_short_prompt, validate_script
+    except ImportError:  # pragma: no cover - module ships with the repo
+        build_long_prompt = build_short_prompt = validate_script = None
 CHANNELS_DIR = ROOT / "channels"
 TOKENS_DIR = ROOT / "tokens"
 TOPICS_DIR = ROOT / "topics"
@@ -1122,6 +1129,10 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
         "- Output ONLY a JSON array of objects, each with 'text' (spoken line) and 'caps' "
         "(1-3 word dynamic pop cues separated by '|' with '*' marking key twist words, e.g. 'In this *town | *one *million | steps').\n"
     )
+    if build_short_prompt:
+        prompt += "\n\nAdditional measured 'In This Town' rules:\n" + build_short_prompt(
+            topic, cid, clean_topic_name=clean_topic_name
+        )
 
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],
@@ -1350,6 +1361,18 @@ def generate_channel_script(channel_config, topic_entry, style=None):
                 f"{longform_ctx['title']} on {channel_config.get('handle', '')}"
             )
 
+    if validate_script:
+        try:
+            findings = validate_script(lines, is_long=is_long)
+            errors = [msg for sev, msg in findings if sev == "error"]
+            warnings = [msg for sev, msg in findings if sev != "error"]
+            if errors or warnings:
+                print(f"[{cid}] In This Town validation: {len(errors)} error(s), {len(warnings)} warning(s) (non-blocking)")
+                for msg in (errors + warnings)[:5]:
+                    print(f"[{cid}]   - {msg}")
+        except Exception as exc:  # never block production on validation
+            print(f"[{cid}] In This Town validation skipped ({exc})")
+
     suffix = "" if is_long else " #shorts"
     series_info = topic_entry.get("series_info")
     if series_info:
@@ -1424,6 +1447,109 @@ def generate_channel_script(channel_config, topic_entry, style=None):
     }
 
 
+def _try_blender_visuals(proj_dir, is_long=False):
+    """Best-effort headless Blender render; never breaks the Canvas pipeline.
+
+    Disabled with IN_THIS_TOWN_BLENDER=0. Without Blender/blox-kit installed,
+    blender_visuals.render_project (strict=False) only writes the scene
+    manifest + render plan and returns the intended output path.
+    """
+    if os.environ.get("IN_THIS_TOWN_BLENDER", "1").strip().lower() in ("0", "false", "no", "off"):
+        return None
+    try:
+        from scripts.blender_visuals import render_project
+    except ImportError:
+        try:
+            from blender_visuals import render_project
+        except ImportError:
+            return None
+    try:
+        out = render_project(proj_dir, is_long=is_long)
+        print(f"  Blender visuals ({'long' if is_long else 'short'}): {out}")
+        return out
+    except Exception as exc:
+        print(f"  Blender visuals skipped ({exc}); Canvas visuals remain active.")
+        return None
+
+
+def _ass_timestamp(seconds):
+    total_cs = max(0, int(round(float(seconds) * 100)))
+    cs = total_cs % 100
+    total_s = total_cs // 100
+    return f"{total_s // 3600}:{(total_s % 3600) // 60:02d}:{total_s % 60:02d}.{cs:02d}"
+
+
+def _ass_from_words(words, line_texts, width, height):
+    """Group word timings by script line and render an ASS caption track."""
+    grouped = {}
+    order = []
+    for w in words:
+        idx = int(w.get("line", 0))
+        if idx not in grouped:
+            grouped[idx] = []
+            order.append(idx)
+        grouped[idx].append(w)
+    fontsize = max(32, height // 28)
+    header = (
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\n\n"
+        "[V4+ Styles]\n"
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
+        "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding\n"
+        "Style: Default,Arial,%d,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2,2,20,20,60,1\n\n"
+        "[Events]\n"
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+    ) % (width, height, fontsize)
+    events = []
+    for idx in order:
+        toks = grouped[idx]
+        if idx < len(line_texts) and line_texts[idx]:
+            text = str(line_texts[idx])
+        else:
+            text = " ".join(str(t.get("w", "")) for t in toks)
+        text = text.replace("\\", " ").replace("{", "(").replace("}", ")").replace("\n", " ")
+        start = _ass_timestamp(float(toks[0].get("s", 0.0)))
+        end = _ass_timestamp(float(toks[-1].get("e", toks[-1].get("s", 0.0))))
+        events.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{text}")
+    return header + "\n".join(events) + "\n"
+
+
+def _mux_blender_replace(proj_dir, blender_mp4, out_mp4, is_long=False):
+    """Use a real Blender render as the visual master (env-gated replacement).
+
+    Muxes the mixed audio track and burns word-timed ASS captions, producing
+    the same final MP4 contract as the Canvas capture render.
+    """
+    mix_wav = proj_dir / "data" / "mix.wav"
+    words_path = proj_dir / "data" / "words.json"
+    script_path = proj_dir / "script.json"
+    if not (mix_wav.exists() and words_path.exists() and script_path.exists()):
+        print("  Blender replace skipped: mix/words/script data missing.")
+        return False
+    try:
+        words = json.loads(words_path.read_text(encoding="utf-8"))
+        script = json.loads(script_path.read_text(encoding="utf-8"))
+        line_texts = [ln.get("text", "") for ln in script.get("lines", [])]
+        width, height = (1920, 1080) if is_long else (1080, 1920)
+        ass_path = proj_dir / "data" / "captions.ass"
+        ass_path.write_text(_ass_from_words(words, line_texts, width, height), encoding="utf-8")
+        out_mp4.parent.mkdir(parents=True, exist_ok=True)
+        cmd = [
+            "ffmpeg", "-y",
+            "-i", str(blender_mp4),
+            "-i", str(mix_wav),
+            "-vf", f"subtitles={ass_path}",
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
+            "-c:a", "aac", "-shortest", str(out_mp4),
+        ]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return out_mp4.exists() and out_mp4.stat().st_size > 0
+    except Exception as exc:
+        print(f"  Blender replace failed ({exc}); falling back to Canvas render.")
+        return False
+
+
 def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     """Write src/shots.js with high-retention animations strictly complying with zero-text rules."""
     if not style:
@@ -1436,6 +1562,7 @@ def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     code = generate_shots_js(channel_config, style=style, is_long=is_long)
     shots_js = proj_dir / "src" / "shots.js"
     shots_js.write_text(code, encoding="utf-8")
+    _try_blender_visuals(proj_dir, is_long=is_long)
 
 
 def generate_thumbnail(mp4_path, thumb_path):
@@ -1523,19 +1650,37 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     print(f"[{channel_config['name']}] Aligning words for captions...")
     subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "words.py"), str(proj_dir)], check=True)
 
+    # Headless Blender visuals now that exact line timings exist (best-effort)
+    blender_mp4 = _try_blender_visuals(proj_dir, is_long=is_long)
+
     # Refresh audio cues & sound mix to match exact audio duration
     subprocess.run(["node", "tools/capture.mjs", "cues", f"--aspect={aspect}"], cwd=str(proj_dir), check=True)
     if (proj_dir / "tools" / "mix.py").exists():
-        subprocess.run([PYTHON_BIN, "tools/mix.py", "."], cwd=str(proj_dir), check=True)
+        mix_env = dict(os.environ)
+        repo_sfx = ROOT / "assets" / "sfx"
+        if repo_sfx.is_dir():
+            mix_env["SFX_DIR"] = str(repo_sfx)
+        subprocess.run([PYTHON_BIN, "tools/mix.py", "."], cwd=str(proj_dir), check=True, env=mix_env)
 
     # 3. Render MP4
     out_mp4 = proj_dir / "renders" / f"{slug}.mp4"
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     print(f"[{channel_config['name']}] Rendering video to {out_mp4.name}...")
-    render_cmd = ["bash", str(ROOT / "scripts" / "render"), str(proj_dir), str(out_mp4)]
-    if draft:
-        render_cmd.append("--draft")
-    subprocess.run(render_cmd, check=True)
+    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "").strip().lower() in ("1", "true", "yes", "on")
+    replaced = (
+        blender_replace
+        and blender_mp4 is not None
+        and Path(blender_mp4).exists()
+        and Path(blender_mp4).stat().st_size > 0
+        and _mux_blender_replace(proj_dir, Path(blender_mp4), out_mp4, is_long=is_long)
+    )
+    if replaced:
+        print(f"  Blender visual master used (IN_THIS_TOWN_BLENDER_REPLACE=1): {out_mp4}")
+    else:
+        render_cmd = ["bash", str(ROOT / "scripts" / "render"), str(proj_dir), str(out_mp4)]
+        if draft:
+            render_cmd.append("--draft")
+        subprocess.run(render_cmd, check=True)
 
     if not out_mp4.exists():
         raise FileNotFoundError(f"Rendered video output missing: {out_mp4}")

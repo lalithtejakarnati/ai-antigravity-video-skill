@@ -24,6 +24,14 @@ WORDS_PER_MINUTE = 190.0
 MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
+try:
+    from scripts.in_this_town import build_long_prompt
+except ImportError:  # pragma: no cover - direct scripts/ execution
+    try:
+        from in_this_town import build_long_prompt
+    except ImportError:
+        build_long_prompt = None
+
 
 def _load_gemini_api_key() -> str:
     key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -77,6 +85,10 @@ def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
         "- Return ONLY a JSON array of objects, each with keys 'text' (narration sentence) and 'caps' "
         "(short punchy visual cue formatted as 'FIRST *PART | SECOND *PART', 3-5 words max, 1-2 starred emphasis words).\n"
     )
+    if build_long_prompt:
+        prompt += "\n\nAdditional measured 'In This Town' rules:\n" + build_long_prompt(
+            topic, cid, series_info=series_info
+        )
 
     payload = json.dumps({
         "contents": [{"parts": [{"text": prompt}]}],

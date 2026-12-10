@@ -70,7 +70,7 @@ jobs:
       - name: Install system dependencies (ffmpeg, fonts & Google Chrome)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-dejavu-core blender
           if ! command -v google-chrome &> /dev/null && ! command -v google-chrome-stable &> /dev/null; then
             wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
             sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
@@ -86,6 +86,13 @@ jobs:
         run: |
           python3 -m pip install --upgrade pip
           pip install -r requirements.txt
+
+      - name: Fetch blox-kit and viral SFX (best-effort)
+        continue-on-error: true
+        run: |
+          blender --version || true
+          bash scripts/fetch_blox_kit.sh || true
+          bash scripts/fetch_sfx.sh || true
 
       - name: Reconstruct secrets and tokens
         env:
