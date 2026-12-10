@@ -30,8 +30,8 @@ if not sets_py.is_file():
     raise SystemExit(f"blox-kit CI patch: missing {sets_py}")
 text = sets_py.read_text(encoding="utf-8")
 patched = re.sub(
-    r"scene\.render\.engine = 'BLENDER_EEVEE' if .*",
-    "scene.render.engine = os.environ.get('BLOX_ENGINE') or ('BLENDER_EEVEE' if 'BLENDER_EEVEE' in items else 'BLENDER_EEVEE_NEXT')",
+    r"scene\.render\.engine = .*",
+    "scene.render.engine = (os.environ.get('BLOX_ENGINE') if os.environ.get('BLOX_ENGINE') in items else None) or ('BLENDER_EEVEE' if 'BLENDER_EEVEE' in items else 'BLENDER_EEVEE_NEXT')",
     text,
     count=1,
 )
@@ -134,6 +134,50 @@ if rp_py.is_file():
         ptext = ptext.replace("cmds.append(args)", "cmds.append(XVFB + args)", 1)
         rp_py.write_text(ptext, encoding="utf-8")
         print(f"blox-kit CI patch applied to {rp_py} (xvfb)", file=sys.stderr)
+
+# FPS from env: long-form renders at lower fps to fit CI time budgets.
+_fps_new = "FPS = int(os.environ.get('BLOX_FPS', '30'))"
+for _rel in ("run.py", "blox/compile.py"):
+    _p = target / _rel
+    if _p.is_file():
+        _t = _p.read_text(encoding="utf-8")
+        _t2 = re.sub(r"FPS = (?:30|int\(os\.environ\.get\('BLOX_FPS', '30'\)\))", _fps_new, _t, count=1)
+        if _t2 != _t:
+            _p.write_text(_t2, encoding="utf-8")
+            print(f"blox-kit CI patch applied to {_p} (fps)", file=sys.stderr)
+if rp_py.is_file():
+    _t = rp_py.read_text(encoding="utf-8")
+    if "BLOX_FPS" not in _t and "['dur'] * 30" in _t:
+        rp_py.write_text(
+            _t.replace("['dur'] * 30", "['dur'] * int(os.environ.get('BLOX_FPS', '30'))", 1),
+            encoding="utf-8",
+        )
+        print(f"blox-kit CI patch applied to {rp_py} (fps)", file=sys.stderr)
+
+# Parallelism: cpu//2 caps at 2 on 4-core runners; allow cpu-1 (MAX_PROCS caps).
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    if "os.cpu_count() // 2" in rtext:
+        run_py.write_text(
+            rtext.replace("os.cpu_count() // 2", "max(1, (os.cpu_count() or 2) - 1)", 1),
+            encoding="utf-8",
+        )
+        print(f"blox-kit CI patch applied to {run_py} (procs)", file=sys.stderr)
+
+# Surface compile.py failures: Blender exits 0 even when the script raises,
+# so run.py would die reading the missing clash.txt with no diagnostics.
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    if "compile.py failed before writing clash.txt" not in rtext:
+        _guard = (
+            "        if not os.path.exists(s.p('clash.txt')):\n"
+            "            print(open(s.p('compile.log'), encoding='utf8', errors='replace').read()[-6000:])\n"
+            "            raise SystemExit('compile.py failed before writing clash.txt (see compile.log above)')\n"
+        )
+        _old = "        n = len([x for x in open(s.p('clash.txt'))"
+        if _old in rtext:
+            run_py.write_text(rtext.replace(_old, _guard + _old, 1), encoding="utf-8")
+            print(f"blox-kit CI patch applied to {run_py} (compile log)", file=sys.stderr)
 PY
 }
 

@@ -134,6 +134,15 @@ def _warn(message: str) -> None:
     print(f"warning: {message}", file=sys.stderr)
 
 
+def _fps() -> int:
+    """Frames per second: BLOX_FPS env (long-form CI uses 15) else 30."""
+    try:
+        value = int(os.environ.get("BLOX_FPS", "").strip())
+    except ValueError:
+        return FPS
+    return value if value > 0 else FPS
+
+
 def _render_timeout_seconds() -> int | None:
     """Per-attempt Blender timeout from BLOX_RENDER_TIMEOUT_SECONDS (0/unset = none)."""
     raw = os.environ.get("BLOX_RENDER_TIMEOUT_SECONDS", "").strip()
@@ -290,7 +299,7 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
         "is_long": is_long,
         "width": width,
         "height": height,
-        "fps": FPS,
+        "fps": _fps(),
         "engine": resolved_engine,
         "total_duration": round(cursor, 3),
         "scenes": scenes,
@@ -458,7 +467,8 @@ def _write_json(path: Path, payload: Any) -> None:
 
 def _expected_frame_count(manifest: dict[str, Any]) -> int:
     total = float(manifest.get("total_duration") or 0.0)
-    return int(math.ceil(total * FPS)) if total > 0 else 0
+    fps = int(manifest.get("fps") or FPS)
+    return int(math.ceil(total * fps)) if total > 0 else 0
 
 
 def _encode_frames(staged_project: Path, output_path: Path, manifest: dict[str, Any]) -> list[str]:
@@ -477,7 +487,7 @@ def _encode_frames(staged_project: Path, output_path: Path, manifest: dict[str, 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         "ffmpeg", "-y",
-        "-framerate", str(FPS),
+        "-framerate", str(int(manifest.get("fps") or FPS)),
         "-i", str(frames_dir / "%05d.jpg"),
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
         "-pix_fmt", "yuv420p",
@@ -528,7 +538,7 @@ def render_project(
         staged_project,
         width,
         height,
-        FPS,
+        int(manifest["fps"]),
         resolved_engine,
     )
     if not has_voice:
@@ -553,7 +563,7 @@ def render_project(
         "env": env_overrides,
         "width": width,
         "height": height,
-        "fps": FPS,
+        "fps": int(manifest["fps"]),
         "engine": resolved_engine,
         "fallback_engine": FALLBACK_ENGINE,
         "is_long": is_long,

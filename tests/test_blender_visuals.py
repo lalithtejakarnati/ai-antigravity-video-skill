@@ -276,6 +276,13 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertTrue((staged / "words.json").is_file())
 
 
+    def test_fps_env_override(self):
+        self._write_script(self._default_lines())
+        with mock.patch.dict(bv.os.environ, {"BLOX_FPS": "15"}):
+            manifest = bv.build_scenes(self.project, is_long=True)
+        self.assertEqual(manifest["fps"], 15)
+        self.assertEqual(bv._expected_frame_count(manifest), int(manifest["total_duration"] * 15 + 0.999) if manifest["total_duration"] * 15 != int(manifest["total_duration"] * 15) else int(manifest["total_duration"] * 15))
+
     def test_render_timeout_stops_attempts_and_falls_back(self):
         self._write_script(self._default_lines())
 
