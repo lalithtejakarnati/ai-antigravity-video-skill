@@ -276,6 +276,12 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertTrue((staged / "words.json").is_file())
 
 
+    def test_resolution_env_override(self):
+        with mock.patch.dict(bv.os.environ, {"BLOX_WIDTH": "1280", "BLOX_HEIGHT": "720"}):
+            self.assertEqual(bv._resolution(is_long=True), (1280, 720))
+        with mock.patch.dict(bv.os.environ, {"BLOX_WIDTH": "bogus", "BLOX_HEIGHT": "720"}):
+            self.assertEqual(bv._resolution(is_long=True), (1920, 1080))
+
     def test_fps_env_override(self):
         self._write_script(self._default_lines())
         with mock.patch.dict(bv.os.environ, {"BLOX_FPS": "15"}):

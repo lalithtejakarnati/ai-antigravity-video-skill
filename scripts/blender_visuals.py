@@ -159,6 +159,15 @@ def _resolve_engine(engine: str | None) -> str:
 
 
 def _resolution(is_long: bool) -> tuple[int, int]:
+    # BLOX_WIDTH/BLOX_HEIGHT override (CI long-form renders at 720p for speed
+    # and is upscaled to 1920x1080 during the pipeline mux).
+    try:
+        w = int(os.environ.get("BLOX_WIDTH", "").strip())
+        h = int(os.environ.get("BLOX_HEIGHT", "").strip())
+    except ValueError:
+        return LONG_RESOLUTION if is_long else SHORT_RESOLUTION
+    if w > 0 and h > 0:
+        return (w, h)
     return LONG_RESOLUTION if is_long else SHORT_RESOLUTION
 
 

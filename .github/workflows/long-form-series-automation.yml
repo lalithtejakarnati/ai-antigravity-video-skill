@@ -46,15 +46,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  produce-longform-series:
+  select-channels:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    outputs:
+      include: ${{ steps.pick.outputs.include }}
+    steps:
+      - name: Pick channels
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.channel }}" = "both" ] || [ -z "${{ inputs.channel }}" ]; then
+            echo 'include=[{"channel":"backpage"},{"channel":"promptlogic"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'include=[{"channel":"${{ inputs.channel }}"}]' >> "$GITHUB_OUTPUT"
+          fi
+
+  produce-longform-series:
+    needs: select-channels
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select-channels.outputs.include) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
     env:
       IN_THIS_TOWN_BLENDER: "1"
       IN_THIS_TOWN_BLENDER_REPLACE: "1"
       BLOX_ENGINE: BLENDER_WORKBENCH
       BLOX_FPS: "15"
-      BLOX_RENDER_TIMEOUT_SECONDS: "1200"
+      BLOX_WIDTH: "1280"
+      BLOX_HEIGHT: "720"
+      BLOX_RENDER_TIMEOUT_SECONDS: "10800"
 
     steps:
       - name: Checkout repository
@@ -119,13 +140,13 @@ jobs:
       - name: Execute Long-Form Series Production Pipeline
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            TARGET_CHANNEL="both"
+            TARGET_CHANNEL="${{ matrix.channel }}"
             TARGET_STYLE="auto"
             TARGET_PRIVACY="private"
             SCHEDULE_FLAGS="--schedule-publish --enforce-daily-long-limit"
             DRY_RUN_FLAG=""
           else
-            TARGET_CHANNEL="${{ inputs.channel }}"
+            TARGET_CHANNEL="${{ matrix.channel }}"
             TARGET_STYLE="${{ inputs.style || 'auto' }}"
             TARGET_PRIVACY="${{ inputs.privacy || 'private' }}"
             SCHEDULE_FLAGS=""
@@ -163,8 +184,12 @@ jobs:
           git add history/ topics/
           if ! git diff --cached --quiet; then
             git commit -m "chore(series): update series state, published history, and queues [skip ci]"
-            git pull --rebase origin main
-            git push origin main
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push origin main; then
+                break
+              fi
+              sleep 5
+            done
           else
             echo "No changes in history/ or topics/ to commit."
           fi

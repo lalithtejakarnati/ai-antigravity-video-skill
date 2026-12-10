@@ -1540,7 +1540,7 @@ def _mux_blender_replace(proj_dir, blender_mp4, out_mp4, is_long=False):
             "ffmpeg", "-y",
             "-i", str(blender_mp4),
             "-i", str(mix_wav),
-            "-vf", f"subtitles={ass_path}",
+            "-vf", f"scale={width}:{height}:flags=lanczos,subtitles={ass_path}",
             "-map", "0:v:0", "-map", "1:a:0",
             "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20",
             "-c:a", "aac", "-shortest", str(out_mp4),
