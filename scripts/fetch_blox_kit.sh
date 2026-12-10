@@ -155,6 +155,16 @@ if rp_py.is_file():
         print(f"blox-kit CI patch applied to {rp_py} (fps)", file=sys.stderr)
 
 # Parallelism: cpu//2 caps at 2 on 4-core runners; allow cpu-1 (MAX_PROCS caps).
+# PER_PROC_GB 4.0 assumes 1 proc on ~8 GB runners; Workbench scene procs use
+# ~2 GB, so allow 3 procs within the same memory budget.
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    if "PER_PROC_GB, MAX_PROCS = 4.0, 3" in rtext:
+        run_py.write_text(
+            rtext.replace("PER_PROC_GB, MAX_PROCS = 4.0, 3", "PER_PROC_GB, MAX_PROCS = 2.0, 3", 1),
+            encoding="utf-8",
+        )
+        print(f"blox-kit CI patch applied to {run_py} (per-proc mem)", file=sys.stderr)
 if run_py.is_file():
     rtext = run_py.read_text(encoding="utf-8")
     if "os.cpu_count() // 2" in rtext:

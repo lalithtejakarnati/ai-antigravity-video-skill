@@ -54,6 +54,8 @@ jobs:
       IN_THIS_TOWN_BLENDER_REPLACE: "1"
       BLOX_ENGINE: BLENDER_WORKBENCH
       BLOX_FPS: "30"
+      BLOX_WIDTH: "720"
+      BLOX_HEIGHT: "1280"
 
     steps:
       - name: Checkout repository
@@ -161,8 +163,12 @@ jobs:
           git add history/ topics/
           if ! git diff --cached --quiet; then
             git commit -m "chore(shorts): update published history, style state, and queues [skip ci]"
-            git pull --rebase origin main
-            git push origin main
+            for attempt in 1 2 3; do
+              if git pull --rebase origin main && git push origin main; then
+                break
+              fi
+              sleep 5
+            done
           else
             echo "No changes in history/ or topics/ to commit."
           fi
