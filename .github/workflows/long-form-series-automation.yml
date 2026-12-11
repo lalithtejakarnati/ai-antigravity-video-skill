@@ -19,18 +19,18 @@ on:
         required: false
         default: 'auto'
       privacy:
-        description: 'YouTube Video Privacy (defaults to private for safe verification)'
+        description: 'YouTube Video Privacy (defaults to public: direct publish, nothing private)'
         required: false
-        default: 'private'
+        default: 'public'
         type: choice
         options:
           - 'private'
           - 'unlisted'
           - 'public'
       schedule_publish:
-        description: 'Auto-schedule publishAt (3:30 PM IST backpage / 8:00 PM IST promptlogic) with 1/day guard'
+        description: 'Hold as private until publishAt slot (off = publish publicly right away)'
         required: false
-        default: true
+        default: false
         type: boolean
       dry_run:
         description: 'Dry Run (build, check QA, and inspect series state without uploading)'
@@ -142,8 +142,8 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ]; then
             TARGET_CHANNEL="${{ matrix.channel }}"
             TARGET_STYLE="auto"
-            TARGET_PRIVACY="private"
-            SCHEDULE_FLAGS="--schedule-publish --enforce-daily-long-limit"
+            TARGET_PRIVACY="public"
+            SCHEDULE_FLAGS="--enforce-daily-long-limit"
             DRY_RUN_FLAG=""
           else
             TARGET_CHANNEL="${{ matrix.channel }}"
