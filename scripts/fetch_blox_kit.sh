@@ -190,15 +190,18 @@ if run_py.is_file():
         run_py.write_text(rtext, encoding="utf-8")
         print(f"blox-kit CI patch applied to {run_py} (1-proc proven)", file=sys.stderr)
 if rp_py.is_file():
+    # NOTE: capping LP_NUM_THREADS throttled the single proven render
+    # process to half the cores and caused 180m timeouts (2026-12-11).
+    # The proven config uses llvmpipe's default threads with 1 proc.
     ptext = rp_py.read_text(encoding="utf-8")
-    if "LP_NUM_THREADS" not in ptext and "log_files[i]" in ptext:
+    if "LP_NUM_THREADS" in ptext:
         ptext = ptext.replace(
-            "ps = [subprocess.Popen(c, stdout=log_files[i], stderr=subprocess.STDOUT) for i, c in enumerate(cmds)]",
-            "ps = [subprocess.Popen(c, stdout=log_files[i], stderr=subprocess.STDOUT, env={**os.environ, 'LP_NUM_THREADS': '2', 'OMP_NUM_THREADS': '2'}) for i, c in enumerate(cmds)]",
+            ", env={**os.environ, 'LP_NUM_THREADS': '2', 'OMP_NUM_THREADS': '2'}",
+            "",
             1,
         )
         rp_py.write_text(ptext, encoding="utf-8")
-        print(f"blox-kit CI patch applied to {rp_py} (lp threads)", file=sys.stderr)
+        print(f"blox-kit CI patch applied to {rp_py} (lp threads removed)", file=sys.stderr)
 
 # Surface compile.py failures: Blender exits 0 even when the script raises,
 # so run.py would die reading the missing clash.txt with no diagnostics.
