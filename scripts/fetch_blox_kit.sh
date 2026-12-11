@@ -174,20 +174,31 @@ if run_py.is_file():
         )
         print(f"blox-kit CI patch applied to {run_py} (procs)", file=sys.stderr)
 
-# CI-tuned parallelism: parallel llvmpipe Blender processes thrash on
-# 4-core runners (verified 2026-12-10: >2h timeouts at 720p and 1080p).
-# A single process rendered a 40s Short in ~46 min reliably on CI.
+# CI-tuned parallelism: unbounded parallel llvmpipe Blender processes
+# thrash on 4-core runners (verified 2026-12-10: >2h timeouts). Use 2
+# processes with llvmpipe/OMP threads capped at 2 each (= 4 cores total);
+# frame cost is further cut via BLOX_WIDTH/BLOX_HEIGHT/BLOX_FPS in CI.
 if run_py.is_file():
     rtext = run_py.read_text(encoding="utf-8")
-    if "CI-tuned" not in rtext:
+    if "return 2  # CI-tuned" not in rtext:
         rtext = re.sub(
             r"def procs\(\): return .*",
-            "def procs(): return 1  # CI-tuned: parallel llvmpipe procs thrash on 4-core runners",
+            "def procs(): return 2  # CI-tuned: 2 procs x llvmpipe 2 threads = 4 cores",
             rtext,
             count=1,
         )
         run_py.write_text(rtext, encoding="utf-8")
-        print(f"blox-kit CI patch applied to {run_py} (single-proc)", file=sys.stderr)
+        print(f"blox-kit CI patch applied to {run_py} (2-proc)", file=sys.stderr)
+if rp_py.is_file():
+    ptext = rp_py.read_text(encoding="utf-8")
+    if "LP_NUM_THREADS" not in ptext and "log_files[i]" in ptext:
+        ptext = ptext.replace(
+            "ps = [subprocess.Popen(c, stdout=log_files[i], stderr=subprocess.STDOUT) for i, c in enumerate(cmds)]",
+            "ps = [subprocess.Popen(c, stdout=log_files[i], stderr=subprocess.STDOUT, env={**os.environ, 'LP_NUM_THREADS': '2', 'OMP_NUM_THREADS': '2'}) for i, c in enumerate(cmds)]",
+            1,
+        )
+        rp_py.write_text(ptext, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {rp_py} (lp threads)", file=sys.stderr)
 
 # Surface compile.py failures: Blender exits 0 even when the script raises,
 # so run.py would die reading the missing clash.txt with no diagnostics.

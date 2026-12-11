@@ -75,7 +75,7 @@ jobs:
       BLOX_FPS: "15"
       BLOX_WIDTH: "1280"
       BLOX_HEIGHT: "720"
-      BLOX_RENDER_TIMEOUT_SECONDS: "900"
+      BLOX_RENDER_TIMEOUT_SECONDS: "5400"
 
     steps:
       - name: Checkout repository
