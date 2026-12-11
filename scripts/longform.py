@@ -48,7 +48,13 @@ def _load_gemini_api_key() -> str:
 
 def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
     """Generate a factual, theme-aligned 5-Act long-form script via Gemini REST API when available."""
-    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1" or "unittest" in sys.modules:
+    # Offline under tests only (see run_pipeline): "unittest" alone is a
+    # false positive from production import chains.
+    if (
+        os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1"
+        or "PYTEST_CURRENT_TEST" in os.environ
+        or ("unittest" in sys.modules and "pytest" in sys.modules)
+    ):
         return None
     api_key = _load_gemini_api_key()
     if not api_key:

@@ -1095,7 +1095,13 @@ def _trim_short_lines_to_target(lines: list, max_words: int = 135) -> list:
 
 def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, longform_ctx: dict):
     """Generate a topic-faithful 45-55s YouTube Short script via Gemini REST API."""
-    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1" or "unittest" in sys.modules:
+    # Offline under tests only: "unittest" alone is loaded by production
+    # import chains too (that false positive disabled Gemini everywhere).
+    if (
+        os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1"
+        or "PYTEST_CURRENT_TEST" in os.environ
+        or ("unittest" in sys.modules and "pytest" in sys.modules)
+    ):
         return None
     api_key = _load_gemini_api_key()
     if not api_key:
