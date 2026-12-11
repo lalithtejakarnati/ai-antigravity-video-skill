@@ -1,8 +1,6 @@
-[SHORT] Category 1: In This World Deleting Files Erases You
 [SHORT] Category 2: In This Town Laziness Pays Millions
 [SHORT] Category 1: What If Everyone Had A Life Level HUD
 [SHORT] Category 2: In This World You Buy Extra Hours
-[SHORT] Category 1: What If Your Phone Showed Tomorrow
 [SHORT] Category 2: In This City You Are Paid To Sleep
 [SHORT] Category 1: In This World Errors Charge Real Cash
 [SHORT] Category 2: What If Gravity Cost Ten Dollars
