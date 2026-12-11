@@ -174,21 +174,21 @@ if run_py.is_file():
         )
         print(f"blox-kit CI patch applied to {run_py} (procs)", file=sys.stderr)
 
-# CI-tuned parallelism: unbounded parallel llvmpipe Blender processes
-# thrash on 4-core runners (verified 2026-12-10: >2h timeouts). Use 2
-# processes with llvmpipe/OMP threads capped at 2 each (= 4 cores total);
-# frame cost is further cut via BLOX_WIDTH/BLOX_HEIGHT/BLOX_FPS in CI.
+# CI-tuned parallelism: parallel llvmpipe Blender processes thrash/hang on
+# 4-core runners (verified repeatedly 2026-12-10/11: >2-3h timeouts at
+# 720p and 1080p with 2-3 procs). A single process is the only config that
+# reliably completes in CI (~46 min per 40s Short at 1080p). Force 1 proc.
 if run_py.is_file():
     rtext = run_py.read_text(encoding="utf-8")
-    if "return 2  # CI-tuned" not in rtext:
+    if "return 1  # CI-tuned-proven" not in rtext:
         rtext = re.sub(
             r"def procs\(\): return .*",
-            "def procs(): return 2  # CI-tuned: 2 procs x llvmpipe 2 threads = 4 cores",
+            "def procs(): return 1  # CI-tuned-proven: parallel llvmpipe procs thrash on 4-core runners",
             rtext,
             count=1,
         )
         run_py.write_text(rtext, encoding="utf-8")
-        print(f"blox-kit CI patch applied to {run_py} (2-proc)", file=sys.stderr)
+        print(f"blox-kit CI patch applied to {run_py} (1-proc proven)", file=sys.stderr)
 if rp_py.is_file():
     ptext = rp_py.read_text(encoding="utf-8")
     if "LP_NUM_THREADS" not in ptext and "log_files[i]" in ptext:

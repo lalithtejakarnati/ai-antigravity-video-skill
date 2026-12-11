@@ -69,8 +69,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
-      IN_THIS_TOWN_BLENDER: "1"
-      IN_THIS_TOWN_BLENDER_REPLACE: "1"
+      # Long-form Blender compile/render does not fit CI runners (per-frame
+      # clash check + 13k frames); Canvas is the reliable long-form master.
+      IN_THIS_TOWN_BLENDER: "0"
+      IN_THIS_TOWN_BLENDER_REPLACE: "0"
       BLOX_ENGINE: BLENDER_WORKBENCH
       BLOX_FPS: "15"
       BLOX_WIDTH: "1280"
