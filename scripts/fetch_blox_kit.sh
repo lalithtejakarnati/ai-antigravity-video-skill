@@ -174,6 +174,21 @@ if run_py.is_file():
         )
         print(f"blox-kit CI patch applied to {run_py} (procs)", file=sys.stderr)
 
+# CI-tuned parallelism: parallel llvmpipe Blender processes thrash on
+# 4-core runners (verified 2026-12-10: >2h timeouts at 720p and 1080p).
+# A single process rendered a 40s Short in ~46 min reliably on CI.
+if run_py.is_file():
+    rtext = run_py.read_text(encoding="utf-8")
+    if "CI-tuned" not in rtext:
+        rtext = re.sub(
+            r"def procs\(\): return .*",
+            "def procs(): return 1  # CI-tuned: parallel llvmpipe procs thrash on 4-core runners",
+            rtext,
+            count=1,
+        )
+        run_py.write_text(rtext, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {run_py} (single-proc)", file=sys.stderr)
+
 # Surface compile.py failures: Blender exits 0 even when the script raises,
 # so run.py would die reading the missing clash.txt with no diagnostics.
 if run_py.is_file():
