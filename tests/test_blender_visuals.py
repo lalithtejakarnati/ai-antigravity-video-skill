@@ -330,5 +330,30 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertEqual(words, [["In", 0.1, 0.3], ["town", 0.3, 0.6]])
 
 
+    def test_anim_mood_and_place_rotation(self):
+        self.assertEqual(bv._anim_for("Leo sprints down the street.", "", "casual"), "run")
+        self.assertEqual(bv._anim_for("Suddenly everyone gasps.", "", "casual"), "shock")
+        self.assertEqual(bv._anim_for("Anything.", "", "twist"), "shock")
+        self.assertEqual(bv._anim_for("Anything.", "", "panic"), "scared")
+        self.assertEqual(bv._mood_for("Walking home at midnight in the dark.", ""), "night")
+        self.assertEqual(bv._mood_for("A calm morning.", ""), "sunny")
+        places = {bv._infer_place("blah blah", "", i) for i in range(5)}
+        self.assertGreater(len(places), 2)  # not always Street
+
+    def test_blox_spec_dynamic_actor(self):
+        self._write_script([
+            {"text": "In this town Leo walks to school.", "caps": "Leo *WALKS"},
+            {"text": "Suddenly the bell rings and everyone sprints!", "caps": "*SPRINT | bell"},
+        ])
+        manifest = bv.build_scenes(self.project)
+        spec = bv._blox_spec(manifest)
+        a0 = spec["shots"][0]["actors"][0]
+        self.assertEqual(a0["anim"], "walk")
+        self.assertIn("walkTo", a0)
+        a1 = spec["shots"][1]["actors"][0]
+        self.assertEqual(a1["anim"], "shock")
+        self.assertNotEqual(a0["at"], a1["at"])
+
+
 if __name__ == "__main__":
     unittest.main()

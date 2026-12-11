@@ -1142,7 +1142,7 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
         },
     }).encode("utf-8")
 
-    for model_name in ("gemini-2.5-flash", "gemini-flash-latest", "gemini-3-flash-preview"):
+    for model_name in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest"):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         try:
@@ -1236,15 +1236,16 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
                 {"text": "With a sharp gasp, he wakes straight back inside noisy sunny morning reality safely.", "caps": "Wakes *UP | *SAVED!"},
                 {"text": "Could you stay awake until two AM? Like and comment before sleep hits!", "caps": "Could *YOU | *COMMENT!"},
             ]
+        rules_line = clean_topic_name.rstrip(".?!")
         return [
-            {"text": f"In this strange world, {clean_topic_name.rstrip('.?!')} turns ordinary life into chaos.", "caps": "In this *world | *PURE *CHAOS"},
-            {"text": "Nobody dares break the glowing floating rule painted above every corner on Main Street.", "caps": "Floating *RULE | Main *Street"},
-            {"text": "Most neighbors play it safe using ridiculous tricks, backpacks, and midnight alarms.", "caps": "Play it *SAFE | midnight *tricks"},
-            {"text": "Only Leo decides to test what actually triggers at sunset when nobody is watching.", "caps": "Leo *TESTS | at *sunset"},
+            {"text": f"In this strange world, {rules_line} turns ordinary life into chaos.", "caps": "In this *world | *PURE *CHAOS"},
+            {"text": f"Nobody dares break it, because everyone knows: {rules_line}.", "caps": "Nobody *BREAKS | the *rule"},
+            {"text": "Most neighbors play it safe using ridiculous tricks while pretending everything is normal.", "caps": "Play it *SAFE | pretend *normal"},
+            {"text": "Only Leo decides to test what actually happens when someone breaks the rule at sunset.", "caps": "Leo *TESTS | the *rule"},
             {"text": "Suddenly, red alarms flash across dark rooftops as heavy vault doors swing wide open.", "caps": "*RED *ALARMS | doors *open"},
             {"text": "Running at full sprint past stunned townspeople, Leo spots one glowing secret switch nobody saw.", "caps": "Full *SPRINT | hidden *switch"},
             {"text": "Wait—pressing the hidden switch flips the entire bizarre town rule completely upside down.", "caps": "Flips *UPSIDE | *DOWN"},
-            {"text": "Now everyone wakes up amazed—asking why nobody questioned the strange sign before!", "caps": "*NOBODY *ASKED | until *today"},
+            {"text": f"Now everyone cheers Leo, because for the first time: {rules_line} finally makes sense!", "caps": "Leo *WINS | rule *broken"},
             {"text": "Would you break the rule or follow it forever? Like and follow for more weird worlds!", "caps": "Break *RULE? | *FOLLOW!"},
         ]
 
@@ -1301,9 +1302,10 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
             {"text": "Instead of racing human hustle, she builds systems that keep multiplying long after midnight.", "caps": "Smart *SYSTEM | never *sleeps"},
             {"text": "What would you build in twenty-four hours of infinite IQ? Comment below!", "caps": "Your *BUILD? | *COMMENT!"},
         ]
+    rules_line = clean_topic_name.rstrip(".?!")
     return [
-        {"text": f"In this neon world, {clean_topic_name.rstrip('.?!')} flips every normal human rule upside down.", "caps": "Unreal *WORLD | flips *rules"},
-        {"text": "Floating holographic counters glow above every citizen rushing down futuristic neon streets.", "caps": "Glowing *HUD | cyber *city"},
+        {"text": f"In this neon world, {rules_line} flips every normal human rule upside down.", "caps": "Unreal *WORLD | flips *rules"},
+        {"text": f"Floating holographic counters glow above citizens living by one law: {rules_line}.", "caps": "Glowing *HUD | one *law"},
         {"text": "While flashy millionaires panic over dropping red numbers, quiet tinkerer Kai spots a loophole.", "caps": "Kai *SPOTS | hidden *glitch"},
         {"text": "Suddenly, drone sirens flash crimson across tall glass towers as systems go haywire.", "caps": "*ALARM *DRONES | city *locks"},
         {"text": "Kai sprints inside the server vault with three seconds left on his glowing chest timer.", "caps": "Three *SECONDS | sprints *in"},

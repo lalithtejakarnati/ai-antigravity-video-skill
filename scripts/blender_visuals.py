@@ -126,7 +126,48 @@ _PLACE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Street", ("street", "town", "road", "sidewalk", "city")),
 )
 
-_CLOSE_FACE_EXPRESSIONS = frozenset({"hook", "twist"})
+_CLOSE_FACE_EXPRESSIONS = frozenset({"hook", "twist", "panic"})
+
+# Animated-action keywords (blox-kit/API.md anim names) mapped from script text.
+_ANIM_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("run", ("run", "sprint", "chase", "racing", "escape", "flee", "charge", "dash")),
+    ("walk", ("walk", "stroll", "march", "head to", "walks", "enters", "arrives")),
+    ("shock", ("suddenly", "wait", "shock", "gasp", "freeze", "stunned")),
+    ("scared", ("scream", "panic", "terror", "afraid", "terrified")),
+    ("angry", ("angry", "rage", "furious", "yell", "shout")),
+    ("cheer", ("win", "celebrat", "victory", "saved", "happy", "cheer", "graduat")),
+    ("point", ("spot", "show", "point", "discover", "find", "see a", "reveal")),
+    ("think", ("secret", "hidden", "whisper", "plan", "plot", "notice")),
+    ("wave", ("wave", "greet", "hello")),
+    ("sit", ("sit", "sitting", "seated")),
+    ("sad", ("sad", "cry", "sorry", "lonely", "miss")),
+)
+_MOVE_ANIMS = frozenset({"run", "walk"})
+_DEFAULT_PLACES = ("Park", "Street", "Backyard", "Playground", "Store")
+_X_POSITIONS = (-2.5, 2.5, -1.5, 1.5, 0.0)
+
+
+def _anim_for(text: str, caps: str, expression: str) -> str:
+    if expression == "twist":
+        return "shock"
+    if expression == "panic":
+        return "scared"
+    if expression == "win_hyped":
+        return "cheer"
+    haystack = f"{text} {caps}".lower()
+    for anim, keywords in _ANIM_KEYWORDS:
+        if any(word in haystack for word in keywords):
+            return anim
+    return "talk"
+
+
+def _mood_for(text: str, caps: str) -> str:
+    haystack = f"{text} {caps}".lower()
+    if any(word in haystack for word in ("night", "dark", "midnight", "after dark", "moon", "shadow")):
+        return "night"
+    if any(word in haystack for word in ("storm", "alarm", "glitch", "chaos", "blackout", "sirens")):
+        return "storm"
+    return "sunny"
 
 
 def _warn(message: str) -> None:
@@ -240,12 +281,14 @@ def _classify_expression(text: str, index: int, total: int) -> str:
     return "casual"
 
 
-def _infer_place(text: str, caps: str) -> str:
+def _infer_place(text: str, caps: str, index: int = 0) -> str:
     haystack = f"{text} {caps}".lower()
     for place, keywords in _PLACE_KEYWORDS:
         if any(keyword in haystack for keyword in keywords):
             return place
-    return "Street"
+    # Rotate unkeyworded shots across outdoor sets so the same Street sign
+    # does not repeat in every shot (the "gross" recycled-sign problem).
+    return _DEFAULT_PLACES[index % len(_DEFAULT_PLACES)]
 
 
 def _timing_for(timings: list[dict[str, Any]], index: int) -> dict[str, Any]:
@@ -293,7 +336,7 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
                 "t0": round(t0, 3),
                 "t1": round(t1, 3),
                 "duration_source": duration_source,
-                "place": _infer_place(text, caps),
+                "place": _infer_place(text, caps, index),
                 "expression": expression,
                 "camera": {"close_on_face": close_on_face, "shot": "cu" if close_on_face else "ms"},
                 "close_on_face": close_on_face,
@@ -318,9 +361,21 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
 def _blox_spec(manifest: dict[str, Any]) -> dict[str, Any]:
     shots = []
     keys: list[str] = []
-    for scene in manifest["scenes"]:
+    for idx, scene in enumerate(manifest["scenes"]):
         for hint in scene["cap_hints"]:
             keys.extend(word.strip("*").strip() for word in hint.split() if word.strip("*").strip())
+        anim = _anim_for(scene["text"], scene["caps"], scene["expression"])
+        x_pos = _X_POSITIONS[idx % len(_X_POSITIONS)]
+        actor: dict[str, Any] = {
+            "who": "Lead",
+            "at": [x_pos, 0],
+            "anim": anim,
+            "face": _FACE_BY_EXPRESSION.get(scene["expression"], "neutral"),
+            "talk": [0, 99],
+            "yaw": 20 if idx % 2 else -20,
+        }
+        if anim in _MOVE_ANIMS:
+            actor["walkTo"] = [_X_POSITIONS[(idx + 1) % len(_X_POSITIONS)], 0]
         shots.append(
             {
                 "t0": scene["t0"],
@@ -329,18 +384,9 @@ def _blox_spec(manifest: dict[str, Any]) -> dict[str, Any]:
                 "set": scene["place"],
                 "cam": scene["camera"]["shot"],
                 "subject": "Lead",
-                "mood": "sunny",
+                "mood": _mood_for(scene["text"], scene["caps"]),
                 "move": "push" if scene["close_on_face"] else "creep",
-                "actors": [
-                    {
-                        "who": "Lead",
-                        "at": [0, 0],
-                        "anim": "talk",
-                        "face": _FACE_BY_EXPRESSION.get(scene["expression"], "neutral"),
-                        "talk": [0, 99],
-                        "yaw": 0,
-                    }
-                ],
+                "actors": [actor],
             }
         )
     return {
