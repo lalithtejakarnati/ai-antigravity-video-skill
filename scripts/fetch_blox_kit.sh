@@ -203,6 +203,45 @@ if rp_py.is_file():
         rp_py.write_text(ptext, encoding="utf-8")
         print(f"blox-kit CI patch applied to {rp_py} (lp threads removed)", file=sys.stderr)
 
+# No third-party shirt branding: strip Beta Version chest/back/cap prints
+# from characters (visible logo in close-ups looks like an ad in our videos).
+chars_py = target / "blox" / "chars.py"
+if chars_py.is_file():
+    ctext = chars_py.read_text(encoding="utf-8")
+    if "CI patch: no shirt prints" not in ctext:
+        ctext = re.sub(
+            r"    prints = \[\]\n    if not \(\{'tie', 'apron', 'cardigan'\} & set\(extras\)\):\n        prints\.append\(_print_plane\(name \+ '_print_chest'[^\n]*\n    prints\.append\(_print_plane\(name \+ '_print_back'[^\n]*\n",
+            "    prints = []  # CI patch: no shirt prints (no third-party branding)\n",
+            ctext,
+            count=1,
+        )
+        ctext = ctext.replace(
+            "    if spec.get('hair') == 'cap':",
+            "    if spec.get('hair') == 'cap' and False:  # CI patch: no cap print",
+            1,
+        )
+        chars_py.write_text(ctext, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {chars_py} (no shirt prints)", file=sys.stderr)
+
+# Hide set/intro brand plates + posters (Beta Version wordmarks baked into
+# Street/Library sets look like ads in our videos).
+props_py = target / "blox" / "props.py"
+if props_py.is_file():
+    ptext2 = props_py.read_text(encoding="utf-8")
+    if "CI patch: hide brand" not in ptext2:
+        ptext2 = ptext2.replace(
+            "    q['brand'] = 1\n",
+            "    q['brand'] = 1; q.hide_render = True; q.hide_viewport = True  # CI patch: hide brand\n",
+            1,
+        )
+        ptext2 = ptext2.replace(
+            "        coll.objects.link(p)\n",
+            "        coll.objects.link(p); p.hide_render = True; p.hide_viewport = True  # CI patch: hide brand plate\n",
+            1,
+        )
+        props_py.write_text(ptext2, encoding="utf-8")
+        print(f"blox-kit CI patch applied to {props_py} (hide brand)", file=sys.stderr)
+
 # Surface compile.py failures: Blender exits 0 even when the script raises,
 # so run.py would die reading the missing clash.txt with no diagnostics.
 if run_py.is_file():

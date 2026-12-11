@@ -1,9 +1,8 @@
 name: Long-Form Series Automation
 
 on:
-  # PAUSED until sample approval (2026-12-11): cron disabled, manual dispatch only.
-  # schedule:
-  #   - cron: '0 1 * * *' # 6:30 AM IST (01:00 UTC) daily — plenty of buffer before 3:30 PM & 8:00 PM IST slots
+  schedule:
+    - cron: '0 1 * * *' # 6:30 AM IST (01:00 UTC) daily — plenty of buffer before 3:30 PM & 8:00 PM IST slots
   workflow_dispatch:
     inputs:
       channel:

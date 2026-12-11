@@ -1524,6 +1524,39 @@ def _ass_from_words(words, line_texts, width, height):
     return header + "\n".join(events) + "\n"
 
 
+def _ffmpeg_with_subtitles():
+    """Return an ffmpeg binary that has the libass `subtitles` filter.
+
+    System/Homebrew ffmpeg builds sometimes lack libass (mux then fails and
+    falls back to Canvas). CI apt ffmpeg has it; locally imageio-ffmpeg's
+    static build does too. Falls back to plain "ffmpeg" if none qualify.
+    """
+    import shutil as _shutil
+
+    def _has_subtitles(binary):
+        try:
+            out = subprocess.run(
+                [binary, "-hide_banner", "-filters"],
+                capture_output=True, text=True, timeout=20,
+            ).stdout
+            return " subtitles " in out
+        except Exception:
+            return False
+
+    system_ffmpeg = _shutil.which("ffmpeg") or "ffmpeg"
+    if _has_subtitles(system_ffmpeg):
+        return system_ffmpeg
+    try:
+        import imageio_ffmpeg
+
+        alt = imageio_ffmpeg.get_ffmpeg_exe()
+        if alt and _has_subtitles(alt):
+            return alt
+    except Exception:
+        pass
+    return system_ffmpeg
+
+
 def _mux_blender_replace(proj_dir, blender_mp4, out_mp4, is_long=False):
     """Use a real Blender render as the visual master (env-gated replacement).
 
@@ -1545,7 +1578,7 @@ def _mux_blender_replace(proj_dir, blender_mp4, out_mp4, is_long=False):
         ass_path.write_text(_ass_from_words(words, line_texts, width, height), encoding="utf-8")
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         cmd = [
-            "ffmpeg", "-y",
+            _ffmpeg_with_subtitles(), "-y",
             "-i", str(blender_mp4),
             "-i", str(mix_wav),
             "-vf", f"scale={width}:{height}:flags=lanczos,subtitles={ass_path}",

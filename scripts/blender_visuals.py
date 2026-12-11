@@ -123,7 +123,7 @@ _PLACE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Store", ("store", "shop", "mall", "checkout")),
     ("Office", ("office", "desk", "manager", "boss")),
     ("Park", ("park", "playground", "tree")),
-    ("Street", ("street", "town", "road", "sidewalk", "city")),
+    ("Street", ("street", "road", "sidewalk", "city")),
 )
 
 _CLOSE_FACE_EXPRESSIONS = frozenset({"hook", "twist", "panic"})
@@ -338,7 +338,8 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
                 "duration_source": duration_source,
                 "place": _infer_place(text, caps, index),
                 "expression": expression,
-                "camera": {"close_on_face": close_on_face, "shot": "cu" if close_on_face else "ms"},
+                # "mcu" not "cu": blox cu crops heads/arms at 9:16 (verified in sample frames).
+                "camera": {"close_on_face": close_on_face, "shot": "mcu" if close_on_face else "ms"},
                 "close_on_face": close_on_face,
                 "caps": caps,
                 "cap_hints": cap_hints,
@@ -376,17 +377,38 @@ def _blox_spec(manifest: dict[str, Any]) -> dict[str, Any]:
         }
         if anim in _MOVE_ANIMS:
             actor["walkTo"] = [_X_POSITIONS[(idx + 1) % len(_X_POSITIONS)], 0]
+        actors = [actor]
+        cam = scene["camera"]["shot"]
+        # Second distinct character when the line involves someone else
+        # (guards, named characters, pronouns) — one actor playing every
+        # role was a visible quality problem in generated videos.
+        haystack = f"{scene['text']} {scene['caps']}".lower()
+        if any(w in haystack for w in ("guard", "owen", "bob", "dan", "clerk", "mask", "they ", "he ", "she ", "two ", "both ")):
+            other_x = -x_pos if x_pos != 0 else 3.0
+            other: dict[str, Any] = {
+                "who": "Other",
+                "at": [other_x, 0.5],
+                "anim": _anim_for(scene["text"], scene["caps"], scene["expression"]),
+                "face": _FACE_BY_EXPRESSION.get(scene["expression"], "neutral"),
+                "talk": [0, 99],
+                "yaw": -60 if other_x > 0 else 60,
+            }
+            if other["anim"] in _MOVE_ANIMS:
+                other["walkTo"] = [0.0, 0.5]
+            actors.append(other)
+            if not scene["close_on_face"]:
+                cam = "two"
         shots.append(
             {
                 "t0": scene["t0"],
                 "t1": scene["t1"],
                 "text": scene["text"],
                 "set": scene["place"],
-                "cam": scene["camera"]["shot"],
+                "cam": cam,
                 "subject": "Lead",
                 "mood": _mood_for(scene["text"], scene["caps"]),
                 "move": "push" if scene["close_on_face"] else "creep",
-                "actors": [actor],
+                "actors": actors,
             }
         )
     return {
@@ -400,10 +422,19 @@ def _blox_spec(manifest: dict[str, Any]) -> dict[str, Any]:
                 "shirt": [0.9, 0.2, 0.18],
                 "pants": [0.15, 0.22, 0.6],
                 "shoes": [0.95, 0.95, 0.95],
-                "hair": "short",
-                "hair_color": [0.25, 0.15, 0.08],
+                "hair": "spiky",
+                "hair_color": [0.85, 0.45, 0.12],
                 "height": 1.0,
-            }
+            },
+            "Other": {
+                "skin": [0.72, 0.52, 0.38],
+                "shirt": [0.12, 0.13, 0.2],
+                "pants": [0.08, 0.08, 0.1],
+                "shoes": [0.1, 0.1, 0.12],
+                "hair": "cap",
+                "hair_color": [0.05, 0.05, 0.06],
+                "height": 1.05,
+            },
         },
         "shots": shots,
     }

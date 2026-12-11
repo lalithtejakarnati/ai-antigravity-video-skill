@@ -243,7 +243,7 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertFalse(scenes[2]["camera"]["close_on_face"])  # casual
         self.assertEqual(scenes[0]["caps"], "No *RUNNING | this *town")
         self.assertEqual(scenes[0]["cap_hints"], ["No *RUNNING", "this *town"])
-        self.assertEqual(scenes[0]["place"], "Street")
+        self.assertEqual(scenes[0]["place"], "Park")  # "town" no longer forces Street (recycled sign)
         self.assertEqual(manifest["total_duration"], 7.0)
 
     def test_manifest_fallback_duration_clamped_without_timings(self):
@@ -270,7 +270,7 @@ class BlenderVisualsTest(unittest.TestCase):
         staged = bv.stage_blox_project(self.project, manifest)
         spec = json.loads((staged / "timed.json").read_text())
         self.assertEqual(len(spec["shots"]), 3)
-        self.assertEqual(spec["shots"][0]["cam"], "cu")  # hook -> close-up
+        self.assertEqual(spec["shots"][0]["cam"], "mcu")  # hook -> medium close-up (cu crops)
         self.assertEqual(spec["shots"][0]["subject"], "Lead")
         self.assertTrue((staged / "shots.py").is_file())
         self.assertTrue((staged / "words.json").is_file())
