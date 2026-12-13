@@ -161,12 +161,17 @@ jobs:
           git add history/ topics/
           if ! git diff --cached --quiet; then
             git commit -m "chore(shorts): update published history, style state, and queues [skip ci]"
-            for attempt in 1 2 3; do
-              if git pull --rebase origin main && git push origin main; then
-                break
+            for attempt in 1 2 3 4; do
+              if git pull --rebase origin main; then
+                git push origin main && break
+              else
+                git checkout --ours -- history/style_winners.json 2>/dev/null || true
+                git add history/style_winners.json 2>/dev/null || true
+                GIT_EDITOR=true git rebase --continue || git rebase --abort
               fi
               sleep 5
             done
+            git push origin main || true
           else
             echo "No changes in history/ or topics/ to commit."
           fi

@@ -1,40 +1,40 @@
 {
-  "series_number": 5,
-  "series_title": "The 10-Hour Workweek Stack",
+  "series_number": 6,
+  "series_title": "In This World: Hidden Simulation Laws",
   "series_playlist_id": null,
   "series_style": "block-story",
-  "current_episode": 2,
+  "current_episode": 1,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "Inbox Zero on Autopilot: AI Triage That Clears 50 Emails Before Breakfast",
-      "display_title": "Automate 50 Daily Emails Before Breakfast with AI",
-      "cliffhanger": "Once email triage runs automatically, hidden calendar bloat is the next leak\u2014episode two builds an AI meeting summarizer and action router."
+      "title": "In This World, You Can Buy Extra Hours From The Future (6 Stories)",
+      "display_title": "Buy Extra Hours From The Future (6 Stories)",
+      "cliffhanger": "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax."
     },
     {
       "episode": 2,
-      "title": "Zero-Note Meetings: Turning Transcripts Into Tracked Action Items",
-      "display_title": "Turn Any Meeting Into Automated Tasks in 60 Seconds",
-      "cliffhanger": "With inbox and meetings automated, episode three replaces manual weekly spreadsheet updates with live self-refreshing dashboards."
+      "title": "What If Gravity Cost Ten Dollars Per Minute? (6 Unreal Stories)",
+      "display_title": "Gravity Costs Ten Dollars Per Minute (Compilation)",
+      "cliffhanger": "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud."
     },
     {
       "episode": 3,
-      "title": "Self-Updating Dashboards: Replacing Manual Copy-Paste Spreadsheets",
-      "display_title": "Replace Manual Spreadsheets With Auto-Dashboards",
-      "cliffhanger": "Live metrics save hours\u2014now episode four connects receipt OCR and tax-tag rules directly into your monthly cashflow tracker."
+      "title": "In This Town, Only One Kid Still Knows Code (6 Surreal Stories)",
+      "display_title": "Only One Kid Still Knows Code (6 Stories)",
+      "cliffhanger": "In Episode Four, your bank balance literally serves as your battery charge for staying awake."
     },
     {
       "episode": 4,
-      "title": "Automated Expense & Tax Tagging: Zero-Touch Bookkeeping Flows",
-      "display_title": "Automate Receipts, Expenses & Tax Prep in 10 Mins",
-      "cliffhanger": "In the finale, we tie all four workflows into one morning command center that runs your entire week in ten focused hours."
+      "title": "In This World, Time Runs Directly On Your Bank Card (6 Stories)",
+      "display_title": "Time Runs On Your Bank Card (6 Unreal Stories)",
+      "cliffhanger": "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead."
     },
     {
       "episode": 5,
-      "title": "The Solo Operator Flywheel: Running a Full Week in 10 Focused Hours",
-      "display_title": "The 10-Hour Workweek AI Operating System",
-      "cliffhanger": "This concludes The 10-Hour Workweek Stack. Watch all five layers in sequence on our playlist."
+      "title": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+      "display_title": "Every Lie Subtracts One Level (Finale Compilation)",
+      "cliffhanger": "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist."
     }
   ],
   "tested_series_styles": [

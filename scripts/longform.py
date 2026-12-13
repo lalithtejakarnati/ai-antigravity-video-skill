@@ -104,7 +104,7 @@ def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
         },
     }).encode("utf-8")
 
-    for model_name in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest"):
+    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         try:

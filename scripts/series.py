@@ -276,76 +276,76 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                 ],
             },
             5: {
-                "series_title": "One Mistake, Five Disasters",
-                "category_tag": "Category 3",
-                "description": "How one well-intentioned scientific fix triggered five cascading global crises—and the detective battle that finally stopped it.",
+                "series_title": "In This Town: Midnight Reality Rules",
+                "category_tag": "Category 4",
+                "description": "Multi-story 3D surreal 'In This Town / In This World' midnight rule compilations packed with eerie mysteries, absurd humor, and shocking plot twists.",
                 "episode_outline": [
                     {
                         "episode": 1,
-                        "title": "1921 Engine Knock: The Scientist Who Accidentally Poisoned the Planet",
-                        "display_title": "The Scientist Who Accidentally Poisoned the Planet",
-                        "cliffhanger": "His first chemical fix spread neurotoxic lead across every city street—and nine years later, the same man invented a second gas that tore the sky.",
+                        "title": "Never Answer Three Knocks At 3 AM (7 Surreal Town Stories)",
+                        "display_title": "Never Answer Three Knocks At 3 AM (Compilation)",
+                        "cliffhanger": "Those seven midnight town rules were only night one—in Episode Two, looking up at the sky becomes illegal.",
                     },
                     {
                         "episode": 2,
-                        "title": "The 1930 Miracle Gas: How One Safe Compound Shredded the Ozone Layer",
-                        "display_title": "The Miracle Gas That Nearly Destroyed the Ozone Layer",
-                        "cliffhanger": "With two invisible toxins rising worldwide, episode three uncovers the forty-year lab cover-up that hid the warning data from the public.",
+                        "title": "In This Town, Looking Up Is Strictly Banned (6 World Stories)",
+                        "display_title": "Looking Up Is Banned In This Town (Compilation)",
+                        "cliffhanger": "In Episode Three, everyone in town is born with one forbidden word tattooed behind their ear.",
                     },
                     {
                         "episode": 3,
-                        "title": "The 40-Year Suppression: How Corporate Labs Silenced Toxicity Alerts",
-                        "display_title": "The 40-Year Cover-Up That Hid Lead in the Air",
-                        "cliffhanger": "The truth stayed buried for decades—until an unrelated researcher trying to measure the age of the Earth accidentally stumbled on the smoking gun.",
+                        "title": "You Are Born With One Forbidden Word (6 Bizarre Stories)",
+                        "display_title": "Born With One Forbidden Word (6 Town Stories)",
+                        "cliffhanger": "In Episode Four, every house has a chalk line no neighbor may cross before sunrise.",
                     },
                     {
                         "episode": 4,
-                        "title": "Clair Patterson's Clean Room: Measuring Earth's Age Exposed the Lie",
-                        "display_title": "How Measuring Earth's Age Exposed a Global Cover-Up",
-                        "cliffhanger": "In the finale, we trace what remained inside human bone, deep oceans, and bloodstreams decades after the bans finally passed.",
+                        "title": "Every House Has A Secret Magic Line (6 Strange World Stories)",
+                        "display_title": "Every House Has A Secret Magic Line (Compilation)",
+                        "cliffhanger": "In our finale, everyone in the entire town is forced to swap lives every single morning at eight sharp.",
                     },
                     {
                         "episode": 5,
-                        "title": "The Invisible Chemical Shadow: What Still Lingers Inside Human Blood",
-                        "display_title": "The Invisible Chemical Legacy Still Inside Our Blood",
-                        "cliffhanger": "This concludes One Mistake, Five Disasters. Watch the complete five-part chain reaction on our series playlist.",
+                        "title": "In This World, You Swap Lives Daily (7 Finale Town Stories)",
+                        "display_title": "You Swap Lives Daily In This World (Finale)",
+                        "cliffhanger": "This concludes In This Town: Midnight Reality Rules. Binge all five chapters on our official playlist.",
                     },
                 ],
             },
             6: {
-                "series_title": "When the Grid Breaks",
+                "series_title": "In This World: Unbroken Secret Rules",
                 "category_tag": "Category 4",
-                "description": "An hour-by-hour forensic simulation of what collapses inside modern civilization from Hour 1 to Year 100 if satellites and power grids fail.",
+                "description": "Multi-story 3D surreal 'In This Town / In This World' anthologies filled with uncanny neighborhood laws, clever loopholes, and twist endings.",
                 "episode_outline": [
                     {
                         "episode": 1,
-                        "title": "Hour 1 Without Satellites: Why Banking and Timing Fail First",
-                        "display_title": "First 60 Minutes If Every Satellite Suddenly Dies",
-                        "cliffhanger": "Atomic clocks drift and payment rails stall within an hour—next, see why every supermarket shelf empties inside seventy-two hours.",
+                        "title": "In This Town, Nobody Can Breathe Outdoors After Noon (6 Stories)",
+                        "display_title": "Hold Your Breath Past Noon (6 Town Stories)",
+                        "cliffhanger": "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus.",
                     },
                     {
                         "episode": 2,
-                        "title": "Hour 72 Supply Shock: Why Grocery Shelves Empty Without GPS",
-                        "display_title": "Why Every Supermarket Empties in 72 Hours Without GPS",
-                        "cliffhanger": "Once freight routing collapses on day three, episode three tracks the thirty-day cascade when regional power grids cannot cold-start.",
+                        "title": "In This Town, Everyone Lives Inside One Moving Bus (6 Stories)",
+                        "display_title": "Everyone Lives Inside One Bus (Compilation)",
+                        "cliffhanger": "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years.",
                     },
                     {
                         "episode": 3,
-                        "title": "Day 30 Blackout: The Physics of Why Power Grids Fail to Reboot",
-                        "display_title": "Day 30 Blackout: Why the Power Grid Cannot Reboot",
-                        "cliffhanger": "Without electricity for water pumps and cooling towers, year one decides which cities survive—and which become uninhabitable.",
+                        "title": "In This World, The Sun Only Rises If Someone Laughs (6 Stories)",
+                        "display_title": "The Sun Only Rises When Someone Laughs (6 Stories)",
+                        "cliffhanger": "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head.",
                     },
                     {
                         "episode": 4,
-                        "title": "Year 1 Urban Triage: Which Cities Survive Without Modern Supply Lines",
-                        "display_title": "Year 1 Without Power: Which Cities Survive First",
-                        "cliffhanger": "In the finale, we jump ahead one hundred years to see what human technology and nature leave behind.",
+                        "title": "Every Broken Promise Spawns A Floating Padlock (6 Town Stories)",
+                        "display_title": "Floating Padlocks Over Everyone's Head (6 Stories)",
+                        "cliffhanger": "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards.",
                     },
                     {
                         "episode": 5,
-                        "title": "Year 100 Reset: What Earth Looks Like After Civilization Restarts",
-                        "display_title": "Year 100: What Earth Looks Like After a Grid Collapse",
-                        "cliffhanger": "This concludes When the Grid Breaks. Watch all five escalation chapters in order on our playlist.",
+                        "title": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+                        "display_title": "Memories Trade Like Cards (Finale Compilation)",
+                        "cliffhanger": "This concludes In This World: Unbroken Secret Rules. Watch all five chapters in order on our playlist.",
                     },
                 ],
             },
@@ -501,76 +501,76 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                 ],
             },
             5: {
-                "series_title": "The 10-Hour Workweek Stack",
+                "series_title": "In This Simulation: Glitch World Rules",
                 "category_tag": "Category 1",
-                "description": "Five step-by-step automation layers that buy back thirty hours a week using AI inbox filters, smart sheets, and auto-dashboards.",
+                "description": "Multi-story 3D surreal sci-fi & simulation compilations exploring strange digital world rules, weird money loopholes, and shocking twists.",
                 "episode_outline": [
                     {
                         "episode": 1,
-                        "title": "Inbox Zero on Autopilot: AI Triage That Clears 50 Emails Before Breakfast",
-                        "display_title": "Automate 50 Daily Emails Before Breakfast with AI",
-                        "cliffhanger": "Once email triage runs automatically, hidden calendar bloat is the next leak—episode two builds an AI meeting summarizer and action router.",
+                        "title": "In This World, Deleting Files Erases Real Memories (6 Stories)",
+                        "display_title": "Deleting Files Erases Real Memories (Compilation)",
+                        "cliffhanger": "Six surreal server rules down—next in Episode Two, every extra hour of sleep pays real cash into your bank account.",
                     },
                     {
                         "episode": 2,
-                        "title": "Zero-Note Meetings: Turning Transcripts Into Tracked Action Items",
-                        "display_title": "Turn Any Meeting Into Automated Tasks in 60 Seconds",
-                        "cliffhanger": "With inbox and meetings automated, episode three replaces manual weekly spreadsheet updates with live self-refreshing dashboards.",
+                        "title": "In This City, You Are Paid $500 An Hour To Sleep (6 Stories)",
+                        "display_title": "Paid $500 An Hour To Sleep (6 Unreal Stories)",
+                        "cliffhanger": "In Episode Three, floating price tags hover over every object—and even friendships have an expiration countdown.",
                     },
                     {
                         "episode": 3,
-                        "title": "Self-Updating Dashboards: Replacing Manual Copy-Paste Spreadsheets",
-                        "display_title": "Replace Manual Spreadsheets With Auto-Dashboards",
-                        "cliffhanger": "Live metrics save hours—now episode four connects receipt OCR and tax-tag rules directly into your monthly cashflow tracker.",
+                        "title": "What If AI Chose Your Entire Life At Age Eighteen? (6 Stories)",
+                        "display_title": "AI Chooses Your Entire Life (6 Surreal Stories)",
+                        "cliffhanger": "Next in Episode Four, coding typos take real cash directly out of your digital wallet.",
                     },
                     {
                         "episode": 4,
-                        "title": "Automated Expense & Tax Tagging: Zero-Touch Bookkeeping Flows",
-                        "display_title": "Automate Receipts, Expenses & Tax Prep in 10 Mins",
-                        "cliffhanger": "In the finale, we tie all four workflows into one morning command center that runs your entire week in ten focused hours.",
+                        "title": "In This World, Coding Errors Charge Real Cash (6 Simulation Stories)",
+                        "display_title": "Coding Errors Charge Real Cash (Compilation)",
+                        "cliffhanger": "In our finale, everyone in the city is granted twenty-four hours of infinite IQ—and nobody uses it the same way.",
                     },
                     {
                         "episode": 5,
-                        "title": "The Solo Operator Flywheel: Running a Full Week in 10 Focused Hours",
-                        "display_title": "The 10-Hour Workweek AI Operating System",
-                        "cliffhanger": "This concludes The 10-Hour Workweek Stack. Watch all five layers in sequence on our playlist.",
+                        "title": "24 Hours Of Infinite IQ Inside Simulation Zero (Finale Compilation)",
+                        "display_title": "24 Hours Of Infinite IQ (Finale Compilation)",
+                        "cliffhanger": "This concludes In This Simulation: Glitch World Rules. Watch all five episodes in order on our playlist.",
                     },
                 ],
             },
             6: {
-                "series_title": "Wall Street vs Autopilot",
+                "series_title": "In This World: Hidden Simulation Laws",
                 "category_tag": "Category 2",
-                "description": "Visualizing why passive automated math beats high-fee Wall Street forecasts across every market cycle.",
+                "description": "Multi-story 3D surreal simulation anthology compilations where bizarre sci-fi laws govern money, time, gravity, and human choices.",
                 "episode_outline": [
                     {
                         "episode": 1,
-                        "title": "The SPIVA Illusion: Why 90% of Active Fund Managers Lose Over 15 Years",
-                        "display_title": "Why 90% of Wall Street Pros Lose to Simple Math",
-                        "cliffhanger": "If stock pickers underperform the index, episode two reveals the single one-percent fee that silently steals thirty percent of your wealth.",
+                        "title": "In This World, You Can Buy Extra Hours From The Future (6 Stories)",
+                        "display_title": "Buy Extra Hours From The Future (6 Stories)",
+                        "cliffhanger": "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax.",
                     },
                     {
                         "episode": 2,
-                        "title": "Reverse Compounding: How a 1% Fee Steals 30% of Lifetime Returns",
-                        "display_title": "How a Tiny 1% Fee Steals 30% of Your Retirement",
-                        "cliffhanger": "Cutting fees is only step one—next, we map the four-tier tax shield that stops capital gains drag before it starts.",
+                        "title": "What If Gravity Cost Ten Dollars Per Minute? (6 Unreal Stories)",
+                        "display_title": "Gravity Costs Ten Dollars Per Minute (Compilation)",
+                        "cliffhanger": "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud.",
                     },
                     {
                         "episode": 3,
-                        "title": "The 4-Account Tax Shield: HSA, Roth, 401k & Brokerage Ordering",
-                        "display_title": "The 4-Account Tax Order That Multiplies Net Worth",
-                        "cliffhanger": "With assets parked in the right tax buckets, episode four shows how drift bands rebalance crashes without triggering taxes.",
+                        "title": "In This Town, Only One Kid Still Knows Code (6 Surreal Stories)",
+                        "display_title": "Only One Kid Still Knows Code (6 Stories)",
+                        "cliffhanger": "In Episode Four, your bank balance literally serves as your battery charge for staying awake.",
                     },
                     {
                         "episode": 4,
-                        "title": "Tolerance-Band Rebalancing: Buying Market Crashes Without Selling",
-                        "display_title": "How to Buy Every Market Crash on Complete Autopilot",
-                        "cliffhanger": "In our finale, we test the four-percent withdrawal rule across a century of booms, wars, and inflation shocks.",
+                        "title": "In This World, Time Runs Directly On Your Bank Card (6 Stories)",
+                        "display_title": "Time Runs On Your Bank Card (6 Unreal Stories)",
+                        "cliffhanger": "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead.",
                     },
                     {
                         "episode": 5,
-                        "title": "The 4% Freedom Engine: Making Your Portfolio Last Forever",
-                        "display_title": "The 4% Rule Tested Across 100 Years of Crashes",
-                        "cliffhanger": "This concludes Wall Street vs Autopilot. Watch the complete five-part financial series on our playlist.",
+                        "title": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+                        "display_title": "Every Lie Subtracts One Level (Finale Compilation)",
+                        "cliffhanger": "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist.",
                     },
                 ],
             },
@@ -651,27 +651,58 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
             ],
         }
 
-    # Fallback generator for series beyond pre-curated catalog
+    # Endless procedural generator for series beyond pre-curated catalog
     default_cat = catalogs.get(series_num)
     if not default_cat:
-        series_title = f"{'Inside the Breaking Point' if cid == 'backpage' else 'The Autopilot Machine'} S{series_num}"
-        cat_tag = "Category 4" if cid == "backpage" else "Category 2"
+        if cid == "backpage":
+            themes = [
+                "In This Town: Secret Midnight Laws",
+                "In This World: Unwritten Survival Rules",
+                "In This Town: Bizarre Curses & Loopholes",
+                "In This World: Impossible Daily Choices",
+            ]
+            ep_hooks = [
+                ("In This Town, Nobody Ages Past Eighteen Unless They Whisper", "Whispering Ages Everyone"),
+                ("Never Open The Red Mailbox Hanging Behind Old Streetlamp Nine", "Never Open Mailbox Nine"),
+                ("In This World, Rain Falls Upward Whenever Anyone Hides A Secret", "Rain Falls Upward For Secrets"),
+                ("In This Town, Your Pet Chooses Your Entire Future Career", "Pets Choose Your Career"),
+                ("In This World, Mirrors Show Who You Become Ten Years Later", "Mirrors Show Ten Years Ahead"),
+            ]
+            cat_tag = "Category 4"
+        else:
+            themes = [
+                "In This Simulation: Reality Patch Notes",
+                "In This World: Infinite Loophole Rules",
+                "In This City: Unreal AI Economy Rules",
+                "In This Simulation: Glitch Season Chronicles",
+            ]
+            ep_hooks = [
+                ("In This World, Every Step Charges Digital Electricity Overhead", "Steps Charge Electricity HUD"),
+                ("What If Every Honest Compliment Printed Ten Cash Dollars?", "Honest Compliments Print Cash"),
+                ("In This City, Notifications Weigh Five Pounds Inside Backpacks", "Notifications Weigh Five Pounds"),
+                ("In This World, Unfinished Projects Follow Behind As Neon Clones", "Unfinished Projects Spawn Clones"),
+                ("In This Simulation, Kindness Doubles Your Glowing Server Level", "Kindness Doubles Server Level"),
+            ]
+            cat_tag = "Category 1"
+        base_theme = themes[(series_num - 1) % len(themes)]
+        series_title = f"{base_theme} S{series_num}"
         outlines = []
         for ep in range(1, 6):
+            raw_t, disp_t = ep_hooks[(ep + series_num) % len(ep_hooks)]
             outlines.append({
                 "episode": ep,
-                "title": f"{series_title}: Threshold {ep} Breakdown",
-                "display_title": f"{series_title}: Chapter {ep}",
+                "title": f"{raw_t} (6 Surreal Stories Compilation)",
+                "display_title": f"{disp_t} (6 Stories)",
                 "cliffhanger": (
-                    f"Chapter {ep} exposes a deeper flaw that sets up the next escalation in episode {ep + 1}."
+                    f"Those six bizarre rules only scratched the surface—episode {ep + 1} flips the world upside down again."
                     if ep < 5
-                    else f"This concludes {series_title}. Watch all five chapters in order on our playlist."
+                    else f"This concludes {series_title}. Watch all five chapters in chronological order on our playlist."
                 ),
             })
         default_cat = {
             "series_title": series_title,
             "category_tag": cat_tag,
-            "description": f"Official 5-part series: {series_title}.",
+            "description": f"Multi-story 3D surreal compilation series: {series_title}.",
             "episode_outline": outlines,
         }
     return default_cat

@@ -219,7 +219,9 @@ def _classify_vocal_expression(text, idx=0, total=10):
 
     if idx == 0 or re.search(r'\b(story (?:one|two|three|four|five|six|seven)|in this (?:town|world|city)|what if|rule one)\b', low):
         return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +2, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q}
-    if re.search(r'\b(wait|suddenly|boom|clang|zap|before she can|out of nowhere|turned|actually|plot twist)\b', low):
+    if re.search(r'\b(wait|suddenly|boom|clang|zap|before she can|out of nowhere|turned|actually|plot twist)\b', low) or (
+        total >= 6 and idx >= max(2, total - 3) and re.search(r'\b(then |inside |except |truth|realized|was me|all along|own name|whisper|knocks|stares)\b', low)
+    ):
         if re.search(r'\b(scream|chase|bees|siren|alarm|flashes red|sparks|fire|dives|sprint|nine, eight)\b', low):
             return {'expr': 'panic', 'rate_d': +7, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.14, 'q': is_q}
         return {'expr': 'twist', 'rate_d': -4, 'pitch_d': -3, 'vol_d': +2, 'pre_pause': 0.16, 'q': is_q}

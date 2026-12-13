@@ -618,6 +618,23 @@ REFILL_POOLS = {
         "[SHORT] Category 4: Every House Has A Secret Magic Line",
         "[SHORT] Category 4: In This World You Restart At Zero",
         "[SHORT] Category 4: In This Town The Sun Checks Who Sleeps",
+        "[SHORT] Category 4: In This Town Mirrors Show Tomorrow",
+        "[SHORT] Category 4: In This World Rain Falls Up When You Lie",
+        "[SHORT] Category 4: In This Town Compliments Turn To Gold",
+        "[SHORT] Category 4: Never Open The Yellow Locker At Noon",
+        "[SHORT] Category 4: In This Town Shadows Freeze At Sunrise",
+        "[SHORT] Category 4: Every Bench Remembers Every Secret Word",
+        "[SHORT] Category 4: In This World Gravity Flips On Fridays",
+        "[SHORT] Category 4: Never Whistle Inside The Old Train Tunnel",
+        "[SHORT] Category 4: In This Town Your Watch Runs Backwards",
+        "[SHORT] Category 4: Every Door Opens Once A Year At Dusk",
+        "[SHORT] Category 4: In This World Spoons Freeze Without Manners",
+        "[SHORT] Category 4: Never Wave Back To Your Own Reflection",
+        "[SHORT] Category 4: In This Town Paper Cranes Warn Your Fate",
+        "[SHORT] Category 4: In This World Every Dream Is Shared Live",
+        "[SHORT] Category 4: Never Sit In Seat Thirteen On The Train",
+        "[SHORT] Category 4: In This Town Books Step Off The Shelves",
+        "[SHORT] Category 4: Every Footprint Glows Until You Tell The Truth",
         "[LONG] Category 4: In This Town / In This World Stories Compilation (7 Bizarre Rules)",
         "[LONG] Category 4: What If Every Person Had Floating Rules Over Their Head (6 Stories)",
         "[LONG] Category 4: Never Break These 6 Midnight Town Rules (Surreal Stories Compilation)",
@@ -641,6 +658,23 @@ REFILL_POOLS = {
         "[SHORT] Category 1: You Get 24 Hours Of Infinite IQ",
         "[SHORT] Category 2: In This World Time Is Your Bank Card",
         "[SHORT] Category 1: What If Every Lie Subtracted One Level",
+        "[SHORT] Category 1: In This City Pings Weigh Five Pounds Each",
+        "[SHORT] Category 2: In This World Kindness Charges Phones",
+        "[SHORT] Category 1: What If Procrastination Spawned A Clone",
+        "[SHORT] Category 2: In This City Passwords Turn Into Steel Locks",
+        "[SHORT] Category 1: In This World Open Tabs Follow You Outside",
+        "[SHORT] Category 2: In This Town Teaching Unlocks Secret Ink",
+        "[SHORT] Category 1: What If Pressing Undo Rewound Real Coffee",
+        "[SHORT] Category 2: In This City Apologies Clear Traffic Cones",
+        "[SHORT] Category 1: In This World Red Tiles Freeze Your Age",
+        "[SHORT] Category 2: In This Town Smiles Pay For Dinner",
+        "[SHORT] Category 1: What If Midnight Shuffled All App Icons",
+        "[SHORT] Category 2: In This World Unused Skills Collect Purple Rust",
+        "[SHORT] Category 1: In This City Dreams Run On One Server",
+        "[SHORT] Category 2: In This World Promises Hatch Into Chrome Birds",
+        "[SHORT] Category 1: What If Every Glitch Left Gold Coins Behind",
+        "[SHORT] Category 2: In This City Gratitude Prints Coffee Boosts",
+        "[SHORT] Category 1: In This World Unread Homework Weighs A Ton",
         "[LONG] Category 1: In This Simulation: 6 Unreal AI & Money Rules Compilation",
         "[LONG] Category 2: What If Everyone Had Floating Prices & Level HUDs (6 Stories)",
         "[LONG] Category 1: In This City, Every Glitch Changes Reality (6 Sci-Fi Stories)",
@@ -676,7 +710,8 @@ def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
     if queue_file.exists():
         existing = [l.strip() for l in queue_file.read_text(encoding="utf-8").splitlines() if l.strip()]
 
-    if len(existing) >= min_threshold:
+    short_count = sum(1 for l in existing if l.startswith("[SHORT]"))
+    if len(existing) >= min_threshold and short_count >= min_threshold:
         return existing
 
     history = load_history(channel_config)
@@ -705,6 +740,49 @@ def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
             posted.append(clean.lower())
             if len(existing) + len(added) >= target_count:
                 break
+
+    # Dynamic Gemini batch refill when static REFILL_POOLS has fewer remaining than target_count
+    short_existing = sum(1 for l in (existing + added) if l.startswith("[SHORT]"))
+    if short_existing < target_count and "PYTEST_CURRENT_TEST" not in os.environ and os.environ.get("FACELESS_OFFLINE_SCRIPTS") != "1":
+        api_key = _load_gemini_api_key()
+        if api_key:
+            need = max(5, target_count - short_existing)
+            niche = (
+                "viral '@therealkai37 / @Gneef' surreal rule-world Shorts ('In This Town...', 'In This World...', 'Never...')"
+                if cid == "backpage"
+                else "viral '@therealkai37 / @Miko' unreal sci-fi/money/simulation Shorts ('In This City...', 'What If...', 'In This World...')"
+            )
+            cat_prefix = "Category 4" if cid == "backpage" else "Category 1"
+            g_prompt = (
+                f"Generate {need} unique, addictive YouTube Shorts story titles in the style of {niche}.\n"
+                f"Each title MUST be 5 to 9 words, concrete, surreal, and click-worthy, avoiding duplicates of: {posted[-20:]}.\n"
+                f"Output ONLY a JSON array of plain title strings without #shorts."
+            )
+            g_payload = json.dumps({
+                "contents": [{"parts": [{"text": g_prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
+            }).encode("utf-8")
+            for m_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest"):
+                try:
+                    u = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent?key={api_key}"
+                    req = urllib.request.Request(u, data=g_payload, headers={"Content-Type": "application/json"}, method="POST")
+                    with urllib.request.urlopen(req, timeout=20) as resp:
+                        raw_d = json.loads(resp.read().decode("utf-8"))
+                    txt = next(p["text"] for p in raw_d["candidates"][0]["content"]["parts"] if p.get("text"))
+                    titles = json.loads(txt)
+                    if isinstance(titles, list):
+                        for t in titles:
+                            if not isinstance(t, str) or len(t.strip()) < 8:
+                                continue
+                            tt = re.sub(r"\s*#shorts\b", "", t.strip(), flags=re.IGNORECASE)
+                            if not any(p in tt.lower() or tt.lower() in p for p in posted if len(p) > 5):
+                                added.append(f"[SHORT] {cat_prefix}: {tt}")
+                                posted.append(tt.lower())
+                                if len(existing) + len(added) >= target_count:
+                                    break
+                        break
+                except Exception:
+                    continue
 
     if added:
         new_queue = existing + added
@@ -1033,7 +1111,7 @@ def resolve_today_longform_context(channel_config: dict) -> dict:
                     "video_id": vid,
                     "watch_url": url,
                     "title": rec.get("title", ""),
-                    "series_title": rec.get("series_id") or ("Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine"),
+                    "series_title": rec.get("series_id") or ("In This Town: Forbidden World Rules" if cid == "backpage" else "In This Simulation: Unreal World Rules"),
                     "ist_time": ist_label,
                     "longform_ref": url or channel_config.get("handle", ""),
                 }
@@ -1041,7 +1119,7 @@ def resolve_today_longform_context(channel_config: dict) -> dict:
             continue
 
     # 2. Fallback to active series episode outline
-    default_series = "Inside the Breaking Point" if cid == "backpage" else "The Autopilot Machine"
+    default_series = "In This Town: Forbidden World Rules" if cid == "backpage" else "In This Simulation: Unreal World Rules"
     series_title = default_series
     ep_title = default_series
     try:
@@ -1129,9 +1207,10 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
         f"Write a 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}'.\n"
         f"{channel_guide}\n"
         "Strict rules:\n"
-        "- Total spoken words MUST be between 135 and 155 words across 10 to 13 punchy narrative lines.\n"
+        "- LINE 1 MUST start with 'In this town,' or 'In this world,' in 4-7 words setting the impossible rule immediately.\n"
+        "- Write 21 to 25 crisp narrative lines totaling 155 to 180 spoken words (about 7 to 8 words per line) so it runs 45-55 seconds at +15% pace.\n"
         "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
-        "- Every line must describe visible 3D action ('sprints', 'slams', 'glows red', 'floats upward') so the 3D scene animates it.\n"
+        "- Every line must describe visible 3D action ('sprints', 'slams', 'glows red', 'points') so the 3D scene animates it.\n"
         "- Output ONLY a JSON array of objects, each with 'text' (spoken line) and 'caps' "
         "(1-3 word dynamic pop cues separated by '|' with '*' marking key twist words, e.g. 'In this *town | *one *million | steps').\n"
     )
@@ -1148,16 +1227,16 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
         },
     }).encode("utf-8")
 
-    for model_name in ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-flash-latest"):
+    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            with urllib.request.urlopen(req, timeout=25) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             parts = data["candidates"][0]["content"]["parts"]
             raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
             parsed = json.loads(raw_text)
-            if not isinstance(parsed, list) or len(parsed) < 6:
+            if not isinstance(parsed, list) or len(parsed) < 8:
                 continue
             clean = []
             for item in parsed:
@@ -1167,8 +1246,8 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
                         "caps": str(item.get("caps") or "KEY *FACT").strip(),
                     })
             wc = sum(len(x["text"].split()) for x in clean)
-            if wc >= 85:
-                clean = _trim_short_lines_to_target(clean, max_words=155)
+            if wc >= 120:
+                clean = _trim_short_lines_to_target(clean, max_words=185)
                 final_wc = sum(len(x["text"].split()) for x in clean)
                 print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
                 return clean
@@ -1220,7 +1299,7 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
             ]
         if "room nine" in low or "last" in low:
             return [
-                {"text": "Rule one at Maplewood School: never become the very last student inside Classroom Nine.", "caps": "Never *LAST | Classroom *Nine"},
+                {"text": "In this school, never become the very last student left inside Classroom Nine.", "caps": "Never *LAST | Classroom *Nine"},
                 {"text": "When the three o'clock bell rings, thirty kids stampede out toward sunny buses immediately.", "caps": "Three *o'clock | everyone *runs"},
                 {"text": "Maya drops her silver locker key beneath a desk in the empty back corner.", "caps": "Dropped *KEY | back *row"},
                 {"text": "Before she can stand up, the heavy oak door slams locked all by itself.", "caps": "*DOOR *SLAMS | locked *in"},
@@ -1285,7 +1364,7 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
         ]
     if "price" in low or "floating" in low or "level" in low or "hud" in low:
         return [
-            {"text": "What if every human walked down cyber streets with their secret value glowing overhead?", "caps": "Secret *VALUE | glowing *HUD"},
+            {"text": "In this neon world, every human walks down streets with their secret value overhead.", "caps": "Secret *VALUE | glowing *HUD"},
             {"text": "Pop stars flash neon ten million while quiet coder Maya walks hallway tiles reading Error Zero.", "caps": "Maya *READS | *ERROR *ZERO"},
             {"text": "Clumsy rich classmates laugh past her lockers—until a solar blackout freezes every AI drone.", "caps": "Solar *BLACKOUT | drones *drop"},
             {"text": "Every smart glass door slams shut across town with zero power or Wi-Fi anywhere.", "caps": "Doors *LOCKED | zero *signal"},
@@ -1458,13 +1537,12 @@ def generate_channel_script(channel_config, topic_entry, style=None):
 def _try_blender_visuals(proj_dir, is_long=False, dry_run=False):
     """Best-effort headless Blender render; never breaks the Canvas pipeline.
 
-    Disabled with IN_THIS_TOWN_BLENDER=0. Without Blender/blox-kit installed,
-    blender_visuals.render_project (strict=False) only writes the scene
-    manifest + render plan and returns the intended output path. The
-    pre-voice call passes dry_run=True (plan only) so CI renders frames once,
-    after voice/word timings exist.
+    Disabled with IN_THIS_TOWN_BLENDER=0. Long-form (~15m) defaults to Canvas
+    Three.js unless BLOX_FORCE_LONG=1 so 27k frames never exceed daily slots.
     """
     if os.environ.get("IN_THIS_TOWN_BLENDER", "1").strip().lower() in ("0", "false", "no", "off"):
+        return None
+    if is_long and os.environ.get("BLOX_FORCE_LONG", "0").strip().lower() not in ("1", "true", "yes"):
         return None
     try:
         from scripts.blender_visuals import render_project
@@ -1499,17 +1577,18 @@ def _ass_from_words(words, line_texts, width, height):
             grouped[idx] = []
             order.append(idx)
         grouped[idx].append(w)
-    fontsize = max(32, height // 28)
+    fontsize = max(36, height // 25)
+    margin_v = 340 if height > width else 90
     header = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Default,Arial,%d,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,2,2,20,20,60,1\n\n"
+        "Style: Default,Arial,%d,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,3,2,48,48,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-    ) % (width, height, fontsize)
+    ) % (width, height, fontsize, margin_v)
     events = []
     for idx in order:
         toks = grouped[idx]
@@ -1700,12 +1779,14 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
 
     # Refresh audio cues & sound mix to match exact audio duration
     subprocess.run(["node", "tools/capture.mjs", "cues", f"--aspect={aspect}"], cwd=str(proj_dir), check=True)
-    if (proj_dir / "tools" / "mix.py").exists():
+    master_mix = ROOT / "scripts" / "mix.py"
+    mix_script = master_mix if master_mix.exists() else (proj_dir / "tools" / "mix.py")
+    if mix_script.exists():
         mix_env = dict(os.environ)
         repo_sfx = ROOT / "assets" / "sfx"
         if repo_sfx.is_dir():
             mix_env["SFX_DIR"] = str(repo_sfx)
-        subprocess.run([PYTHON_BIN, "tools/mix.py", "."], cwd=str(proj_dir), check=True, env=mix_env)
+        subprocess.run([PYTHON_BIN, str(mix_script), "."], cwd=str(proj_dir), check=True, env=mix_env)
 
     # 3. Render MP4
     out_mp4 = proj_dir / "renders" / f"{slug}.mp4"
@@ -1974,6 +2055,9 @@ def git_commit_history(channel_id):
         if check_git.returncode != 0:
             return
 
+        if (ROOT / ".git" / "rebase-merge").exists() or (ROOT / ".git" / "rebase-apply").exists():
+            subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT), check=False)
+
         subprocess.run(["git", "add", *existing_files], cwd=str(ROOT), check=True)
         status = subprocess.run(["git", "status", "--porcelain", *existing_files],
                                 cwd=str(ROOT), capture_output=True, text=True)
@@ -1983,12 +2067,32 @@ def git_commit_history(channel_id):
             remotes = subprocess.run(["git", "remote"], cwd=str(ROOT), capture_output=True, text=True)
             if remotes.stdout.strip():
                 print("Syncing with git remote and pushing history commit...")
-                subprocess.run(
-                    ["git", "pull", "--rebase", "--autostash", "origin", "main"],
-                    cwd=str(ROOT),
-                    check=False,
-                )
-                subprocess.run(["git", "push", "origin", "main"], cwd=str(ROOT), check=True)
+                for attempt in range(3):
+                    pull = subprocess.run(
+                        ["git", "pull", "--rebase", "--autostash", "origin", "main"],
+                        cwd=str(ROOT),
+                        capture_output=True,
+                        text=True,
+                    )
+                    if pull.returncode != 0:
+                        # Resolve shared metadata conflicts keeping our latest commit safely
+                        for cf in ("history/style_winners.json", f"history/series_state_{channel_id}.json", f"history/{channel_id}_published.json", f"topics/{channel_id}_queue.txt"):
+                            subprocess.run(["git", "checkout", "--ours", "--", cf], cwd=str(ROOT), check=False)
+                            subprocess.run(["git", "add", cf], cwd=str(ROOT), check=False)
+                        cont = subprocess.run(
+                            ["git", "rebase", "--continue"],
+                            cwd=str(ROOT),
+                            env={**os.environ, "GIT_EDITOR": "true"},
+                            capture_output=True,
+                            text=True,
+                        )
+                        if cont.returncode != 0:
+                            subprocess.run(["git", "rebase", "--abort"], cwd=str(ROOT), check=False)
+                    push = subprocess.run(["git", "push", "origin", "main"], cwd=str(ROOT), capture_output=True, text=True)
+                    if push.returncode == 0:
+                        print(f"Synced history commit for {channel_id} to origin/main.")
+                        return
+                print(f"Note: git push skipped after retries: {push.stderr.strip()}")
     except Exception as e:
         print(f"Note: Git commit/push skipped: {e}")
 

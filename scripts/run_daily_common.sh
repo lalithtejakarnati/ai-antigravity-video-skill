@@ -55,14 +55,33 @@ if [ -f ".env" ]; then
 fi
 
 echo "=== [$(date '+%Y-%m-%d %H:%M:%S %Z')] Starting daily $MODE automation ==="
-git pull --rebase --autostash origin main || echo "[git] Warning: pull --rebase failed, continuing with local state"
+if [ -d ".git/rebase-merge" ] || [ -d ".git/rebase-apply" ]; then
+  echo "[git] Aborting stale incomplete rebase before syncing..."
+  git rebase --abort || true
+fi
+git pull --rebase --autostash origin main || {
+  echo "[git] Warning: pull --rebase failed; aborting rebase to preserve clean tree"
+  git rebase --abort 2>/dev/null || true
+}
 
 mkdir -p "$REPO_DIR/launchd" "$BUILD_ROOT"
 
 if [ "$MODE" = "longform" ]; then
+  # Long-form (~15 min / 27k frames) uses Three.js Canvas engine cleanly (~10 min/video);
+  # full Blender EEVEE at 2.25s/frame would take 17+ hours on long-form.
+  export IN_THIS_TOWN_BLENDER="0"
+  export IN_THIS_TOWN_BLENDER_REPLACE="0"
   FORMAT_FLAGS=(--format long --series --enforce-daily-long-limit)
   SUMMARY_FILE="$REPO_DIR/launchd/longform_last_run_summary.json"
 else
+  # Shorts (~45s) render with headless Blender blox-kit at 720x1280 24fps and
+  # upscale cleanly via Lanczos to 1080x1920 with burned ASS captions (~10 min/video).
+  export IN_THIS_TOWN_BLENDER="${IN_THIS_TOWN_BLENDER:-1}"
+  export IN_THIS_TOWN_BLENDER_REPLACE="${IN_THIS_TOWN_BLENDER_REPLACE:-1}"
+  export BLOX_WIDTH="${BLOX_WIDTH:-720}"
+  export BLOX_HEIGHT="${BLOX_HEIGHT:-1280}"
+  export BLOX_FPS="${BLOX_FPS:-24}"
+  export BLOX_RENDER_TIMEOUT_SECONDS="${BLOX_RENDER_TIMEOUT_SECONDS:-2400}"
   FORMAT_FLAGS=(--format short --enforce-daily-short-limit)
   SUMMARY_FILE="$REPO_DIR/launchd/shorts_last_run_summary.json"
 fi

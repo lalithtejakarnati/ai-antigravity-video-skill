@@ -4,10 +4,10 @@
     {
       "style_id": "block-story",
       "style_name": "Block Story",
-      "description": "Isometric shifting voxel cubes, dark charcoal and amber palette, architectural diagrammatic animations for corporate collapses and strategic turning points.",
+      "description": "3D Roblox-style block-world storytelling scenes, expressive character animation, atmospheric lighting, and dynamic pop captions.",
       "rendering_template": "styles/block-story/example",
       "supported_formats": ["short", "long"],
-      "channel_compatibility": ["backpage"],
+      "channel_compatibility": ["backpage", "promptlogic"],
       "active": true,
       "config": {
         "engine": "canvas2d",

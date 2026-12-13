@@ -202,10 +202,35 @@ def extract_major_cuts(
 
     major_cuts = sorted({t for t in cuts if t >= 0})
     explicit_twist = _explicit_times(cues_data, 'twist_at', 'twist_time', 'twist')
+    line_times: list[float] = []
+    line_twists: list[float] = []
+    if lines_data is not None:
+        raw_lines = lines_data.get('lines', []) if isinstance(lines_data, Mapping) else lines_data
+        if isinstance(raw_lines, (list, tuple)):
+            for ln in raw_lines:
+                if not isinstance(ln, Mapping):
+                    continue
+                lt = _cue_time(ln)
+                if lt is not None and lt > 2.0:
+                    line_times.append(lt)
+                    if str(ln.get('expr', '')).lower() in ('twist', 'panic'):
+                        line_twists.append(lt)
+
+    # If cues only contained t=0 opening boom, add a couple mid/late scene-turn booms cleanly
+    if line_times and not [t for t in major_cuts if t > 0.5] and len(line_times) >= 4:
+        turn_indices = sorted({len(line_times) // 3, (2 * len(line_times)) // 3})
+        for ti in turn_indices:
+            major_cuts.append(line_times[ti])
+        major_cuts = sorted(set(major_cuts))
+
     if twist_times:
         twist: Optional[float] = twist_times[-1]
     elif explicit_twist:
         twist = explicit_twist[-1]
+    elif line_twists:
+        twist = line_twists[-1]
+    elif len(line_times) >= 3:
+        twist = line_times[-2]
     elif major_cuts:
         twist = major_cuts[-1]
     else:

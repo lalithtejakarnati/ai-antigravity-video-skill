@@ -144,7 +144,7 @@ _ANIM_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 _MOVE_ANIMS = frozenset({"run", "walk"})
 _DEFAULT_PLACES = ("Park", "Street", "Backyard", "Playground", "Store")
-_X_POSITIONS = (-2.5, 2.5, -1.5, 1.5, 0.0)
+_X_POSITIONS = (-1.2, 1.2, -0.6, 0.6, 0.0)
 
 
 def _anim_for(text: str, caps: str, expression: str) -> str:
@@ -163,7 +163,7 @@ def _anim_for(text: str, caps: str, expression: str) -> str:
 
 def _mood_for(text: str, caps: str) -> str:
     haystack = f"{text} {caps}".lower()
-    if any(word in haystack for word in ("night", "dark", "midnight", "after dark", "moon", "shadow")):
+    if any(word in haystack for word in ("night", "dark", "midnight", "after dark", "moon", "shadow", "3 am", "three am", "knocks", "inside him", "inside me")):
         return "night"
     if any(word in haystack for word in ("storm", "alarm", "glitch", "chaos", "blackout", "sirens")):
         return "storm"

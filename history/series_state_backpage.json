@@ -1,40 +1,40 @@
 {
-  "series_number": 5,
-  "series_title": "One Mistake, Five Disasters",
+  "series_number": 6,
+  "series_title": "In This World: Unbroken Secret Rules",
   "series_playlist_id": null,
   "series_style": "block-story",
-  "current_episode": 2,
+  "current_episode": 1,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "1921 Engine Knock: The Scientist Who Accidentally Poisoned the Planet",
-      "display_title": "The Scientist Who Accidentally Poisoned the Planet",
-      "cliffhanger": "His first chemical fix spread neurotoxic lead across every city street\u2014and nine years later, the same man invented a second gas that tore the sky."
+      "title": "In This Town, Nobody Can Breathe Outdoors After Noon (6 Stories)",
+      "display_title": "Hold Your Breath Past Noon (6 Town Stories)",
+      "cliffhanger": "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus."
     },
     {
       "episode": 2,
-      "title": "The 1930 Miracle Gas: How One Safe Compound Shredded the Ozone Layer",
-      "display_title": "The Miracle Gas That Nearly Destroyed the Ozone Layer",
-      "cliffhanger": "With two invisible toxins rising worldwide, episode three uncovers the forty-year lab cover-up that hid the warning data from the public."
+      "title": "In This Town, Everyone Lives Inside One Moving Bus (6 Stories)",
+      "display_title": "Everyone Lives Inside One Bus (Compilation)",
+      "cliffhanger": "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years."
     },
     {
       "episode": 3,
-      "title": "The 40-Year Suppression: How Corporate Labs Silenced Toxicity Alerts",
-      "display_title": "The 40-Year Cover-Up That Hid Lead in the Air",
-      "cliffhanger": "The truth stayed buried for decades\u2014until an unrelated researcher trying to measure the age of the Earth accidentally stumbled on the smoking gun."
+      "title": "In This World, The Sun Only Rises If Someone Laughs (6 Stories)",
+      "display_title": "The Sun Only Rises When Someone Laughs (6 Stories)",
+      "cliffhanger": "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head."
     },
     {
       "episode": 4,
-      "title": "Clair Patterson's Clean Room: Measuring Earth's Age Exposed the Lie",
-      "display_title": "How Measuring Earth's Age Exposed a Global Cover-Up",
-      "cliffhanger": "In the finale, we trace what remained inside human bone, deep oceans, and bloodstreams decades after the bans finally passed."
+      "title": "Every Broken Promise Spawns A Floating Padlock (6 Town Stories)",
+      "display_title": "Floating Padlocks Over Everyone's Head (6 Stories)",
+      "cliffhanger": "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards."
     },
     {
       "episode": 5,
-      "title": "The Invisible Chemical Shadow: What Still Lingers Inside Human Blood",
-      "display_title": "The Invisible Chemical Legacy Still Inside Our Blood",
-      "cliffhanger": "This concludes One Mistake, Five Disasters. Watch the complete five-part chain reaction on our series playlist."
+      "title": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+      "display_title": "Memories Trade Like Cards (Finale Compilation)",
+      "cliffhanger": "This concludes In This World: Unbroken Secret Rules. Watch all five chapters in order on our playlist."
     }
   ],
   "tested_series_styles": [
