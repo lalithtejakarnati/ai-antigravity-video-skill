@@ -354,6 +354,35 @@ class BlenderVisualsTest(unittest.TestCase):
         self.assertEqual(a1["anim"], "shock")
         self.assertNotEqual(a0["at"], a1["at"])
 
+    def test_blox_spec_rich_cast_reactions_fx_and_clash_spacing(self):
+        (self.project / "script.json").write_text(
+            json.dumps({
+                "channel": "promptlogic",
+                "lines": [
+                    {"text": "In this world nobody speaks near grandma.", "caps": "*WORLD | *GRANDMA"},
+                    {"text": "Wait lightning strikes and Maya gasps beside the principal!", "caps": "*LIGHTNING | *MAYA"},
+                    {"text": "Everyone signs a secret rule at the bathroom mirror.", "caps": "*MIRROR | *RULE"},
+                ],
+            }),
+            encoding="utf-8",
+        )
+        manifest = bv.build_scenes(self.project)
+        spec = bv._blox_spec(manifest)
+        self.assertIn("Grandma", spec["cast"])
+        self.assertIn("Maya", spec["cast"])
+        self.assertIn("Principal", spec["cast"])
+        self.assertEqual(spec["cast"]["Lead"]["hair"], "cap")
+
+        s1 = spec["shots"][1]
+        self.assertEqual(s1["move"], "crash_in")
+        self.assertTrue(s1.get("flash"))
+        self.assertIn("faceAt", s1["actors"][0])
+        self.assertIn("animAt", s1["actors"][0])
+        self.assertEqual(len(s1["actors"]), 2)
+        dx = abs(s1["actors"][0]["at"][0] - s1["actors"][1]["at"][0])
+        self.assertGreaterEqual(dx, 2.8)
+        self.assertEqual(spec["shots"][2]["set"], "Bathroom")
+
 
 if __name__ == "__main__":
     unittest.main()

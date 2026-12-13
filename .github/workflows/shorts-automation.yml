@@ -42,18 +42,40 @@ permissions:
   contents: write
 
 concurrency:
-  group: yt-production-pipeline
+  group: yt-shorts-automation
   cancel-in-progress: false
 
 jobs:
+  select-channels:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.pick.outputs.include }}
+    steps:
+      - name: Pick channels
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.channel }}" = "both" ] || [ -z "${{ inputs.channel }}" ]; then
+            echo 'include=[{"channel":"backpage"},{"channel":"promptlogic"}]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'include=[{"channel":"${{ inputs.channel }}"}]' >> "$GITHUB_OUTPUT"
+          fi
+
   produce-shorts:
+    needs: select-channels
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select-channels.outputs.include) }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
       IN_THIS_TOWN_BLENDER: "1"
       IN_THIS_TOWN_BLENDER_REPLACE: "1"
       BLOX_ENGINE: BLENDER_WORKBENCH
-      BLOX_FPS: "30"
+      BLOX_WIDTH: "720"
+      BLOX_HEIGHT: "1280"
+      BLOX_FPS: "24"
+      BLOX_RENDER_TIMEOUT_SECONDS: "5400"
 
     steps:
       - name: Checkout repository
@@ -72,10 +94,10 @@ jobs:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Install system dependencies (ffmpeg & Google Chrome)
+      - name: Install system dependencies (ffmpeg, fonts, blender & Google Chrome)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg blender xvfb libgl1-mesa-dri libegl1
+          sudo apt-get install -y ffmpeg fonts-dejavu-core blender xvfb libgl1-mesa-dri libegl1
           if ! command -v google-chrome &> /dev/null && ! command -v google-chrome-stable &> /dev/null; then
             wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
             sudo apt-get install -y ./google-chrome-stable_current_amd64.deb
@@ -118,13 +140,13 @@ jobs:
       - name: Execute Shorts Production Pipeline
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            TARGET_CHANNEL="both"
+            TARGET_CHANNEL="${{ matrix.channel }}"
             TARGET_STYLE="auto"
             TARGET_PRIVACY="private"
             SCHEDULE_FLAGS="--schedule-publish --enforce-daily-short-limit"
             DRY_RUN_FLAG=""
           else
-            TARGET_CHANNEL="${{ inputs.channel }}"
+            TARGET_CHANNEL="${{ matrix.channel }}"
             TARGET_STYLE="${{ inputs.style || 'auto' }}"
             TARGET_PRIVACY="${{ inputs.privacy || 'private' }}"
             SCHEDULE_FLAGS=""

@@ -42,7 +42,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: yt-production-pipeline
+  group: yt-longform-automation
   cancel-in-progress: false
 
 jobs:

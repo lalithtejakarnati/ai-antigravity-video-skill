@@ -31,3 +31,25 @@ def test_ass_long_resolution():
     ass = _ass_from_words([{"w": "Hi", "line": 0, "s": 0.0, "e": 0.5}], ["Hi"], 1920, 1080)
     assert "PlayResX: 1920" in ass
     assert "PlayResY: 1080" in ass
+
+
+def test_ass_word_pop_chunks_and_channel_colors():
+    words = [
+        {"w": "In", "line": 0, "s": 0.0, "e": 0.15},
+        {"w": "this", "line": 0, "s": 0.15, "e": 0.35},
+        {"w": "town", "line": 0, "s": 0.35, "e": 0.65},
+        {"w": "zero", "line": 1, "s": 0.80, "e": 1.10},
+        {"w": "rules", "line": 1, "s": 1.10, "e": 1.45},
+    ]
+    lines = ["In this town", "zero rules"]
+    caps = ["In this *town", "*zero rules"]
+
+    ass_bp = _ass_from_words(words, lines, 1080, 1920, line_caps=caps, channel_id="backpage", word_pop=True)
+    assert "In this" in ass_bp
+    assert "{\\c&H003BD4FF&}TOWN{\\c&H00FFFFFF&}" in ass_bp
+    assert "{\\c&H003BD4FF&}ZERO{\\c&H00FFFFFF&}" in ass_bp
+    assert "\\fscx86\\fscy86" in ass_bp
+
+    ass_pl = _ass_from_words(words, lines, 1080, 1920, line_caps=caps, channel_id="promptlogic", word_pop=True)
+    assert "{\\c&H00E8D14F&}TOWN{\\c&H00FFFFFF&}" in ass_pl
+    assert "{\\c&H00E8D14F&}ZERO{\\c&H00FFFFFF&}" in ass_pl

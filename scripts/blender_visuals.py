@@ -108,7 +108,7 @@ _FACE_BY_EXPRESSION = {
     "panic": "scared",
     "win_hyped": "grin",
     "sarcastic_smug": "smug",
-    "eerie_deadpan": "neutral",
+    "eerie_deadpan": "worried",
     "casual": "smile",
     "neutral": "neutral",
 }
@@ -117,6 +117,9 @@ _PLACE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("Kitchen", ("kitchen", "cooking", "stove", "fridge")),
     ("Classroom", ("school", "classroom", "teacher", "student", "principal")),
     ("Gym", ("gym", "basketball", "hoop", "bleachers")),
+    ("TownPool", ("pool", "swim", "lifeguard", "diving")),
+    ("MusicRow", ("music", "guitar", "concert", "stage", "band")),
+    ("Bathroom", ("bathroom", "mirror", "sink", "shower", "wash", "sprinkler")),
     ("Bedroom", ("bedroom", "bed", "sleep", "pillow")),
     ("LivingRoom", ("living room", "sofa", "couch")),
     ("Hallway", ("hallway", "locker", "corridor")),
@@ -136,6 +139,10 @@ _ANIM_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("scared", ("scream", "panic", "terror", "afraid", "terrified")),
     ("angry", ("angry", "rage", "furious", "yell", "shout")),
     ("cheer", ("win", "celebrat", "victory", "saved", "happy", "cheer", "graduat")),
+    ("facepalm", ("mistake", "forgot", "oh no", "busted", "caught", "ruined")),
+    ("shrug", ("maybe", "confused", "wonder", "no idea", "what if")),
+    ("cross_arms", ("refuse", "smug", "pretend", "ignore", "never")),
+    ("eat", ("eat", "pizza", "dinner", "lunch", "snack", "bite")),
     ("point", ("spot", "show", "point", "discover", "find", "see a", "reveal")),
     ("think", ("secret", "hidden", "whisper", "plan", "plot", "notice")),
     ("wave", ("wave", "greet", "hello")),
@@ -144,7 +151,7 @@ _ANIM_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 _MOVE_ANIMS = frozenset({"run", "walk"})
 _DEFAULT_PLACES = ("Park", "Street", "Backyard", "Playground", "Store")
-_X_POSITIONS = (-1.2, 1.2, -0.6, 0.6, 0.0)
+_X_POSITIONS = (-1.6, 1.6, -1.5, 1.5, -1.4)
 
 
 def _anim_for(text: str, caps: str, expression: str) -> str:
@@ -159,6 +166,30 @@ def _anim_for(text: str, caps: str, expression: str) -> str:
         if any(word in haystack for word in keywords):
             return anim
     return "talk"
+
+
+def _face_for(text: str, caps: str, expression: str) -> str:
+    """Pick the most expressive blox-kit facial decal matching text + narration emotion."""
+    haystack = f"{text} {caps}".lower()
+    if expression == "twist":
+        return "shock"
+    if expression == "panic":
+        return "angry" if any(w in haystack for w in ("angry", "furious", "yell", "bark")) else "scared"
+    if expression == "win_hyped":
+        return "laugh" if any(w in haystack for w in ("laugh", "haha", "giggle")) else "grin"
+    if any(w in haystack for w in ("cry", "tears", "freeze", "stone", "trapped", "lonely", "sad")):
+        return "sad"
+    if any(w in haystack for w in ("angry", "furious", "rage", "yell", "glare")):
+        return "angry"
+    if any(w in haystack for w in ("whisper", "nervous", "sweat", "past due", "three am", "3 am", "knocks")):
+        return "worried"
+    if any(w in haystack for w in ("secret", "hidden", "curious", "wonder", "think", "plan")):
+        return "think"
+    if any(w in haystack for w in ("laugh", "haha", "giggle")):
+        return "laugh"
+    if any(w in haystack for w in ("grin", "jackpot", "hero", "emerald", "gold")):
+        return "grin"
+    return _FACE_BY_EXPRESSION.get(expression, "neutral")
 
 
 def _mood_for(text: str, caps: str) -> str:
@@ -310,11 +341,24 @@ def _cut_timing(
     return cursor, round(cursor + duration, 3), duration, "fallback_clamped_1.5_2.5s"
 
 
+def _load_script_payload(project_dir: Path) -> dict[str, Any]:
+    script_path = project_dir / "script.json"
+    if not script_path.is_file():
+        return {}
+    try:
+        data = json.loads(script_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | None = None) -> dict[str, Any]:
     """Build the scene manifest dict from script.json + optional lines.json timings."""
     project_dir = Path(project_dir)
     width, height = _resolution(is_long)
     resolved_engine = _resolve_engine(engine)
+    payload = _load_script_payload(project_dir)
+    channel_id = str(payload.get("channel") or project_dir.name)
     lines = _load_script_lines(project_dir)
     timings = _load_timings(project_dir)
 
@@ -349,6 +393,7 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
 
     return {
         "version": 1,
+        "channel": channel_id,
         "is_long": is_long,
         "width": width,
         "height": height,
@@ -359,83 +404,222 @@ def build_scenes(project_dir: Path | str, is_long: bool = False, engine: str | N
     }
 
 
+def _cast_palette(channel_id: str) -> dict[str, dict[str, Any]]:
+    is_pl = "promptlogic" in str(channel_id or "").lower()
+    lead_spec: dict[str, Any] = (
+        {
+            "skin": [0.95, 0.79, 0.62],
+            "shirt": [0.1, 0.45, 0.88],
+            "pants": [0.1, 0.14, 0.22],
+            "shoes": [0.94, 0.96, 1.0],
+            "hair": "cap",
+            "hair_color": [0.08, 0.09, 0.12],
+            "cap_color": [0.05, 0.68, 0.92],
+            "extras": ["pocket"],
+            "height": 1.0,
+        }
+        if is_pl
+        else {
+            "skin": [0.96, 0.8, 0.6],
+            "shirt": [0.9, 0.2, 0.18],
+            "pants": [0.15, 0.22, 0.6],
+            "shoes": [0.95, 0.95, 0.95],
+            "hair": "spiky",
+            "hair_color": [0.85, 0.45, 0.12],
+            "height": 1.0,
+        }
+    )
+    return {
+        "Lead": lead_spec,
+        "Maya": {
+            "skin": [0.94, 0.76, 0.62],
+            "shirt": [0.9, 0.32, 0.52],
+            "pants": [0.14, 0.26, 0.42],
+            "shoes": [0.95, 0.95, 0.96],
+            "hair": "long",
+            "hair_color": [0.22, 0.12, 0.08],
+            "height": 0.96,
+        },
+        "Sam": {
+            "skin": [0.88, 0.68, 0.5],
+            "shirt": [0.16, 0.52, 0.9],
+            "pants": [0.22, 0.25, 0.3],
+            "shoes": [0.92, 0.92, 0.95],
+            "hair": "curly",
+            "hair_color": [0.76, 0.58, 0.24],
+            "extras": ["pocket"],
+            "height": 0.98,
+        },
+        "Grandma": {
+            "skin": [0.94, 0.78, 0.66],
+            "shirt": [0.62, 0.45, 0.76],
+            "pants": [0.24, 0.2, 0.32],
+            "shoes": [0.22, 0.18, 0.2],
+            "hair": "grey_old",
+            "hair_color": [0.78, 0.78, 0.82],
+            "extras": ["glasses", "cardigan"],
+            "sleeves": "long",
+            "height": 0.94,
+        },
+        "Principal": {
+            "skin": [0.84, 0.64, 0.48],
+            "shirt": [0.15, 0.17, 0.24],
+            "pants": [0.09, 0.1, 0.14],
+            "shoes": [0.08, 0.08, 0.1],
+            "hair": "short",
+            "hair_color": [0.1, 0.09, 0.09],
+            "extras": ["collar", "tie"],
+            "sleeves": "long",
+            "height": 1.06,
+        },
+        "Other": {
+            "skin": [0.72, 0.52, 0.38],
+            "shirt": [0.12, 0.13, 0.2],
+            "pants": [0.08, 0.08, 0.1],
+            "shoes": [0.1, 0.1, 0.12],
+            "hair": "cap",
+            "hair_color": [0.05, 0.05, 0.06],
+            "height": 1.04,
+        },
+    }
+
+
+def _secondary_cast_for(haystack: str, idx: int) -> str | None:
+    if any(w in haystack for w in ("grandma",)):
+        return "Grandma"
+    if any(w in haystack for w in ("principal", "boss", "manager", "guard", "teacher", "mayor", "police")):
+        return "Principal"
+    if any(w in haystack for w in ("maya", "elena", "clara", "zoe", "sister")):
+        return "Maya"
+    if any(w in haystack for w in ("sam", "liam", "noa", "brother")):
+        return "Sam"
+    if any(w in haystack for w in ("owen", "bob", "dan", "clerk", "mask", "they ", "he ", "she ", "two ", "both ", "kids", "everyone", "friend")):
+        return ("Maya", "Sam", "Other")[idx % 3]
+    return None
+
+
+def _shot_fx(haystack: str) -> tuple[list[str], bool]:
+    fx: list[str] = []
+    flash = False
+    if any(w in haystack for w in ("lightning", "zap", "thunder")):
+        fx.extend(["storm@-1", "bolt@0.3"])
+        flash = True
+    elif any(w in haystack for w in ("sprinkler", "storm", "rain")):
+        fx.append("raincloud@-1")
+    elif any(w in haystack for w in ("fire", "sparks", "smoke", "explode", "explosion")):
+        fx.append("smoke@0.15")
+    return fx, flash
+
+
 def _blox_spec(manifest: dict[str, Any]) -> dict[str, Any]:
     shots = []
     keys: list[str] = []
-    for idx, scene in enumerate(manifest["scenes"]):
+    scenes = manifest["scenes"]
+    channel_id = str(manifest.get("channel") or "")
+    for idx, scene in enumerate(scenes):
         for hint in scene["cap_hints"]:
             keys.extend(word.strip("*").strip() for word in hint.split() if word.strip("*").strip())
-        anim = _anim_for(scene["text"], scene["caps"], scene["expression"])
-        x_pos = _X_POSITIONS[idx % len(_X_POSITIONS)]
+        text = scene["text"]
+        caps = scene["caps"]
+        expr = scene["expression"]
+        dur = float(scene["duration"] or 2.0)
+        haystack = f"{text} {caps}".lower()
+
+        anim = _anim_for(text, caps, expr)
+        face = _face_for(text, caps, expr)
+        other_name = _secondary_cast_for(haystack, idx)
+        x_pos = (-1.6 if idx % 2 == 0 else -1.4) if other_name else _X_POSITIONS[idx % len(_X_POSITIONS)]
         actor: dict[str, Any] = {
             "who": "Lead",
             "at": [x_pos, 0],
             "anim": anim,
-            "face": _FACE_BY_EXPRESSION.get(scene["expression"], "neutral"),
+            "face": face,
             "talk": [0, 99],
-            "yaw": 20 if idx % 2 else -20,
+            "yaw": 18 if idx % 2 else -12,
         }
-        if anim in _MOVE_ANIMS:
+        if anim in _MOVE_ANIMS and not other_name:
             actor["walkTo"] = [_X_POSITIONS[(idx + 1) % len(_X_POSITIONS)], 0]
+        elif anim in _MOVE_ANIMS and other_name:
+            # Move only within Lead's left lane so actors never cross or overlap
+            actor["walkTo"] = [x_pos + 0.4, 0]
+
+        # Mid-shot emotional reaction flip behind a 3-frame natural blink
+        if expr == "twist" and dur >= 2.0:
+            pre_face = "worried" if face == "shock" else "think"
+            actor["faceAt"] = [[0.0, pre_face], [round(dur * 0.58, 2), face]]
+            actor["animAt"] = [[0.0, "think"], [round(dur * 0.58, 2), "shock"]]
+        elif expr == "panic" and dur >= 2.2 and anim != "run":
+            actor["faceAt"] = [[0.0, "worried"], [round(dur * 0.55, 2), face]]
+        elif expr == "hook" and dur >= 2.2:
+            actor["animAt"] = [[0.0, "point"], [round(dur * 0.58, 2), anim]]
+
+        fx, flash = _shot_fx(haystack)
+        if fx:
+            actor["fx"] = fx
+
         actors = [actor]
-        cam = scene["camera"]["shot"]
-        # Second distinct character when the line involves someone else
-        # (guards, named characters, pronouns) — one actor playing every
-        # role was a visible quality problem in generated videos.
-        haystack = f"{scene['text']} {scene['caps']}".lower()
-        if any(w in haystack for w in ("guard", "owen", "bob", "dan", "clerk", "mask", "they ", "he ", "she ", "two ", "both ")):
-            other_x = -x_pos if x_pos != 0 else 3.0
+        if other_name:
+            # Keep >= 3.2 studs horizontal separation on opposite lanes so clash.txt stays 0
+            other_x = 1.8
+            other_face = "angry" if other_name == "Principal" else ("shock" if expr == "twist" else face)
             other: dict[str, Any] = {
-                "who": "Other",
-                "at": [other_x, 0.5],
-                "anim": _anim_for(scene["text"], scene["caps"], scene["expression"]),
-                "face": _FACE_BY_EXPRESSION.get(scene["expression"], "neutral"),
+                "who": other_name,
+                "at": [other_x, 0.3],
+                "anim": "angry" if other_name == "Principal" and expr in ("twist", "panic") else anim,
+                "face": other_face,
                 "talk": [0, 99],
-                "yaw": -60 if other_x > 0 else 60,
+                "yaw": -45,
             }
             if other["anim"] in _MOVE_ANIMS:
-                other["walkTo"] = [0.0, 0.5]
+                other["walkTo"] = [other_x - 0.35, 0.3]
             actors.append(other)
-            if not scene["close_on_face"]:
-                cam = "two"
-        shots.append(
-            {
-                "t0": scene["t0"],
-                "t1": scene["t1"],
-                "text": scene["text"],
-                "set": scene["place"],
-                "cam": cam,
-                "subject": "Lead",
-                "mood": _mood_for(scene["text"], scene["caps"]),
-                "move": "push" if scene["close_on_face"] else "creep",
-                "actors": actors,
-            }
-        )
+
+        # Camera angle & push motion matched to emotional beats
+        cam = scene["camera"]["shot"]
+        move = "push" if scene["close_on_face"] else "creep"
+        side = 1 if idx % 2 else -1
+        shot_extra: dict[str, Any] = {}
+        if idx == 0:
+            cam = "mcu"
+            move = "reveal_push"
+            # Opening tight hook frames Lead solo unless explicitly 'two' on wide beat
+            actors = [actor]
+        elif expr == "twist":
+            cam = "two" if other_name else "mcu"
+            move = "crash_in"
+            shot_extra["impact"] = round(min(0.35, dur * 0.35), 2)
+        elif expr == "panic":
+            cam = "two" if other_name else "low"
+            move = "push"
+        elif other_name and not scene["close_on_face"]:
+            cam = "ots" if idx % 2 else "two"
+        elif not scene["close_on_face"] and (idx % 4 == 3 or any(w in haystack for w in ("sign", "signs", "everyone", "street", "city"))):
+            cam = "ws" if idx % 2 else "mls"
+        if flash:
+            shot_extra["flash"] = True
+            shot_extra.setdefault("impact", 0.3)
+
+        shot: dict[str, Any] = {
+            "t0": scene["t0"],
+            "t1": scene["t1"],
+            "text": text,
+            "set": scene["place"],
+            "cam": cam,
+            "side": side,
+            "subject": "Lead",
+            "mood": _mood_for(text, caps),
+            "move": move,
+            "actors": actors,
+        }
+        shot.update(shot_extra)
+        shots.append(shot)
+
     return {
         "dur": manifest["total_duration"] or 0.0,
         "voice": "af_heart",
         "keys": sorted(set(keys)),
         "music": [[0, "playful"]],
-        "cast": {
-            "Lead": {
-                "skin": [0.96, 0.8, 0.6],
-                "shirt": [0.9, 0.2, 0.18],
-                "pants": [0.15, 0.22, 0.6],
-                "shoes": [0.95, 0.95, 0.95],
-                "hair": "spiky",
-                "hair_color": [0.85, 0.45, 0.12],
-                "height": 1.0,
-            },
-            "Other": {
-                "skin": [0.72, 0.52, 0.38],
-                "shirt": [0.12, 0.13, 0.2],
-                "pants": [0.08, 0.08, 0.1],
-                "shoes": [0.1, 0.1, 0.12],
-                "hair": "cap",
-                "hair_color": [0.05, 0.05, 0.06],
-                "height": 1.05,
-            },
-        },
+        "cast": _cast_palette(channel_id),
         "shots": shots,
     }
 

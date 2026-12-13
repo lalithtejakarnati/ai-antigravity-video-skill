@@ -1567,8 +1567,80 @@ def _ass_timestamp(seconds):
     return f"{total_s // 3600}:{(total_s % 3600) // 60:02d}:{total_s % 60:02d}.{cs:02d}"
 
 
-def _ass_from_words(words, line_texts, width, height):
-    """Group word timings by script line and render an ASS caption track."""
+_POP_CONNECTORS = frozenset({
+    "a", "an", "the", "to", "of", "in", "on", "at", "by", "and", "but", "or",
+    "so", "is", "it", "he", "she", "we", "i", "my", "no", "up", "for", "was", "as",
+})
+_POP_EMPHASIS_WORDS = frozenset({
+    "zero", "never", "rule", "rules", "secret", "warning", "stop", "run", "runs",
+    "freeze", "frozen", "million", "billion", "hundred", "thousand", "midnight",
+    "blue", "red", "cyan", "glow", "glows", "glowing", "scream", "screams",
+    "panic", "shock", "twist", "dead", "alive", "clone", "shadow", "trapped",
+    "locked", "banned", "illegal", "knocks", "three", "hero", "escaped",
+    "infinite", "future", "code", "level",
+})
+
+
+def _ass_escape(text):
+    return str(text).replace("\\", " ").replace("{", "(").replace("}", ")").replace("\n", " ")
+
+
+def _norm_cap_word(word):
+    return re.sub(r"[^a-z0-9]+", "", str(word).lower())
+
+
+def _extract_starred_words(caps_text):
+    starred = set()
+    for part in str(caps_text or "").replace("|", " ").split():
+        if "*" in part:
+            norm = _norm_cap_word(part.replace("*", ""))
+            if norm:
+                starred.add(norm)
+    return starred
+
+
+def _chunk_line_words(toks, starred_words):
+    """Group timed tokens into 1-2 word viral pop chunks preserving spoken word timing."""
+    chunks = []
+    i = 0
+    n = len(toks)
+    while i < n:
+        t1 = toks[i]
+        w1 = str(t1.get("w", "")).strip()
+        if not w1:
+            i += 1
+            continue
+        norm1 = _norm_cap_word(w1)
+        hi1 = (norm1 in starred_words) or (
+            not starred_words and (norm1 in _POP_EMPHASIS_WORDS or any(ch.isdigit() for ch in w1))
+        )
+        s1 = float(t1.get("s", 0.0))
+        e1 = float(t1.get("e", s1))
+        group = [(w1, hi1)]
+        end_t = e1
+        if i + 1 < n and not re.search(r"[,.!?;:]$", w1):
+            t2 = toks[i + 1]
+            w2 = str(t2.get("w", "")).strip()
+            norm2 = _norm_cap_word(w2)
+            hi2 = (norm2 in starred_words) or (
+                not starred_words and (norm2 in _POP_EMPHASIS_WORDS or any(ch.isdigit() for ch in w2))
+            )
+            can_pair = (
+                bool(w2)
+                and len(w1) + 1 + len(w2) <= 12
+                and (norm1 in _POP_CONNECTORS or (not hi1 and not hi2))
+            )
+            if can_pair:
+                group.append((w2, hi2))
+                end_t = float(t2.get("e", e1))
+                i += 1
+        chunks.append({"items": group, "s": s1, "e": end_t})
+        i += 1
+    return chunks
+
+
+def _ass_from_words(words, line_texts, width, height, line_caps=None, channel_id="", word_pop=False):
+    """Group word timings into either line-level ASS events or 1-2 word viral pop captions."""
     grouped = {}
     order = []
     for w in words:
@@ -1577,29 +1649,66 @@ def _ass_from_words(words, line_texts, width, height):
             grouped[idx] = []
             order.append(idx)
         grouped[idx].append(w)
-    fontsize = max(36, height // 25)
-    margin_v = 340 if height > width else 90
+    if word_pop:
+        fontsize = max(48, height // 19)
+        margin_v = 350 if height > width else 90
+        outline, shadow = 7, 3
+    else:
+        fontsize = max(36, height // 25)
+        margin_v = 340 if height > width else 90
+        outline, shadow = 6, 3
     header = (
         "[Script Info]\nScriptType: v4.00+\nPlayResX: %d\nPlayResY: %d\n\n"
         "[V4+ Styles]\n"
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
         "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
         "Alignment, MarginL, MarginR, MarginV, Encoding\n"
-        "Style: Default,Arial,%d,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,3,2,48,48,%d,1\n\n"
+        "Style: Default,Arial,%d,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,%d,%d,2,48,48,%d,1\n\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-    ) % (width, height, fontsize, margin_v)
-    events = []
+    ) % (width, height, fontsize, outline, shadow, margin_v)
+    if not word_pop:
+        events = []
+        for idx in order:
+            toks = grouped[idx]
+            if idx < len(line_texts) and line_texts[idx]:
+                text = str(line_texts[idx])
+            else:
+                text = " ".join(str(t.get("w", "")) for t in toks)
+            text = _ass_escape(text)
+            start = _ass_timestamp(float(toks[0].get("s", 0.0)))
+            end = _ass_timestamp(float(toks[-1].get("e", toks[-1].get("s", 0.0))))
+            events.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{text}")
+        return header + "\n".join(events) + "\n"
+
+    accent_bgr = "&H00E8D14F&" if "promptlogic" in str(channel_id).lower() else "&H003BD4FF&"
+    pop_chunks = []
     for idx in order:
-        toks = grouped[idx]
-        if idx < len(line_texts) and line_texts[idx]:
-            text = str(line_texts[idx])
+        caps_str = line_caps[idx] if (line_caps and idx < len(line_caps)) else ""
+        pop_chunks.extend(_chunk_line_words(grouped[idx], _extract_starred_words(caps_str)))
+
+    events = []
+    pop_anim = r"{\fscx86\fscy86\t(0,70,\fscx104\fscy104)\t(70,120,\fscx100\fscy100)}"
+    for k, chunk in enumerate(pop_chunks):
+        s_t = max(0.0, chunk["s"] - 0.02)
+        raw_end = max(s_t + 0.18, chunk["e"] + 0.12)
+        if k + 1 < len(pop_chunks):
+            next_s = max(0.0, pop_chunks[k + 1]["s"] - 0.02)
+            if next_s > s_t:
+                end_t = min(raw_end + 0.25, next_s) if (next_s - raw_end) < 0.35 else raw_end
+            else:
+                end_t = s_t + 0.15
         else:
-            text = " ".join(str(t.get("w", "")) for t in toks)
-        text = text.replace("\\", " ").replace("{", "(").replace("}", ")").replace("\n", " ")
-        start = _ass_timestamp(float(toks[0].get("s", 0.0)))
-        end = _ass_timestamp(float(toks[-1].get("e", toks[-1].get("s", 0.0))))
-        events.append(f"Dialogue: 0,{start},{end},Default,,0,0,0,,{text}")
+            end_t = raw_end
+        rendered_words = []
+        for word_txt, is_hi in chunk["items"]:
+            esc = _ass_escape(word_txt)
+            if is_hi:
+                rendered_words.append(f"{{\\c{accent_bgr}}}{esc.upper()}{{\\c&H00FFFFFF&}}")
+            else:
+                rendered_words.append(esc)
+        line_payload = pop_anim + " ".join(rendered_words)
+        events.append(f"Dialogue: 0,{_ass_timestamp(s_t)},{_ass_timestamp(end_t)},Default,,0,0,0,,{line_payload}")
     return header + "\n".join(events) + "\n"
 
 
@@ -1652,9 +1761,14 @@ def _mux_blender_replace(proj_dir, blender_mp4, out_mp4, is_long=False):
         words = json.loads(words_path.read_text(encoding="utf-8"))
         script = json.loads(script_path.read_text(encoding="utf-8"))
         line_texts = [ln.get("text", "") for ln in script.get("lines", [])]
+        line_caps = [ln.get("caps", "") for ln in script.get("lines", [])]
+        channel_id = str(script.get("channel") or proj_dir.name)
         width, height = (1920, 1080) if is_long else (1080, 1920)
         ass_path = proj_dir / "data" / "captions.ass"
-        ass_path.write_text(_ass_from_words(words, line_texts, width, height), encoding="utf-8")
+        ass_path.write_text(
+            _ass_from_words(words, line_texts, width, height, line_caps=line_caps, channel_id=channel_id, word_pop=True),
+            encoding="utf-8",
+        )
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         cmd = [
             _ffmpeg_with_subtitles(), "-y",
