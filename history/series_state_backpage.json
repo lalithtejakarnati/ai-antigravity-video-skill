@@ -1,50 +1,45 @@
 {
-  "channel_id": "backpage",
-  "series_number": 4,
-  "series_title": "In This Town: Forbidden World Rules",
-  "category_tag": "Category 4",
-  "description": "Multi-story 3D surreal 'In This Town / In This World' story compilations packed with bizarre rules, unexpected humor, and jaw-dropping plot twists.",
-  "series_style": "block-story",
-  "current_episode": 6,
-  "total_episodes": 5,
+  "series_number": 5,
+  "series_title": "One Mistake, Five Disasters",
   "series_playlist_id": null,
+  "series_style": "block-story",
+  "current_episode": 2,
+  "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "In This Town, You Get 1,000,000 Steps (7 Forbidden World Stories)",
-      "display_title": "In This Town You Get 1,000,000 Steps (Compilation)",
-      "cliffhanger": "Those seven bizarre town rules were only the warmup\u2014in Episode Two, lying turns your skin neon blue."
+      "title": "1921 Engine Knock: The Scientist Who Accidentally Poisoned the Planet",
+      "display_title": "The Scientist Who Accidentally Poisoned the Planet",
+      "cliffhanger": "His first chemical fix spread neurotoxic lead across every city street\u2014and nine years later, the same man invented a second gas that tore the sky."
     },
     {
       "episode": 2,
-      "title": "In This World, Everyone Sees Your Lies (6 Bizarre Town Stories)",
-      "display_title": "Everyone Sees Your Lies (6 Town Stories)",
-      "cliffhanger": "In Episode Three, a whole classroom learns why nobody may ever be the last to leave Room Nine."
+      "title": "The 1930 Miracle Gas: How One Safe Compound Shredded the Ozone Layer",
+      "display_title": "The Miracle Gas That Nearly Destroyed the Ozone Layer",
+      "cliffhanger": "With two invisible toxins rising worldwide, episode three uncovers the forty-year lab cover-up that hid the warning data from the public."
     },
     {
       "episode": 3,
-      "title": "Never Be The Last To Leave Room Nine (6 Surreal Town Stories)",
-      "display_title": "Never Leave Room Nine Last (6 Stories Compilation)",
-      "cliffhanger": "In Episode Four, every resident wakes up after midnight\u2014where falling asleep triggers a silent countdown."
+      "title": "The 40-Year Suppression: How Corporate Labs Silenced Toxicity Alerts",
+      "display_title": "The 40-Year Cover-Up That Hid Lead in the Air",
+      "cliffhanger": "The truth stayed buried for decades\u2014until an unrelated researcher trying to measure the age of the Earth accidentally stumbled on the smoking gun."
     },
     {
       "episode": 4,
-      "title": "In This Town, Sleep Is Illegal At Midnight (6 Strange Rules)",
-      "display_title": "Sleep Is Illegal At Midnight (6 Stories)",
-      "cliffhanger": "In our season finale, shadows detach at noon and start making decisions for their humans."
+      "title": "Clair Patterson's Clean Room: Measuring Earth's Age Exposed the Lie",
+      "display_title": "How Measuring Earth's Age Exposed a Global Cover-Up",
+      "cliffhanger": "In the finale, we trace what remained inside human bone, deep oceans, and bloodstreams decades after the bans finally passed."
     },
     {
       "episode": 5,
-      "title": "In This World, Your Shadow Controls You (7 Finale Town Stories)",
-      "display_title": "Your Shadow Controls You (Finale Compilation)",
-      "cliffhanger": "This concludes In This Town: Forbidden World Rules. Binge all five episodes on our official playlist."
+      "title": "The Invisible Chemical Shadow: What Still Lingers Inside Human Blood",
+      "display_title": "The Invisible Chemical Legacy Still Inside Our Blood",
+      "cliffhanger": "This concludes One Mistake, Five Disasters. Watch the complete five-part chain reaction on our series playlist."
     }
   ],
-  "uploaded_episodes": [],
   "tested_series_styles": [
     "block-story",
     "inside-out"
   ],
-  "updated_at": "2026-12-08T02:05:25.814355+00:00",
   "finalized_winner_style": "block-story"
 }
