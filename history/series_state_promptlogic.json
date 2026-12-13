@@ -1,51 +1,46 @@
 {
-  "channel_id": "promptlogic",
-  "series_number": 4,
-  "series_title": "In This Simulation: Unreal World Rules",
-  "category_tag": "Category 1",
-  "description": "Multi-story 3D surreal sci-fi & simulation anthology compilations featuring bizarre world rules, hidden consequences, and shocking plot twists.",
-  "series_style": "block-story",
-  "current_episode": 6,
-  "total_episodes": 5,
+  "series_number": 5,
+  "series_title": "The 10-Hour Workweek Stack",
   "series_playlist_id": null,
+  "series_style": "block-story",
+  "current_episode": 2,
+  "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "In This World, You Earn $100 Every Blink (6 Unreal Stories Compilation)",
-      "display_title": "In This World You Earn $100 Per Blink (Compilation)",
-      "cliffhanger": "Six surreal rules down\u2014next in Episode Two, every lie costs $1,000 straight out of your bank account."
+      "title": "Inbox Zero on Autopilot: AI Triage That Clears 50 Emails Before Breakfast",
+      "display_title": "Automate 50 Daily Emails Before Breakfast with AI",
+      "cliffhanger": "Once email triage runs automatically, hidden calendar bloat is the next leak\u2014episode two builds an AI meeting summarizer and action router."
     },
     {
       "episode": 2,
-      "title": "In This City, Every Lie Costs $1,000 (6 Surreal Stories Compilation)",
-      "display_title": "In This City Every Lie Costs $1,000 (Compilation)",
-      "cliffhanger": "In Episode Three, everyone wakes up with a glowing Life Level HUD hovering above their head."
+      "title": "Zero-Note Meetings: Turning Transcripts Into Tracked Action Items",
+      "display_title": "Turn Any Meeting Into Automated Tasks in 60 Seconds",
+      "cliffhanger": "With inbox and meetings automated, episode three replaces manual weekly spreadsheet updates with live self-refreshing dashboards."
     },
     {
       "episode": 3,
-      "title": "What If Everyone Had A Life Level HUD? (6 Strange World Stories)",
-      "display_title": "Everyone Has A Life Level HUD (6 Stories)",
-      "cliffhanger": "In Episode Four, phones start showing tomorrow's mistakes twenty-four hours early."
+      "title": "Self-Updating Dashboards: Replacing Manual Copy-Paste Spreadsheets",
+      "display_title": "Replace Manual Spreadsheets With Auto-Dashboards",
+      "cliffhanger": "Live metrics save hours\u2014now episode four connects receipt OCR and tax-tag rules directly into your monthly cashflow tracker."
     },
     {
       "episode": 4,
-      "title": "What If Your Phone Showed Tomorrow? (6 AI & Glitch Stories)",
-      "display_title": "Your Phone Shows Tomorrow (6 Surreal Stories)",
-      "cliffhanger": "In our finale, every citizen is born with 1,000 Luck Points\u2014and running out changes reality forever."
+      "title": "Automated Expense & Tax Tagging: Zero-Touch Bookkeeping Flows",
+      "display_title": "Automate Receipts, Expenses & Tax Prep in 10 Mins",
+      "cliffhanger": "In the finale, we tie all four workflows into one morning command center that runs your entire week in ten focused hours."
     },
     {
       "episode": 5,
-      "title": "In This World, Everyone Starts With 1000 Luck (Season Finale Stories)",
-      "display_title": "Everyone Starts With 1000 Luck (Finale Compilation)",
-      "cliffhanger": "This concludes In This Simulation: Unreal World Rules. Binge all five chapters on our official playlist."
+      "title": "The Solo Operator Flywheel: Running a Full Week in 10 Focused Hours",
+      "display_title": "The 10-Hour Workweek AI Operating System",
+      "cliffhanger": "This concludes The 10-Hour Workweek Stack. Watch all five layers in sequence on our playlist."
     }
   ],
-  "uploaded_episodes": [],
   "tested_series_styles": [
     "paint-dude",
     "primate-econ",
     "block-story"
   ],
-  "updated_at": "2026-12-08T02:05:25.814355+00:00",
   "finalized_winner_style": "block-story"
 }

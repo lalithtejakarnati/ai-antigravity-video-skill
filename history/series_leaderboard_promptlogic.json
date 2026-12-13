@@ -1,16 +1,27 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "total_long_videos": 24,
+  "total_long_videos": 28,
   "ranked_styles": [
     "paint-dude",
     "bento-ui",
+    "block-story",
     "primate-econ",
     "hyper-frame",
     "manim-math",
     "chat-drama"
   ],
   "style_stats": {
+    "block-story": {
+      "style": "block-story",
+      "video_count": 3,
+      "total_views": 19,
+      "total_likes": 1,
+      "avg_views": 6.3,
+      "avg_likes": 0.3,
+      "score": 29,
+      "tested_in_history": true
+    },
     "primate-econ": {
       "style": "primate-econ",
       "video_count": 1,
@@ -23,12 +34,12 @@
     },
     "paint-dude": {
       "style": "paint-dude",
-      "video_count": 15,
-      "total_views": 164,
+      "video_count": 16,
+      "total_views": 166,
       "total_likes": 7,
-      "avg_views": 10.9,
-      "avg_likes": 0.5,
-      "score": 234,
+      "avg_views": 10.4,
+      "avg_likes": 0.4,
+      "score": 236,
       "tested_in_history": true
     },
     "bento-ui": {
