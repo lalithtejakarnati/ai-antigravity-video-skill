@@ -4,7 +4,7 @@
 import { ctx, clamp, lerp, seg, eob, W, H } from './lib.js';
 import { T, lineWords } from './timing.js';
 
-export const CAP = { size9x16: 98, size16x9: 68 };
+export const CAP = { size9x16: 98, size16x9: 84 };
 let caps = [];
 let hiAccentColor = '#FFFFFF';
 
@@ -98,9 +98,8 @@ export function drawCaption(t) {
     ? lerp(0.82, 1.04, clamp(lt / 0.08))
     : (lt < 0.14 ? lerp(1.04, 1.0, (lt - 0.08) / 0.06) : 1.0);
   const baseSize = isWide ? CAP.size16x9 : CAP.size9x16;
-  // In 16:9 @therealkai37 compilation mode, captions sit cleanly inside the centered 608px 9:16 column
-  const maxW = isWide ? 540 : W * 0.86;
-  const capY = isWide ? Math.round(H * 0.72) : Math.round(H * 0.70);
+  const maxW = isWide ? W * 0.80 : W * 0.86;
+  const capY = isWide ? Math.round(H * 0.84) : Math.round(H * 0.70);
 
   ctx.save();
   ctx.font = `900 ${baseSize}px Inter`;
@@ -143,62 +142,41 @@ export function drawCaption(t) {
 
 export function drawCompilationOverlay(chapterNum = 1, chapterTitle = '', chapterElapsed = 1.0) {
   if (W <= H) return;
-  const colCX = 328; // Center of left 656px pillarbox (1920 - 608) / 2
-  const maxTitleW = 540;
-  const pop = chapterElapsed < 0.22 ? lerp(0.76, 1.0, eob(seg(chapterElapsed, 0, 0.22))) : 1.0;
+  const pop = chapterElapsed < 0.22 ? lerp(0.84, 1.0, eob(seg(chapterElapsed, 0, 0.22))) : 1.0;
+  const cleanTitle = String(chapterTitle || '').trim();
+  const idxTxt = `#${Math.max(1, chapterNum)}`;
 
   ctx.save();
-  ctx.translate(colCX, Math.round(H * 0.43));
+  ctx.translate(46, 44);
   ctx.scale(pop, pop);
-  ctx.textAlign = 'center';
+
+  ctx.font = '900 30px Inter';
+  const numW = ctx.measureText(idxTxt).width;
+  ctx.font = '800 26px Inter';
+  const titleW = cleanTitle ? ctx.measureText(cleanTitle).width : 0;
+  const padX = 20;
+  const gap = cleanTitle ? 16 : 0;
+  const pillW = Math.min(720, Math.round(padX * 2 + numW + gap + titleW));
+  const pillH = 54;
+
+  ctx.fillStyle = 'rgba(7, 11, 20, 0.78)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, pillW, pillH, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
+  ctx.font = '900 30px Inter';
+  ctx.fillStyle = '#FACC15';
+  ctx.fillText(idxTxt, padX, pillH / 2 + 1);
 
-  // Large bold white black-stroked #1 / #2 / ... story index
-  const idxTxt = `#${Math.max(1, chapterNum)}`;
-  ctx.font = '900 148px Inter';
-  ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  ctx.fillText(idxTxt, 5, 11);
-  ctx.lineWidth = 30;
-  ctx.strokeStyle = '#07090F';
-  ctx.strokeText(idxTxt, 0, 0);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillText(idxTxt, 0, 0);
-
-  // Story Title cleanly wrapped below the #index
-  const cleanTitle = String(chapterTitle || '').trim();
   if (cleanTitle) {
-    const titleSize = 52;
-    ctx.font = `900 ${titleSize}px Inter`;
-    const words = cleanTitle.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let cur = '';
-    for (const word of words) {
-      const cand = cur ? `${cur} ${word}` : word;
-      if (ctx.measureText(cand).width <= maxTitleW || !cur) {
-        cur = cand;
-      } else {
-        lines.push(cur);
-        cur = word;
-      }
-    }
-    if (cur) lines.push(cur);
-    const showLines = lines.slice(0, 3);
-    const lineH = 62;
-    const startY = 132;
-
-    showLines.forEach((ln, idx) => {
-      const y = startY + idx * lineH;
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillText(ln, 3, y + 7);
-      ctx.lineWidth = 13;
-      ctx.strokeStyle = '#07090F';
-      ctx.strokeText(ln, 0, y);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(ln, 0, y);
-    });
+    ctx.font = '800 26px Inter';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(cleanTitle, padX + numW + gap, pillH / 2 + 1, pillW - (padX * 2 + numW + gap));
   }
-
   ctx.restore();
 }

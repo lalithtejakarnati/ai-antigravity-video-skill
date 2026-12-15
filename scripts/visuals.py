@@ -2190,9 +2190,8 @@ export function buildShots(E) {
   };
 
   const castGroup = new THREE.Group();
-  // Always frame 3D action at crisp 9:16 (608x1080 center panel in 16:9 compilation, 1080x1920 in Shorts)
-  const camAspect = isWide ? (608 / 1080) : (W / H);
-  const cam = camera3D(50, camAspect);
+  // Full native 16:9 widescreen world on Long-Form, 9:16 vertical on Shorts
+  const cam = camera3D(isWide ? 44 : 50, W / H);
 
   // Pre-cache clean diegetic world signs
   const signs = {
@@ -2528,9 +2527,9 @@ export function buildShots(E) {
           if (wObj.signGroup) {
             wObj.signGroup.visible = !!dir.showSign;
             if (dir.worldKey === 'town') {
-              wObj.signGroup.position.set(1.12, 0, -4.6);
+              wObj.signGroup.position.set(isWide ? 2.45 : 1.12, 0, isWide ? -3.8 : -4.6);
             } else if (dir.worldKey === 'night_town') {
-              wObj.signGroup.position.set(1.05, 0, -4.8);
+              wObj.signGroup.position.set(isWide ? 2.25 : 1.05, 0, isWide ? -4.1 : -4.8);
             }
           }
 
@@ -2567,7 +2566,7 @@ export function buildShots(E) {
             heroZ = -1.6;
             hero.group.rotation.y = 0.25;
           } else {
-            heroX = dir.buddyKey ? -0.52 : (Math.sin(myShotIdx * 1.3) * 0.25);
+            heroX = dir.buddyKey ? (isWide ? -0.82 : -0.52) : (Math.sin(myShotIdx * 1.3) * (isWide ? 0.45 : 0.25));
             heroZ = 0.5;
             hero.group.rotation.y = (dir.buddyKey ? 0.32 : Math.sin(t * 0.8) * 0.22);
           }
@@ -2598,7 +2597,7 @@ export function buildShots(E) {
               b.group.rotation.y = hero.group.rotation.y;
               b.setPose({ anim: 'push', t: t + 0.2, lt, mood: 'happy', blink: blink(t + 1.1), talk: 0 });
             } else {
-              const bx = dir.buddyKey === 'shadow' ? heroX + 0.95 : (heroX + 1.05);
+              const bx = dir.buddyKey === 'shadow' ? heroX + (isWide ? 1.25 : 0.95) : (heroX + (isWide ? 1.60 : 1.05));
               const bz = dir.buddyKey === 'shadow' ? heroZ - 1.35 + shotP * 0.5 : heroZ - 0.3;
               b.group.position.set(bx, 0, bz);
               b.group.rotation.y = dir.buddyKey === 'shadow' ? 0 : -0.38;
@@ -2622,7 +2621,7 @@ export function buildShots(E) {
           }
           if (dir.companion === 'dog') {
             castGroup.add(companions.dog);
-            companions.dog.position.set(heroX + 0.82, 0, heroZ + 0.3);
+            companions.dog.position.set(heroX + (isWide ? 1.18 : 0.82), 0, heroZ + 0.3);
             companions.dog.rotation.y = -0.25;
             companions.dog.update(t);
           } else if (dir.companion === 'bees') {
@@ -2631,48 +2630,48 @@ export function buildShots(E) {
             companions.bees.update(t);
           } else if (dir.companion === 'drone') {
             castGroup.add(companions.drone);
-            companions.drone.scale.setScalar(0.68);
-            companions.drone.position.set(heroX - 1.05, -0.35, heroZ - 1.1);
+            companions.drone.scale.setScalar(isWide ? 0.82 : 0.68);
+            companions.drone.position.set(heroX - (isWide ? 1.75 : 1.05), -0.35, heroZ - 1.1);
             companions.drone.update(t, dir.alarm);
           }
 
           wObj.scene.add(castGroup);
           wObj.anim(t, { alarm: dir.alarm, creepy: dir.creepy, curtainOpen: dir.curtainOpen });
 
-          // Dynamic 3D Cinematography (strictly framed for 9:16 center action!)
-          const baseZ = 6.35;
+          // Dynamic 3D Cinematography (Full 16:9 widescreen world on Long-Form, 9:16 tight framing on Shorts)
+          const baseZ = isWide ? 5.65 : 6.35;
           let cx = heroX, cy = heroY + 1.55, cz = heroZ + baseZ;
-          let lookX = heroX, lookY = heroY + 1.15, lookZ = heroZ;
+          let lookX = heroX, lookY = heroY + (isWide ? 1.22 : 1.15), lookZ = heroZ;
           let tiltZ = 0;
 
           if (camMode === 0) {
-            cx = lerp(-0.65, 0.35, eo(shotP));
-            cy = heroY + lerp(2.05, 1.52, eo(shotP));
-            cz = heroZ + lerp(baseZ + 1.1, baseZ - 0.15, eo(shotP));
+            cx = lerp(isWide ? -1.15 : -0.65, isWide ? 0.65 : 0.35, eo(shotP));
+            cy = heroY + lerp(2.15, 1.55, eo(shotP));
+            cz = heroZ + lerp(baseZ + 1.2, baseZ - 0.15, eo(shotP));
           } else if (camMode === 2) {
             // Over-the-shoulder / side-tracking chase & wheelbarrow framing
-            cx = heroX + (dir.anim === 'wheelbarrow' ? 1.55 : -1.12);
-            cy = heroY + (dir.anim === 'wheelbarrow' ? 1.48 : 1.72);
-            cz = heroZ + (dir.anim === 'wheelbarrow' ? 3.95 : 2.95);
+            cx = heroX + (dir.anim === 'wheelbarrow' ? (isWide ? 2.1 : 1.55) : (isWide ? -1.45 : -1.12));
+            cy = heroY + (dir.anim === 'wheelbarrow' ? 1.48 : 1.75);
+            cz = heroZ + (dir.anim === 'wheelbarrow' ? (isWide ? 4.4 : 3.95) : (isWide ? 3.55 : 2.95));
             lookX = heroX + 0.12;
             lookY = heroY + 1.12;
             lookZ = heroZ - (dir.isChase ? 1.2 : 0.2);
           } else if (camMode === 3) {
-            cx = heroX + (dir.alarm ? Math.sin(t * 28) * 0.05 : 0.22);
+            cx = heroX + (dir.alarm ? Math.sin(t * 28) * 0.05 : (isWide ? 0.35 : 0.22));
             cy = heroY + 1.62 + (dir.alarm ? Math.cos(t * 24) * 0.04 : 0);
-            cz = heroZ + 3.95;
+            cz = heroZ + (isWide ? 3.35 : 3.95);
             lookY = heroY + 1.40;
           } else if (camMode === 4) {
             cx = 0.0;
-            cy = 2.0;
-            cz = heroZ + 6.9;
+            cy = 2.05;
+            cz = heroZ + (isWide ? 5.85 : 6.9);
             lookX = heroX * 0.65;
-            lookY = heroY + 0.6;
+            lookY = heroY + 0.65;
           } else if (camMode === 5) {
             // Dramatic Low-Angle shot (stone legs / alarm / sky strings)
-            cx = heroX + (myShotIdx % 2 === 0 ? -0.75 : 0.75);
-            cy = heroY + 0.72;
-            cz = heroZ + 4.55;
+            cx = heroX + (myShotIdx % 2 === 0 ? -0.75 : 0.75) * (isWide ? 1.4 : 1.0);
+            cy = heroY + 0.75;
+            cz = heroZ + (isWide ? 4.15 : 4.55);
             lookY = heroY + 1.42;
           } else {
             const ang = lerp(-0.24, 0.24, shotP) * (myShotIdx % 2 ? 1 : -1);

@@ -27,61 +27,25 @@ function draw(t) {
   const lt = t - sh.at;
 
   const isWide = W > H;
-  const storyW = isWide ? 608 : W;
-  const storyH = H;
-  const storyX = isWide ? Math.round((W - storyW) / 2) : 0;
-  const frameRect = { x: storyX, y: 0, w: storyW, h: storyH, isWide };
+  const frameRect = { x: 0, y: 0, w: W, h: H, isWide };
 
   const blit = (opts = {}) => {
     const slideX = opts.slideX || 0;
     const zoomScale = opts.zoomScale || 1;
     // Slight edge-pad scale during whip-slides so background edges never expose empty canvas
-    const minPadScale = slideX ? 1 + (Math.abs(slideX) * 2.2) / storyW : 1;
+    const minPadScale = slideX ? 1 + (Math.abs(slideX) * 2.2) / W : 1;
     const effScale = Math.max(zoomScale, minPadScale);
 
-    if (isWide) {
-      // @therealkai37 Signature 16:9 Compilation Layout: live zoomed Gaussian-blurred pillarboxes
-      ctx.save();
-      ctx.filter = 'blur(24px) brightness(0.72)';
-      const cropY = Math.round(GL.height * 0.14);
-      const cropH = Math.round(GL.height * 0.72);
-      ctx.drawImage(GL, 0, cropY, GL.width, cropH, -56, -56, W + 112, H + 112);
-      ctx.restore();
-
-      // Subtle vertical rim glow/vignette framing the centered 9:16 story action
-      ctx.save();
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
-      ctx.fillRect(storyX - 8, 0, storyW + 16, storyH);
-      ctx.beginPath();
-      ctx.rect(storyX, 0, storyW, storyH);
-      ctx.clip();
-      const dw = storyW * effScale;
-      const dh = storyH * effScale;
-      const dx = storyX + (storyW - dw) / 2 + slideX;
-      const dy = (storyH - dh) / 2;
-      ctx.drawImage(GL, dx, dy, dw, dh);
-      ctx.restore();
-
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(storyX, 0); ctx.lineTo(storyX, storyH);
-      ctx.moveTo(storyX + storyW, 0); ctx.lineTo(storyX + storyW, storyH);
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, H);
-      ctx.clip();
-      const dw = W * effScale;
-      const dh = H * effScale;
-      const dx = (W - dw) / 2 + slideX;
-      const dy = (H - dh) / 2;
-      ctx.drawImage(GL, dx, dy, dw, dh);
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.clip();
+    const dw = W * effScale;
+    const dh = H * effScale;
+    const dx = (W - dw) / 2 + slideX;
+    const dy = (H - dh) / 2;
+    ctx.drawImage(GL, dx, dy, dw, dh);
+    ctx.restore();
   };
 
   ctx.save();
@@ -127,9 +91,9 @@ function draw(t) {
     await loadTiming();
     buildCaptions(script);
 
-    // Render 3D WebGL strictly at crisp 9:16 (608x1080 in 16:9 compilation mode, 1080x1920 in Shorts)
-    const glW = isWide ? 608 : W;
-    const glH = H;
+    // Full 16:9 native WebGL world on Long-Form (1280x720 scaled crisply onto 1920x1080) & 1080x1920 on Shorts
+    const glW = isWide ? 1280 : W;
+    const glH = isWide ? 720 : H;
     GL.width = Math.round(glW * RES);
     GL.height = Math.round(glH * RES);
     const E = makeEngine3D(GL, { w: GL.width, h: GL.height });
