@@ -1480,9 +1480,9 @@ def generate_channel_script(channel_config, topic_entry, style=None):
 
     voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 1.11 if not is_long else 1.07)
     is_block3d = (style == "block-story")
-    gap = 0.14 if (not is_long and is_block3d) else (0.20 if (is_long and is_block3d) else (0.32 if not is_long else channel_config.get("gap", 0.48)))
-    lead = 0.16 if is_block3d else channel_config.get("lead", 0.45)
-    outro = 0.45 if (not is_long and is_block3d) else (0.90 if not is_long else channel_config.get("outro", 1.0))
+    gap = 0.16 if (not is_long and is_block3d) else (0.20 if (is_long and is_block3d) else (0.32 if not is_long else channel_config.get("gap", 0.48)))
+    lead = 0.18 if is_block3d else channel_config.get("lead", 0.45)
+    outro = 0.50 if (not is_long and is_block3d) else (0.90 if not is_long else channel_config.get("outro", 1.0))
 
     if is_long:
         tags_str = "#stories #animation #inthisworld #inthistown #storytime"
@@ -1537,10 +1537,10 @@ def generate_channel_script(channel_config, topic_entry, style=None):
 def _try_blender_visuals(proj_dir, is_long=False, dry_run=False):
     """Best-effort headless Blender render; never breaks the Canvas pipeline.
 
-    Disabled with IN_THIS_TOWN_BLENDER=0. Long-form (~15m) defaults to Canvas
-    Three.js unless BLOX_FORCE_LONG=1 so 27k frames never exceed daily slots.
+    Three.js block-story is the unified primary renderer (default IN_THIS_TOWN_BLENDER=0);
+    enable legacy Blender path explicitly with IN_THIS_TOWN_BLENDER=1.
     """
-    if os.environ.get("IN_THIS_TOWN_BLENDER", "1").strip().lower() in ("0", "false", "no", "off"):
+    if os.environ.get("IN_THIS_TOWN_BLENDER", "0").strip().lower() in ("0", "false", "no", "off"):
         return None
     if is_long and os.environ.get("BLOX_FORCE_LONG", "0").strip().lower() not in ("1", "true", "yes"):
         return None
@@ -1832,7 +1832,7 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
         shutil.rmtree(proj_dir)
 
     if not style:
-        style = channel_config.get("default_style", "inside-out")
+        style = channel_config.get("default_style", "block-story")
     is_long = topic_entry.get("format") == "long"
     aspect = "16:9" if is_long else topic_entry.get("aspect", "9:16")
 
@@ -1906,10 +1906,8 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
     out_mp4 = proj_dir / "renders" / f"{slug}.mp4"
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     print(f"[{channel_config['name']}] Rendering video to {out_mp4.name}...")
-    # Automatic by default (GitHub Actions included): a real Blender render
-    # becomes the visual master; missing/failed Blender falls back to Canvas.
-    # Opt out only with IN_THIS_TOWN_BLENDER_REPLACE=0/false/no/off.
-    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "1").strip().lower() not in ("0", "false", "no", "off")
+    # Automatic only when explicitly enabled; Three.js block-story is the unified primary renderer.
+    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "0").strip().lower() not in ("0", "false", "no", "off")
     replaced = (
         blender_replace
         and blender_mp4 is not None

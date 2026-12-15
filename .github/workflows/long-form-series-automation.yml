@@ -102,7 +102,10 @@ jobs:
       - name: Install system dependencies (ffmpeg, fonts & Google Chrome)
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core blender xvfb libgl1-mesa-dri libegl1
+          sudo apt-get install -y ffmpeg fonts-dejavu-core fontconfig xvfb libgl1-mesa-dri libegl1
+          mkdir -p ~/.local/share/fonts
+          cp -f styles/block-story/example/fonts/*.otf ~/.local/share/fonts/ 2>/dev/null || true
+          fc-cache -f || true
           if ! command -v google-chrome &> /dev/null && ! command -v google-chrome-stable &> /dev/null; then
             wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
             sudo apt-get install -y ./google-chrome-stable_current_amd64.deb

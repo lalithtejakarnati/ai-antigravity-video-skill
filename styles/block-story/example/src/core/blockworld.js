@@ -188,10 +188,10 @@ export class BlockAvatar {
     this.c = c;
     this.group = new THREE.Group();
 
-    // Dynamic Face Canvas
+    // Dynamic Face Canvas (512x512 for razor-sharp @Gneef black-ink curves)
     this.faceCanvas = document.createElement('canvas');
-    this.faceCanvas.width = 256;
-    this.faceCanvas.height = 256;
+    this.faceCanvas.width = 512;
+    this.faceCanvas.height = 512;
     this.faceCtx = this.faceCanvas.getContext('2d');
     this.faceTex = new THREE.CanvasTexture(this.faceCanvas);
     this.faceTex.colorSpace = THREE.SRGBColorSpace;
@@ -215,11 +215,34 @@ export class BlockAvatar {
     this.hudTex.colorSpace = THREE.SRGBColorSpace;
     this._hudKey = '';
 
-    // Materials (cloned per instance so stone/lie color overrides stay isolated)
-    this.skinMat = stdMat({ color: c.skin, roughness: 0.65 });
-    const shirtTex = makeCanvasTex(`shirt_${presetName}`, 256, 256, (g, w, h) => {
+    // Materials (crinkled cotton shirts & sporty striped pants matching @Gneef aesthetic)
+    this.skinMat = stdMat({ color: c.skin, roughness: 0.62 });
+    const shirtTex = makeCanvasTex(`shirt_v2_${presetName}`, 256, 256, (g, w, h) => {
       g.fillStyle = c.shirt;
       g.fillRect(0, 0, w, h);
+
+      // Stylized crinkled cotton fabric folds & soft crease highlights
+      g.lineCap = 'round';
+      for (let i = 0; i < 14; i++) {
+        const y0 = 28 + rnd(i * 11) * (h - 56);
+        const x0 = 16 + rnd(i * 17) * (w - 90);
+        const dx = 42 + rnd(i * 23) * 58;
+        const dy = (rnd(i * 29) - 0.5) * 26;
+        g.strokeStyle = i % 2 === 0 ? 'rgba(0,0,0,0.13)' : 'rgba(255,255,255,0.11)';
+        g.lineWidth = 3 + (i % 3);
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.quadraticCurveTo(x0 + dx * 0.5, y0 + dy * 1.4, x0 + dx, y0 + dy);
+        g.stroke();
+      }
+      // Crew collar & bottom hem rib shading
+      g.fillStyle = 'rgba(0,0,0,0.16)';
+      g.fillRect(0, h - 18, w, 18);
+      g.fillStyle = shadeHex(c.shirt, 0.78);
+      g.beginPath();
+      g.ellipse(w * 0.5, 6, 46, 22, 0, 0, Math.PI);
+      g.fill();
+
       if (c.floral) {
         for (let i = 0; i < 24; i++) {
           const fx = (rnd(i * 3) * 0.8 + 0.1) * w;
@@ -234,18 +257,47 @@ export class BlockAvatar {
         g.beginPath(); g.moveTo(w * 0.36, 0); g.lineTo(w * 0.64, 0); g.lineTo(w * 0.5, 48); g.closePath(); g.fill();
         g.fillStyle = c.tie;
         g.beginPath(); g.moveTo(w * 0.45, 14); g.lineTo(w * 0.55, 14); g.lineTo(w * 0.58, 175); g.lineTo(w * 0.5, 200); g.lineTo(w * 0.42, 175); g.closePath(); g.fill();
-      } else {
-        // Hoodie pocket + drawstring / neon seam detail
-        g.fillStyle = shadeHex(c.shirt, 0.84);
-        g.beginPath(); g.roundRect(w * 0.22, h * 0.62, w * 0.56, h * 0.28, 16); g.fill();
-        g.fillStyle = c.trimCol || 'rgba(255,255,255,0.45)';
-        g.fillRect(w * 0.48, 0, w * 0.04, h * 0.55);
+      } else if (!c.isShadow) {
+        // Hoodie kangaroo pocket + crisp drawstring / sporty cotton seam
+        g.fillStyle = shadeHex(c.shirt, 0.80);
+        g.beginPath(); g.roundRect(w * 0.22, h * 0.62, w * 0.56, h * 0.26, 16); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,0.16)';
+        g.lineWidth = 3;
+        g.stroke();
+        g.fillStyle = c.trimCol || 'rgba(255,255,255,0.55)';
+        g.fillRect(w * 0.44, 10, 4, 48);
+        g.fillRect(w * 0.54, 10, 4, 48);
       }
     });
-    this.shirtMat = stdMat({ map: shirtTex, roughness: 0.72 });
-    this.pantsMat = stdMat({ color: c.pants, roughness: 0.78 });
-    this.shoeMat = stdMat({ color: c.shoes, roughness: 0.55 });
-    this.hairMat = stdMat({ color: c.hair, roughness: 0.82 });
+    const pantsTex = makeCanvasTex(`pants_v2_${presetName}`, 128, 128, (g, w, h) => {
+      g.fillStyle = c.pants;
+      g.fillRect(0, 0, w, h);
+      if (!c.isShadow) {
+        // Crinkled denim/cotton knee creases
+        for (let i = 0; i < 6; i++) {
+          g.strokeStyle = i % 2 === 0 ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.08)';
+          g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(14, 34 + i * 14);
+          g.quadraticCurveTo(w * 0.5, 38 + i * 14 + (i % 2 ? 4 : -4), w - 14, 34 + i * 14);
+          g.stroke();
+        }
+        // Sporty dual side stripes + hem cuff
+        const stripeCol = c.trimCol || 'rgba(248,250,252,0.82)';
+        g.fillStyle = stripeCol;
+        g.fillRect(10, 0, 7, h);
+        g.fillRect(21, 0, 4, h);
+        g.fillRect(w - 17, 0, 7, h);
+        g.fillRect(w - 25, 0, 4, h);
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        g.fillRect(0, h - 12, w, 12);
+      }
+    });
+    this.shirtMat = stdMat({ map: shirtTex, roughness: 0.74 });
+    this.pantsMat = stdMat({ map: pantsTex, roughness: 0.76 });
+    this.shoeMat = stdMat({ color: c.shoes, roughness: 0.52 });
+    this.soleMat = stdMat({ color: c.isShadow ? '#05060A' : '#F8FAFC', roughness: 0.65 });
+    this.hairMat = stdMat({ color: c.hair, roughness: 0.80 });
 
     // Hierarchy: bodyPivot (hip center at y = 0.72)
     this.hips = new THREE.Group();
@@ -309,15 +361,15 @@ export class BlockAvatar {
       }
     }
 
-    // Overhead Sprite HUD
+    // Overhead Sprite HUD (positioned cleanly above hair without top-edge clipping)
     this.hudSprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: this.hudTex,
       transparent: true,
       depthWrite: false,
       toneMapped: false,
     }));
-    this.hudSprite.position.set(0, 0.85, 0);
-    this.hudSprite.scale.set(1.38, 0.46, 1);
+    this.hudSprite.position.set(0, 0.72, 0);
+    this.hudSprite.scale.set(1.16, 0.39, 1);
     this.hudSprite.visible = false;
     this.head.add(this.hudSprite);
 
@@ -340,18 +392,48 @@ export class BlockAvatar {
     this.armR.add(this.handPropAnchor);
     this._buildHandProps();
 
-    // Legs (pivot at hip)
+    // Frosted mottled stone texture for lower-leg stone encasement
+    const stoneTex = makeCanvasTex('frosted_stone_v1', 128, 128, (g, w, h) => {
+      g.fillStyle = '#94A3B8';
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 180; i++) {
+        g.fillStyle = i % 3 === 0 ? '#CBD5E1' : (i % 3 === 1 ? '#64748B' : '#E2E8F0');
+        g.fillRect(rnd(i * 3) * w, rnd(i * 7) * h, 6 + (i % 8), 5 + (i % 6));
+      }
+      g.strokeStyle = '#475569';
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(14, 22); g.lineTo(48, 52); g.lineTo(36, 98);
+      g.moveTo(84, 14); g.lineTo(70, 62); g.lineTo(106, 94);
+      g.stroke();
+    });
+    const stoneMat = stdMat({ map: stoneTex, roughness: 0.92, metalness: 0.04 });
+    const frostMat = stdMat({ color: '#E2E8F0', roughness: 0.88, metalness: 0.02 });
+
+    // Legs (pivot at hip) + sneaker sole + detachable frosted stone leg blocks
     this.legL = new THREE.Group();
     this.legL.position.set(-0.22, -0.02, 0);
     this.hips.add(this.legL);
-    addBox(0.38, 0.62, 0.40, this.pantsMat, 0, -0.33, 0, this.legL);
-    addBox(0.39, 0.14, 0.46, this.shoeMat, 0, -0.64, 0.03, this.legL);
+    addBox(0.38, 0.60, 0.40, this.pantsMat, 0, -0.31, 0, this.legL);
+    addBox(0.39, 0.12, 0.46, this.shoeMat, 0, -0.61, 0.03, this.legL);
+    addBox(0.40, 0.055, 0.48, this.soleMat, 0, -0.68, 0.03, this.legL);
+    this.stoneBlockL = new THREE.Group();
+    addBox(0.48, 0.56, 0.52, stoneMat, 0, -0.45, 0.02, this.stoneBlockL);
+    addBox(0.53, 0.11, 0.56, frostMat, 0, -0.17, 0.02, this.stoneBlockL);
+    this.stoneBlockL.visible = false;
+    this.legL.add(this.stoneBlockL);
 
     this.legR = new THREE.Group();
     this.legR.position.set(0.22, -0.02, 0);
     this.hips.add(this.legR);
-    addBox(0.38, 0.62, 0.40, this.pantsMat, 0, -0.33, 0, this.legR);
-    addBox(0.39, 0.14, 0.46, this.shoeMat, 0, -0.64, 0.03, this.legR);
+    addBox(0.38, 0.60, 0.40, this.pantsMat, 0, -0.31, 0, this.legR);
+    addBox(0.39, 0.12, 0.46, this.shoeMat, 0, -0.61, 0.03, this.legR);
+    addBox(0.40, 0.055, 0.48, this.soleMat, 0, -0.68, 0.03, this.legR);
+    this.stoneBlockR = new THREE.Group();
+    addBox(0.48, 0.56, 0.52, stoneMat, 0, -0.45, 0.02, this.stoneBlockR);
+    addBox(0.53, 0.11, 0.56, frostMat, 0, -0.17, 0.02, this.stoneBlockR);
+    this.stoneBlockR.visible = false;
+    this.legR.add(this.stoneBlockR);
 
     // Pogo Stick attached optionally beneath avatar feet
     this.pogoGroup = new THREE.Group();
@@ -360,6 +442,34 @@ export class BlockAvatar {
     addBox(0.46, 0.06, 0.12, stdMat({ color: '#FACC15' }), 0, 0.25, 0.36, this.pogoGroup);
     this.pogoGroup.visible = false;
     this.group.add(this.pogoGroup);
+
+    // @Gneef Red Wheelbarrow rig (for saving steps down the street!)
+    this.wheelbarrowGroup = new THREE.Group();
+    const wbRedM = stdMat({ color: '#DC2626', roughness: 0.48, metalness: 0.25 });
+    const wbWoodM = stdMat({ color: '#B45309', roughness: 0.82 });
+    const wbDarkM = stdMat({ color: '#111827', roughness: 0.6 });
+    // Tub body & sloped front wall
+    addBox(0.86, 0.10, 1.02, wbRedM, 0, 0.48, 0.12, this.wheelbarrowGroup);
+    addBox(0.08, 0.44, 1.06, wbRedM, -0.42, 0.68, 0.12, this.wheelbarrowGroup);
+    addBox(0.08, 0.44, 1.06, wbRedM, 0.42, 0.68, 0.12, this.wheelbarrowGroup);
+    const wbFront = addBox(0.86, 0.46, 0.08, wbRedM, 0, 0.70, 0.66, this.wheelbarrowGroup);
+    wbFront.rotation.x = 0.26;
+    addBox(0.86, 0.42, 0.08, wbRedM, 0, 0.68, -0.38, this.wheelbarrowGroup);
+    // Wooden handles extending backward + support legs
+    addBox(0.08, 0.08, 1.75, wbWoodM, -0.34, 0.42, -0.10, this.wheelbarrowGroup);
+    addBox(0.08, 0.08, 1.75, wbWoodM, 0.34, 0.42, -0.10, this.wheelbarrowGroup);
+    addBox(0.07, 0.42, 0.07, wbDarkM, -0.32, 0.21, -0.32, this.wheelbarrowGroup);
+    addBox(0.07, 0.42, 0.07, wbDarkM, 0.32, 0.21, -0.32, this.wheelbarrowGroup);
+    // Front wheel & rim
+    this.wbWheel = new THREE.Group();
+    this.wbWheel.position.set(0, 0.28, 0.84);
+    const tire = addCyl(0.28, 0.28, 0.14, wbDarkM, 0, 0, 0, this.wbWheel, 16);
+    tire.rotation.z = Math.PI / 2;
+    const hub = addCyl(0.14, 0.14, 0.16, stdMat({ color: '#CBD5E1', metalness: 0.7 }), 0, 0, 0, this.wbWheel, 12);
+    hub.rotation.z = Math.PI / 2;
+    this.wheelbarrowGroup.add(this.wbWheel);
+    this.wheelbarrowGroup.visible = false;
+    this.group.add(this.wheelbarrowGroup);
 
     this.drawFace('neutral', 0, 0, false);
   }
@@ -402,13 +512,16 @@ export class BlockAvatar {
     this._faceKey = key;
 
     const g = this.faceCtx;
-    g.clearRect(0, 0, 256, 256);
+    g.clearRect(0, 0, 512, 512);
+    g.save();
+    g.scale(2, 2);
 
     if (this.c.isShadow) {
       // Glowing eerie eyes for Shadow twin
       g.fillStyle = mood === 'angry' || mood === 'scared' ? '#EF4444' : '#F8FAFC';
       g.beginPath(); g.ellipse(82, 106, 18, 24, 0, 0, 7); g.fill();
       g.beginPath(); g.ellipse(174, 106, 18, 24, 0, 0, 7); g.fill();
+      g.restore();
       this.faceTex.needsUpdate = true;
       return;
     }
@@ -422,11 +535,11 @@ export class BlockAvatar {
       g.fillRect(0, 0, 256, 256);
     }
 
-    // Rosy cheeks (@Gneef Grandma / happy / smug vibe)
-    if (mood === 'happy' || mood === 'smug' || mood === 'curious') {
-      g.fillStyle = mood === 'happy' ? 'rgba(244, 114, 182, 0.58)' : 'rgba(244, 114, 182, 0.32)';
-      g.beginPath(); g.ellipse(48, 146, 22, 13, 0, 0, 7); g.fill();
-      g.beginPath(); g.ellipse(208, 146, 22, 13, 0, 0, 7); g.fill();
+    // Rosy cheeks (@Gneef happy / heart_eyes / smug / curious)
+    if (mood === 'happy' || mood === 'heart_eyes' || mood === 'smug' || mood === 'curious') {
+      g.fillStyle = (mood === 'happy' || mood === 'heart_eyes') ? 'rgba(244, 114, 182, 0.62)' : 'rgba(244, 114, 182, 0.32)';
+      g.beginPath(); g.ellipse(46, 146, 22, 13, 0, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(210, 146, 22, 13, 0, 0, 7); g.fill();
     }
 
     // Anime gloom / panic vertical stripes + cyan sweat droplet
@@ -435,9 +548,8 @@ export class BlockAvatar {
         g.fillStyle = 'rgba(59, 130, 246, 0.35)';
         for (let sx = 44; sx <= 204; sx += 16) g.fillRect(sx, 14, 6, 44);
       }
-      // Crisp sweat drop on left temple
       g.fillStyle = '#38BDF8';
-      g.strokeStyle = '#0F172A';
+      g.strokeStyle = '#090D16';
       g.lineWidth = 5;
       g.beginPath();
       g.moveTo(222, 42);
@@ -471,23 +583,56 @@ export class BlockAvatar {
       g.fillRect(170, 126, 10, 82);
     }
 
-    // Eyes (10 hyper-expressive classic Roblox / @Gneef cartoon decals)
-    const exL = 82, exR = 174, ey = 102;
-    const isIntense = mood === 'shock' || mood === 'scared' || mood === 'crying' || mood === 'angry' || mood === 'dizzy';
+    // Eyes (Razor-sharp @Gneef black-ink decals)
+    const exL = 82, exR = 174, ey = 104;
+    const isIntense = mood === 'shock' || mood === 'scared' || mood === 'crying' || mood === 'angry' || mood === 'dizzy' || mood === 'heart_eyes';
     const drawLashes = (ex, isRight) => {
       if (!this.c.lashes) return;
       g.strokeStyle = '#090D16';
-      g.lineWidth = 8;
+      g.lineWidth = 7;
       g.lineCap = 'round';
       const dir = isRight ? 1 : -1;
       g.beginPath();
-      g.moveTo(ex + dir * 16, ey - 18); g.lineTo(ex + dir * 28, ey - 28);
-      g.moveTo(ex + dir * 20, ey - 6); g.lineTo(ex + dir * 32, ey - 12);
+      g.moveTo(ex + dir * 18, ey - 16); g.lineTo(ex + dir * 30, ey - 26);
+      g.moveTo(ex + dir * 21, ey - 4); g.lineTo(ex + dir * 33, ey - 10);
       g.stroke();
     };
 
-    if (blink > 0.5 && !isIntense) {
-      g.strokeStyle = '#111827';
+    if (mood === 'happy') {
+      // @Gneef signature crisp black-ink ^ ^ happy arched eyes!
+      g.strokeStyle = '#090D16';
+      g.lineWidth = 11.5;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      for (const [idx, ex] of [exL, exR].entries()) {
+        g.beginPath();
+        g.moveTo(ex - 25, ey + 10);
+        g.quadraticCurveTo(ex, ey - 24, ex + 25, ey + 10);
+        g.stroke();
+        drawLashes(ex, idx === 1);
+      }
+    } else if (mood === 'heart_eyes') {
+      // Glossy crimson-pink hearts with crisp black-ink outline
+      for (const ex of [exL, exR]) {
+        g.save();
+        g.translate(ex, ey + 4);
+        g.fillStyle = '#F43F5E';
+        g.strokeStyle = '#090D16';
+        g.lineWidth = 6.5;
+        g.lineJoin = 'round';
+        g.beginPath();
+        g.moveTo(0, 22);
+        g.bezierCurveTo(-30, 2, -28, -28, 0, -10);
+        g.bezierCurveTo(28, -28, 30, 2, 0, 22);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#FFFFFF';
+        g.beginPath(); g.arc(-9, -8, 4.5, 0, 7); g.fill();
+        g.restore();
+      }
+    } else if (blink > 0.5 && !isIntense) {
+      g.strokeStyle = '#090D16';
       g.lineWidth = 10;
       g.lineCap = 'round';
       g.beginPath(); g.moveTo(exL - 22, ey + 2); g.quadraticCurveTo(exL, ey - 8, exL + 22, ey + 2); g.stroke();
@@ -506,25 +651,25 @@ export class BlockAvatar {
       for (const [idx, ex] of [exL, exR].entries()) {
         g.fillStyle = '#FFFFFF';
         g.strokeStyle = '#090D16';
-        g.lineWidth = 7;
-        g.beginPath(); g.ellipse(ex, ey + 4, 24, 18, 0, 0, 7); g.fill(); g.stroke();
+        g.lineWidth = 7.5;
+        g.beginPath(); g.ellipse(ex, ey + 5, 24, 17, 0, 0, 7); g.fill(); g.stroke();
         g.fillStyle = '#090D16';
-        g.beginPath(); g.arc(ex + 3, ey + 6, 8, 0, 7); g.fill();
-        // Flat half-lid shutter across top
+        g.beginPath(); g.arc(ex + 3, ey + 7, 8, 0, 7); g.fill();
         g.fillStyle = this.c.skin;
-        g.fillRect(ex - 28, ey - 20, 56, 20);
+        g.fillRect(ex - 29, ey - 20, 58, 22);
         g.strokeStyle = '#090D16';
-        g.lineWidth = 9;
-        g.beginPath(); g.moveTo(ex - 26, ey); g.lineTo(ex + 26, ey); g.stroke();
+        g.lineWidth = 9.5;
+        g.lineCap = 'round';
+        g.beginPath(); g.moveTo(ex - 26, ey + 2); g.lineTo(ex + 26, ey + 2); g.stroke();
         drawLashes(ex, idx === 1);
       }
     } else if (mood === 'shock' || mood === 'scared' || mood === 'crying') {
       for (const [idx, ex] of [exL, exR].entries()) {
         g.fillStyle = '#FFFFFF';
         g.strokeStyle = '#090D16';
-        g.lineWidth = 8;
+        g.lineWidth = 8.5;
         g.beginPath(); g.ellipse(ex, ey, 28, 35, 0, 0, 7); g.fill(); g.stroke();
-        const pupilR = mood === 'shock' ? 8 : (mood === 'scared' ? 9 : 13);
+        const pupilR = mood === 'shock' ? 8.5 : (mood === 'scared' ? 9.5 : 13);
         g.fillStyle = '#090D16';
         g.beginPath(); g.arc(ex, ey + (mood === 'crying' ? 6 : 1), pupilR, 0, 7); g.fill();
         g.fillStyle = '#FFFFFF';
@@ -532,10 +677,9 @@ export class BlockAvatar {
         drawLashes(ex, idx === 1);
       }
     } else if (mood === 'smug' || mood === 'curious') {
-      // Expressive asymmetric eyes (one wide sparkly + one narrowed/cocked side-eye)
       [exL, exR].forEach((ex, idx) => {
         const isSquint = idx === 1;
-        g.fillStyle = '#111827';
+        g.fillStyle = '#090D16';
         g.beginPath();
         g.ellipse(ex, ey + (isSquint ? 4 : 0), isSquint ? 20 : 21, isSquint ? 14 : 28, 0, 0, 7);
         g.fill();
@@ -545,19 +689,16 @@ export class BlockAvatar {
         drawLashes(ex, idx === 1);
       });
     } else {
-      // Classic crisp glossy Roblox eyes (happy / angry / angry-determined / neutral)
       [exL, exR].forEach((ex, idx) => {
         if (mood === 'angry') {
           g.fillStyle = '#FFFFFF';
           g.strokeStyle = '#090D16';
-          g.lineWidth = 7;
-          g.beginPath(); g.ellipse(ex, ey + 4, 24, 22, 0, 0, 7); g.fill(); g.stroke();
-          g.fillStyle = '#DC2626';
-          g.beginPath(); g.arc(ex, ey + 4, 11, 0, 7); g.fill();
+          g.lineWidth = 8;
+          g.beginPath(); g.ellipse(ex, ey + 6, 24, 20, 0, 0, 7); g.fill(); g.stroke();
           g.fillStyle = '#090D16';
-          g.beginPath(); g.arc(ex, ey + 4, 6, 0, 7); g.fill();
+          g.beginPath(); g.arc(ex, ey + 6, 10.5, 0, 7); g.fill();
           g.fillStyle = '#FFFFFF';
-          g.beginPath(); g.arc(ex - 4, ey - 1, 3.5, 0, 7); g.fill();
+          g.beginPath(); g.arc(ex - 4, ey + 1, 3.8, 0, 7); g.fill();
         } else {
           g.fillStyle = '#090D16';
           g.beginPath(); g.ellipse(ex, ey, 20, 28, 0, 0, 7); g.fill();
@@ -569,44 +710,46 @@ export class BlockAvatar {
       });
     }
 
-    // Bold Expressive Eyebrows
+    // Bold Black-Ink Eyebrows
     g.strokeStyle = '#090D16';
-    g.lineWidth = 10;
+    g.lineWidth = 10.5;
     g.lineCap = 'round';
     if (mood === 'angry' || mood === 'determined') {
-      g.beginPath(); g.moveTo(exL - 26, ey - 42); g.lineTo(exL + 22, ey - 20); g.stroke();
-      g.beginPath(); g.moveTo(exR + 26, ey - 42); g.lineTo(exR - 22, ey - 20); g.stroke();
+      g.lineWidth = 12;
+      g.beginPath(); g.moveTo(exL - 28, ey - 40); g.lineTo(exL + 26, ey - 14); g.stroke();
+      g.beginPath(); g.moveTo(exR + 28, ey - 40); g.lineTo(exR - 26, ey - 14); g.stroke();
     } else if (mood === 'shock' || mood === 'scared' || mood === 'crying') {
       g.beginPath(); g.moveTo(exL - 24, ey - 44); g.quadraticCurveTo(exL, ey - 58, exL + 22, ey - 48); g.stroke();
       g.beginPath(); g.moveTo(exR + 24, ey - 44); g.quadraticCurveTo(exR, ey - 58, exR - 22, ey - 48); g.stroke();
     } else if (mood === 'smug' || mood === 'curious') {
       g.beginPath(); g.moveTo(exL - 22, ey - 38); g.quadraticCurveTo(exL, ey - 50, exL + 20, ey - 36); g.stroke();
       g.beginPath(); g.moveTo(exR - 20, ey - 24); g.lineTo(exR + 22, ey - 28); g.stroke();
-    } else if (mood === 'happy') {
-      g.lineWidth = 8;
-      g.beginPath(); g.moveTo(exL - 20, ey - 36); g.quadraticCurveTo(exL, ey - 46, exL + 20, ey - 36); g.stroke();
-      g.beginPath(); g.moveTo(exR - 20, ey - 36); g.quadraticCurveTo(exR, ey - 46, exR + 20, ey - 36); g.stroke();
+    } else if (mood === 'happy' || mood === 'heart_eyes') {
+      g.lineWidth = 8.5;
+      g.beginPath(); g.moveTo(exL - 20, ey - 36); g.quadraticCurveTo(exL, ey - 48, exL + 20, ey - 36); g.stroke();
+      g.beginPath(); g.moveTo(exR - 20, ey - 36); g.quadraticCurveTo(exR, ey - 48, exR + 20, ey - 36); g.stroke();
     }
 
-    // Hyper-Expressive Mouths (@Gneef classic open grin / shock gasp / scowl / deadpan)
+    // Hyper-Expressive Black-Ink Mouths (@Gneef beaming :D / red-filled shock / furrowed scowl / deadpan)
     const my = 172;
     g.strokeStyle = '#090D16';
-    g.lineWidth = 9;
+    g.lineWidth = 9.5;
     g.lineJoin = 'round';
+    g.lineCap = 'round';
     if (mood === 'shock') {
-      g.fillStyle = '#7F1D1D';
-      g.beginPath(); g.ellipse(128, my + 8, 25, 32 + talk * 5, 0, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = '#F87171';
-      g.beginPath(); g.ellipse(128, my + 26, 15, 10, 0, 0, 7); g.fill();
+      // Iconic @Gneef red-filled open shock mouth with sharp black-ink outline
+      g.fillStyle = '#DC2626';
+      g.beginPath(); g.ellipse(128, my + 8, 27, 34 + talk * 5, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#FB7185';
+      g.beginPath(); g.ellipse(128, my + 24, 16, 11, 0, 0, 7); g.fill();
     } else if (mood === 'scared') {
-      g.fillStyle = '#7F1D1D';
+      g.fillStyle = '#991B1B';
       g.beginPath(); g.roundRect(88, my - 10, 80, 42 + talk * 6, 18); g.fill(); g.stroke();
-      // Top & bottom cartoon teeth bars
       g.fillStyle = '#FFFFFF';
       g.fillRect(96, my - 6, 64, 10);
       g.fillRect(96, my + 18, 64, 10);
     } else if (mood === 'crying') {
-      g.fillStyle = '#7F1D1D';
+      g.fillStyle = '#991B1B';
       g.beginPath(); g.ellipse(128, my + 14, 28, 20, 0, Math.PI, Math.PI * 2); g.closePath(); g.fill(); g.stroke();
     } else if (mood === 'dizzy') {
       g.beginPath();
@@ -615,32 +758,39 @@ export class BlockAvatar {
       g.fillStyle = '#FB7185';
       g.beginPath(); g.arc(140, my + 16, 12, 0, Math.PI); g.fill(); g.stroke();
     } else if (mood === 'angry') {
+      // Furrowed clenched scowl
       g.fillStyle = '#FFFFFF';
-      g.beginPath(); g.roundRect(92, my - 2, 72, 26, 8); g.fill(); g.stroke();
-      g.lineWidth = 5;
-      g.beginPath(); g.moveTo(92, my + 11); g.lineTo(164, my + 11); g.stroke();
-    } else if (mood === 'happy') {
-      // @Gneef Grandma signature beaming :D mouth with white teeth & pink tongue!
-      g.fillStyle = '#7F1D1D';
-      g.beginPath(); g.arc(128, my - 6, 38, 0, Math.PI); g.closePath(); g.fill();
+      g.beginPath();
+      g.moveTo(92, my + 18);
+      g.quadraticCurveTo(128, my - 6, 164, my + 18);
+      g.lineTo(160, my + 28);
+      g.quadraticCurveTo(128, my + 8, 96, my + 28);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    } else if (mood === 'happy' || mood === 'heart_eyes') {
+      // @Gneef signature beaming :D mouth with white top teeth & pink tongue
+      g.fillStyle = '#991B1B';
+      g.beginPath(); g.arc(128, my - 8, 40, 0, Math.PI); g.closePath(); g.fill();
       g.fillStyle = '#FFFFFF';
-      g.fillRect(96, my - 6, 64, 11);
+      g.fillRect(94, my - 8, 68, 12);
       g.fillStyle = '#FB7185';
-      g.beginPath(); g.ellipse(128, my + 19, 20, 11, 0, 0, 7); g.fill();
-      g.lineWidth = 8;
-      g.beginPath(); g.arc(128, my - 6, 38, 0, Math.PI); g.closePath(); g.stroke();
+      g.beginPath(); g.ellipse(128, my + 18, 21, 12, 0, 0, 7); g.fill();
+      g.lineWidth = 9;
+      g.beginPath(); g.arc(128, my - 8, 40, 0, Math.PI); g.closePath(); g.stroke();
     } else if (mood === 'smug') {
       g.beginPath(); g.moveTo(100, my + 8); g.quadraticCurveTo(134, my + 18, 158, my - 6); g.stroke();
     } else if (mood === 'deadpan' || mood === 'determined') {
       g.beginPath(); g.moveTo(98, my + 8); g.lineTo(158, my + 6); g.stroke();
     } else if (talk > 0.35) {
-      g.fillStyle = '#7F1D1D';
+      g.fillStyle = '#991B1B';
       g.beginPath(); g.ellipse(128, my + 4, 22, 16, 0, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#FB7185';
       g.beginPath(); g.ellipse(128, my + 13, 12, 7, 0, 0, 7); g.fill();
     } else {
       g.beginPath(); g.moveTo(104, my + 4); g.quadraticCurveTo(128, my + 18, 152, my + 4); g.stroke();
     }
+    g.restore();
     this.faceTex.needsUpdate = true;
   }
 
@@ -655,18 +805,20 @@ export class BlockAvatar {
     this._chestKey = key;
 
     const g = this.chestCtx;
-    g.fillStyle = '#090D16';
-    g.fillRect(0, 0, 256, 128);
-    g.strokeStyle = danger ? '#EF4444' : '#34D399';
+    g.clearRect(0, 0, 256, 128);
+    g.fillStyle = '#070B14';
+    g.beginPath(); g.roundRect(4, 4, 248, 120, 18); g.fill();
+    const borderCol = danger ? '#EF4444' : '#34D399';
+    g.strokeStyle = borderCol;
     g.lineWidth = 10;
-    g.strokeRect(8, 8, 240, 112);
+    g.beginPath(); g.roundRect(8, 8, 240, 112, 14); g.stroke();
 
-    g.fillStyle = danger ? '#FF4D5A' : '#FFFFFF';
+    g.fillStyle = danger ? (/^(0|000,?000|00:00)$/.test(txt) ? '#EF4444' : '#F59E0B') : '#34D399';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     let fs = 54;
     g.font = `900 ${fs}px Inter, sans-serif`;
-    while (g.measureText(txt).width > 218 && fs > 20) {
+    while (g.measureText(txt).width > 214 && fs > 20) {
       fs -= 3;
       g.font = `900 ${fs}px Inter, sans-serif`;
     }
@@ -686,7 +838,7 @@ export class BlockAvatar {
 
     const g = this.hudCtx;
     g.clearRect(0, 0, 320, 110);
-    g.fillStyle = 'rgba(11, 15, 25, 0.88)';
+    g.fillStyle = 'rgba(11, 15, 25, 0.90)';
     g.strokeStyle = color;
     g.lineWidth = 6;
     g.beginPath(); g.roundRect(10, 12, 300, 86, 22); g.fill(); g.stroke();
@@ -726,16 +878,14 @@ export class BlockAvatar {
       mesh.visible = (k === prop);
     });
     this.pogoGroup.visible = (anim === 'pogo');
+    this.wheelbarrowGroup.visible = (anim === 'wheelbarrow');
+    this.stoneBlockL.visible = !!stone;
+    this.stoneBlockR.visible = !!stone;
 
-    if (stone) {
-      this.skinMat.color.set('#808691');
-      this.shirtMat.color.set('#737984');
-      this.pantsMat.color.set('#646A75');
-    } else {
-      this.skinMat.color.set(lieGlow ? '#67E8F9' : this.c.skin);
-      this.shirtMat.color.set('#FFFFFF');
-      this.pantsMat.color.set(this.c.pants);
-    }
+    // Keep shirt/hair/skin vibrant even when frosted stone blocks encase lower legs!
+    this.skinMat.color.set(lieGlow ? '#67E8F9' : this.c.skin);
+    this.shirtMat.color.set('#FFFFFF');
+    this.pantsMat.color.set('#FFFFFF');
 
     // Snappy Roblox squash-and-stretch reaction pop on cut
     const popEnv = lt < 0.14 ? Math.sin((lt / 0.14) * Math.PI) * 0.09 : 0;
@@ -759,7 +909,34 @@ export class BlockAvatar {
     }
     this.head.rotation.x = talk > 0.3 ? Math.sin(t * 18) * 0.04 : 0;
 
-    if (anim === 'run' || anim === 'walk') {
+    if (stone && anim !== 'wheelbarrow') {
+      // Lower legs locked inside frosted stone blocks while upper torso panics/reacts
+      this.torso.rotation.x = -0.06;
+      this.torso.rotation.z = Math.sin(t * 14) * 0.05;
+      this.armL.rotation.x = -0.55;
+      this.armR.rotation.x = -0.55;
+      this.armL.rotation.z = -0.35;
+      this.armR.rotation.z = 0.35;
+    } else if (anim === 'wheelbarrow') {
+      // Sitting comfortably inside rolling red wheelbarrow saving steps!
+      this.hips.position.y = 0.92 + Math.sin(t * 12) * 0.025;
+      this.torso.rotation.x = -0.18;
+      this.legL.rotation.x = -1.25;
+      this.legR.rotation.x = -1.25;
+      this.armL.rotation.x = -0.75;
+      this.armR.rotation.x = -0.75;
+      this.armL.rotation.z = -0.22;
+      this.armR.rotation.z = 0.22;
+      this.wbWheel.rotation.x = t * 11;
+    } else if (anim === 'push') {
+      const s = Math.sin(t * 9);
+      this.hips.position.y = 0.72 + Math.abs(Math.cos(t * 9)) * 0.08;
+      this.torso.rotation.x = 0.24;
+      this.legL.rotation.x = s * 0.68;
+      this.legR.rotation.x = -s * 0.68;
+      this.armL.rotation.x = -1.15;
+      this.armR.rotation.x = -1.15;
+    } else if (anim === 'run' || anim === 'walk') {
       const freq = anim === 'run' ? 13 : 6.5;
       const amp = anim === 'run' ? 0.95 : 0.52;
       const s = Math.sin(t * freq);
@@ -798,7 +975,7 @@ export class BlockAvatar {
       this.armL.rotation.z = -0.9 + Math.sin(t * 4) * 0.4;
       this.armR.rotation.z = 0.9 - Math.sin(t * 4) * 0.4;
     } else if (anim === 'sit') {
-      this.hips.position.y = 0.45;
+      this.hips.position.y = 0.56;
       this.legL.rotation.x = -1.4;
       this.legR.rotation.x = -1.4;
       this.armL.rotation.x = -0.5;
@@ -806,8 +983,10 @@ export class BlockAvatar {
     } else if (anim === 'celebrate') {
       const jmp = Math.abs(Math.sin(t * 8)) * 0.35;
       this.hips.position.y = 0.72 + jmp;
-      this.armL.rotation.x = -2.7 + Math.sin(t * 10) * 0.25;
-      this.armR.rotation.x = -2.7 - Math.sin(t * 10) * 0.25;
+      this.armL.rotation.x = -2.45 + Math.sin(t * 10) * 0.22;
+      this.armR.rotation.x = -2.45 - Math.sin(t * 10) * 0.22;
+      this.armL.rotation.z = -0.36;
+      this.armR.rotation.z = 0.36;
     } else if (anim === 'stone') {
       this.torso.rotation.x = -0.08;
       this.armL.rotation.z = -0.18;
@@ -885,7 +1064,72 @@ export function createCompanions() {
     });
   };
 
-  return { dog, drone, bees };
+  // Park / Sidewalk Wooden Bench
+  function buildBench() {
+    const b = new THREE.Group();
+    const woodM = stdMat({ color: '#C2783C', roughness: 0.78 });
+    const ironM = stdMat({ color: '#1E293B', metalness: 0.55, roughness: 0.45 });
+    // Seat planks & backrest planks
+    addBox(1.9, 0.08, 0.24, woodM, 0, 0.52, -0.14, b);
+    addBox(1.9, 0.08, 0.24, woodM, 0, 0.52, 0.14, b);
+    addBox(1.9, 0.20, 0.07, woodM, 0, 0.84, -0.26, b);
+    addBox(1.9, 0.20, 0.07, woodM, 0, 1.08, -0.26, b);
+    // Cast-iron legs & armrests
+    [-0.82, 0.82].forEach((lx) => {
+      addBox(0.08, 0.52, 0.56, ironM, lx, 0.26, 0, b);
+      addBox(0.07, 0.66, 0.08, ironM, lx, 0.84, -0.26, b);
+      addBox(0.08, 0.07, 0.52, ironM, lx, 0.76, -0.02, b);
+    });
+    return b;
+  }
+  const bench = buildBench();
+
+  // Surreal Glowing Sky Strings (vertical puppet/control threads reaching into sky)
+  const sky_strings = new THREE.Group();
+  const strMat = new THREE.MeshBasicMaterial({ color: '#BAE6FD', transparent: true, opacity: 0.78, toneMapped: false });
+  const strGlowMat = new THREE.MeshBasicMaterial({ color: '#FACC15', transparent: true, opacity: 0.92, toneMapped: false });
+  const stringThreads = [];
+  const strOffsets = [[-0.65, 0.18], [0.65, 0.18], [-0.26, 0.08], [0.26, 0.08], [0, -0.14]];
+  strOffsets.forEach(([sx, sz], idx) => {
+    const col = addCyl(0.024, 0.018, 24.0, strMat, sx, 13.4, sz, sky_strings, 6);
+    col.castShadow = false;
+    const node = addCyl(0.055, 0.055, 0.09, strGlowMat, sx, 2.5 + idx * 0.45, sz, sky_strings, 8);
+    node.castShadow = false;
+    stringThreads.push({ col, node, baseY: 2.5 + idx * 0.45, idx });
+  });
+  sky_strings.update = (t) => {
+    stringThreads.forEach((s) => {
+      s.node.position.y = s.baseY + Math.sin(t * 3.4 + s.idx * 0.9) * 0.35;
+      s.col.rotation.z = Math.sin(t * 2.2 + s.idx) * 0.015;
+    });
+  };
+
+  return { dog, drone, bees, bench, sky_strings, buildBench };
+}
+
+// ---------- Crisp Volumetric Sunlight & Shadow Beams ----------
+function addShadowBeams(scene, { color = '#FFFBEB', opacity = 0.09, count = 4, spreadX = 8, startY = 8.5, z = -3.0, rotZ = -0.44 } = {}) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+  for (let i = 0; i < count; i++) {
+    const w = 1.4 + (i % 2) * 0.8;
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(w, 18), mat);
+    beam.position.set(-spreadX * 0.5 + (i / Math.max(1, count - 1)) * spreadX, startY, z - i * 1.6);
+    beam.rotation.z = rotZ;
+    beam.rotation.y = 0.14;
+    beam.renderOrder = 5;
+    g.add(beam);
+  }
+  scene.add(g);
+  return g;
 }
 
 // ---------- 6 Cached 3D Worlds ----------
@@ -924,9 +1168,9 @@ export function buildAllWorlds() {
   // 1. DAYLIGHT SUBURBAN TOWN (Gneef / Kai Classic)
   {
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#BAE6FD', 24, 85);
-    scene.add(makeSkySphere('#2563EB', '#BAE6FD', '#93C5FD'));
-    const lights = lightRig3D(scene, { key: '#FFF7E6', keyI: 2.7, keyPos: [10, 16, 12], sky: '#E0F2FE', ground: '#4D7C0F', hemiI: 1.25 });
+    scene.fog = new THREE.Fog('#BFE7FF', 26, 88);
+    scene.add(makeSkySphere('#1D5CE8', '#7CC4FF', '#CDEEFF'));
+    const lights = lightRig3D(scene, { key: '#FFF7E0', keyI: 2.95, keyPos: [10, 16, 12], sky: '#D6EEFF', ground: '#3F6212', hemiI: 1.15, shadowBox: 13 });
 
     // Clouds
     for (let i = 0; i < 6; i++) {
@@ -934,7 +1178,7 @@ export function buildAllWorlds() {
       c.castShadow = false;
     }
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), stdMat({ map: WTEX.grass('#57B847') }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), stdMat({ map: WTEX.grass('#4CB944') }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
@@ -944,6 +1188,11 @@ export function buildAllWorlds() {
     road.position.set(0, 0.02, -10);
     road.receiveShadow = true;
     scene.add(road);
+
+    // Crisp Sidewalk Curbs along the sunny street
+    const curbM = stdMat({ color: '#E2E8F0', roughness: 0.78 });
+    addBox(0.9, 0.12, 120, curbM, -3.95, 0.06, -10, scene);
+    addBox(0.9, 0.12, 120, curbM, 3.95, 0.06, -10, scene);
 
     const houseCols = [['#E05A47', '#7F1D1D', '#FACC15'], ['#3B82F6', '#1E3A8A', '#F8FAFC'], ['#10B981', '#065F46', '#FDE047'], ['#F59E0B', '#78350F', '#FFFFFF']];
     for (let i = 0; i < 4; i++) {
@@ -956,8 +1205,8 @@ export function buildAllWorlds() {
       hR.position.set(7.6, 0, -i * 9 - 5);
       hR.rotation.y = -Math.PI / 2;
       scene.add(hR);
-      const tL = buildPineTree(1.05, '#2E7D32'); tL.position.set(-5.0, 0, -i * 9 + 2); scene.add(tL);
-      const tR = buildPineTree(0.95, '#16A34A'); tR.position.set(5.0, 0, -i * 9 - 1); scene.add(tR);
+      const tL = buildPineTree(1.05, '#2E7D32'); tL.position.set(-5.2, 0, -i * 9 + 2); scene.add(tL);
+      const tR = buildPineTree(0.95, '#16A34A'); tR.position.set(5.2, 0, -i * 9 - 1); scene.add(tR);
     }
 
     // Utility poles + overhead zip-line wire (for Grandma ziplining beat!)
@@ -968,6 +1217,9 @@ export function buildAllWorlds() {
     wire.rotation.z = Math.PI / 2;
     wire.position.set(0, 6.2, -2);
     scene.add(wire);
+
+    // Crisp diagonal sun/shadow light shafts across street
+    addShadowBeams(scene, { color: '#FFFBEB', opacity: 0.075, count: 4, spreadX: 7.5, startY: 8.5, z: -2.5, rotZ: -0.45 });
 
     // Floating roadside World Rule Signboard (swappable texture, repositioned per aspect!)
     const signGroup = new THREE.Group();
@@ -991,7 +1243,7 @@ export function buildAllWorlds() {
   {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#27221E');
-    const lights = lightRig3D(scene, { key: '#FFE6BF', keyI: 2.4, keyPos: [-5, 9, 6], sky: '#FEF3C7', ground: '#92400E', hemiI: 1.35, shadowBox: 12 });
+    const lights = lightRig3D(scene, { key: '#FFE6BF', keyI: 2.5, keyPos: [-5, 9, 6], sky: '#FEF3C7', ground: '#92400E', hemiI: 1.3, shadowBox: 12 });
 
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), stdMat({ map: WTEX.checker('#DCE8F5', '#3B6BA5', [12, 12]), roughness: 0.5 }));
     fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
@@ -1011,9 +1263,10 @@ export function buildAllWorlds() {
     // Door with Red 'PAST DUE / ROOM 9' Frame
     const doorMesh = addBox(1.8, 3.8, 0.2, stdMat({ color: '#9A3412' }), -4.6, 1.9, -7.30, scene);
 
-    // Window & Curtain (Right Wall)
+    // Window & Curtain (Right Wall) + Diagonal Window Sunlight Shadow Beams
     addBox(0.15, 3.2, 4.2, new THREE.MeshBasicMaterial({ color: '#BAE6FD', toneMapped: false }), 7.32, 3.3, -1.5, scene);
     const curtain = addBox(0.25, 3.4, 1.8, stdMat({ color: '#DC2626' }), 7.22, 3.3, -0.3, scene);
+    addShadowBeams(scene, { color: '#FEF08A', opacity: 0.08, count: 3, spreadX: 4.5, startY: 4.8, z: -1.5, rotZ: 0.58 });
 
     // Wall Clock above Board
     addCyl(0.65, 0.65, 0.12, new THREE.MeshBasicMaterial({ color: '#FFFFFF' }), 4.6, 4.8, -7.28, scene, 20).rotation.x = Math.PI / 2;
@@ -1146,6 +1399,9 @@ export function buildAllWorlds() {
       addBox(2.4, 0.14, 0.5, new THREE.MeshBasicMaterial({ color: '#F0F9FF', toneMapped: false }), 0, 5.8, z, scene);
     });
 
+    // Crisp overhead spotlight beams
+    addShadowBeams(scene, { color: '#BAE6FD', opacity: 0.08, count: 3, spreadX: 4.0, startY: 5.2, z: -2.0, rotZ: -0.22 });
+
     const sirenBeacon = addCyl(0.24, 0.24, 0.32, new THREE.MeshBasicMaterial({ color: '#EF4444', toneMapped: false }), 0, 5.6, -12, scene, 12);
     const alarmLight = new THREE.PointLight('#EF4444', 0, 22, 1.5);
     alarmLight.position.set(0, 5, -6);
@@ -1182,6 +1438,14 @@ export function buildAllWorlds() {
     portalPlane.position.set(0, 2.3, -4.2);
     arch.add(portalPlane);
     scene.add(arch);
+
+    // Surreal Sky Strings & crisp ethereal sunbeam shafts
+    addShadowBeams(scene, { color: '#FDE047', opacity: 0.085, count: 4, spreadX: 8, startY: 8.0, z: -2.0, rotZ: -0.35 });
+    const skyStrM = new THREE.MeshBasicMaterial({ color: '#F8FAFC', transparent: true, opacity: 0.48, toneMapped: false });
+    for (let i = -3; i <= 3; i++) {
+      if (i === 0) continue;
+      addCyl(0.015, 0.015, 28, skyStrM, i * 1.4, 13, -3.5 - Math.abs(i) * 0.7, scene, 6).castShadow = false;
+    }
 
     // Orbiting Surreal Floating Cubes
     const cubes = [];

@@ -247,8 +247,9 @@ def build_viral_mix_command(
     duration: float,
     major_cuts: Sequence[float] = (),
     twist: Optional[float] = None,
+    extra_audio: Optional[PathLike] = None,
 ) -> list[str]:
-    """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers).
+    """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers + optional dynamic SFX layer).
 
     BGM is stream_loop-ed and trimmed to ``duration`` at BGM_VOLUME under the
     narration; bam is delayed (adelay) to each major cut at BAM_VOLUME; huss
@@ -269,8 +270,15 @@ def build_viral_mix_command(
 
     has_bam = bam is not None and bool(cuts)
     has_huss = huss is not None and twist_time is not None
-    idx_bam = 2 if has_bam else None
-    idx_huss = (3 if has_bam else 2) if has_huss else None
+    has_extra = extra_audio is not None
+    next_idx = 2
+    idx_bam = next_idx if has_bam else None
+    if has_bam:
+        next_idx += 1
+    idx_huss = next_idx if has_huss else None
+    if has_huss:
+        next_idx += 1
+    idx_extra = next_idx if has_extra else None
 
     dur_s = f'{duration:.3f}'
     norm = f'aresample={SR},aformat=channel_layouts=stereo'
@@ -296,6 +304,11 @@ def build_viral_mix_command(
             f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[huss]'
         )
         labels.append('huss')
+    if has_extra:
+        filters.append(
+            f'[{idx_extra}:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[sfx]'
+        )
+        labels.append('sfx')
 
     mix_inputs = ''.join(f'[{label}]' for label in labels)
     filters.append(
@@ -308,6 +321,8 @@ def build_viral_mix_command(
         argv += ['-i', str(bam)]
     if has_huss:
         argv += ['-i', str(huss)]
+    if has_extra:
+        argv += ['-i', str(extra_audio)]
     argv += [
         '-filter_complex', ';'.join(filters),
         '-map', '[out]',
@@ -780,6 +795,55 @@ def load_audio(f):
     return a
 
 
+SUBTLE_VIRAL_SFX_LEVELS = {
+    'whoosh': -20.5,
+    'tick': -15.5,
+    'tock': -15.5,
+    'pop': -16.5,
+    'chime': -16.5,
+    'glitch': -15.5,
+    'riser': -17.5,
+    'alarm': -18.5,
+    'subdrop': -14.5,
+    'sparkle': -17.0,
+}
+
+
+def _synthesize_subtle_sfx_layer(cues: Sequence[Mapping[str, object]], duration: float, out_wav: Path) -> Optional[Path]:
+    """Synthesize subtle whip-whoosh & countdown tick-tock SFX track synced cleanly with cues.json."""
+    global rng
+    if np is None or signal is None or wavfile is None:
+        return None
+    relevant = [c for c in cues if isinstance(c, Mapping) and str(c.get('type', '')).lower() in SUBTLE_VIRAL_SFX_LEVELS]
+    if not relevant:
+        return None
+    if rng is None:
+        rng = np.random.default_rng(11)
+    n_samples = int(float(duration) * SR) + SR // 10
+    layer = np.zeros((n_samples, 2), dtype=np.float64)
+    for c in relevant:
+        ctype = str(c.get('type', '')).lower()
+        fn = FX.get(ctype)
+        t_pos = _cue_time(c)
+        if not fn or t_pos is None or t_pos < 0:
+            continue
+        dur_arg = _num(c.get('dur'))
+        x = fn(**({'d': dur_arg} if dur_arg else {}))
+        gain = _num(c.get('gain')) or 1.0
+        lvl = SUBTLE_VIRAL_SFX_LEVELS[ctype]
+        x = lp(x, 5200) * db(lvl) * gain / (np.abs(x).max() + 1e-9) * 0.85
+        i = int(t_pos * SR)
+        n = min(len(x), n_samples - i)
+        if n > 0:
+            pan = _num(c.get('pan')) or 0.0
+            layer[i:i + n, 0] += x[:n] * (1.0 - max(0.0, pan))
+            layer[i:i + n, 1] += x[:n] * (1.0 + min(0.0, pan))
+    layer = np.tanh(layer * 1.1) / 1.1
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    wavfile.write(out_wav, SR, (np.clip(layer, -1.0, 1.0) * 32767).astype(np.int16))
+    return out_wav
+
+
 # ---------- Master Audio Assembly ----------
 def main() -> None:
     global DUR, N, cj, script, rng
@@ -818,6 +882,9 @@ def main() -> None:
                 except (OSError, ValueError):
                     lines_data = None
             major_cuts, twist = extract_major_cuts(cj, lines_data)
+            sfx_layer = _synthesize_subtle_sfx_layer(
+                cj.get('cues', []), DUR, P / 'data' / '_viral_sfx_layer.wav'
+            )
             viral_cmd = build_viral_mix_command(
                 narration=narration_path,
                 bgm=present[BGM_FILE],
@@ -827,6 +894,7 @@ def main() -> None:
                 duration=DUR,
                 major_cuts=major_cuts,
                 twist=twist,
+                extra_audio=sfx_layer,
             )
             try:
                 subprocess.run(viral_cmd, check=True)

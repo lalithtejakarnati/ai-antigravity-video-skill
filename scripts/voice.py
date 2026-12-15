@@ -212,28 +212,28 @@ def _parse_pct(s, default=0):
 
 
 def _classify_vocal_expression(text, idx=0, total=10):
-    """Map narrative line to viral @Gneef / @therealkai37 vocal delivery (emotion, rate_d, pitch_d, vol_d, pre_pause)."""
+    """Map narrative line to viral @Gneef / @therealkai37 ~180 WPM vocal delivery (emotion, rate_d, pitch_d, vol_d, pre_pause)."""
     low = text.lower().strip()
     is_q = low.endswith('?')
     is_ex = low.endswith('!')
 
     if idx == 0 or re.search(r'\b(story (?:one|two|three|four|five|six|seven)|in this (?:town|world|city)|what if|rule one)\b', low):
-        return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +2, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q}
+        return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q}
     if re.search(r'\b(wait|suddenly|boom|clang|zap|before she can|out of nowhere|turned|actually|plot twist)\b', low) or (
         total >= 6 and idx >= max(2, total - 3) and re.search(r'\b(then |inside |except |truth|realized|was me|all along|own name|whisper|knocks|stares)\b', low)
     ):
-        if re.search(r'\b(scream|chase|bees|siren|alarm|flashes red|sparks|fire|dives|sprint|nine, eight)\b', low):
-            return {'expr': 'panic', 'rate_d': +7, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.14, 'q': is_q}
-        return {'expr': 'twist', 'rate_d': -4, 'pitch_d': -3, 'vol_d': +2, 'pre_pause': 0.16, 'q': is_q}
-    if re.search(r'\b(chase|sprints?|racing|panic|scream|alarm|flashes red|angry|furious|stampede|sweat|sparks|fire|dives|nine,\s*eight|three,\s*two|step one)\b', low):
-        return {'expr': 'panic', 'rate_d': +7, 'pitch_d': +3, 'vol_d': +5, 'pre_pause': 0.04, 'q': is_q}
-    if re.search(r'\b(hit zero|solid stone|freeze|midnight|shadow|clone|whisper|dark|trapped|locked|past due)\b', low):
-        return {'expr': 'eerie_deadpan', 'rate_d': -5, 'pitch_d': -3, 'vol_d': -1, 'pre_pause': 0.09, 'q': is_q}
+        if re.search(r'\b(scream|chase|bees|siren|alarm|flashes red|sparks|fire|dives|sprint|nine,\s*eight|three,\s*two|countdown|seconds left)\b', low):
+            return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.04, 'q': is_q}
+        return {'expr': 'twist', 'rate_d': -6, 'pitch_d': -4, 'vol_d': +2, 'pre_pause': 0.14, 'q': is_q}
+    if re.search(r'\b(chase|sprints?|racing|panic|scream|alarm|flashes red|angry|furious|stampede|sweat|sparks|fire|dives|nine,\s*eight|three,\s*two|step one|countdown|seconds left)\b', low):
+        return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.03, 'q': is_q}
+    if re.search(r'\b(hit zero|solid stone|freeze|frozen|midnight|shadow|clone|whisper|dark|trapped|locked|past due)\b', low):
+        return {'expr': 'eerie_deadpan', 'rate_d': -6, 'pitch_d': -5, 'vol_d': 0, 'pre_pause': 0.09, 'q': is_q}
     if re.search(r'\b(meanwhile|smartly|instead|pretend|billionaire|nobody|so )\b', low):
-        return {'expr': 'sarcastic_smug', 'rate_d': +1, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'q': is_q}
+        return {'expr': 'sarcastic_smug', 'rate_d': +2, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'q': is_q}
     if re.search(r'\b(hero|gold|emerald|buys the entire|escapes|comment|follow|subscribe|like|part two)\b', low) or is_ex:
-        return {'expr': 'win_hyped', 'rate_d': +3, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'q': is_q}
-    return {'expr': 'casual', 'rate_d': 0, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q}
+        return {'expr': 'win_hyped', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'q': is_q}
+    return {'expr': 'casual', 'rate_d': +2, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q}
 
 
 def _normalize_edge_prosody(voice, rate_pct, pitch_hz, vol_pct=None):

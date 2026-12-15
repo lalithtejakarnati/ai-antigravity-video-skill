@@ -1,8 +1,9 @@
 // Boot: fonts -> script + timing -> Three.js 3D engine -> captions -> shots.
-// Renders 3D WebGL frame to #gl, blits to #cv, draws subtle 2D atmosphere/chapter overlays + captions.
+// Renders 3D WebGL frame to #gl, blits to #cv (with @therealkai37 9:16-in-16:9 blurred pillarboxes when wide),
+// draws subtle 2D atmosphere, compilation chapter badge, & pure white pop captions.
 import { W, H, setCtx, ctx, clamp, setResolution } from './core/lib.js';
 import { T, loadTiming } from './core/timing.js';
-import { buildCaptions, drawCaption, captionList } from './core/captions.js';
+import { buildCaptions, drawCaption, drawCompilationOverlay, captionList } from './core/captions.js';
 import { makeEngine3D, RES } from './core/engine3d.js';
 import { buildShots } from './shots.js';
 
@@ -16,6 +17,7 @@ function draw(t) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   ctx.letterSpacing = '0px';
+  ctx.filter = 'none';
   const S = OP._shots;
   let i = S.length - 1;
   while (i > 0 && S[i].at > t) i--;
@@ -24,13 +26,75 @@ function draw(t) {
   const d = end - sh.at;
   const lt = t - sh.at;
 
-  const blit = () => ctx.drawImage(GL, 0, 0, W, H);
+  const isWide = W > H;
+  const storyW = isWide ? 608 : W;
+  const storyH = H;
+  const storyX = isWide ? Math.round((W - storyW) / 2) : 0;
+  const frameRect = { x: storyX, y: 0, w: storyW, h: storyH, isWide };
+
+  const blit = (opts = {}) => {
+    const slideX = opts.slideX || 0;
+    const zoomScale = opts.zoomScale || 1;
+    // Slight edge-pad scale during whip-slides so background edges never expose empty canvas
+    const minPadScale = slideX ? 1 + (Math.abs(slideX) * 2.2) / storyW : 1;
+    const effScale = Math.max(zoomScale, minPadScale);
+
+    if (isWide) {
+      // @therealkai37 Signature 16:9 Compilation Layout: live zoomed Gaussian-blurred pillarboxes
+      ctx.save();
+      ctx.filter = 'blur(24px) brightness(0.72)';
+      const cropY = Math.round(GL.height * 0.14);
+      const cropH = Math.round(GL.height * 0.72);
+      ctx.drawImage(GL, 0, cropY, GL.width, cropH, -56, -56, W + 112, H + 112);
+      ctx.restore();
+
+      // Subtle vertical rim glow/vignette framing the centered 9:16 story action
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.fillRect(storyX - 8, 0, storyW + 16, storyH);
+      ctx.beginPath();
+      ctx.rect(storyX, 0, storyW, storyH);
+      ctx.clip();
+      const dw = storyW * effScale;
+      const dh = storyH * effScale;
+      const dx = storyX + (storyW - dw) / 2 + slideX;
+      const dy = (storyH - dh) / 2;
+      ctx.drawImage(GL, dx, dy, dw, dh);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(storyX, 0); ctx.lineTo(storyX, storyH);
+      ctx.moveTo(storyX + storyW, 0); ctx.lineTo(storyX + storyW, storyH);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.clip();
+      const dw = W * effScale;
+      const dh = H * effScale;
+      const dx = (W - dw) / 2 + slideX;
+      const dy = (H - dh) / 2;
+      ctx.drawImage(GL, dx, dy, dw, dh);
+      ctx.restore();
+    }
+  };
+
   ctx.save();
-  sh.draw(lt, d, t, blit);
+  sh.draw(lt, d, t, blit, frameRect);
   ctx.restore();
+
+  if (isWide && sh.chapter) {
+    drawCompilationOverlay(sh.chapter.num, sh.chapter.title, Math.max(0, t - sh.chapter.startAt));
+  }
 
   ctx.globalAlpha = 1;
   ctx.letterSpacing = '0px';
+  ctx.filter = 'none';
   const fade = Math.min(clamp(t / 0.14), clamp((T.dur - t) / 0.35));
   if (fade < 1) {
     ctx.fillStyle = '#000';
@@ -63,8 +127,11 @@ function draw(t) {
     await loadTiming();
     buildCaptions(script);
 
-    GL.width = Math.round(W * RES);
-    GL.height = Math.round(H * RES);
+    // Render 3D WebGL strictly at crisp 9:16 (608x1080 in 16:9 compilation mode, 1080x1920 in Shorts)
+    const glW = isWide ? 608 : W;
+    const glH = H;
+    GL.width = Math.round(glW * RES);
+    GL.height = Math.round(glH * RES);
     const E = makeEngine3D(GL, { w: GL.width, h: GL.height });
     const { shots, cues } = buildShots(E, script);
     shots.sort((a, b) => a.at - b.at);

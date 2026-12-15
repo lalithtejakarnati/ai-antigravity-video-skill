@@ -5,7 +5,7 @@ export { W, H };
 
 const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 export const RES = +(Q.get('res') || 1);
-export const SHADOW = +(Q.get('shadow') || 1024);
+export const SHADOW = +(Q.get('shadow') || 1536);
 
 export function makeEngine3D(canvas, { w = W, h = H } = {}) {
   const renderer = new THREE.WebGLRenderer({
@@ -17,7 +17,7 @@ export function makeEngine3D(canvas, { w = W, h = H } = {}) {
   renderer.setSize(w, h, false);
   renderer.setPixelRatio(1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -35,15 +35,15 @@ export function makeEngine3D(canvas, { w = W, h = H } = {}) {
 }
 
 export function lightRig3D(scene, {
-  key = '#FFF1DA',
-  keyI = 2.6,
-  keyPos = [7, 13, 8],
+  key = '#FFF4DE',
+  keyI = 2.85,
+  keyPos = [8, 15, 10],
   rimCol = '#9AC8FF',
-  rimI = 0.85,
+  rimI = 0.9,
   sky = '#BFE2FF',
   ground = '#6D685C',
-  hemiI = 1.15,
-  shadowBox = 15,
+  hemiI = 1.1,
+  shadowBox = 12,
   target = [0, 1, 0],
 } = {}) {
   const g = new THREE.Group();
@@ -54,8 +54,8 @@ export function lightRig3D(scene, {
   k.target.position.set(...target);
   k.castShadow = true;
   k.shadow.mapSize.set(SHADOW, SHADOW);
-  k.shadow.bias = -0.0005;
-  k.shadow.normalBias = 0.025;
+  k.shadow.bias = -0.0003;
+  k.shadow.normalBias = 0.018;
   Object.assign(k.shadow.camera, {
     left: -shadowBox,
     right: shadowBox,
@@ -76,6 +76,6 @@ export function lightRig3D(scene, {
   return { key: k, rim: r, hemi, group: g };
 }
 
-export function camera3D(fov = 44) {
-  return new THREE.PerspectiveCamera(fov, W / H, 0.1, 450);
+export function camera3D(fov = 44, aspect = W / H) {
+  return new THREE.PerspectiveCamera(fov, aspect, 0.1, 450);
 }
