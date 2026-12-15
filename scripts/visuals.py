@@ -2237,7 +2237,7 @@ export function buildShots(E) {
   function extractChapterTitle(rawText, fallbackIdx) {
     let s = String(rawText || '').trim();
     s = s.replace(/^(story\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)|bonus(?:\s+simulation)?\s+story|next\s+story|story\s+finale\s+note)\s*[:\-—]*\s*/i, '');
-    s = s.replace(/^in\s+this\s+(?:strange\s+|quiet\s+|neon\s+|bizarre\s+|chilly\s+|sleepy\s+|coastal\s+|simulated\s+|weird\s+|floating\s+)?(?:town|world|city|school|neighborhood|valley|village|sector\s+\w+),?\s*/i, '');
+    s = s.replace(/^in\s+this\s+(?:strange\s+|quiet\s+|neon\s+|bizarre\s+|chilly\s+|sleepy\s+|coastal\s+|simulated\s+|weird\s+|floating\s+)?(?:town|world|city|simulation|school|neighborhood|valley|village|sector\s+\w+),?\s*/i, '');
     s = s.replace(/^(?:what\s+if|everyone\s+only\s+gets|every\s+single|nobody\s+can)\s+/i, '');
     s = s.replace(/[^a-zA-Z0-9\s,'$+-]/g, ' ').replace(/\s+/g, ' ').trim();
     const words = s.split(/\s+/).filter(Boolean).slice(0, 4);
