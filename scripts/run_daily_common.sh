@@ -74,14 +74,10 @@ if [ "$MODE" = "longform" ]; then
   FORMAT_FLAGS=(--format long --series --enforce-daily-long-limit)
   SUMMARY_FILE="$REPO_DIR/launchd/longform_last_run_summary.json"
 else
-  # Shorts (~45s) render with headless Blender blox-kit at 720x1280 24fps and
-  # upscale cleanly via Lanczos to 1080x1920 with burned ASS captions (~10 min/video).
-  export IN_THIS_TOWN_BLENDER="${IN_THIS_TOWN_BLENDER:-1}"
-  export IN_THIS_TOWN_BLENDER_REPLACE="${IN_THIS_TOWN_BLENDER_REPLACE:-1}"
-  export BLOX_WIDTH="${BLOX_WIDTH:-720}"
-  export BLOX_HEIGHT="${BLOX_HEIGHT:-1280}"
-  export BLOX_FPS="${BLOX_FPS:-24}"
-  export BLOX_RENDER_TIMEOUT_SECONDS="${BLOX_RENDER_TIMEOUT_SECONDS:-2400}"
+  # Shorts (~45s) use the unified Three.js @Gneef block-story engine at 1080x1920 24fps (~25s render).
+  export IN_THIS_TOWN_BLENDER="${IN_THIS_TOWN_BLENDER:-0}"
+  export IN_THIS_TOWN_BLENDER_REPLACE="${IN_THIS_TOWN_BLENDER_REPLACE:-0}"
+  export FPS="${FPS:-24}"
   FORMAT_FLAGS=(--format short --enforce-daily-short-limit)
   SUMMARY_FILE="$REPO_DIR/launchd/shorts_last_run_summary.json"
 fi
