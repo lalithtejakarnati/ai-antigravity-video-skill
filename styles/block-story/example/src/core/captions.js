@@ -54,34 +54,79 @@ export function buildCaptions(script) {
     const baseChunks = (ln.caps ? ln.caps.split('|') : autoWordChunks(ln.text)).map((s) => s.trim()).filter(Boolean);
     const chunks = tightenChunks(baseChunks);
     const ws = lineWords(i);
-    if (!ws.length) return;
+    if (!ws.length || !chunks.length) return;
     const isClimaxLine = /\b(zero|0|000,000|hit zero|nine,\s*eight|three,\s*two|one\s+step|step\s+one|seconds\s+left|countdown)\b/i.test(ln.text || '');
     const counts = chunks.map((c) => c.split(/\s+/).length);
     const N = counts.reduce((a, b) => a + b, 0) || 1;
     const nm = (w) => String(w).toLowerCase().replace(/[^a-z0-9']+/g, '');
+    const mapped = [];
     let acc = 0, from = 0;
     chunks.forEach((c, j) => {
       const first = nm(c.split(/\s+/)[0].replace('*', ''));
-      let idx = j === 0 ? 0 : ws.findIndex((w, k) => k > from && first && (nm(w.w) === first || (first.length > 2 && nm(w.w).startsWith(first))));
-      if (idx < 0) idx = Math.max(from + (j ? 1 : 0), Math.min(ws.length - 1, Math.round(acc * ws.length / N)));
+      const remainingAfter = chunks.length - 1 - j;
+      const allowLast = remainingAfter === 0 || from >= ws.length - 2;
+      let idx = j === 0 ? 0 : ws.findIndex((w, k) => (
+        k > from && (allowLast || k < ws.length - 1) && first &&
+        (nm(w.w) === first || (first.length > 2 && nm(w.w).startsWith(first)))
+      ));
+      if (idx < 0) {
+        const nextIdx = from < ws.length - 1 ? from + 1 : ws.length - 1;
+        idx = Math.min(ws.length - 1, Math.max(nextIdx, Math.round(acc * ws.length / N)));
+      }
       acc += counts[j];
       from = idx;
-      caps.push({
-        line: i,
-        s: ws[idx].s - 0.04,
-        isClimaxLine,
-        words: c.split(/\s+/).map((w) => ({
-          txt: w.replace(/\*/g, ''),
-          hi: w.includes('*'),
-        })),
-      });
+      mapped.push({ c, idx, cnt: counts[j] || 1 });
     });
+
+    const lineEnd = (T.lines[i] && typeof T.lines[i].end === 'number') ? T.lines[i].end : (ws[ws.length - 1].e || (ws[0].s + 0.5));
+    const nextLineStart = (T.lines[i + 1] && typeof T.lines[i + 1].start === 'number') ? (T.lines[i + 1].start - 0.04) : null;
+    const makeCap = (chunk, s) => ({
+      line: i,
+      s,
+      isClimaxLine,
+      words: chunk.split(/\s+/).map((w) => ({
+        txt: w.replace(/\*/g, ''),
+        hi: w.includes('*'),
+      })),
+    });
+
+    for (let a = 0; a < mapped.length;) {
+      let b = a;
+      while (b + 1 < mapped.length && mapped[b + 1].idx === mapped[a].idx) b++;
+      const tok = ws[mapped[a].idx] || ws[ws.length - 1];
+      const t0 = tok.s - 0.04;
+      if (a === b) {
+        caps.push(makeCap(mapped[a].c, t0));
+      } else {
+        // Subdivide duration when tightened caption chunks exceed matched spoken words.
+        const runLen = b - a + 1;
+        const nextTok = b + 1 < mapped.length ? ws[mapped[b + 1].idx] : null;
+        let t1;
+        if (nextTok) {
+          t1 = Math.max(t0 + 0.06 * runLen, nextTok.s - 0.04);
+        } else {
+          const tailEnd = Math.max(ws[ws.length - 1].e || 0, lineEnd, t0 + 0.14 * runLen);
+          t1 = (nextLineStart != null && nextLineStart > t0 + 0.02 * runLen)
+            ? Math.min(tailEnd, nextLineStart)
+            : tailEnd;
+        }
+        const totalW = mapped.slice(a, b + 1).reduce((sum, item) => sum + item.cnt, 0) || runLen;
+        let usedW = 0;
+        for (let m = a; m <= b; m++) {
+          const s = t0 + (t1 - t0) * (usedW / totalW);
+          usedW += mapped[m].cnt;
+          caps.push(makeCap(mapped[m].c, s));
+        }
+      }
+      a = b + 1;
+    }
   });
 
   caps.forEach((c, k) => {
     const next = caps[k + 1];
     const lineEnd = (T.lines[c.line] && T.lines[c.line].end) || T.dur;
-    c.e = next ? (next.s - lineEnd > 0.65 && next.line !== c.line ? lineEnd + 0.28 : next.s) : T.dur;
+    const rawE = next ? (next.s - lineEnd > 0.65 && next.line !== c.line ? lineEnd + 0.28 : next.s) : T.dur;
+    c.e = Math.max(c.s + 0.02, rawE);
   });
   return caps;
 }
