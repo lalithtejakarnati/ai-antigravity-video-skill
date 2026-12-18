@@ -1,49 +1,12 @@
 {
-  "updated_at": "2026-12-18T03:55:07.321389+00:00",
-  "total_characters": 12,
+  "updated_at": "2026-12-18T04:14:27.012860+00:00",
+  "total_characters": 6,
   "characters": [
     {
-      "channel_id": "backpage",
-      "character_id": "caleb",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Councilman Caleb Thorne",
-      "role": "antagonist_complex",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-US-EricNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "male",
-      "age_group": "mature",
-      "accent": "en-US",
-      "timbre": "rational",
-      "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
-      "personality_tags": [
-        "antagonist"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-EricNeural",
-      "kokoro_fallback_voice": "am_fenrir",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
-    },
-    {
-      "channel_id": "backpage",
-      "character_id": "leo",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Leo Vance",
+      "channel_id": "promptlogic",
+      "character_id": "kai",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
       "provider_voice_id": "en-US-GuyNeural",
@@ -56,7 +19,7 @@
       "rate_base_pct": 8,
       "pitch_base_hz": 2,
       "personality_tags": [
-        "curious"
+        "clever"
       ],
       "pronunciation_hints": {},
       "emotion_presets": {
@@ -73,126 +36,14 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     },
     {
-      "channel_id": "backpage",
-      "character_id": "marta",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Old Marta Mercer",
-      "role": "mentor",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-CA-ClaraNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "female",
-      "age_group": "mature",
-      "accent": "en-CA",
-      "timbre": "friendly_positive",
-      "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
-      "personality_tags": [
-        "mentor",
-        "guarded"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-CA-ClaraNeural",
-      "kokoro_fallback_voice": "bf_emma",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
-    },
-    {
-      "channel_id": "backpage",
-      "character_id": "maya",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Maya Chen",
-      "role": "co_lead",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-US-AvaNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "female",
-      "age_group": "young",
-      "accent": "en-US",
-      "timbre": "expressive_caring",
-      "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
-      "personality_tags": [
-        "sharp"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AvaNeural",
-      "kokoro_fallback_voice": "af_bella",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
-    },
-    {
-      "channel_id": "backpage",
-      "character_id": "narrator",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Story Narrator",
-      "role": "narrator",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-US-AndrewNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "male",
-      "age_group": "adult",
-      "accent": "en-US",
-      "timbre": "warm_confident",
-      "pitch_tier": "mid",
-      "rate_base_pct": 7,
-      "pitch_base_hz": 0,
-      "personality_tags": [
-        "warm"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AndrewNeural",
-      "kokoro_fallback_voice": "bm_george",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
-    },
-    {
-      "channel_id": "backpage",
-      "character_id": "owen",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
-      "character_name": "Owen Brooks",
+      "channel_id": "promptlogic",
+      "character_id": "liam",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
       "provider_voice_id": "en-AU-WilliamMultilingualNeural",
@@ -205,8 +56,8 @@
       "rate_base_pct": 8,
       "pitch_base_hz": 2,
       "personality_tags": [
-        "anxious",
-        "humor"
+        "warm",
+        "loyal"
       ],
       "pronunciation_hints": {},
       "emotion_presets": {
@@ -223,83 +74,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.316998+00:00",
-      "updated_at": "2026-12-18T03:55:07.316998+00:00"
-    },
-    {
-      "channel_id": "promptlogic",
-      "character_id": "kai",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
-      "character_name": "Kai Patel",
-      "role": "protagonist",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-CA-LiamNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "male",
-      "age_group": "young",
-      "accent": "en-CA",
-      "timbre": "friendly_positive",
-      "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
-      "personality_tags": [
-        "clever"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-CA-LiamNeural",
-      "kokoro_fallback_voice": "am_puck",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
-    },
-    {
-      "channel_id": "promptlogic",
-      "character_id": "liam",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
-      "character_name": "Liam Mercer",
-      "role": "ally",
-      "provider": "edge_tts",
-      "provider_voice_id": "en-US-AndrewMultilingualNeural",
-      "voice_model_id": "ms-edge-neural",
-      "gender": "male",
-      "age_group": "adult",
-      "accent": "en-US",
-      "timbre": "warm_confident",
-      "pitch_tier": "mid",
-      "rate_base_pct": 7,
-      "pitch_base_hz": 0,
-      "personality_tags": [
-        "warm",
-        "loyal"
-      ],
-      "pronunciation_hints": {},
-      "emotion_presets": {
-        "happy": "bright, warm",
-        "sad": "soft, measured",
-        "tense": "focused, crisp",
-        "scared": "urgent, breathless",
-        "twist": "surprised, wide"
-      },
-      "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-      "kokoro_fallback_voice": "am_liam",
-      "sample_audio_path": "",
-      "license_status": "commercial_api_review",
-      "youtube_monetization_ok": true,
-      "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -329,14 +105,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-JennyNeural",
+      "fallback_voice_id": "en-US-AriaNeural",
       "kokoro_fallback_voice": "af_heart",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -344,16 +120,16 @@
       "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
-      "provider": "kokoro",
-      "provider_voice_id": "bf_emma",
-      "voice_model_id": "kokoro-v1.0-onnx",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-CA-ClaraNeural",
+      "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "mature",
-      "accent": "en-GB",
-      "timbre": "uk_calm_mentor",
-      "pitch_tier": "low_mid",
-      "rate_base_pct": 0,
-      "pitch_base_hz": 0,
+      "accent": "en-CA",
+      "timbre": "friendly_positive",
+      "pitch_tier": "low",
+      "rate_base_pct": 4,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "mentor"
       ],
@@ -366,14 +142,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AriaNeural",
+      "fallback_voice_id": "en-CA-ClaraNeural",
       "kokoro_fallback_voice": "bf_emma",
       "sample_audio_path": "",
-      "license_status": "Apache-2.0",
+      "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -382,12 +158,12 @@
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-RogerNeural",
+      "provider_voice_id": "en-US-EricNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "mature",
       "accent": "en-US",
-      "timbre": "lively",
+      "timbre": "rational",
       "pitch_tier": "low",
       "rate_base_pct": 4,
       "pitch_base_hz": -2,
@@ -403,14 +179,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-RogerNeural",
+      "fallback_voice_id": "en-US-EricNeural",
       "kokoro_fallback_voice": "am_fenrir",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -419,12 +195,12 @@
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-EmmaNeural",
+      "provider_voice_id": "en-US-AvaNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "young",
       "accent": "en-US",
-      "timbre": "cheerful_clear",
+      "timbre": "expressive_caring",
       "pitch_tier": "mid_high",
       "rate_base_pct": 8,
       "pitch_base_hz": 2,
@@ -440,14 +216,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-EmmaNeural",
+      "fallback_voice_id": "en-US-AvaNeural",
       "kokoro_fallback_voice": "af_bella",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-18T03:55:07.319977+00:00",
-      "updated_at": "2026-12-18T03:55:07.319977+00:00"
+      "created_at": "2026-12-18T04:14:27.010133+00:00",
+      "updated_at": "2026-12-18T04:14:27.010133+00:00"
     }
   ]
 }

@@ -1,0 +1,114 @@
+{
+  "updated_at": "2026-12-18T04:21:35.915556+00:00",
+  "stage_order": [
+    "research",
+    "story_bible",
+    "script",
+    "continuity",
+    "tts",
+    "words",
+    "mix",
+    "render",
+    "thumbnail",
+    "qa",
+    "upload",
+    "verify_public"
+  ],
+  "total_jobs": 1,
+  "counts": {
+    "pending": 0,
+    "running": 1,
+    "completed": 0,
+    "failed": 0,
+    "dead_letter": 0
+  },
+  "jobs": [
+    {
+      "job_id": "job_7216d51d5c58",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-18:In This Town Only 1 Person Knows Code",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T04:14:26.974529+00:00",
+        "story_bible": "2026-12-18T04:14:31.359984+00:00",
+        "script": "2026-12-18T04:14:31.579242+00:00",
+        "continuity": "2026-12-18T04:14:31.677593+00:00",
+        "tts": "2026-12-18T04:14:47.533956+00:00",
+        "words": "2026-12-18T04:15:00.010643+00:00",
+        "mix": "2026-12-18T04:15:04.146746+00:00",
+        "render": "2026-12-18T04:21:23.026862+00:00",
+        "thumbnail": "2026-12-18T04:21:26.101241+00:00",
+        "qa": "2026-12-18T04:21:29.139321+00:00",
+        "upload": "2026-12-18T04:21:35.914475+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Only 1 Person Knows Code",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "xcEeICWM93c"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-18T04:14:26.969920+00:00",
+      "updated_at": "2026-12-18T04:21:35.914475+00:00",
+      "completed_at": null
+    }
+  ]
+}

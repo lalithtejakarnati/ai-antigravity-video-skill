@@ -1,0 +1,477 @@
+{
+  "channel_id": "promptlogic",
+  "generated_at": "2026-12-18T04:14:26.611010+00:00",
+  "total_videos": 57,
+  "verified_public_count": 57,
+  "analytics_api_enabled": false,
+  "format_breakdown": {
+    "long": {
+      "count": 33,
+      "total_views": 308,
+      "total_likes": 17,
+      "avg_views": 9.3,
+      "damped_views": 8.4,
+      "like_rate": 0.0552,
+      "avg_retention_pct": null,
+      "score": 13.02
+    },
+    "short": {
+      "count": 24,
+      "total_views": 3355,
+      "total_likes": 35,
+      "avg_views": 139.8,
+      "damped_views": 91.0,
+      "like_rate": 0.0104,
+      "avg_retention_pct": null,
+      "score": 100.54
+    }
+  },
+  "top_styles": [
+    {
+      "style": "inside-out",
+      "count": 2,
+      "total_views": 188,
+      "total_likes": 5,
+      "avg_views": 94.0,
+      "damped_views": 94.0,
+      "like_rate": 0.0266,
+      "avg_retention_pct": null,
+      "score": 119.0
+    },
+    {
+      "style": "deep-dive",
+      "count": 2,
+      "total_views": 112,
+      "total_likes": 6,
+      "avg_views": 56.0,
+      "damped_views": 56.0,
+      "like_rate": 0.0536,
+      "avg_retention_pct": null,
+      "score": 86.0
+    },
+    {
+      "style": "chat-drama",
+      "count": 1,
+      "total_views": 68,
+      "total_likes": 1,
+      "avg_views": 68.0,
+      "damped_views": 68.0,
+      "like_rate": 0.0147,
+      "avg_retention_pct": null,
+      "score": 78.0
+    },
+    {
+      "style": "block-story",
+      "count": 17,
+      "total_views": 2100,
+      "total_likes": 17,
+      "avg_views": 123.5,
+      "damped_views": 49.9,
+      "like_rate": 0.0081,
+      "avg_retention_pct": null,
+      "score": 53.98
+    },
+    {
+      "style": "hyper-frame",
+      "count": 2,
+      "total_views": 86,
+      "total_likes": 1,
+      "avg_views": 43.0,
+      "damped_views": 43.0,
+      "like_rate": 0.0116,
+      "avg_retention_pct": null,
+      "score": 48.0
+    },
+    {
+      "style": "bento-ui",
+      "count": 4,
+      "total_views": 86,
+      "total_likes": 2,
+      "avg_views": 21.5,
+      "damped_views": 16.5,
+      "like_rate": 0.0233,
+      "avg_retention_pct": null,
+      "score": 20.34
+    },
+    {
+      "style": "paint-dude",
+      "count": 22,
+      "total_views": 341,
+      "total_likes": 11,
+      "avg_views": 15.5,
+      "damped_views": 10.5,
+      "like_rate": 0.0323,
+      "avg_retention_pct": null,
+      "score": 13.89
+    },
+    {
+      "style": "primate-econ",
+      "count": 3,
+      "total_views": 544,
+      "total_likes": 4,
+      "avg_views": 181.3,
+      "damped_views": 11.0,
+      "like_rate": 0.0074,
+      "avg_retention_pct": null,
+      "score": 11.81
+    },
+    {
+      "style": "stick-story",
+      "count": 3,
+      "total_views": 137,
+      "total_likes": 5,
+      "avg_views": 45.7,
+      "damped_views": 6.0,
+      "like_rate": 0.0365,
+      "avg_retention_pct": null,
+      "score": 8.19
+    },
+    {
+      "style": "night-file",
+      "count": 1,
+      "total_views": 1,
+      "total_likes": 0,
+      "avg_views": 1.0,
+      "damped_views": 1.0,
+      "like_rate": 0.0,
+      "avg_retention_pct": null,
+      "score": 1.0
+    }
+  ],
+  "top_themes": [
+    {
+      "theme": "in_this_town_rules",
+      "count": 1,
+      "total_views": 1350,
+      "total_likes": 7,
+      "avg_views": 1350.0,
+      "damped_views": 1350.0,
+      "like_rate": 0.0052,
+      "avg_retention_pct": null,
+      "score": 1420.0
+    },
+    {
+      "theme": "category_2",
+      "count": 5,
+      "total_views": 666,
+      "total_likes": 9,
+      "avg_views": 133.2,
+      "damped_views": 43.3,
+      "like_rate": 0.0135,
+      "avg_retention_pct": null,
+      "score": 49.19
+    },
+    {
+      "theme": "in_this_world_rules",
+      "count": 9,
+      "total_views": 668,
+      "total_likes": 5,
+      "avg_views": 74.2,
+      "damped_views": 41.6,
+      "like_rate": 0.0075,
+      "avg_retention_pct": null,
+      "score": 44.68
+    },
+    {
+      "theme": "money_and_wealth",
+      "count": 13,
+      "total_views": 1780,
+      "total_likes": 11,
+      "avg_views": 136.9,
+      "damped_views": 39.1,
+      "like_rate": 0.0062,
+      "avg_retention_pct": null,
+      "score": 41.51
+    },
+    {
+      "theme": "category_1",
+      "count": 8,
+      "total_views": 309,
+      "total_likes": 7,
+      "avg_views": 38.6,
+      "damped_views": 29.7,
+      "like_rate": 0.0227,
+      "avg_retention_pct": null,
+      "score": 36.39
+    },
+    {
+      "theme": "category_4",
+      "count": 14,
+      "total_views": 289,
+      "total_likes": 11,
+      "avg_views": 20.6,
+      "damped_views": 18.4,
+      "like_rate": 0.0381,
+      "avg_retention_pct": null,
+      "score": 25.43
+    },
+    {
+      "theme": "sleep_and_midnight",
+      "count": 1,
+      "total_views": 15,
+      "total_likes": 1,
+      "avg_views": 15.0,
+      "damped_views": 15.0,
+      "like_rate": 0.0667,
+      "avg_retention_pct": null,
+      "score": 25.0
+    },
+    {
+      "theme": "ai_and_simulation",
+      "count": 16,
+      "total_views": 185,
+      "total_likes": 11,
+      "avg_views": 11.6,
+      "damped_views": 7.6,
+      "like_rate": 0.0595,
+      "avg_retention_pct": null,
+      "score": 12.19
+    },
+    {
+      "theme": "in_this_city_rules",
+      "count": 3,
+      "total_views": 22,
+      "total_likes": 1,
+      "avg_views": 7.3,
+      "damped_views": 5.0,
+      "like_rate": 0.0455,
+      "avg_retention_pct": null,
+      "score": 7.27
+    },
+    {
+      "theme": "lies_and_truth",
+      "count": 4,
+      "total_views": 170,
+      "total_likes": 3,
+      "avg_views": 42.5,
+      "damped_views": 3.5,
+      "like_rate": 0.0176,
+      "avg_retention_pct": null,
+      "score": 4.12
+    }
+  ],
+  "top_tags": [
+    {
+      "tag": "laziness",
+      "count": 1,
+      "total_views": 1350,
+      "total_likes": 7,
+      "avg_views": 1350.0,
+      "damped_views": 1350.0,
+      "like_rate": 0.0052,
+      "avg_retention_pct": null,
+      "score": 1420.0
+    },
+    {
+      "tag": "pays",
+      "count": 1,
+      "total_views": 1350,
+      "total_likes": 7,
+      "avg_views": 1350.0,
+      "damped_views": 1350.0,
+      "like_rate": 0.0052,
+      "avg_retention_pct": null,
+      "score": 1420.0
+    },
+    {
+      "tag": "account",
+      "count": 1,
+      "total_views": 530,
+      "total_likes": 3,
+      "avg_views": 530.0,
+      "damped_views": 530.0,
+      "like_rate": 0.0057,
+      "avg_retention_pct": null,
+      "score": 560.0
+    },
+    {
+      "tag": "flywheel",
+      "count": 1,
+      "total_views": 530,
+      "total_likes": 3,
+      "avg_views": 530.0,
+      "damped_views": 530.0,
+      "like_rate": 0.0057,
+      "avg_retention_pct": null,
+      "score": 560.0
+    },
+    {
+      "tag": "compounding",
+      "count": 1,
+      "total_views": 530,
+      "total_likes": 3,
+      "avg_views": 530.0,
+      "damped_views": 530.0,
+      "like_rate": 0.0057,
+      "avg_retention_pct": null,
+      "score": 560.0
+    },
+    {
+      "tag": "millions",
+      "count": 3,
+      "total_views": 1364,
+      "total_likes": 8,
+      "avg_views": 454.7,
+      "damped_views": 11.0,
+      "like_rate": 0.0059,
+      "avg_retention_pct": null,
+      "score": 11.65
+    },
+    {
+      "tag": "errors",
+      "count": 1,
+      "total_views": 375,
+      "total_likes": 1,
+      "avg_views": 375.0,
+      "damped_views": 375.0,
+      "like_rate": 0.0027,
+      "avg_retention_pct": null,
+      "score": 385.0
+    },
+    {
+      "tag": "charge",
+      "count": 1,
+      "total_views": 375,
+      "total_likes": 1,
+      "avg_views": 375.0,
+      "damped_views": 375.0,
+      "like_rate": 0.0027,
+      "avg_retention_pct": null,
+      "score": 385.0
+    },
+    {
+      "tag": "real",
+      "count": 1,
+      "total_views": 375,
+      "total_likes": 1,
+      "avg_views": 375.0,
+      "damped_views": 375.0,
+      "like_rate": 0.0027,
+      "avg_retention_pct": null,
+      "score": 385.0
+    },
+    {
+      "tag": "cash",
+      "count": 1,
+      "total_views": 375,
+      "total_likes": 1,
+      "avg_views": 375.0,
+      "damped_views": 375.0,
+      "like_rate": 0.0027,
+      "avg_retention_pct": null,
+      "score": 385.0
+    },
+    {
+      "tag": "high",
+      "count": 2,
+      "total_views": 531,
+      "total_likes": 3,
+      "avg_views": 265.5,
+      "damped_views": 265.5,
+      "like_rate": 0.0056,
+      "avg_retention_pct": null,
+      "score": 280.5
+    },
+    {
+      "tag": "yield",
+      "count": 2,
+      "total_views": 531,
+      "total_likes": 3,
+      "avg_views": 265.5,
+      "damped_views": 265.5,
+      "like_rate": 0.0056,
+      "avg_retention_pct": null,
+      "score": 280.5
+    },
+    {
+      "tag": "savings",
+      "count": 2,
+      "total_views": 531,
+      "total_likes": 3,
+      "avg_views": 265.5,
+      "damped_views": 265.5,
+      "like_rate": 0.0056,
+      "avg_retention_pct": null,
+      "score": 280.5
+    },
+    {
+      "tag": "daily",
+      "count": 4,
+      "total_views": 663,
+      "total_likes": 6,
+      "avg_views": 165.8,
+      "damped_views": 66.0,
+      "like_rate": 0.009,
+      "avg_retention_pct": null,
+      "score": 71.97
+    },
+    {
+      "tag": "secret",
+      "count": 1,
+      "total_views": 162,
+      "total_likes": 3,
+      "avg_views": 162.0,
+      "damped_views": 162.0,
+      "like_rate": 0.0185,
+      "avg_retention_pct": null,
+      "score": 192.0
+    }
+  ],
+  "top_videos": [
+    {
+      "video_id": "4py4BBEZ_i0",
+      "title": "In This Town Laziness Pays Millions #shorts",
+      "format": "short",
+      "style": "block-story",
+      "views": 1350,
+      "likes": 7,
+      "avg_view_percentage": null,
+      "verified_public": true
+    },
+    {
+      "video_id": "ZWH4JpSjiAQ",
+      "title": "The High-Yield Savings Account Flywheel: Daily Compounding Explained #shorts",
+      "format": "short",
+      "style": "primate-econ",
+      "views": 530,
+      "likes": 3,
+      "avg_view_percentage": null,
+      "verified_public": true
+    },
+    {
+      "video_id": "6Sa5WCUSdIE",
+      "title": "In This World Errors Charge Real Cash #shorts",
+      "format": "short",
+      "style": "block-story",
+      "views": 375,
+      "likes": 1,
+      "avg_view_percentage": null,
+      "verified_public": true
+    },
+    {
+      "video_id": "9AZDqvpDk54",
+      "title": "In This World You Buy Extra Hours #shorts",
+      "format": "short",
+      "style": "block-story",
+      "views": 227,
+      "likes": 0,
+      "avg_view_percentage": null,
+      "verified_public": true
+    },
+    {
+      "video_id": "gyiYl_teNd4",
+      "title": "The Secret ChatGPT Canvas Feature That Cuts Coding Time by Half #shorts",
+      "format": "short",
+      "style": "inside-out",
+      "views": 162,
+      "likes": 3,
+      "avg_view_percentage": null,
+      "verified_public": true
+    }
+  ],
+  "recommendations": [
+    "Top visual style is 'inside-out' (damped_views=94.0, score=119.0).",
+    "Highest-performing story motif is 'in_this_town_rules' (1350.0 avg views across 1 videos).",
+    "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
+  ]
+}
