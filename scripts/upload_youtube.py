@@ -340,8 +340,9 @@ def get_channel_token_file(
 ) -> Path:
     """Return path to channel token file, checking credential directories and channel config."""
     fh = custom_fh or FH
+    canonical = resolve_channel(channel)
     configs = load_channel_configs(channels_dir=channels_dir) if channels_dir else CHANNEL_CONFIGS
-    cfg = configs[channel]
+    cfg = configs[canonical]
     token_fn = cfg["token_filename"]
     cfg_token_path = cfg.get("token_path")
 
@@ -359,7 +360,7 @@ def get_channel_token_file(
     if custom_fh is None:
         candidates.append(ROOT_DIR / "tokens" / token_fn)
 
-    if channel == "onthebackpage":
+    if canonical == "onthebackpage":
         candidates.extend([
             fh / "tokens" / "token_backpage.json",
             fh / "token_backpage.json",

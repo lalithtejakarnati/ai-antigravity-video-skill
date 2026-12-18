@@ -121,6 +121,13 @@ jobs:
             npm install
           fi
 
+      - name: Cache Remotion webpack bundle
+        uses: actions/cache@v4
+        with:
+          path: /tmp/remotion-blockstory-bundle-cache
+          key: remotion-bundle-${{ runner.os }}-${{ hashFiles('remotion/**', 'package-lock.json', 'remotion.config.ts') }}
+          restore-keys: remotion-bundle-${{ runner.os }}-
+
       - name: Verify Remotion & headless render readiness
         run: |
           if [ -f remotion/render.mjs ]; then
@@ -145,14 +152,22 @@ jobs:
       - name: Reconstruct secrets and tokens
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
           CLIENT_SECRETS_DATA: ${{ secrets.CLIENT_SECRETS_JSON || secrets.CLIENT_SECRETS }}
           TOKEN_BACKPAGE_DATA: ${{ secrets.TOKEN_BACKPAGE_JSON || secrets.TOKEN_BACKPAGE }}
           TOKEN_PROMPTLOGIC_DATA: ${{ secrets.TOKEN_PROMPTLOGIC_JSON || secrets.TOKEN_PROMPTLOGIC }}
         run: |
           mkdir -p tokens history topics
-          printf 'GEMINI_API_KEY=%s\n' "${GEMINI_API_KEY}" > .env
+          {
+            printf 'GEMINI_API_KEY=%s\n' "${GEMINI_API_KEY}"
+            [ -n "${ELEVENLABS_API_KEY}" ] && printf 'ELEVENLABS_API_KEY=%s\n' "${ELEVENLABS_API_KEY}"
+            [ -n "${GOOGLE_TTS_API_KEY}" ] && printf 'GOOGLE_TTS_API_KEY=%s\n' "${GOOGLE_TTS_API_KEY}"
+            true
+          } > .env
           printf '%s\n' "${CLIENT_SECRETS_DATA}" > client_secrets.json
           printf '%s\n' "${TOKEN_BACKPAGE_DATA}" > tokens/token_backpage.json
+          printf '%s\n' "${TOKEN_BACKPAGE_DATA}" > tokens/token_onthebackpage.json
           printf '%s\n' "${TOKEN_PROMPTLOGIC_DATA}" > tokens/token_promptlogic.json
           chmod 600 .env client_secrets.json tokens/*.json
           echo "Secrets reconstructed successfully."
@@ -208,8 +223,12 @@ jobs:
           if [ "$PIPELINE_OUTCOME" = "success" ]; then
             for f in \
               "history/${TARGET_CHANNEL}_published.json" \
+              "history/story_bible_${TARGET_CHANNEL}.json" \
               "history/style_state_${TARGET_CHANNEL}.json" \
               "history/analytics_insights_${TARGET_CHANNEL}.json" \
+              "history/voice_registry.json" \
+              "history/voice_catalog_cache.json" \
+              "history/jobs_state.json" \
               "history/style_winners.json" \
               "history/alerts.json" \
               "topics/${TARGET_CHANNEL}_queue.txt"; do
@@ -217,6 +236,7 @@ jobs:
             done
           else
             [ -f "history/alerts.json" ] && git add "history/alerts.json"
+            [ -f "history/jobs_state.json" ] && git add "history/jobs_state.json"
           fi
 
           if git diff --cached --quiet; then
@@ -233,7 +253,7 @@ jobs:
                 break
               fi
             else
-              for shared_json in history/style_winners.json history/alerts.json; do
+              for shared_json in history/style_winners.json history/alerts.json history/voice_registry.json history/voice_catalog_cache.json history/jobs_state.json; do
                 if git diff --name-only --diff-filter=U | grep -qx "$shared_json"; then
                   python3 - "$shared_json" "$TARGET_CHANNEL" << 'PYEOF'
           import json, subprocess, sys
@@ -266,6 +286,21 @@ jobs:
                       if k not in by_key or str(a.get("last_seen_at", "")) >= str(by_key[k].get("last_seen_at", "")):
                           by_key[k] = a
               merged = list(by_key.values())[-200:]
+          elif path.endswith("voice_registry.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
+              by_char = {(str(c.get("channel_id")), str(c.get("character_id"))): c for c in (base_data.get("characters") or []) if isinstance(c, dict)}
+              for c in (incoming_data.get("characters") or []):
+                  if isinstance(c, dict):
+                      by_char[(str(c.get("channel_id")), str(c.get("character_id")))] = c
+              merged_chars = sorted(by_char.values(), key=lambda x: (str(x.get("channel_id")), str(x.get("character_id"))))
+              merged = {"updated_at": incoming_data.get("updated_at") or base_data.get("updated_at"), "total_characters": len(merged_chars), "characters": merged_chars}
+          elif path.endswith("jobs_state.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
+              merged = dict(base_data)
+              jobs_map = dict(base_data.get("jobs") or {})
+              jobs_map.update(incoming_data.get("jobs") or {})
+              merged["jobs"] = jobs_map
+              merged["updated_at"] = incoming_data.get("updated_at") or base_data.get("updated_at")
+          elif path.endswith("voice_catalog_cache.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
+              merged = incoming_data if float(incoming_data.get("fetched_epoch") or 0) >= float(base_data.get("fetched_epoch") or 0) else base_data
           else:
               merged = incoming_data
           with open(path, "w", encoding="utf-8") as fh:
