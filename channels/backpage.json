@@ -9,11 +9,11 @@
   "voice_speed": 1.15,
   "voice_mode": "multi_character",
   "tts_provider_priority": [
-    "gemini_tts",
     "edge_tts",
+    "kokoro",
+    "gemini_tts",
     "elevenlabs",
-    "google_cloud_tts",
-    "kokoro"
+    "google_cloud_tts"
   ],
   "narrator_policy": "transition_only",
   "shorts_voice": "en-US-ChristopherNeural",

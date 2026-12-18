@@ -45,11 +45,11 @@
       "motivation": "Prove open, honest engineering beats rigged scoreboards before his team loses their studio charter.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-GuyNeural",
+        "provider_voice_id": "en-CA-LiamNeural",
         "gender": "male",
         "age_group": "young",
-        "accent": "en-US",
-        "fallback_voice_id": "en-US-GuyNeural",
+        "accent": "en-CA",
+        "fallback_voice_id": "en-CA-LiamNeural",
         "kokoro_fallback_voice": "am_puck"
       }
     },
@@ -70,12 +70,12 @@
       "personality": "Calm systems thinker with razor-sharp wit who notices human motives behind every technical bug.",
       "motivation": "Keep the team honest under pressure and protect younger builders from Todd's burnout traps.",
       "voice_profile": {
-        "provider": "gemini_tts",
-        "provider_voice_id": "Leda",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-EmmaNeural",
         "gender": "female",
         "age_group": "young",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-AvaNeural",
+        "fallback_voice_id": "en-US-EmmaNeural",
         "kokoro_fallback_voice": "af_bella"
       }
     },
@@ -97,12 +97,12 @@
       "motivation": "Support his family without sacrificing the friendships that made Studio Four feel like home.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-AU-WilliamMultilingualNeural",
+        "provider_voice_id": "en-US-AndrewMultilingualNeural",
         "gender": "male",
-        "age_group": "young",
-        "accent": "en-AU",
-        "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-        "kokoro_fallback_voice": "am_michael"
+        "age_group": "adult",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-AndrewMultilingualNeural",
+        "kokoro_fallback_voice": "am_liam"
       }
     },
     {
@@ -122,12 +122,12 @@
       "personality": "Dry, exacting architect who refuses cheap shortcuts and holds the forgotten key to the platform's rules.",
       "motivation": "Repair the unintended flaw she built into the system years ago before Todd weaponizes it.",
       "voice_profile": {
-        "provider": "gemini_tts",
-        "provider_voice_id": "Gacrux",
+        "provider": "kokoro",
+        "provider_voice_id": "bf_emma",
         "gender": "female",
         "age_group": "mature",
-        "accent": "en-US",
-        "fallback_voice_id": "en-CA-ClaraNeural",
+        "accent": "en-GB",
+        "fallback_voice_id": "en-US-AriaNeural",
         "kokoro_fallback_voice": "bf_emma"
       }
     },
@@ -148,12 +148,12 @@
       "personality": "Polished, charmingly ruthless executive who treats friendships as efficiency variables.",
       "motivation": "Lock in an irreversible platform monopoly before the annual board audit reveals his falling retention.",
       "voice_profile": {
-        "provider": "gemini_tts",
-        "provider_voice_id": "Algenib",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-RogerNeural",
         "gender": "male",
         "age_group": "mature",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-EricNeural",
+        "fallback_voice_id": "en-US-RogerNeural",
         "kokoro_fallback_voice": "am_fenrir"
       }
     }
@@ -484,12 +484,12 @@
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-GuyNeural",
+      "provider_voice_id": "en-CA-LiamNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
-      "accent": "en-US",
-      "timbre": "passion",
+      "accent": "en-CA",
+      "timbre": "friendly_positive",
       "pitch_tier": "mid_high",
       "rate_base_pct": 8,
       "pitch_base_hz": 2,
@@ -505,14 +505,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-GuyNeural",
+      "fallback_voice_id": "en-CA-LiamNeural",
       "kokoro_fallback_voice": "am_puck",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
@@ -520,15 +520,15 @@
       "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
-      "provider": "gemini_tts",
-      "provider_voice_id": "Leda",
-      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-US-EmmaNeural",
+      "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "young",
       "accent": "en-US",
-      "timbre": "youthful_bright",
-      "pitch_tier": "high",
-      "rate_base_pct": 5,
+      "timbre": "cheerful_clear",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 8,
       "pitch_base_hz": 2,
       "personality_tags": [
         "sharp"
@@ -542,14 +542,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AvaNeural",
+      "fallback_voice_id": "en-US-EmmaNeural",
       "kokoro_fallback_voice": "af_bella",
       "sample_audio_path": "",
-      "license_status": "commercial_gemini_api",
+      "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
@@ -558,15 +558,15 @@
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
-      "provider_voice_id": "en-AU-WilliamMultilingualNeural",
+      "provider_voice_id": "en-US-AndrewMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
-      "age_group": "young",
-      "accent": "en-AU",
-      "timbre": "friendly_positive",
-      "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "age_group": "adult",
+      "accent": "en-US",
+      "timbre": "warm_confident",
+      "pitch_tier": "mid",
+      "rate_base_pct": 7,
+      "pitch_base_hz": 0,
       "personality_tags": [
         "warm",
         "loyal"
@@ -580,14 +580,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-      "kokoro_fallback_voice": "am_michael",
+      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
+      "kokoro_fallback_voice": "am_liam",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
@@ -595,16 +595,16 @@
       "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
-      "provider": "gemini_tts",
-      "provider_voice_id": "Gacrux",
-      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "provider": "kokoro",
+      "provider_voice_id": "bf_emma",
+      "voice_model_id": "kokoro-v1.0-onnx",
       "gender": "female",
       "age_group": "mature",
-      "accent": "en-US",
-      "timbre": "mature_composed",
+      "accent": "en-GB",
+      "timbre": "uk_calm_mentor",
       "pitch_tier": "low_mid",
-      "rate_base_pct": -1,
-      "pitch_base_hz": -1,
+      "rate_base_pct": 0,
+      "pitch_base_hz": 0,
       "personality_tags": [
         "mentor"
       ],
@@ -617,14 +617,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-CA-ClaraNeural",
+      "fallback_voice_id": "en-US-AriaNeural",
       "kokoro_fallback_voice": "bf_emma",
       "sample_audio_path": "",
-      "license_status": "commercial_gemini_api",
+      "license_status": "Apache-2.0",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
@@ -632,16 +632,16 @@
       "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
-      "provider": "gemini_tts",
-      "provider_voice_id": "Algenib",
-      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-US-RogerNeural",
+      "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "mature",
       "accent": "en-US",
-      "timbre": "gravelly_textured",
+      "timbre": "lively",
       "pitch_tier": "low",
-      "rate_base_pct": -2,
-      "pitch_base_hz": -3,
+      "rate_base_pct": 4,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "antagonist"
       ],
@@ -654,14 +654,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-EricNeural",
+      "fallback_voice_id": "en-US-RogerNeural",
       "kokoro_fallback_voice": "am_fenrir",
       "sample_audio_path": "",
-      "license_status": "commercial_gemini_api",
+      "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
@@ -669,15 +669,15 @@
       "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
-      "provider": "gemini_tts",
-      "provider_voice_id": "Aoede",
-      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-US-AriaNeural",
+      "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "adult",
       "accent": "en-US",
-      "timbre": "breezy_expressive",
+      "timbre": "positive_confident",
       "pitch_tier": "mid",
-      "rate_base_pct": 2,
+      "rate_base_pct": 7,
       "pitch_base_hz": 0,
       "personality_tags": [
         "warm"
@@ -691,14 +691,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AriaNeural",
+      "fallback_voice_id": "en-US-JennyNeural",
       "kokoro_fallback_voice": "af_heart",
       "sample_audio_path": "",
-      "license_status": "commercial_gemini_api",
+      "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-18T03:19:55.050771+00:00",
-      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+      "created_at": "2026-12-18T03:55:07.319977+00:00",
+      "updated_at": "2026-12-18T03:55:07.319977+00:00"
     }
   }
 }

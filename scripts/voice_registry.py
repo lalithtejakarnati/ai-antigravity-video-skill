@@ -552,10 +552,10 @@ def _score_candidate(
     else:
         return -1e4
 
-    # Provider rank bonus
+    # Provider rank bonus (strongly honors configured provider priority)
     prov = str(cand.get("provider") or "")
     if prov in provider_priority:
-        score += 40.0 - provider_priority.index(prov) * 8.0
+        score += 65.0 - provider_priority.index(prov) * 22.0
 
     # Age & role fit
     if str(cand.get("age_group") or "").lower() == str(demo.get("age_group") or "").lower():
