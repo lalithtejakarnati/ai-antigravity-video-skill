@@ -8,12 +8,16 @@ import {
   BlockStoryProps,
   EmotionType,
   PropType,
+  ScriptLine,
   SettingId,
   ShotType,
+  StoryBible,
   clamp,
+  easeInOutHermite,
   easeOutCubic,
   getMouthOpenAmount,
   lerp,
+  normalizeProp,
   resolveChannelTheme,
   resolveCharacterAppearance,
   resolveEmotion,
@@ -76,15 +80,8 @@ function inferPoseHint(text: string, emotion: EmotionType, setting: SettingId): 
   return 'idle';
 }
 
-function inferProp(text: string, fallbackProp?: PropType): PropType {
-  const t = text.toLowerCase();
-  if (/\b(phone|app|screen|message|texted)\b/.test(t)) return 'phone';
-  if (/\b(flashlight|torch|dark|power)\b/.test(t)) return 'flashlight';
-  if (/\b(money|cash|dollar|hundred|million|price|paid)\b/.test(t)) return 'money';
-  if (/\b(key|lock|unlock)\b/.test(t)) return 'key';
-  if (/\b(notebook|notes|homework|plan|journal)\b/.test(t)) return 'notebook';
-  if (/\b(coffee|mug|cup|tea)\b/.test(t)) return 'coffee';
-  return fallbackProp || '';
+function inferProp(text: string, fallbackProp?: PropType | string): PropType {
+  return normalizeProp(text) || normalizeProp(fallbackProp);
 }
 
 function getLightProfile(setting: SettingId, isDaylight: boolean) {
@@ -93,6 +90,8 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
       keyColor: '#FDE2B8',
       keyIntensity: 2.15,
       keyPos: [7, 13, 8] as [number, number, number],
+      fillColor: '#F6D2A2',
+      fillIntensity: 0.44,
       skyColor: '#64748B',
       groundColor: '#1E293B',
       hemiIntensity: 1.0,
@@ -106,11 +105,13 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
       keyColor: '#FFFFFF',
       keyIntensity: 2.65,
       keyPos: [6, 12, 9] as [number, number, number],
+      fillColor: '#FFF8EB',
+      fillIntensity: 0.38,
       skyColor: '#EFF6FF',
       groundColor: '#94A3B8',
       hemiIntensity: 1.25,
       rimColor: '#93C5FD',
-      rimIntensity: 0.65,
+      rimIntensity: 0.68,
       exposure: 1.08,
     };
   }
@@ -119,11 +120,13 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
       keyColor: '#FFF4DE',
       keyIntensity: 2.45,
       keyPos: [-5, 10, 7] as [number, number, number],
+      fillColor: '#FDE8C8',
+      fillIntensity: 0.45,
       skyColor: isDaylight ? '#E0F2FE' : '#FEF3C7',
       groundColor: '#78350F',
       hemiIntensity: 1.15,
       rimColor: '#BAE6FD',
-      rimIntensity: 0.62,
+      rimIntensity: 0.65,
       exposure: 1.06,
     };
   }
@@ -131,12 +134,222 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
     keyColor: '#FFF7E0',
     keyIntensity: 2.8,
     keyPos: [9, 15, 10] as [number, number, number],
+    fillColor: '#FEF0D1',
+    fillIntensity: 0.40,
     skyColor: '#CFE9FF',
     groundColor: '#5B6B4F',
     hemiIntensity: 1.18,
     rimColor: '#BAE6FD',
-    rimIntensity: 0.72,
+    rimIntensity: 0.74,
     exposure: 1.08,
+  };
+}
+
+type ShotCameraState = {
+  camPos: [number, number, number];
+  camLook: [number, number, number];
+  fov: number;
+  tiltZ: number;
+};
+
+function computeRawShotState(
+  line: ScriptLine,
+  lineIdx: number,
+  totalLines: number,
+  timedExpr: string | undefined,
+  shotElapsed: number,
+  shotDur: number,
+  timeSec: number,
+  isWide: boolean,
+  isDaylight: boolean,
+  effectiveChannel: string,
+  storyBible: StoryBible | null,
+  thumbnailHeroFraming: boolean
+) {
+  const shotP = clamp(shotElapsed / Math.max(0.5, shotDur), 0, 1);
+  const setting: SettingId = resolveSetting(line, effectiveChannel, storyBible);
+  const emotion: EmotionType = resolveEmotion(line, lineIdx, totalLines, timedExpr);
+  const tension =
+    typeof line.tension === 'number'
+      ? clamp(line.tension, 0, 1)
+      : emotion === 'scared' || emotion === 'twist'
+        ? 0.85
+        : emotion === 'tense'
+          ? 0.6
+          : 0.25;
+
+  const defaultLead = isDaylight ? 'kai_sim' : 'leo';
+  const rawSpeaker = String(line.character_id || line.speaker || '').trim();
+  const speakerIsNarrator =
+    rawSpeaker.toLowerCase() === 'narrator' ||
+    String(line.line_type || '').trim().toLowerCase() === 'narration';
+  const rawCast =
+    line.cast && line.cast.length > 0
+      ? line.cast
+      : rawSpeaker && !speakerIsNarrator
+        ? [rawSpeaker]
+        : [defaultLead];
+
+  const visibleIds = rawCast.slice(0, 3);
+  const castAppearances = visibleIds.map((id) =>
+    resolveCharacterAppearance(id, storyBible, effectiveChannel)
+  );
+
+  const shotType: ShotType = thumbnailHeroFraming
+    ? 'hero_pose'
+    : resolveShotType(line, lineIdx, emotion, castAppearances.length);
+
+  const activeSpeakerId = rawSpeaker
+    ? speakerIsNarrator
+      ? ''
+      : rawSpeaker.toLowerCase()
+    : (castAppearances[0]?.id || '').toLowerCase();
+
+  const poseHint = inferPoseHint(line.text || '', emotion, setting);
+  const heldProp = inferProp(line.text || '', castAppearances[0]?.prop);
+
+  const stagedCast = castAppearances.map((app, idx) => {
+    const isPrimary = idx === 0;
+    const isSpeaker =
+      !thumbnailHeroFraming && activeSpeakerId !== '' && app.id.toLowerCase() === activeSpeakerId;
+
+    let pos: [number, number, number] = [0, 0, 0.4];
+    let rotY = 0;
+
+    if (setting === 'bus_interior') {
+      pos = [idx === 0 ? -0.95 : 0.95, 0.1, -1.35 - Math.floor(idx / 2) * 2.4];
+      rotY = idx === 0 ? 0.35 : -0.35;
+    } else if (setting === 'classroom_warm' && poseHint === 'sit') {
+      pos = [idx === 0 ? 0 : idx === 1 ? -2.4 : 2.4, 0.32, -1.9];
+      rotY = 0.18;
+    } else if (shotType === 'over_shoulder' && castAppearances.length >= 2) {
+      if (idx === 0) {
+        pos = [isWide ? 0.65 : 0.42, 0, -0.35];
+        rotY = -0.32;
+      } else {
+        pos = [isWide ? -0.95 : -0.68, 0, 1.35];
+        rotY = Math.PI - 0.35;
+      }
+    } else if (castAppearances.length === 1) {
+      const walkZ =
+        poseHint === 'run' || poseHint === 'walk'
+          ? lerp(1.6, -1.8, easeInOutHermite(shotP))
+          : 0.4;
+      pos = [0, 0, walkZ];
+      rotY = isPrimary ? Math.sin(timeSec * 0.7) * 0.12 : 0;
+    } else if (castAppearances.length >= 3) {
+      const spread = isWide ? 1.52 : 1.05;
+      const offset = idx === 0 ? -spread * 0.95 : idx === 1 ? 0 : spread * 0.95;
+      pos = [offset, 0, idx === 1 ? -0.35 : 0.35];
+      rotY = idx === 0 ? 0.32 : idx === 2 ? -0.32 : 0;
+    } else {
+      const spread = isWide ? 1.48 : 1.04;
+      const offset = idx === 0 ? -spread * 0.54 : spread * 0.54;
+      pos = [offset, 0, 0.35];
+      rotY = idx === 0 ? 0.28 : -0.28;
+    }
+
+    const listenerEmotion: EmotionType =
+      emotion === 'scared' || emotion === 'twist'
+        ? 'scared'
+        : emotion === 'triumph' || emotion === 'happy'
+          ? 'happy'
+          : 'curious';
+
+    const charProp = isSpeaker
+      ? inferProp(line.text || '', app.prop)
+      : isPrimary
+        ? heldProp
+        : ('' as PropType);
+
+    return {
+      app,
+      pos,
+      rotY,
+      isSpeaker,
+      charEmotion: isPrimary || isSpeaker ? emotion : listenerEmotion,
+      charPose: isPrimary ? poseHint : setting === 'bus_interior' ? ('sit' as PoseHint) : ('idle' as PoseHint),
+      charProp,
+    };
+  });
+
+  const heroPos = stagedCast[0]?.pos || [0, 0, 0.4];
+  const baseFov = isWide ? 42 : 50;
+  let camPos: [number, number, number] = [0, 1.65, isWide ? 5.8 : 6.8];
+  let camLook: [number, number, number] = [0, isWide ? 1.18 : 1.02, heroPos[2]];
+  let fov = baseFov;
+  let tiltZ = 0;
+
+  const smoothP = easeInOutHermite(shotP);
+  const cubicP = easeOutCubic(shotP);
+
+  if (thumbnailHeroFraming) {
+    camPos = [heroPos[0] + (isWide ? 0.55 : 0.22), 1.38, heroPos[2] + (isWide ? 3.85 : 4.45)];
+    camLook = [heroPos[0] + (isWide ? 0.25 : 0), 1.16, heroPos[2]];
+    fov = isWide ? 40 : 48;
+    tiltZ = 0.04;
+  } else if (shotType === 'establishing') {
+    const panX = lerp(isWide ? -1.1 : -0.55, isWide ? 0.55 : 0.35, cubicP);
+    camPos = [heroPos[0] + panX, lerp(2.25, 1.62, cubicP), heroPos[2] + (isWide ? 6.6 : 7.6)];
+    camLook = [0, isWide ? 1.2 : 1.05, heroPos[2] - 0.5];
+  } else if (shotType === 'closeup') {
+    const sway =
+      tension > 0.7
+        ? Math.sin(timeSec * 3.1) * 0.018 * tension + Math.cos(timeSec * 1.9) * 0.012 * tension
+        : 0;
+    const pushZ = lerp(0.18, -0.08, cubicP);
+    camPos = [
+      heroPos[0] + (isWide ? 0.25 : 0.14) + sway,
+      heroPos[1] + 1.62,
+      heroPos[2] + (isWide ? 3.1 : 3.85) + pushZ,
+    ];
+    camLook = [heroPos[0], heroPos[1] + 1.42, heroPos[2]];
+    fov = isWide ? 38 : 46;
+  } else if (shotType === 'two_shot') {
+    const driftX = Math.sin((smoothP - 0.5) * 0.9) * (isWide ? 0.32 : 0.18);
+    camPos = [driftX, 1.62, (isWide ? 5.6 : 6.65) - cubicP * 0.18];
+    camLook = [0, isWide ? 1.18 : 1.0, 0.35];
+  } else if (shotType === 'over_shoulder') {
+    const driftX = lerp(0, isWide ? 0.18 : 0.12, smoothP);
+    camPos = [(isWide ? -1.45 : -1.05) + driftX, 1.72, (isWide ? 3.45 : 3.85) - cubicP * 0.14];
+    camLook = [heroPos[0] * 0.5, 1.28, heroPos[2] - 0.2];
+  } else if (shotType === 'hero_pose') {
+    const arcX = lerp(isWide ? 0.72 : 0.48, isWide ? 0.52 : 0.34, smoothP);
+    camPos = [heroPos[0] + arcX, lerp(0.92, 1.02, cubicP), heroPos[2] + (isWide ? 4.35 : 5.2) - cubicP * 0.22];
+    camLook = [heroPos[0], 1.38, heroPos[2]];
+    fov = isWide ? 40 : 48;
+  } else {
+    // medium
+    const orbit = Math.sin(smoothP * 0.8 - 0.4) * (isWide ? 0.6 : 0.35);
+    camPos = [heroPos[0] + orbit, 1.62, heroPos[2] + (isWide ? 4.9 : 5.95) - cubicP * 0.15];
+    camLook = [heroPos[0], isWide ? 1.18 : 1.02, heroPos[2]];
+  }
+
+  // Smooth Dutch tilt ease on tense / twist / scared climaxes
+  if (!thumbnailHeroFraming && (emotion === 'twist' || emotion === 'scared' || tension >= 0.72)) {
+    const dirSign = lineIdx % 2 === 0 ? 1 : -1;
+    tiltZ = lerp(0, dirSign * 0.10 * tension, easeInOutHermite(clamp(shotElapsed / 0.28, 0, 1)));
+  }
+
+  const camera: ShotCameraState = { camPos, camLook, fov, tiltZ };
+  return { setting, emotion, tension, stagedCast, camera };
+}
+
+function blendCameraStates(a: ShotCameraState, b: ShotCameraState, t: number): ShotCameraState {
+  const k = easeInOutHermite(t);
+  return {
+    camPos: [
+      lerp(a.camPos[0], b.camPos[0], k),
+      lerp(a.camPos[1], b.camPos[1], k),
+      lerp(a.camPos[2], b.camPos[2], k),
+    ],
+    camLook: [
+      lerp(a.camLook[0], b.camLook[0], k),
+      lerp(a.camLook[1], b.camLook[1], k),
+      lerp(a.camLook[2], b.camLook[2], k),
+    ],
+    fov: lerp(a.fov, b.fov, k),
+    tiltZ: lerp(a.tiltZ, b.tiltZ, k),
   };
 }
 
@@ -192,152 +405,78 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
   };
   const shotElapsed = thumbnailHeroFraming ? 0.45 : Math.max(0, timeSec - activeTimed.start);
   const shotDur = Math.max(0.5, activeTimed.end - activeTimed.start);
-  const shotP = clamp(shotElapsed / shotDur, 0, 1);
 
-  const setting: SettingId = resolveSetting(activeLine, effectiveChannel, storyBible);
-  const emotion: EmotionType = resolveEmotion(
+  const currState = computeRawShotState(
     activeLine,
     activeIdx,
     lines.length,
-    activeTimed.expr
-  );
-  const tension =
-    typeof activeLine.tension === 'number'
-      ? clamp(activeLine.tension, 0, 1)
-      : emotion === 'scared' || emotion === 'twist'
-        ? 0.85
-        : emotion === 'tense'
-          ? 0.6
-          : 0.25;
-
-  // Resolve visible cast members deterministically
-  const defaultLead = theme.isDaylight ? 'kai_sim' : 'leo';
-  const rawSpeaker = activeLine.speaker ? String(activeLine.speaker).trim() : '';
-  const speakerIsNarrator = rawSpeaker.toLowerCase() === 'narrator';
-  const rawCast =
-    activeLine.cast && activeLine.cast.length > 0
-      ? activeLine.cast
-      : rawSpeaker && !speakerIsNarrator
-        ? [rawSpeaker]
-        : [defaultLead];
-
-  const visibleIds = rawCast.slice(0, 3);
-  const castAppearances = visibleIds.map((id) =>
-    resolveCharacterAppearance(id, storyBible, effectiveChannel)
+    activeTimed.expr,
+    shotElapsed,
+    shotDur,
+    timeSec,
+    isWide,
+    theme.isDaylight,
+    effectiveChannel,
+    storyBible,
+    thumbnailHeroFraming
   );
 
-  const shotType: ShotType = thumbnailHeroFraming
-    ? 'hero_pose'
-    : resolveShotType(activeLine, activeIdx, emotion, castAppearances.length);
+  const { setting, tension, stagedCast } = currState;
+  let finalCamera = currState.camera;
 
-  // Real phoneme / word-window lip-sync (0 during pauses!)
-  const mouth = getMouthOpenAmount(words, timeSec, activeIdx);
-  const activeSpeakerId = rawSpeaker
-    ? speakerIsNarrator
-      ? ''
-      : rawSpeaker.toLowerCase()
-    : (castAppearances[0]?.id || '').toLowerCase();
-
-  const poseHint = inferPoseHint(activeLine.text || '', emotion, setting);
-  const heldProp = inferProp(activeLine.text || '', castAppearances[0]?.prop);
-
-  // Stage positions for cast members
-  const stagedCast = castAppearances.map((app, idx) => {
-    const isPrimary = idx === 0;
-    const isSpeaker =
-      !thumbnailHeroFraming && activeSpeakerId !== '' && app.id.toLowerCase() === activeSpeakerId;
-
-    let pos: [number, number, number] = [0, 0, 0.4];
-    let rotY = 0;
-
-    if (setting === 'bus_interior') {
-      pos = [idx === 0 ? -0.95 : 0.95, 0.1, -1.35 - Math.floor(idx / 2) * 2.4];
-      rotY = idx === 0 ? 0.35 : -0.35;
-    } else if (setting === 'classroom_warm' && poseHint === 'sit') {
-      pos = [idx === 0 ? 0 : idx === 1 ? -2.4 : 2.4, 0.32, -1.9];
-      rotY = 0.18;
-    } else if (shotType === 'over_shoulder' && castAppearances.length >= 2) {
-      if (idx === 0) {
-        pos = [isWide ? 0.65 : 0.42, 0, -0.35];
-        rotY = -0.32;
-      } else {
-        pos = [isWide ? -0.95 : -0.68, 0, 1.35];
-        rotY = Math.PI - 0.35;
-      }
-    } else if (castAppearances.length === 1) {
-      const walkZ = poseHint === 'run' || poseHint === 'walk' ? lerp(1.6, -1.8, shotP) : 0.4;
-      pos = [0, 0, walkZ];
-      rotY = isPrimary ? Math.sin(timeSec * 0.7) * 0.12 : 0;
-    } else {
-      const spread = isWide ? 1.45 : 1.02;
-      const offset = idx === 0 ? -spread * 0.52 : idx === 1 ? spread * 0.52 : 0;
-      pos = [offset, 0, idx === 2 ? -0.9 : 0.4];
-      rotY = idx === 0 ? 0.28 : idx === 1 ? -0.28 : 0;
-    }
-
-    const listenerEmotion: EmotionType =
-      emotion === 'scared' || emotion === 'twist'
-        ? 'scared'
-        : emotion === 'triumph' || emotion === 'happy'
-          ? 'happy'
-          : 'curious';
-
-    return {
-      app,
-      pos,
-      rotY,
-      isSpeaker,
-      charEmotion: isPrimary || isSpeaker ? emotion : listenerEmotion,
-      charPose: isPrimary ? poseHint : setting === 'bus_interior' ? ('sit' as PoseHint) : ('idle' as PoseHint),
-      charProp: isPrimary ? heldProp : ('' as PropType),
+  // Smooth Hermite/cubic-out damping across shot transitions to eliminate snap discontinuities
+  const transitionDur = Math.min(0.45, shotDur * 0.35);
+  if (!thumbnailHeroFraming && activeIdx > 0 && shotElapsed < transitionDur) {
+    const prevLine = lines[activeIdx - 1] || { text: '' };
+    const prevTimed = timedLines[activeIdx - 1] || {
+      i: activeIdx - 1,
+      text: prevLine.text || '',
+      start: 0,
+      end: activeTimed.start,
     };
-  });
+    const prevShotDur = Math.max(0.5, prevTimed.end - prevTimed.start);
+    const prevShotElapsed = Math.max(0, timeSec - prevTimed.start);
+    const prevState = computeRawShotState(
+      prevLine,
+      activeIdx - 1,
+      lines.length,
+      prevTimed.expr,
+      prevShotElapsed,
+      prevShotDur,
+      timeSec,
+      isWide,
+      theme.isDaylight,
+      effectiveChannel,
+      storyBible,
+      false
+    );
 
-  // Cinematography adapted cleanly for 16:9 widescreen vs 9:16 vertical safe framing
-  const heroPos = stagedCast[0]?.pos || [0, 0, 0.4];
-  const baseFov = isWide ? 42 : 50;
-  let camPos: [number, number, number] = [0, 1.65, isWide ? 5.8 : 6.8];
-  let camLook: [number, number, number] = [0, isWide ? 1.18 : 1.02, heroPos[2]];
-  let fov = baseFov;
-  let tiltZ = 0;
-
-  if (thumbnailHeroFraming) {
-    camPos = [heroPos[0] + (isWide ? 0.55 : 0.22), 1.38, heroPos[2] + (isWide ? 3.85 : 4.45)];
-    camLook = [heroPos[0] + (isWide ? 0.25 : 0), 1.16, heroPos[2]];
-    fov = isWide ? 40 : 48;
-    tiltZ = 0.04;
-  } else if (shotType === 'establishing') {
-    const panX = lerp(isWide ? -1.1 : -0.55, isWide ? 0.55 : 0.35, easeOutCubic(shotP));
-    camPos = [heroPos[0] + panX, lerp(2.25, 1.62, easeOutCubic(shotP)), heroPos[2] + (isWide ? 6.6 : 7.6)];
-    camLook = [0, isWide ? 1.2 : 1.05, heroPos[2] - 0.5];
-  } else if (shotType === 'closeup') {
-    const jitter = tension > 0.7 ? Math.sin(timeSec * 24) * 0.03 * tension : 0;
-    camPos = [heroPos[0] + (isWide ? 0.25 : 0.14) + jitter, heroPos[1] + 1.62, heroPos[2] + (isWide ? 3.1 : 3.85)];
-    camLook = [heroPos[0], heroPos[1] + 1.42, heroPos[2]];
-    fov = isWide ? 38 : 46;
-  } else if (shotType === 'two_shot') {
-    camPos = [0, 1.62, isWide ? 5.6 : 6.65];
-    camLook = [0, isWide ? 1.18 : 1.0, 0.35];
-  } else if (shotType === 'over_shoulder') {
-    camPos = [isWide ? -1.45 : -1.05, 1.72, isWide ? 3.45 : 3.85];
-    camLook = [heroPos[0] * 0.5, 1.28, heroPos[2] - 0.2];
-  } else if (shotType === 'hero_pose') {
-    camPos = [heroPos[0] + (isWide ? 0.65 : 0.42), 0.95, heroPos[2] + (isWide ? 4.3 : 5.15)];
-    camLook = [heroPos[0], 1.38, heroPos[2]];
-    fov = isWide ? 40 : 48;
-  } else {
-    // medium
-    const orbit = Math.sin(shotP * 0.8 - 0.4) * (isWide ? 0.6 : 0.35);
-    camPos = [heroPos[0] + orbit, 1.62, heroPos[2] + (isWide ? 4.9 : 5.95)];
-    camLook = [heroPos[0], isWide ? 1.18 : 1.02, heroPos[2]];
+    if (prevState.setting === setting) {
+      const blendT = easeOutCubic(clamp(shotElapsed / transitionDur, 0, 1));
+      finalCamera = blendCameraStates(prevState.camera, currState.camera, blendT);
+    } else {
+      // Setting cut: subtle cubic-out push-in settle so location changes feel crisp yet cushioned
+      const cutDur = Math.min(0.24, shotDur * 0.25);
+      if (shotElapsed < cutDur) {
+        const cutT = easeOutCubic(clamp(shotElapsed / cutDur, 0, 1));
+        const easedEntry: ShotCameraState = {
+          camPos: [
+            currState.camera.camPos[0],
+            currState.camera.camPos[1] + 0.08,
+            currState.camera.camPos[2] + 0.35,
+          ],
+          camLook: currState.camera.camLook,
+          fov: currState.camera.fov + 1.6,
+          tiltZ: currState.camera.tiltZ * 0.4,
+        };
+        finalCamera = blendCameraStates(easedEntry, currState.camera, cutT);
+      }
+    }
   }
 
-  // Subtle Dutch tilt on tense / twist / scared climaxes
-  if (!thumbnailHeroFraming && (emotion === 'twist' || emotion === 'scared' || tension >= 0.72)) {
-    const dirSign = activeIdx % 2 === 0 ? 1 : -1;
-    tiltZ = lerp(0, dirSign * 0.11 * tension, easeOutCubic(clamp(shotElapsed / 0.18, 0, 1)));
-  }
-
+  const { camPos, camLook, fov, tiltZ } = finalCamera;
+  const mouth = getMouthOpenAmount(words, timeSec, activeIdx);
+  const activeSpeakerItem = stagedCast.find((s) => s.isSpeaker);
   const lights = getLightProfile(setting, theme.isDaylight);
 
   return (
@@ -365,7 +504,7 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
       >
         <CameraRig position={camPos} lookAt={camLook} fov={fov} tiltZ={tiltZ} />
 
-        {/* Natural Key + Sky Hemisphere + Subtle Rim Lighting (Zero Neon) */}
+        {/* Natural Key + Warm Fill + Sky Hemisphere + Subtle Rim Separation Lighting (Zero Neon) */}
         <directionalLight
           color={lights.keyColor}
           intensity={lights.keyIntensity}
@@ -380,6 +519,11 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
           shadow-camera-bottom={-12}
           shadow-camera-near={0.5}
           shadow-camera-far={45}
+        />
+        <directionalLight
+          color={lights.fillColor}
+          intensity={lights.fillIntensity}
+          position={[-6, 4.2, 8]}
         />
         <hemisphereLight
           args={[lights.skyColor, lights.groundColor, lights.hemiIntensity]}
@@ -411,6 +555,9 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
             rotationY={item.rotY}
             poseHint={item.charPose}
             heldProp={item.charProp}
+            isSpeaking={item.isSpeaker}
+            speakerPosition={activeSpeakerItem ? activeSpeakerItem.pos : null}
+            speakerMouthOpen={activeSpeakerItem ? mouth.open : 0}
           />
         ))}
       </ThreeCanvas>
@@ -422,6 +569,8 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
           words={words}
           durationSeconds={durationSeconds}
           theme={theme}
+          storyBible={storyBible}
+          channelId={effectiveChannel}
         />
       ) : null}
     </AbsoluteFill>

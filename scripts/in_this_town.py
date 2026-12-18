@@ -207,6 +207,17 @@ def _shared_rules_block() -> str:
         "scared, cheers, thinks, sits). Never narrate invisible or impossible "
         "motion (flipping, flying, transforming, teleporting) — the "
         "animation must match the words in every cut.\n"
+        "- MULTI-CHARACTER DIRECT DIALOGUE (>=70%): characters speak directly "
+        "to each other in natural, conversational dialogue using explicit "
+        "\"speaker\" character IDs (never a narrator reading the whole story). "
+        "Reserve \"narrator\" strictly for the opening \"In this town...\" hook "
+        "and brief scene transitions.\n"
+        "- NO INLINE REPORTING TAGS: write only spoken dialogue inside \"text\" "
+        "(never third-person tags like \"Maya warns\" or \"Owen whispers\").\n"
+        "- CONTEXTUAL ACTION CUES: weave concrete physical actions into lines "
+        "and optional \"action_cue\" / \"sfx\" cues (footsteps, doors, "
+        "notebooks, clocks, bells, chalk, keyboards, coins) to trigger "
+        "authentic foley sound design.\n"
         "- SUDDEN TWIST ENDING: the final line flips the opening rule or "
         "reveals what the planted details meant (\"... except me\" style). "
         "End on a line that invites a comment or a part 2."
@@ -216,9 +227,14 @@ def _shared_rules_block() -> str:
 def _output_format_block() -> str:
     return (
         "OUTPUT FORMAT: output ONLY a JSON list, one object per line/cut, "
-        "each exactly {\"text\": <spoken sentence>, \"caps\": <visual: big "
-        "readable face/expression, the recurring place, the one visible "
-        "change>}. No commentary before or after the JSON."
+        "each with {\"text\": <spoken sentence with NO reporting tags>, "
+        "\"speaker\": <explicit character id or \"narrator\" for hook/transitions only>, "
+        "\"caps\": <visual: big readable face/expression, the recurring place, "
+        "the one visible change>, "
+        "\"emotion\": <hook|curious|happy|tense|scared|sad|determined|smug|twist|triumph|warm|neutral>, "
+        "\"setting\": <recurring place id>, \"shot\": <camera framing>, "
+        "\"action_cue\": <optional SFX cue like footsteps/door/notebook/clock/bell/chalk/keyboard/coins>}. "
+        "No commentary before or after the JSON."
     )
 
 
@@ -250,10 +266,12 @@ def build_short_prompt(
                 "Preserve clean visual palette (no neon/cyberpunk glow)."
             )
     lines = [
-        "Write a viral 'In This Town' narrated story script for a "
+        "Write a viral 'In This Town' multi-character interactive story script for a "
         f"{SHORT_MIN_SECONDS}-{SHORT_MAX_SECONDS}s short video "
         f"(about {word_min}-{word_max} spoken words at "
-        f"{WORDS_PER_SECOND} words/s) about: {subject}.",
+        f"{WORDS_PER_SECOND} words/s; >=70% direct character dialogue using "
+        "explicit \"speaker\" character IDs, no narrator reading the whole story) "
+        f"about: {subject}.",
         _channel_framing(channel_id),
         bible_note,
         _shared_rules_block(),
@@ -291,11 +309,13 @@ def build_long_prompt(
                 "never use generic 'Story 1'/'Story 2'/'Compilation' labels; preserve rich emotional arcs and clean palette (no neon/cyberpunk)."
             )
     lines = [
-        "Write a viral 'In This Town' narrated long-form story script in 5 acts "
+        "Write a viral 'In This Town' multi-character interactive long-form story script in 5 acts "
         f"for a {LONG_MIN_SECONDS // 60}-{LONG_MAX_SECONDS // 60} minute video "
         f"(about {word_min}-{word_max} spoken words at "
         f"{WORDS_PER_SECOND} words/s; never shorten below "
-        f"{LONG_MIN_SECONDS // 60} minutes) about: {subject}.",
+        f"{LONG_MIN_SECONDS // 60} minutes; >=70% direct character dialogue using "
+        "explicit \"speaker\" character IDs, narrator strictly for hook/transitions) "
+        f"about: {subject}.",
         _channel_framing(channel_id),
         bible_note,
         _shared_rules_block(),

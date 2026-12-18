@@ -22,8 +22,10 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence, Union
 
@@ -40,6 +42,14 @@ except ImportError:
             import asset_cache as _asset_cache  # type: ignore[no-redef]
         except ImportError:
             _asset_cache = None  # type: ignore[assignment]
+
+try:
+    from scripts import sfx_library as _sfx_library  # type: ignore[no-redef]
+except Exception:
+    try:
+        import sfx_library as _sfx_library  # type: ignore[no-redef]
+    except Exception:
+        _sfx_library = None  # type: ignore[assignment]
 
 try:
     import numpy as np
@@ -774,8 +784,10 @@ def build_viral_mix_command(
     duck_bgm: bool = False,
     bgm_volume: Optional[float] = None,
     tension_segments: Sequence[tuple[float, float, float]] = (),
+    ambience_audio: Optional[PathLike] = None,
+    apply_loudnorm: bool = False,
 ) -> list[str]:
-    """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers + optional dynamic SFX layer).
+    """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers + optional dynamic SFX/ambience).
 
     BGM is stream_loop-ed and trimmed to ``duration`` at BGM_VOLUME under the
     narration; when ``duck_bgm=True``, uses FFmpeg ``sidechaincompress`` keyed
@@ -798,6 +810,7 @@ def build_viral_mix_command(
     has_bam = bam is not None and bool(cuts)
     has_huss = huss is not None and bool(huss_list)
     has_extra = extra_audio is not None
+    has_amb = ambience_audio is not None
     next_idx = 2
     idx_bam = next_idx if has_bam else None
     if has_bam:
@@ -806,6 +819,9 @@ def build_viral_mix_command(
     if has_huss:
         next_idx += 1
     idx_extra = next_idx if has_extra else None
+    if has_extra:
+        next_idx += 1
+    idx_amb = next_idx if has_amb else None
 
     dur_s = f'{duration:.3f}'
     norm = f'aresample={SR},aformat=channel_layouts=stereo'
@@ -817,10 +833,10 @@ def build_viral_mix_command(
         filters.append(f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS,asplit=2[narr][narr_sc]')
         filters.append(f'[1:a]{norm},volume={_fmt_volume(bgm_vol)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm_pre]')
         if tension_expr:
-            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=120:release=450:makeup=1[bgm_sc]')
+            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.02:ratio=4.0:attack=80:release=450:makeup=1[bgm_sc]')
             filters.append(f"[bgm_sc]volume='{tension_expr}':eval=frame[bgm]")
         else:
-            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=120:release=450:makeup=1[bgm]')
+            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.02:ratio=4.0:attack=80:release=450:makeup=1[bgm]')
     else:
         filters.append(f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[narr]')
         filters.append(f'[1:a]{norm},volume={_fmt_volume(bgm_vol)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm]')
@@ -859,12 +875,20 @@ def build_viral_mix_command(
             f'[{idx_extra}:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[sfx]'
         )
         labels.append('sfx')
+    if has_amb:
+        filters.append(
+            f'[{idx_amb}:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[amb]'
+        )
+        labels.append('amb')
 
     mix_inputs = ''.join(f'[{label}]' for label in labels)
     filters.append(
         f'{mix_inputs}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0[mixraw]'
     )
-    filters.append('[mixraw]alimiter=limit=0.89[out]')
+    if apply_loudnorm:
+        filters.append(f'[mixraw]loudnorm=I=-14:TP=-1.5:LRA=9,aresample={SR},alimiter=limit=0.89[out]')
+    else:
+        filters.append('[mixraw]alimiter=limit=0.89[out]')
 
     argv: list[str] = ['ffmpeg', '-v', 'error', '-y', '-i', str(narration), '-stream_loop', '-1', '-i', str(bgm)]
     if has_bam:
@@ -873,6 +897,8 @@ def build_viral_mix_command(
         argv += ['-i', str(huss)]
     if has_extra:
         argv += ['-i', str(extra_audio)]
+    if has_amb:
+        argv += ['-i', str(ambience_audio)]
     argv += [
         '-filter_complex', ';'.join(filters),
         '-map', '[out]',
@@ -1378,6 +1404,431 @@ SUBTLE_VIRAL_SFX_LEVELS = {
 }
 
 
+def _speech_windows_from_lines(lines_data: object) -> list[tuple[float, float]]:
+    if isinstance(lines_data, Mapping):
+        raw = lines_data.get('lines', [])
+    elif isinstance(lines_data, (list, tuple)):
+        raw = lines_data
+    else:
+        return []
+    windows: list[tuple[float, float]] = []
+    for item in raw:
+        if not isinstance(item, Mapping):
+            continue
+        st = _cue_time(item)
+        en = _num(item.get('end'))
+        if st is not None and en is not None and en > st:
+            windows.append((float(st), float(en)))
+    windows.sort(key=lambda w: w[0])
+    return windows
+
+
+def _load_wav_stereo_at_sr(path: PathLike, target_sr: int = SR):
+    """Load WAV file into float64 stereo array at target_sr (returns None on failure)."""
+    if np is None or wavfile is None:
+        return None
+    p = Path(path)
+    if not p.is_file() or p.stat().st_size <= 44:
+        return None
+    try:
+        src_sr, arr = wavfile.read(p)
+    except Exception:
+        return None
+    if arr is None or len(arr) == 0:
+        return None
+    if arr.dtype == np.int16:
+        x = arr.astype(np.float64) / 32768.0
+    elif arr.dtype == np.int32:
+        x = arr.astype(np.float64) / 2147483648.0
+    elif arr.dtype == np.uint8:
+        x = (arr.astype(np.float64) - 128.0) / 128.0
+    else:
+        x = arr.astype(np.float64)
+    if x.ndim == 1:
+        x = np.stack([x, x], axis=1)
+    elif x.shape[1] == 1:
+        x = np.repeat(x, 2, axis=1)
+    elif x.shape[1] > 2:
+        x = x[:, :2]
+    if int(src_sr) != int(target_sr) and len(x) > 1:
+        dst_n = max(1, int(round(len(x) * float(target_sr) / float(src_sr))))
+        src_idx = np.linspace(0.0, len(x) - 1, dst_n)
+        base_idx = np.arange(len(x), dtype=np.float64)
+        x = np.stack([np.interp(src_idx, base_idx, x[:, 0]), np.interp(src_idx, base_idx, x[:, 1])], axis=1)
+    return x
+
+
+def _filter_non_overlapping_sfx_events(
+    sfx_events: Sequence[Mapping[str, Any]],
+    speech_windows: Sequence[tuple[float, float]],
+    duration_s: float,
+    min_spacing_s: float = 0.45,
+) -> list[dict[str, Any]]:
+    """Ensure contextual SFX events do not overlap each other and prefer non-speech gaps."""
+    ordered = sorted(
+        (dict(ev) for ev in sfx_events if isinstance(ev, Mapping) and _num(ev.get('at_s')) is not None),
+        key=lambda e: (bool(e.get('ducked_under_speech', False)), float(e['at_s'])),
+    )
+    accepted: list[dict[str, Any]] = []
+    for ev in ordered:
+        t = max(0.02, min(max(0.05, duration_s - 0.12), float(ev['at_s'])))
+        in_speech = any(st <= t <= en for st, en in speech_windows)
+        if in_speech:
+            # Try snapping cleanly right before or right after the containing speech window
+            for st, en in speech_windows:
+                if st <= t <= en:
+                    pre = round(max(0.02, st - 0.08), 3)
+                    post = round(min(max(0.05, duration_s - 0.12), en + 0.06), 3)
+                    if not any(s <= pre <= e for s, e in speech_windows):
+                        t = pre
+                        in_speech = False
+                    elif not any(s <= post <= e for s, e in speech_windows):
+                        t = post
+                        in_speech = False
+                    break
+        ev['at_s'] = round(t, 3)
+        ev['ducked_under_speech'] = bool(in_speech)
+        if in_speech:
+            ev['volume'] = round(min(float(ev.get('volume', 0.35)), 0.16), 3)
+        if any(abs(t - float(prev['at_s'])) < min_spacing_s for prev in accepted):
+            continue
+        accepted.append(ev)
+    accepted.sort(key=lambda e: float(e['at_s']))
+    return accepted
+
+
+def _build_and_save_sfx_plan(
+    proj_dir: Path,
+    script_data: Mapping[str, Any],
+    lines_data: object,
+    choreo: Mapping[str, Any],
+    duration_s: float,
+) -> Optional[dict[str, Any]]:
+    """Build and persist data/sfx_plan.json when sfx_library + lines.json are available."""
+    if _sfx_library is None or not isinstance(lines_data, Mapping) or not lines_data.get('lines'):
+        return None
+    try:
+        plan = _sfx_library.plan_scene_sound_design(script_data, lines_data, duration_s=float(duration_s))
+    except Exception:
+        return None
+
+    speech_windows = _speech_windows_from_lines(lines_data)
+    plan['sfx_events'] = _filter_non_overlapping_sfx_events(
+        plan.get('sfx_events') or [],
+        speech_windows=speech_windows,
+        duration_s=float(duration_s),
+    )
+    plan['bam_times'] = list(choreo.get('bam_times') or [])
+    plan['huss_times'] = list(choreo.get('huss_times') or [])
+    plan['tension_segments'] = list(choreo.get('tension_segments') or [])
+    plan_path = proj_dir / 'data' / 'sfx_plan.json'
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    plan_path.write_text(json.dumps(plan, indent=2), encoding='utf-8')
+    return plan
+
+
+def _speech_ducking_gain(n_samples: int, speech_windows: Sequence[tuple[float, float]], duck_db: float = -6.0) -> Any:
+    """Return smooth per-sample ducking envelope (1.0 in pauses, db(duck_db) under speech)."""
+    env_arr = np.ones(n_samples, dtype=np.float64)
+    if not speech_windows:
+        return env_arr
+    duck_mult = db(duck_db)
+    ramp = max(1, int(0.06 * SR))
+    for st, en in speech_windows:
+        i0 = max(0, int(st * SR))
+        i1 = min(n_samples, int(en * SR))
+        if i1 > i0:
+            env_arr[i0:i1] = duck_mult
+            r_in = min(ramp, i1 - i0)
+            if r_in > 1 and i0 >= r_in:
+                env_arr[i0 - r_in:i0] = np.minimum(env_arr[i0 - r_in:i0], np.linspace(1.0, duck_mult, r_in))
+            if i1 + r_in <= n_samples and r_in > 1:
+                env_arr[i1:i1 + r_in] = np.minimum(env_arr[i1:i1 + r_in], np.linspace(duck_mult, 1.0, r_in))
+    return env_arr
+
+
+def _render_ambience_layer(
+    sfx_plan: Optional[Mapping[str, Any]],
+    speech_windows: Sequence[tuple[float, float]],
+    duration: float,
+    out_wav: Path,
+) -> Optional[Path]:
+    """Render scene ambience segments at -34 dB, gently ducked further under active speech."""
+    if np is None or wavfile is None or not sfx_plan:
+        return None
+    segs = list(sfx_plan.get('ambience_segments') or [])
+    if not segs:
+        return None
+    n_samples = int(float(duration) * SR) + SR // 10
+    amb = np.zeros((n_samples, 2), dtype=np.float64)
+    loaded_any = False
+    for seg in segs:
+        p = seg.get('path')
+        if not p:
+            continue
+        clip = _load_wav_stereo_at_sr(p, SR)
+        if clip is None:
+            continue
+        loaded_any = True
+        st_i = max(0, int(float(seg.get('start_s', 0.0)) * SR))
+        en_i = min(n_samples, int(float(seg.get('end_s', duration)) * SR))
+        seg_len = en_i - st_i
+        if seg_len <= 0:
+            continue
+        reps = int(math.ceil(seg_len / len(clip)))
+        tiled = np.tile(clip, (reps, 1))[:seg_len]
+        # Normalize segment RMS to ~ -34 dBFS base ambience
+        seg_rms = float(np.sqrt(np.mean(tiled ** 2) + 1e-12))
+        tiled = tiled * (db(-34.0) / seg_rms)
+        fi = min(seg_len // 3, int(0.25 * SR))
+        if fi > 1:
+            tiled[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
+            tiled[-fi:] *= np.linspace(1.0, 0.0, fi)[:, None]
+        amb[st_i:en_i] += tiled
+    if not loaded_any:
+        return None
+    amb *= _speech_ducking_gain(n_samples, speech_windows, duck_db=-6.0)[:, None]
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    wavfile.write(out_wav, SR, (np.clip(amb, -1.0, 1.0) * 32767.0).astype(np.int16))
+    return out_wav
+
+
+def _render_contextual_sfx_layer(
+    sfx_plan: Optional[Mapping[str, Any]],
+    subtle_cues: Sequence[Mapping[str, object]],
+    duration: float,
+    out_wav: Path,
+) -> Optional[Path]:
+    """Render non-overlapping contextual catalog SFX + non-colliding subtle procedural cues."""
+    global rng
+    if np is None or signal is None or wavfile is None:
+        return None
+    events = list((sfx_plan or {}).get('sfx_events') or [])
+    relevant_subtle = [
+        c for c in subtle_cues
+        if isinstance(c, Mapping) and str(c.get('type', '')).lower() in SUBTLE_VIRAL_SFX_LEVELS
+    ]
+    if not events and not relevant_subtle:
+        return None
+    if rng is None:
+        rng = np.random.default_rng(11)
+
+    n_samples = int(float(duration) * SR) + SR // 10
+    layer = np.zeros((n_samples, 2), dtype=np.float64)
+    placed_times: list[float] = []
+    any_placed = False
+
+    for ev in events:
+        t_pos = _num(ev.get('at_s'))
+        p = ev.get('path')
+        if t_pos is None or not p:
+            continue
+        clip = _load_wav_stereo_at_sr(p, SR)
+        if clip is None:
+            continue
+        vol = float(ev.get('volume', 0.36) or 0.36)
+        peak = float(np.abs(clip).max()) + 1e-9
+        scaled = clip / peak * min(0.55, vol) * db(-8.0)
+        i = max(0, int(t_pos * SR))
+        n = min(len(scaled), n_samples - i)
+        if n > 0:
+            layer[i:i + n] += scaled[:n]
+            placed_times.append(float(t_pos))
+            any_placed = True
+
+    for c in relevant_subtle:
+        ctype = str(c.get('type', '')).lower()
+        fn = FX.get(ctype)
+        t_pos = _cue_time(c)
+        if not fn or t_pos is None or t_pos < 0:
+            continue
+        if any(abs(float(t_pos) - pt) < 0.40 for pt in placed_times):
+            continue
+        dur_arg = _num(c.get('dur'))
+        x = fn(**({'d': dur_arg} if dur_arg else {}))
+        gain = _num(c.get('gain')) or 1.0
+        lvl = SUBTLE_VIRAL_SFX_LEVELS[ctype]
+        x = lp(x, 5200) * db(lvl) * gain / (np.abs(x).max() + 1e-9) * 0.85
+        i = int(t_pos * SR)
+        n = min(len(x), n_samples - i)
+        if n > 0:
+            pan = _num(c.get('pan')) or 0.0
+            layer[i:i + n, 0] += x[:n] * (1.0 - max(0.0, pan))
+            layer[i:i + n, 1] += x[:n] * (1.0 + min(0.0, pan))
+            placed_times.append(float(t_pos))
+            any_placed = True
+
+    if not any_placed:
+        return None
+    layer = np.tanh(layer * 1.1) / 1.1
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    wavfile.write(out_wav, SR, (np.clip(layer, -1.0, 1.0) * 32767.0).astype(np.int16))
+    return out_wav
+
+
+def _render_emotional_music_bed(
+    sfx_plan: Optional[Mapping[str, Any]],
+    cid: str,
+    choreo: Mapping[str, Any],
+    duration: float,
+) -> Any:
+    """Assemble emotional mood music bed from sfx_plan music_segments, falling back to music_slow."""
+    n_samples = N if N > 0 else max(1, int(float(duration) * SR) + SR // 10)
+    segs = list((sfx_plan or {}).get('music_segments') or [])
+    if segs and np is not None and wavfile is not None:
+        bed = np.zeros((n_samples, 2), dtype=np.float64)
+        loaded_any = False
+        for seg in segs:
+            p = seg.get('path')
+            if not p:
+                continue
+            clip = _load_wav_stereo_at_sr(p, SR)
+            if clip is None:
+                continue
+            loaded_any = True
+            st_i = max(0, int(float(seg.get('start_s', 0.0)) * SR))
+            en_i = min(n_samples, int(float(seg.get('end_s', duration)) * SR))
+            seg_len = en_i - st_i
+            if seg_len <= 0:
+                continue
+            reps = int(math.ceil(seg_len / len(clip)))
+            tiled = np.tile(clip, (reps, 1))[:seg_len]
+            fi = min(seg_len // 3, int(0.45 * SR))
+            if fi > 1:
+                tiled[:fi] *= np.linspace(0.0, 1.0, fi)[:, None]
+                tiled[-fi:] *= np.linspace(1.0, 0.0, fi)[:, None]
+            bed[st_i:en_i] += tiled
+        if loaded_any:
+            bed /= (np.abs(bed).max() + 1e-9)
+            return bed
+    m = music_slow(dur=duration, cid=cid, tension_curve=choreo.get('tension_curve'))
+    return np.stack([m, m], axis=1)
+
+
+def _measure_loudness_ebur128(wav_path: Path) -> Optional[dict[str, float]]:
+    """Measure integrated LUFS, LRA, and true peak dBFS via FFmpeg ebur128 filter."""
+    if shutil.which('ffmpeg') is None or not wav_path.is_file() or wav_path.stat().st_size <= 44:
+        return None
+    try:
+        proc = subprocess.run(
+            ['ffmpeg', '-v', 'info', '-i', str(wav_path), '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    stderr = proc.stderr or ''
+    idx = stderr.rfind('Summary:')
+    tail = stderr[idx:] if idx >= 0 else stderr
+    m_i = re.search(r'\bI:\s*([+-]?\d+(?:\.\d+)?)\s*LUFS', tail)
+    m_lra = re.search(r'\bLRA:\s*([+-]?\d+(?:\.\d+)?)\s*LU', tail)
+    m_tp = re.search(r'\bPeak:\s*([+-]?\d+(?:\.\d+)?)\s*dBFS', tail)
+    if not (m_i or m_tp):
+        return None
+    return {
+        'integrated_lufs': round(float(m_i.group(1)), 2) if m_i else -14.0,
+        'lra_lu': round(float(m_lra.group(1)), 2) if m_lra else 0.0,
+        'true_peak_dbfs': round(float(m_tp.group(1)), 2) if m_tp else -1.5,
+    }
+
+
+def _compute_fallback_rms_and_snr(
+    mix_wav: Path,
+    narration_path: Optional[Path],
+    lines_data: object,
+) -> dict[str, Optional[float]]:
+    """Compute fallback RMS/peak and active-speech SNR in dB using numpy when available."""
+    res: dict[str, Optional[float]] = {
+        'mix_rms_dbfs': None,
+        'mix_peak_dbfs': None,
+        'dialogue_rms_dbfs': None,
+        'active_speech_snr_db': None,
+    }
+    mix_arr = _load_wav_stereo_at_sr(mix_wav, SR)
+    if mix_arr is None or len(mix_arr) == 0:
+        return res
+    mono_mix = mix_arr.mean(axis=1)
+    mix_rms = float(np.sqrt(np.mean(mono_mix ** 2) + 1e-12))
+    mix_peak = float(np.abs(mix_arr).max()) + 1e-12
+    res['mix_rms_dbfs'] = round(20.0 * math.log10(mix_rms), 2)
+    res['mix_peak_dbfs'] = round(20.0 * math.log10(mix_peak), 2)
+
+    speech_windows = _speech_windows_from_lines(lines_data)
+    if narration_path and narration_path.is_file():
+        narr_arr = _load_wav_stereo_at_sr(narration_path, SR)
+        if narr_arr is not None and len(narr_arr) > 0:
+            mono_n = narr_arr.mean(axis=1)
+            speech_mask = np.zeros(len(mono_mix), dtype=bool)
+            if speech_windows:
+                for st, en in speech_windows:
+                    i0 = max(0, int(st * SR))
+                    i1 = min(len(mono_mix), int(en * SR))
+                    if i1 > i0:
+                        speech_mask[i0:i1] = True
+            else:
+                n_pad = np.zeros(len(mono_mix), dtype=np.float64)
+                k = min(len(mono_n), len(n_pad))
+                n_pad[:k] = mono_n[:k]
+                speech_mask = np.abs(n_pad) > 0.01
+
+            n_len = min(len(mono_n), len(mono_mix))
+            sp_idx = speech_mask[:n_len]
+            if np.any(sp_idx):
+                sp_rms = float(np.sqrt(np.mean(mono_n[:n_len][sp_idx] ** 2) + 1e-12))
+                res['dialogue_rms_dbfs'] = round(20.0 * math.log10(sp_rms), 2)
+                bg_idx = ~speech_mask
+                if np.any(bg_idx):
+                    bg_rms = float(np.sqrt(np.mean(mono_mix[bg_idx] ** 2) + 1e-12))
+                    # Scale speech RMS to match mix level if loudnorm boosted mix relative to raw narration
+                    mix_sp_rms = float(np.sqrt(np.mean(mono_mix[:n_len][sp_idx] ** 2) + 1e-12))
+                    eff_sp = max(sp_rms, mix_sp_rms)
+                    res['active_speech_snr_db'] = round(20.0 * math.log10(eff_sp / max(bg_rms, 1e-9)), 2)
+    return res
+
+
+def _write_mix_telemetry(
+    proj_dir: Path,
+    out_wav: Path,
+    narration_path: Optional[Path],
+    lines_data: object,
+    sfx_plan: Optional[Mapping[str, Any]],
+    choreo: Mapping[str, Any],
+    duration: float,
+    mode: str,
+    allow_ffmpeg_probe: bool = True,
+) -> Optional[dict[str, Any]]:
+    """Measure loudness/peak/SNR and write data/mix_telemetry.json."""
+    if not out_wav.is_file() or out_wav.stat().st_size <= 44:
+        return None
+    ebur = _measure_loudness_ebur128(out_wav) if allow_ffmpeg_probe else None
+    fb = _compute_fallback_rms_and_snr(out_wav, narration_path, lines_data)
+    lufs = ebur['integrated_lufs'] if ebur else fb['mix_rms_dbfs']
+    tp = ebur['true_peak_dbfs'] if ebur else fb['mix_peak_dbfs']
+    lra = ebur['lra_lu'] if ebur else 0.0
+    payload = {
+        'mode': mode,
+        'duration_s': round(float(duration), 3),
+        'integrated_lufs': lufs,
+        'true_peak_dbfs': tp,
+        'lra_lu': lra,
+        'mix_rms_dbfs': fb['mix_rms_dbfs'],
+        'dialogue_rms_dbfs': fb['dialogue_rms_dbfs'],
+        'active_speech_snr_db': fb['active_speech_snr_db'],
+        'clipping': bool(tp is not None and tp > -0.1),
+        'youtube_loudnorm_target_lufs': -14.0,
+        'sfx_event_count': len((sfx_plan or {}).get('sfx_events') or []),
+        'ambience_segment_count': len((sfx_plan or {}).get('ambience_segments') or []),
+        'music_segment_count': len((sfx_plan or {}).get('music_segments') or []),
+        'bam_count': len(choreo.get('bam_times') or []),
+        'huss_count': len(choreo.get('huss_times') or []),
+        'subtle_sfx_count': len(choreo.get('subtle_cues') or []),
+    }
+    tel_path = proj_dir / 'data' / 'mix_telemetry.json'
+    tel_path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+    return payload
+
+
 def _synthesize_subtle_sfx_layer(cues: Sequence[Mapping[str, object]], duration: float, out_wav: Path) -> Optional[Path]:
     """Synthesize subtle whip-whoosh & countdown tick-tock SFX track synced cleanly with cues.json."""
     global rng
@@ -1443,6 +1894,8 @@ def main() -> None:
             lines_data = None
 
     choreo = choreograph_viral_audio(cj, lines_data=lines_data, script_data=script, duration=DUR)
+    sfx_plan = _build_and_save_sfx_plan(P, script, lines_data, choreo, DUR)
+    speech_windows = _speech_windows_from_lines(lines_data)
 
     # Viral path first: needs no numpy/scipy. Any failure falls through to the
     # exact synthesized mix below, so runs without downloads never break.
@@ -1457,6 +1910,7 @@ def main() -> None:
         if not missing and has_narration:
             cache = None
             mix_cache_key = None
+            use_loudnorm = bool(sfx_plan is not None)
             use_cache = (
                 _asset_cache is not None
                 and _asset_cache.is_cache_enabled()
@@ -1475,16 +1929,26 @@ def main() -> None:
                             'subtle': choreo['subtle_cues'],
                             'tension_segments': choreo['tension_segments'],
                         },
+                        'sfx_plan': {
+                            'events': [(e.get('asset_id'), e.get('at_s')) for e in (sfx_plan or {}).get('sfx_events', [])],
+                            'ambience': [(a.get('asset_id'), a.get('start_s')) for a in (sfx_plan or {}).get('ambience_segments', [])],
+                        } if sfx_plan else None,
                     })
                     mix_profile = {
-                        'mode': 'viral',
+                        'mode': 'viral_contextual' if sfx_plan else 'viral',
                         'bgm_vol': BGM_VOLUME,
                         'bam_vol': BAM_VOLUME,
                         'huss_vol': HUSS_VOLUME,
                         'duck_bgm': True,
+                        'apply_loudnorm': use_loudnorm,
                     }
                     mix_cache_key = _asset_cache.audio_mix_key(narr_hash, cues_hash, mix_profile=mix_profile)
                     if cache.copy_to(_asset_cache.CATEGORY_AUDIO_MIXES, mix_cache_key, out_wav):
+                        _write_mix_telemetry(
+                            P, out_wav, narration_path, lines_data, sfx_plan, choreo, DUR,
+                            mode='viral_contextual' if sfx_plan else 'viral',
+                            allow_ffmpeg_probe=False,
+                        )
                         print(f"data/mix.wav: {DUR:.2f} s · viral mix (audio_mixes cache hit)")
                         return
                 except Exception:
@@ -1494,9 +1958,17 @@ def main() -> None:
             major_cuts = choreo['bam_times']
             twist = choreo['twist']
             huss_times = choreo['huss_times']
-            sfx_layer = _synthesize_subtle_sfx_layer(
-                choreo['subtle_cues'], DUR, P / 'data' / '_viral_sfx_layer.wav'
-            )
+            amb_layer = _render_ambience_layer(
+                sfx_plan, speech_windows, DUR, P / 'data' / '_ambience_layer.wav'
+            ) if sfx_plan else None
+            if sfx_plan:
+                sfx_layer = _render_contextual_sfx_layer(
+                    sfx_plan, choreo['subtle_cues'], DUR, P / 'data' / '_viral_sfx_layer.wav'
+                )
+            else:
+                sfx_layer = _synthesize_subtle_sfx_layer(
+                    choreo['subtle_cues'], DUR, P / 'data' / '_viral_sfx_layer.wav'
+                )
             viral_cmd = build_viral_mix_command(
                 narration=narration_path,
                 bgm=present[BGM_FILE],
@@ -1510,6 +1982,8 @@ def main() -> None:
                 extra_audio=sfx_layer,
                 duck_bgm=True,
                 tension_segments=choreo['tension_segments'],
+                ambience_audio=amb_layer,
+                apply_loudnorm=use_loudnorm,
             )
             ran_ok = False
             try:
@@ -1529,6 +2003,8 @@ def main() -> None:
                     huss_times=huss_times,
                     extra_audio=sfx_layer,
                     duck_bgm=False,
+                    ambience_audio=amb_layer,
+                    apply_loudnorm=False,
                 )
                 try:
                     subprocess.run(fallback_cmd, check=True)
@@ -1550,6 +2026,11 @@ def main() -> None:
                         cache.put_file(_asset_cache.CATEGORY_AUDIO_MIXES, mix_cache_key, out_wav, ext='.wav', metadata={'duration': DUR})
                     except Exception:
                         pass
+                _write_mix_telemetry(
+                    P, out_wav, narration_path, lines_data, sfx_plan, choreo, DUR,
+                    mode='viral_contextual' if sfx_plan else 'viral',
+                    allow_ffmpeg_probe=True,
+                )
                 print(
                     f"data/mix.wav: {DUR:.2f} s · viral mix · BGM {BGM_FILE} @ {BGM_VOLUME:g} looped (ducked) · "
                     f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts · huss @ {_fmt_volume(HUSS_VOLUME)} "
@@ -1585,11 +2066,23 @@ def main() -> None:
         voice *= db(-19) / rms  # Broadcast standard voice level
         mix += voice
 
-    # 2. Slow Cinematic Background Music Bed
+    # 1b. Scene Ambience Bed (-34 dB ducked under speech) when contextual SFX plan is present
+    if sfx_plan:
+        amb_path = _render_ambience_layer(sfx_plan, speech_windows, DUR, P / 'data' / '_ambience_layer.wav')
+        if amb_path is not None:
+            amb_arr = _load_wav_stereo_at_sr(amb_path, SR)
+            if amb_arr is not None:
+                n_amb = min(len(amb_arr), N)
+                mix[:n_amb] += amb_arr[:n_amb]
+
+    # 2. Emotional / Slow Cinematic Background Music Bed (dialogue >= 8 dB louder than music)
     if mus and mus != 'none':
         cid = script.get('channel', 'backpage')
-        if mus in ('slow', 'bed', 'ambient', 'tension'):
+        if sfx_plan and mus in ('slow', 'bed', 'ambient', 'tension', 'mood', 'contextual'):
+            m_stereo = _render_emotional_music_bed(sfx_plan, cid, choreo, DUR)[:N]
+        elif mus in ('slow', 'bed', 'ambient', 'tension'):
             m = music_slow(dur=DUR, cid=cid, tension_curve=choreo['tension_curve'])
+            m_stereo = np.stack([m, m], 1)
         else:
             # Custom external audio file
             custom_file = P / mus
@@ -1598,22 +2091,47 @@ def main() -> None:
                 m = np.zeros(N)
                 m[:len(a)] = a.mean(1)
                 m /= (np.abs(m).max() + 1e-9)
+                m_stereo = np.stack([m, m], 1)
             else:
                 m = music_slow(dur=DUR, cid=cid, tension_curve=choreo['tension_curve'])
+                m_stereo = np.stack([m, m], 1)
 
-        # Music volume: -19.5 dBFS (catchy @Gneef/@therealkai37 surreal keys bed, ducked smoothly under voice)
-        m = np.stack([m, m], 1) * db(-19.5 if voice is not None else -17.5)
+        if len(m_stereo) < N:
+            padded = np.zeros((N, 2), dtype=np.float64)
+            padded[:len(m_stereo)] = m_stereo
+            m_stereo = padded
+        # Music volume: -22 dBFS base, ducked >= 8 dB below -19 dBFS voice during active speech
+        m_stereo = m_stereo[:N] * db(-22.0 if voice is not None else -17.5)
         if voice is not None:
-            # Smooth dynamic vocal ducking
             lev = np.abs(voice.mean(1))
             lev = signal.lfilter([1 - 0.9995], [1, -0.9995], lev)
             lev /= (lev.max() + 1e-9)
-            # Ducks down ~52% during speech, breathes right back up during pauses
-            m *= (1.0 - 0.52 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
-        mix += m
+            m_stereo *= (1.0 - 0.62 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
+        mix += m_stereo
 
-    # 3. Procedural Sound Effects (budgeted + script hints merged)
-    synth_cues = list(choreo['subtle_cues'])
+    # 3. Contextual & Procedural Sound Effects (non-overlapping gap placement)
+    placed_sfx_t: list[float] = []
+    if sfx_plan:
+        for ev in sfx_plan.get('sfx_events') or []:
+            t_pos = _num(ev.get('at_s'))
+            p = ev.get('path')
+            if t_pos is None or not p:
+                continue
+            clip = _load_wav_stereo_at_sr(p, SR)
+            if clip is None:
+                continue
+            vol = float(ev.get('volume', 0.36) or 0.36)
+            scaled = clip / (np.abs(clip).max() + 1e-9) * min(0.55, vol) * db(-8.0)
+            i = int(t_pos * SR)
+            n = min(len(scaled), N - i)
+            if n > 0 and i >= 0:
+                mix[i:i + n] += scaled[:n]
+                placed_sfx_t.append(float(t_pos))
+
+    synth_cues = [
+        c for c in choreo['subtle_cues']
+        if not any(abs(float(_cue_time(c) or -99.0) - pt) < 0.40 for pt in placed_sfx_t)
+    ]
     for bt in choreo['bam_times']:
         synth_cues.append({'t': bt, 'type': 'boom', 'gain': 0.95})
     for ht in choreo['huss_times']:
@@ -1632,11 +2150,35 @@ def main() -> None:
             mix[i:i + n, 0] += x[:n] * (1.0 - max(0.0, pan))
             mix[i:i + n, 1] += x[:n] * (1.0 + min(0.0, pan))
 
-    # 4. Master Limiter & Normalization (-1 dBFS peak)
+    # 4. Master Limiter & Normalization (-1.5 dBFS peak) + FFmpeg loudnorm=-14 LUFS when available
     mix = np.tanh(mix * 1.2) / 1.2
-    mix *= db(-1) / (np.abs(mix).max() + 1e-9)
+    mix *= db(-1.5) / (np.abs(mix).max() + 1e-9)
 
-    wavfile.write(out_wav, SR, (mix * 32767).astype(np.int16))
+    wavfile.write(out_wav, SR, (np.clip(mix, -1.0, 1.0) * 32767).astype(np.int16))
+
+    if shutil.which('ffmpeg') is not None and out_wav.is_file() and out_wav.stat().st_size > 44:
+        tmp_norm = out_wav.with_name('_mix_loudnorm_tmp.wav')
+        try:
+            subprocess.run(
+                [
+                    'ffmpeg', '-v', 'error', '-y', '-i', str(out_wav),
+                    '-af', f'loudnorm=I=-14:TP=-1.5:LRA=9,aresample={SR},alimiter=limit=0.89',
+                    '-c:a', 'pcm_s16le', '-ar', str(SR),
+                    str(tmp_norm),
+                ],
+                check=True,
+            )
+            if tmp_norm.is_file() and tmp_norm.stat().st_size > 44:
+                os.replace(tmp_norm, out_wav)
+        except (OSError, subprocess.CalledProcessError):
+            if tmp_norm.exists():
+                tmp_norm.unlink(missing_ok=True)
+
+    _write_mix_telemetry(
+        P, out_wav, narration_path, lines_data, sfx_plan, choreo, DUR,
+        mode='synthesized_contextual' if sfx_plan else 'synthesized',
+        allow_ffmpeg_probe=True,
+    )
     print(f"data/mix.wav: {DUR:.2f} s · voice: {'yes' if voice is not None else 'NO'} · music: {mus} (slow cinematic bed) · {len(synth_cues)} cues")
 
 

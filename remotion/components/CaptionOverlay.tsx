@@ -3,9 +3,11 @@ import { interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import {
   ChannelTheme,
   ScriptData,
+  StoryBible,
   TimedLine,
   TimedWord,
   buildCaptionsFromTiming,
+  resolveCharacterAppearance,
 } from '../types';
 
 export type CaptionOverlayProps = {
@@ -14,6 +16,8 @@ export type CaptionOverlayProps = {
   words: TimedWord[];
   durationSeconds: number;
   theme: ChannelTheme;
+  storyBible?: StoryBible | null;
+  channelId?: string;
 };
 
 const CRITICAL_ZERO_RE = /^(0|000000|zero)$/i;
@@ -24,6 +28,8 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
   words,
   durationSeconds,
   theme,
+  storyBible,
+  channelId,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -54,15 +60,50 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
           })
         : 1.0;
 
-  // Responsive typography + safe width calculation (max 84% frame width)
+  // Responsive typography + strict safe width clamping (max 84% frame width for 16:9 & 9:16)
   const maxWidthPx = Math.round(width * 0.84);
+  const layoutMaxWidthPx = Math.floor(maxWidthPx / 1.04);
   const baseFontSize = isWide ? 68 : 78;
   const fullText = active.words.map((w) => w.txt).join(' ');
-  const estimatedWidth = Math.max(1, fullText.length) * baseFontSize * 0.62;
-  const fitScale = Math.min(1, maxWidthPx / estimatedWidth);
-  const fontSize = Math.max(34, Math.round(baseFontSize * fitScale));
-  const strokePx = Math.max(8, Math.round(fontSize * 0.20));
+  const longestWordLen = active.words.reduce((mx, w) => Math.max(mx, w.txt.length), 1);
+  const estimatedWidth = Math.max(
+    1,
+    fullText.length * baseFontSize * 0.66,
+    longestWordLen * baseFontSize * 0.72
+  );
+  const fitScale = Math.min(1, layoutMaxWidthPx / estimatedWidth);
+  const fontSize = Math.max(32, Math.round(baseFontSize * fitScale));
+  const strokePx = Math.max(7, Math.round(fontSize * 0.20));
   const bottomSafePx = isWide ? Math.round(height * 0.085) : Math.round(height * 0.165);
+
+  // Subtle speaker badge chip for non-narrator dialogue lines
+  const activeLine = script?.lines?.[active.line];
+  const rawSpeakerId = String(activeLine?.character_id || activeLine?.speaker || '').trim();
+  const lineType = String(activeLine?.line_type || '').trim().toLowerCase();
+  const isNarrator =
+    !rawSpeakerId || rawSpeakerId.toLowerCase() === 'narrator' || lineType === 'narration';
+
+  let speakerFirstName = '';
+  let speakerAccentColor = theme.accent;
+  if (!isNarrator) {
+    const resolvedBible = storyBible ?? script?.story_bible ?? null;
+    const resolvedChannel = channelId ?? script?.channel;
+    const app = resolveCharacterAppearance(rawSpeakerId, resolvedBible, resolvedChannel);
+    const rawDisplay = String(activeLine?.speaker_name || app.name || rawSpeakerId).trim();
+    const tokens = rawDisplay.split(/\s+/).filter(Boolean);
+    const TITLES = new Set(['old', 'councilman', 'director', 'dr.', 'dr', 'prof.', 'prof', 'elder', 'mr.', 'ms.', 'mrs.']);
+    const picked =
+      tokens.length > 1 && TITLES.has(tokens[0].toLowerCase()) ? tokens[1] : (tokens[0] || '');
+    if (picked && picked.toLowerCase() !== 'narrator') {
+      speakerFirstName = picked;
+      speakerAccentColor = app.jacket || app.shirt || theme.accent;
+    }
+  }
+
+  const badgeFontSize = Math.max(16, Math.round((isWide ? 24 : 26) * Math.max(0.82, fitScale)));
+  const badgeDotSize = Math.max(8, Math.round(badgeFontSize * 0.44));
+  const badgePadY = Math.max(4, Math.round(badgeFontSize * 0.26));
+  const badgePadX = Math.max(10, Math.round(badgeFontSize * 0.62));
 
   return (
     <div
@@ -72,16 +113,64 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
         right: 0,
         bottom: bottomSafePx,
         display: 'flex',
-        justifyContent: 'center',
+        flexDirection: 'column',
+        justifyContent: 'flex-end',
         alignItems: 'center',
+        gap: `${Math.round(fontSize * 0.16)}px`,
         pointerEvents: 'none',
         paddingLeft: Math.round(width * 0.08),
         paddingRight: Math.round(width * 0.08),
+        boxSizing: 'border-box',
       }}
     >
+      {speakerFirstName ? (
+        <div
+          style={{
+            maxWidth: `${maxWidthPx}px`,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: `${Math.round(badgeFontSize * 0.4)}px`,
+            backgroundColor: 'rgba(18, 22, 30, 0.78)',
+            border: `1.5px solid ${speakerAccentColor}`,
+            borderRadius: '999px',
+            padding: `${badgePadY}px ${badgePadX}px`,
+            boxShadow: '0 4px 12px rgba(10, 12, 18, 0.42)',
+            boxSizing: 'border-box',
+            overflow: 'hidden',
+          }}
+        >
+          <span
+            style={{
+              width: `${badgeDotSize}px`,
+              height: `${badgeDotSize}px`,
+              borderRadius: '50%',
+              backgroundColor: speakerAccentColor,
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              fontFamily:
+                'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+              fontWeight: 800,
+              fontSize: `${badgeFontSize}px`,
+              lineHeight: 1.1,
+              color: '#F8FAFC',
+              letterSpacing: '0.04em',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {speakerFirstName}
+          </span>
+        </div>
+      ) : null}
+
       <div
         style={{
-          maxWidth: `${maxWidthPx}px`,
+          maxWidth: `${layoutMaxWidthPx}px`,
+          width: '100%',
           display: 'flex',
           flexWrap: 'wrap',
           justifyContent: 'center',
@@ -90,6 +179,7 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
           rowGap: `${Math.round(fontSize * 0.14)}px`,
           transform: `scale(${popScale.toFixed(4)})`,
           transformOrigin: 'center center',
+          boxSizing: 'border-box',
         }}
       >
         {active.words.map((w, idx) => {
@@ -112,7 +202,9 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
                 lineHeight: 1.08,
                 color: textColor,
                 textAlign: 'center',
+                maxWidth: '100%',
                 overflowWrap: 'break-word',
+                wordBreak: 'break-word',
                 WebkitTextStroke: `${strokePx}px #141820`,
                 paintOrder: 'stroke fill',
                 textShadow: '0 6px 14px rgba(10, 12, 18, 0.72)',

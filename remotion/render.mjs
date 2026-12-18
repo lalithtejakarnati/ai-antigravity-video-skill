@@ -459,6 +459,12 @@ async function main() {
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
     const frameRange = parseFrameRange(opts, composition.fps, composition.durationInFrames);
+    const expectedFrames = Array.isArray(frameRange)
+      ? frameRange[1] - frameRange[0] + 1
+      : typeof frameRange === 'number'
+        ? 1
+        : composition.durationInFrames;
+    let framesRendered = 0;
     const t0 = Date.now();
     await renderMedia({
       composition,
@@ -478,20 +484,37 @@ async function main() {
       ...(browserExecutable ? { browserExecutable } : {}),
       chromiumOptions,
       onProgress: ({ renderedFrames, encodedFrames }) => {
-        const total =
-          Array.isArray(frameRange)
-            ? frameRange[1] - frameRange[0] + 1
-            : composition.durationInFrames;
-        if (renderedFrames % 48 === 0 || renderedFrames === total) {
+        framesRendered = Math.max(framesRendered, Number(renderedFrames) || 0);
+        if (renderedFrames % 48 === 0 || renderedFrames === expectedFrames) {
           process.stdout.write(
-            `\r[remotion] rendered ${renderedFrames}/${total} · encoded ${encodedFrames} (${aspect})`
+            `\r[remotion] rendered ${renderedFrames}/${expectedFrames} · encoded ${encodedFrames} (${aspect})`
           );
         }
       },
     });
-    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    const renderDurationS = +((Date.now() - t0) / 1000).toFixed(3);
+    const mem = process.memoryUsage();
+    const telemetryDir = path.join(projectDir, 'data');
+    fs.mkdirSync(telemetryDir, { recursive: true });
+    const telemetryPath = path.join(telemetryDir, 'render_telemetry.json');
+    const telemetry = {
+      fps: composition.fps,
+      framesRendered: framesRendered || expectedFrames,
+      renderDurationS,
+      rssMb: +(mem.rss / (1024 * 1024)).toFixed(2),
+      heapUsedMb: +(mem.heapUsed / (1024 * 1024)).toFixed(2),
+      aspect,
+      width: composition.width,
+      height: composition.height,
+      concurrency: opts.concurrency ?? null,
+      glBackend: chromiumOptions.gl,
+      compositionId: composition.id,
+      outputPath: outPath,
+      renderedAt: new Date().toISOString(),
+    };
+    fs.writeFileSync(telemetryPath, JSON.stringify(telemetry, null, 2) + '\n', 'utf8');
     console.log(
-      `\nRendered video: ${outPath} (${composition.width}x${composition.height} @ ${composition.fps}fps, ${elapsed}s)`
+      `\nRendered video: ${outPath} (${composition.width}x${composition.height} @ ${composition.fps}fps, ${renderDurationS.toFixed(1)}s)`
     );
   } finally {
     if (assetServer) {

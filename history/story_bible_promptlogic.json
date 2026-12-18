@@ -1,0 +1,704 @@
+{
+  "channel_id": "promptlogic",
+  "channel_name": "Practical Tech & Career Lab",
+  "series_number": 1,
+  "series_id": "promptlogic_s1_the_daylight_ledger",
+  "series_title": "The Daylight Ledger",
+  "tone_profile": {
+    "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
+    "palette": [
+      "#EFF6FF",
+      "#FFFFFF",
+      "#2563EB",
+      "#10B981",
+      "#F59E0B",
+      "#8B5CF6"
+    ],
+    "pacing": "kinetic problem-solving with witty banter, real stakes, and human warmth",
+    "emotional_focus": "integrity and craftsmanship triumphing over hollow metrics"
+  },
+  "audience_rating": {
+    "self_declared_made_for_kids": false,
+    "content_tier": "family_safe"
+  },
+  "world_rules": [
+    "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+    "Bright sunlit labs, oak workbenches, cobalt whiteboards, and emerald foliage anchor the world with clean daylight clarity.",
+    "Systems built to help teammates grow compound value freely, while automated traps designed to hoard credit eventually jam."
+  ],
+  "characters": [
+    {
+      "id": "kai",
+      "name": "Kai Patel",
+      "role": "protagonist",
+      "gender": "male",
+      "age_group": "young",
+      "appearance": {
+        "skin": "warm brown",
+        "hair": "short wavy black",
+        "shirt": "cobalt blue overshirt over crisp white tee",
+        "pants": "slate tapered chinos",
+        "accent": "emerald stitched watchband",
+        "prop": "brass stylus and oak-backed tablet"
+      },
+      "personality": "Inventive builder who spots clever system loopholes, sometimes overconfident until humbled by human stakes.",
+      "motivation": "Prove open, honest engineering beats rigged scoreboards before his team loses their studio charter.",
+      "voice_profile": {
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-GuyNeural",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-GuyNeural",
+        "kokoro_fallback_voice": "am_puck"
+      }
+    },
+    {
+      "id": "zoe",
+      "name": "Zoe Lin",
+      "role": "co_lead",
+      "gender": "female",
+      "age_group": "young",
+      "appearance": {
+        "skin": "warm ivory",
+        "hair": "sleek dark ponytail",
+        "shirt": "emerald cardigan over cream collar",
+        "pants": "navy pleated trousers",
+        "accent": "amber enamel collar pin",
+        "prop": "linen-bound grid sketchbook"
+      },
+      "personality": "Calm systems thinker with razor-sharp wit who notices human motives behind every technical bug.",
+      "motivation": "Keep the team honest under pressure and protect younger builders from Todd's burnout traps.",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Leda",
+        "gender": "female",
+        "age_group": "young",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-AvaNeural",
+        "kokoro_fallback_voice": "af_bella"
+      }
+    },
+    {
+      "id": "liam",
+      "name": "Liam Mercer",
+      "role": "ally",
+      "gender": "male",
+      "age_group": "young",
+      "appearance": {
+        "skin": "light peach",
+        "hair": "copper curly hair",
+        "shirt": "warm amber crewneck pullover",
+        "pants": "charcoal cargo pants",
+        "accent": "cobalt lanyard",
+        "prop": "dual-dial mechanical timer"
+      },
+      "personality": "Warmhearted tinkerer tempted by quick fixes when bills pile up, deeply loyal once confronted.",
+      "motivation": "Support his family without sacrificing the friendships that made Studio Four feel like home.",
+      "voice_profile": {
+        "provider": "edge_tts",
+        "provider_voice_id": "en-AU-WilliamMultilingualNeural",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-AU",
+        "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+        "kokoro_fallback_voice": "am_michael"
+      }
+    },
+    {
+      "id": "nora",
+      "name": "Nora Vance",
+      "role": "mentor",
+      "gender": "female",
+      "age_group": "mature",
+      "appearance": {
+        "skin": "rich mahogany",
+        "hair": "silver-streaked locs",
+        "shirt": "cream structured blazer over teal blouse",
+        "pants": "deep slate trousers",
+        "accent": "gold geometric brooch",
+        "prop": "archived brass master badge"
+      },
+      "personality": "Dry, exacting architect who refuses cheap shortcuts and holds the forgotten key to the platform's rules.",
+      "motivation": "Repair the unintended flaw she built into the system years ago before Todd weaponizes it.",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Gacrux",
+        "gender": "female",
+        "age_group": "mature",
+        "accent": "en-US",
+        "fallback_voice_id": "en-CA-ClaraNeural",
+        "kokoro_fallback_voice": "bf_emma"
+      }
+    },
+    {
+      "id": "todd",
+      "name": "Director Todd Sterling",
+      "role": "antagonist_complex",
+      "gender": "male",
+      "age_group": "mature",
+      "appearance": {
+        "skin": "fair olive",
+        "hair": "swept-back silver-blond",
+        "shirt": "crisp slate suit jacket over sky shirt",
+        "pants": "charcoal dress slacks",
+        "accent": "gold metric lapel pin",
+        "prop": "polished chrome clicker"
+      },
+      "personality": "Polished, charmingly ruthless executive who treats friendships as efficiency variables.",
+      "motivation": "Lock in an irreversible platform monopoly before the annual board audit reveals his falling retention.",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Algenib",
+        "gender": "male",
+        "age_group": "mature",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-EricNeural",
+        "kokoro_fallback_voice": "am_fenrir"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "kai",
+      "to": "zoe",
+      "relation": "co-founders",
+      "dynamic": "Kai leaps into experiments; Zoe maps the consequences\u2014clashing when Kai hides risks to spare her stress."
+    },
+    {
+      "from": "kai",
+      "to": "liam",
+      "relation": "best friends",
+      "dynamic": "Tested severely when Liam's quiet compromise threatens the team's shared build."
+    },
+    {
+      "from": "zoe",
+      "to": "nora",
+      "relation": "mentor and challenger",
+      "dynamic": "Zoe pushes Nora out of isolation, forcing Nora to own her past architectural mistake."
+    },
+    {
+      "from": "todd",
+      "to": "nora",
+      "relation": "estranged former co-creators",
+      "dynamic": "Todd scaled Nora's prototype for profit while burying her safety guardrails."
+    }
+  ],
+  "episode_summaries": [
+    {
+      "episode": 1,
+      "title": "The Zero-Error Morning at Studio Four",
+      "act_role": "Episode 1: World & Characters",
+      "summary": "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise.",
+      "key_events": [
+        "Kai Patel confronts the episode 1 threshold in The Daylight Ledger.",
+        "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "hook",
+          "curious",
+          "happy",
+          "tense",
+          "determined"
+        ],
+        "opening": "hook",
+        "turning_point": "happy",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "liam",
+        "zoe"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 2,
+      "title": "Why Todd Locked the Daylight Server",
+      "act_role": "Episode 2: Escalating Complications",
+      "summary": "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town.",
+      "key_events": [
+        "Kai Patel confronts the episode 2 threshold in The Daylight Ledger.",
+        "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "curious",
+          "tense",
+          "smug",
+          "scared",
+          "determined"
+        ],
+        "opening": "curious",
+        "turning_point": "smug",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 3,
+      "title": "Nora's Unlisted Whiteboard Blueprint",
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "summary": "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open.",
+      "key_events": [
+        "Kai Patel confronts the episode 3 threshold in The Daylight Ledger.",
+        "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "sad",
+          "curious",
+          "twist",
+          "determined"
+        ],
+        "opening": "tense",
+        "turning_point": "curious",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 4,
+      "title": "Sixty Seconds Before the Audit Rollback",
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "summary": "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety.",
+      "key_events": [
+        "Kai Patel confronts the episode 4 threshold in The Daylight Ledger.",
+        "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "scared",
+          "sad",
+          "determined",
+          "twist"
+        ],
+        "opening": "tense",
+        "turning_point": "sad",
+        "closing": "twist"
+      },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 5,
+      "title": "Glass Doors Open at Noon",
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "summary": "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
+      "key_events": [
+        "Kai Patel confronts the episode 5 threshold in The Daylight Ledger.",
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "twist",
+          "triumph",
+          "warm",
+          "happy"
+        ],
+        "opening": "tense",
+        "turning_point": "triumph",
+        "closing": "happy"
+      },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "status": "planned"
+    }
+  ],
+  "unresolved_plot_points": [
+    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Why Nora erased her own name from Meridian Commons' founding architecture",
+    "How the city's central daylight scheduler decides whose hours count double"
+  ],
+  "resolved_plot_points": [],
+  "timeline": [
+    {
+      "episode": 1,
+      "title": "The Zero-Error Morning at Studio Four",
+      "act_role": "Episode 1: World & Characters",
+      "status": "planned",
+      "events": [
+        "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise."
+      ],
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam"
+      ]
+    },
+    {
+      "episode": 2,
+      "title": "Why Todd Locked the Daylight Server",
+      "act_role": "Episode 2: Escalating Complications",
+      "status": "planned",
+      "events": [
+        "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town."
+      ],
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam"
+      ]
+    },
+    {
+      "episode": 3,
+      "title": "Nora's Unlisted Whiteboard Blueprint",
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "status": "planned",
+      "events": [
+        "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open."
+      ],
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam"
+      ]
+    },
+    {
+      "episode": 4,
+      "title": "Sixty Seconds Before the Audit Rollback",
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "status": "planned",
+      "events": [
+        "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety."
+      ],
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam"
+      ]
+    },
+    {
+      "episode": 5,
+      "title": "Glass Doors Open at Noon",
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "status": "planned",
+      "events": [
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
+      ],
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam"
+      ]
+    }
+  ],
+  "shorts_spin_offs": [
+    {
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_1",
+      "title": "Kai's Sixty-Second Whiteboard Glitch",
+      "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
+      "hook": "In this world, stealing credit locks every door.",
+      "featured_characters": [
+        "kai",
+        "zoe"
+      ],
+      "setting": "lab_studio",
+      "standalone_premise": "Self-contained 50s story: Kai Patel and Zoe Lin race to restore shared credit on a sunlit studio whiteboard before lunch audit.",
+      "parent_episode": 1,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+      "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
+    },
+    {
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_2",
+      "title": "The Honest Timer on the Morning Bus",
+      "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
+      "hook": "In this world, fake bragging weighs down bags.",
+      "featured_characters": [
+        "liam",
+        "zoe"
+      ],
+      "setting": "bus_interior",
+      "standalone_premise": "Self-contained 50s comedy-twist: Liam Mercer exaggerates his side project on the daylight bus until his backpack pins him to the seat.",
+      "parent_episode": 2,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+      "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
+    },
+    {
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_3",
+      "title": "Two Badges on the Park Bench",
+      "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
+      "hook": "In this world, teaching strangers unlocks golden gates.",
+      "featured_characters": [
+        "zoe",
+        "kai"
+      ],
+      "setting": "park_path",
+      "standalone_premise": "Self-contained 50s uplift twist: Zoe Lin stops rushing to help a lost student at the park bench and unintentionally clears the master lock.",
+      "parent_episode": 3,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+      "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
+    }
+  ],
+  "voice_assignments": {
+    "kai": {
+      "channel_id": "promptlogic",
+      "character_id": "kai",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Kai Patel",
+      "role": "protagonist",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-US-GuyNeural",
+      "voice_model_id": "ms-edge-neural",
+      "gender": "male",
+      "age_group": "young",
+      "accent": "en-US",
+      "timbre": "passion",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 8,
+      "pitch_base_hz": 2,
+      "personality_tags": [
+        "clever"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-GuyNeural",
+      "kokoro_fallback_voice": "am_puck",
+      "sample_audio_path": "",
+      "license_status": "commercial_api_review",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    },
+    "zoe": {
+      "channel_id": "promptlogic",
+      "character_id": "zoe",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Zoe Lin",
+      "role": "co_lead",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Leda",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "female",
+      "age_group": "young",
+      "accent": "en-US",
+      "timbre": "youthful_bright",
+      "pitch_tier": "high",
+      "rate_base_pct": 5,
+      "pitch_base_hz": 2,
+      "personality_tags": [
+        "sharp"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-AvaNeural",
+      "kokoro_fallback_voice": "af_bella",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    },
+    "liam": {
+      "channel_id": "promptlogic",
+      "character_id": "liam",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Liam Mercer",
+      "role": "ally",
+      "provider": "edge_tts",
+      "provider_voice_id": "en-AU-WilliamMultilingualNeural",
+      "voice_model_id": "ms-edge-neural",
+      "gender": "male",
+      "age_group": "young",
+      "accent": "en-AU",
+      "timbre": "friendly_positive",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 8,
+      "pitch_base_hz": 2,
+      "personality_tags": [
+        "warm",
+        "loyal"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+      "kokoro_fallback_voice": "am_michael",
+      "sample_audio_path": "",
+      "license_status": "commercial_api_review",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    },
+    "nora": {
+      "channel_id": "promptlogic",
+      "character_id": "nora",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Nora Vance",
+      "role": "mentor",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Gacrux",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "female",
+      "age_group": "mature",
+      "accent": "en-US",
+      "timbre": "mature_composed",
+      "pitch_tier": "low_mid",
+      "rate_base_pct": -1,
+      "pitch_base_hz": -1,
+      "personality_tags": [
+        "mentor"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-CA-ClaraNeural",
+      "kokoro_fallback_voice": "bf_emma",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    },
+    "todd": {
+      "channel_id": "promptlogic",
+      "character_id": "todd",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Director Todd Sterling",
+      "role": "antagonist_complex",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Algenib",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "male",
+      "age_group": "mature",
+      "accent": "en-US",
+      "timbre": "gravelly_textured",
+      "pitch_tier": "low",
+      "rate_base_pct": -2,
+      "pitch_base_hz": -3,
+      "personality_tags": [
+        "antagonist"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-EricNeural",
+      "kokoro_fallback_voice": "am_fenrir",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    },
+    "narrator": {
+      "channel_id": "promptlogic",
+      "character_id": "narrator",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "character_name": "Story Narrator",
+      "role": "narrator",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Aoede",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "female",
+      "age_group": "adult",
+      "accent": "en-US",
+      "timbre": "breezy_expressive",
+      "pitch_tier": "mid",
+      "rate_base_pct": 2,
+      "pitch_base_hz": 0,
+      "personality_tags": [
+        "warm"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-AriaNeural",
+      "kokoro_fallback_voice": "af_heart",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.050771+00:00",
+      "updated_at": "2026-12-18T03:19:55.050771+00:00"
+    }
+  }
+}

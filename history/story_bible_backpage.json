@@ -40,7 +40,18 @@
         "prop": "cracked brass pocket compass"
       },
       "personality": "Restlessly curious, quick with dry sarcasm under stress, fiercely protective of friends once committed.",
-      "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger."
+      "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger.",
+      "gender": "male",
+      "age_group": "young",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Puck",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-GuyNeural",
+        "kokoro_fallback_voice": "am_puck"
+      }
     },
     {
       "id": "maya",
@@ -55,7 +66,18 @@
         "prop": "chalk notebook and storm lantern"
       },
       "personality": "Sharp pattern-finder, skeptical of easy excuses, secretly terrified of losing people she relies on.",
-      "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives."
+      "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives.",
+      "gender": "female",
+      "age_group": "young",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Kore",
+        "gender": "female",
+        "age_group": "young",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-AvaNeural",
+        "kokoro_fallback_voice": "af_bella"
+      }
     },
     {
       "id": "owen",
@@ -70,7 +92,18 @@
         "prop": "vintage mechanical stopwatch"
       },
       "personality": "Anxious over-preparer whose timing instincts and unexpected humor save the crew when plans fracture.",
-      "motivation": "Prove he can stand his ground under pressure instead of retreating behind rulebooks."
+      "motivation": "Prove he can stand his ground under pressure instead of retreating behind rulebooks.",
+      "gender": "male",
+      "age_group": "young",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Achird",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-US",
+        "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+        "kokoro_fallback_voice": "am_michael"
+      }
     },
     {
       "id": "marta",
@@ -85,7 +118,18 @@
         "prop": "ring of stamped archive keys"
       },
       "personality": "Guarded, dryly witty keeper of town history who speaks in half-truths until forced to trust the kids.",
-      "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth."
+      "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth.",
+      "gender": "female",
+      "age_group": "mature",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Sulafat",
+        "gender": "female",
+        "age_group": "mature",
+        "accent": "en-US",
+        "fallback_voice_id": "en-CA-ClaraNeural",
+        "kokoro_fallback_voice": "bf_emma"
+      }
     },
     {
       "id": "caleb",
@@ -100,7 +144,18 @@
         "prop": "iron-bound town ordinance ledger"
       },
       "personality": "Controlled, persuasive civic leader convinced strict order is the only barrier against chaos.",
-      "motivation": "Enforce the town's hidden rules at any cost so the buried mistake in his own youth never surfaces."
+      "motivation": "Enforce the town's hidden rules at any cost so the buried mistake in his own youth never surfaces.",
+      "gender": "male",
+      "age_group": "mature",
+      "voice_profile": {
+        "provider": "gemini_tts",
+        "provider_voice_id": "Orus",
+        "gender": "male",
+        "age_group": "mature",
+        "accent": "en-US",
+        "fallback_voice_id": "en-US-EricNeural",
+        "kokoro_fallback_voice": "am_fenrir"
+      }
     }
   ],
   "relationships": [
@@ -420,5 +475,231 @@
       "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Amber lantern twilight palette with clean natural shadows and instant emotional payoff."
     }
-  ]
+  ],
+  "voice_assignments": {
+    "leo": {
+      "channel_id": "backpage",
+      "character_id": "leo",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Leo Vance",
+      "role": "protagonist",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Puck",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "male",
+      "age_group": "young",
+      "accent": "en-US",
+      "timbre": "upbeat_playful",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 4,
+      "pitch_base_hz": 0,
+      "personality_tags": [
+        "curious"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-GuyNeural",
+      "kokoro_fallback_voice": "am_puck",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    },
+    "maya": {
+      "channel_id": "backpage",
+      "character_id": "maya",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Maya Chen",
+      "role": "co_lead",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Kore",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "female",
+      "age_group": "young",
+      "accent": "en-US",
+      "timbre": "firm_sharp",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 3,
+      "pitch_base_hz": 1,
+      "personality_tags": [
+        "sharp"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-AvaNeural",
+      "kokoro_fallback_voice": "af_bella",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    },
+    "owen": {
+      "channel_id": "backpage",
+      "character_id": "owen",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Owen Brooks",
+      "role": "ally",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Achird",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "male",
+      "age_group": "young",
+      "accent": "en-US",
+      "timbre": "friendly_natural",
+      "pitch_tier": "mid",
+      "rate_base_pct": 5,
+      "pitch_base_hz": 1,
+      "personality_tags": [
+        "anxious",
+        "humor"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+      "kokoro_fallback_voice": "am_michael",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    },
+    "marta": {
+      "channel_id": "backpage",
+      "character_id": "marta",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Old Marta Mercer",
+      "role": "mentor",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Sulafat",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "female",
+      "age_group": "mature",
+      "accent": "en-US",
+      "timbre": "warm_rich",
+      "pitch_tier": "low_mid",
+      "rate_base_pct": -2,
+      "pitch_base_hz": -2,
+      "personality_tags": [
+        "mentor",
+        "guarded"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-CA-ClaraNeural",
+      "kokoro_fallback_voice": "bf_emma",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    },
+    "caleb": {
+      "channel_id": "backpage",
+      "character_id": "caleb",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Councilman Caleb Thorne",
+      "role": "antagonist_complex",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Orus",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "male",
+      "age_group": "mature",
+      "accent": "en-US",
+      "timbre": "firm_authoritative",
+      "pitch_tier": "low",
+      "rate_base_pct": 0,
+      "pitch_base_hz": -2,
+      "personality_tags": [
+        "antagonist"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-EricNeural",
+      "kokoro_fallback_voice": "am_fenrir",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    },
+    "narrator": {
+      "channel_id": "backpage",
+      "character_id": "narrator",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "character_name": "Story Narrator",
+      "role": "narrator",
+      "provider": "gemini_tts",
+      "provider_voice_id": "Charon",
+      "voice_model_id": "gemini-2.5-flash-preview-tts",
+      "gender": "male",
+      "age_group": "mature",
+      "accent": "en-US",
+      "timbre": "warm_informative",
+      "pitch_tier": "low_mid",
+      "rate_base_pct": 0,
+      "pitch_base_hz": -1,
+      "personality_tags": [
+        "warm"
+      ],
+      "pronunciation_hints": {},
+      "emotion_presets": {
+        "happy": "bright, warm",
+        "sad": "soft, measured",
+        "tense": "focused, crisp",
+        "scared": "urgent, breathless",
+        "twist": "surprised, wide"
+      },
+      "fallback_provider": "edge_tts",
+      "fallback_voice_id": "en-US-AndrewNeural",
+      "kokoro_fallback_voice": "bm_george",
+      "sample_audio_path": "",
+      "license_status": "commercial_gemini_api",
+      "youtube_monetization_ok": 1,
+      "status": "active",
+      "created_at": "2026-12-18T03:19:55.042710+00:00",
+      "updated_at": "2026-12-18T03:19:55.042710+00:00"
+    }
+  }
 }

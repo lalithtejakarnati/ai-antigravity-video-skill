@@ -53,6 +53,14 @@ except ImportError:  # pragma: no cover - direct scripts/ execution
     except ImportError:
         _sb = None
 
+try:
+    from scripts import dialogue_engine as _de
+except ImportError:  # pragma: no cover - direct scripts/ execution
+    try:
+        import dialogue_engine as _de
+    except ImportError:
+        _de = None
+
 VALID_EMOTIONS: Tuple[str, ...] = (
     "hook",
     "curious",
@@ -364,12 +372,19 @@ def _enrich_script_lines(
     """Normalize every script line to carry valid structured storytelling metadata."""
     items = [dict(x) for x in lines if isinstance(x, Mapping) and str(x.get("text", "")).strip()]
     total = len(items)
+    name_map = {
+        str(c["id"]).lower(): str(c.get("name") or c["id"])
+        for c in ((bible or {}).get("characters") or [])
+        if isinstance(c, Mapping) and c.get("id")
+    }
     enriched: List[Dict[str, Any]] = []
     for idx, item in enumerate(items):
         text = str(item["text"]).strip()
         caps = str(item.get("caps") or "SCENE *BEAT | STORY *MOMENT").strip()
         emotion = _norm_emotion(item.get("emotion"), text=text, idx=idx, total=total)
         speaker, cast = _resolve_cast_and_speaker(item, text, bible)
+        if speaker != "narrator" and _de is not None:
+            text = _de.strip_reporting_tags(text, name_map.get(speaker, ""))
         setting = _norm_setting(item.get("setting"), text=text, cid=cid)
         shot = _norm_shot(item.get("shot"), emotion=emotion, cast=cast, idx=idx)
         tension = _norm_tension(item.get("tension"), emotion=emotion, idx=idx, total=total)
@@ -403,6 +418,9 @@ def _enrich_script_lines(
             "tension": tension,
             "sfx": sfx,
         }
+        for passthrough in ("line_type", "action_cue", "delivery_style", "pause_before", "gap", "sfx_cue"):
+            if item.get(passthrough) is not None:
+                out[passthrough] = item[passthrough]
         if item.get("break") is not None:
             out["break"] = bool(item["break"])
         enriched.append(out)
@@ -552,13 +570,18 @@ def _generate_gemini_longform_script(
             + (f"Previous lines (continue seamlessly without repeating):\n{recent_tail}\n" if recent_tail else "")
             + "\nSTRICT RULES:\n"
             f"- Target ~{act_target_words} spoken words across ~30 to 36 crisp lines for THIS Act (do NOT write 'Story 1', 'Story 2', 'Compilation', or repeat earlier beats).\n"
+            "- DIALOGUE-FIRST INTERACTIVE STORYTELLING (>=70% CHARACTER DIALOGUE): write natural, direct, conversational back-and-forth dialogue between Story Bible characters with explicit 'speaker' character IDs. Reserve 'narrator' strictly for the Act 1 opening hook and brief scene/act transitions.\n"
+            "- NO REPORTING TAGS IN SPEECH: write ONLY spoken words in 'text' for character lines—NEVER include third-person tags like 'Maya warns' or 'Owen whispers'.\n"
+            "- CONTEXTUAL ACTION CUES: weave concrete physical actions into lines and 'action_cue' (footsteps, doors, notebooks, clocks, bells, chalk, keyboards, coins) so contextual SFX fires naturally.\n"
             "- Write numbers the way they are spoken ('twenty', 'three AM', 'one hundred').\n"
             "- Every line MUST be a JSON object with keys: "
             "'text', 'caps' (3-5 words with *emphasis*), 'emotion' (one of hook|curious|happy|tense|scared|sad|determined|smug|twist|triumph|warm|neutral), "
-            "'speaker' (character id from Story Bible or 'narrator'), 'cast' (array of visible character ids), "
+            "'speaker' (character id from Story Bible or 'narrator' for hook/transitions only), 'line_type' ('dialogue'|'transition'|'narration'), "
+            "'cast' (array of visible character ids), "
             "'setting' (daylight_town|classroom_warm|bus_interior|twilight_plaza|lab_studio|home_living|park_path), "
             "'shot' (establishing|medium|closeup|two_shot|over_shoulder|hero_pose), "
-            "'tension' (float 0.0..1.0), 'sfx' (null|whoosh|pop|tick|chime|alarm|subdrop|sparkle|bam|huss).\n"
+            "'tension' (float 0.0..1.0), 'sfx' (null|whoosh|pop|tick|chime|alarm|subdrop|sparkle|bam|huss), "
+            "'action_cue' (optional physical SFX hint like footsteps/door/notebook/clock/bell/chalk/keyboard/coins).\n"
             "- Return ONLY a valid JSON array.\n"
             + (f"\nFormat reference:\n{town_rules}" if act_num == 1 and town_rules else "")
         )
@@ -617,6 +640,10 @@ def _generate_gemini_longform_script(
     if _wc(collected_lines) < 1350:
         return None
 
+    if _de is not None:
+        collected_lines = _de.promote_narrator_lines_to_dialogue(
+            collected_lines, bible, target_min_dialogue_ratio=0.70
+        )
     enriched = _enrich_script_lines(collected_lines, cid, bible)
     print(f"[{cid}] Generated coherent Gemini script ({_wc(enriched)} words, {len(enriched)} lines, {usage_acc['total_tokens']} tokens)")
     return enriched, usage_acc
@@ -704,8 +731,8 @@ def _build_offline_coherent_episode(
         place_noun = "Studio Four"
         landmark = "the Daylight Ledger Board"
 
-    def L(text, caps, emotion, speaker, cast, setting, shot, tension, sfx=None):
-        return {
+    def L(text, caps, emotion, speaker, cast, setting, shot, tension, sfx=None, line_type=None, action_cue=None):
+        item = {
             "text": text,
             "caps": caps,
             "emotion": emotion,
@@ -716,187 +743,190 @@ def _build_offline_coherent_episode(
             "tension": round(tension, 2),
             "sfx": sfx,
         }
+        if line_type:
+            item["line_type"] = line_type
+        elif speaker == "narrator":
+            item["line_type"] = "transition"
+        else:
+            item["line_type"] = "dialogue"
+        if action_cue:
+            item["action_cue"] = action_cue
+        return item
 
-    # ~170 richly composed, unique lines (~2,750 words) across 5 narrative Acts
+    # ~180 richly composed, unique multi-character dialogue lines (~2,850 words) across 5 narrative Acts
+    # >= 80% direct conversational character dialogue; narrator reserved strictly for hook & brief transitions
     lines: List[Dict[str, Any]] = [
-        # --- ACT I: World, Rule Hook & Character Stakes (~34 lines) ---
-        L(f"{hook_prefix} breaking {clean_topic} changes everything you own.", f"{hook_prefix.upper()} | RULES *COST", "hook", "narrator", [lid], s_primary, "establishing", 0.48, "whoosh"),
-        L(f"That morning across {place_noun}, warm sunlight spills over wooden worktables while {lead['name']} checks {l_prop} for chapter {ep_num} of {stitle}.", f"{ln.upper()} *CHECKS | MORNING *LIGHT", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.35),
-        L(f"Everyone here knows the central law by heart: {world_rule}", f"CORE *RULE | KNOWN *TO *ALL", "curious", "narrator", [lid, cid_c], s_primary, "establishing", 0.42),
-        L(f"Wait until the bell rings, {cn} warns, tapping her {c_prop} against the oak edge while keeping one eye on the hallway door.", f"{cn.upper()} *WARNS | WATCH *THE *DOOR", "tense", cid_c, [lid, cid_c], s_primary, "two_shot", 0.46),
-        L(f"Most residents follow the schedule quietly, hoping their names never climb onto {antag['name']}'s daily review sheet.", f"QUIET *ROUTINES | AVOID *REVIEW", "neutral", "narrator", [lid, cid_c, tid], s_primary, "medium", 0.38),
-        L(f"Meanwhile {an} bursts inside carrying two warm cinnamon pretzels and his rattling {a_prop}, already thirty seconds out of breath.", f"{an.upper()} *ARRIVES | OUT *OF *BREATH", "happy", "narrator", [lid, cid_c, aid], s_primary, "medium", 0.25, "pop"),
-        L(f"Tell me nobody told {tn} we borrowed the spare ledger before homeroom, {an} whispers while hiding behind a potted fern.", f"BORROWED *LEDGER | FERN *HIDING", "smug", aid, [lid, cid_c, aid], s_primary, "closeup", 0.32),
-        L(f"{ln} grins, holding {l_prop} steady as the brass needle shivers twice toward the corner window instead of pointing north.", f"COMPASS *SHIVERS | WRONG *DIRECTION", "curious", "narrator", [lid, aid], s_primary, "closeup", 0.44, "tick"),
-        L(f"Look at the dial—every time someone mentions {clean_topic}, the needle locks straight onto {landmark}.", f"NEEDLE *LOCKS | TOWARD *LANDMARK", "curious", lid, [lid, cid_c, aid], s_primary, "over_shoulder", 0.50),
-        L(f"At first, the three friends joke that the whole town superstition sounds like an overgrown hall-monitor prank.", f"HALL *MONITOR | PLAYFUL *JOKE", "happy", "narrator", [lid, cid_c, aid], s_primary, "two_shot", 0.28),
-        L(f"Then the wall gauge clicks loudly above their heads, flashing an amber notice stamped specifically with {ln}'s family surname.", f"FAMILY *NAME | AMBER *STAMP", "tense", "narrator", [lid, cid_c], s_primary, "closeup", 0.62, "pop"),
-        L(f"Why would an ordinance written twenty years ago still track my last name inside {place_noun}?", f"WHY *TRACK *ME | TWENTY *YEARS", "curious", lid, [lid, cid_c], s_primary, "closeup", 0.58),
-        L(f"{cn} flips open her {c_prop} to a dog-eared margin where three older dates match the exact pattern on the wall.", f"THREE *DATES | MATCH *PATTERN", "curious", "narrator", [cid_c, lid], s_primary, "over_shoulder", 0.54),
-        L(f"Because this chapter was never a random rule—somebody built {clean_topic} specifically to bury {open_thread}.", f"BUILT *TO *BURY | HIDDEN *TRUTH", "determined", cid_c, [lid, cid_c], s_primary, "two_shot", 0.60),
-        L(f"Outside on the sunny path, neighbors lower their voices whenever {tn} strolls past holding his gleaming {t_prop}.", f"{tn.upper()} *PASSES | NEIGHBORS *QUIET", "tense", "narrator", [tid, lid], s_park, "establishing", 0.55),
-        L(f"{an} checks his {a_prop} and swallows hard: they have exactly until sunset before the nightly lock seals every public record.", f"SUNSET *DEADLINE | RECORDS *SEAL", "scared", "narrator", [aid, lid, cid_c], s_primary, "closeup", 0.64, "tick"),
-        L(f"{ln} tucks {l_prop} firmly into his sleeve, promising {cn} he will not back down until they uncover the truth.", f"{ln.upper()} *PROMISES | NO *RETREAT", "determined", lid, [lid, cid_c], s_primary, "hero_pose", 0.58),
-        L(f"Yet {cn} hesitates for half a second, clutching her {c_prop} tighter because she knows how much {ln} risks by digging deeper.", f"{cn.upper()} *HESITATES | REAL *RISK", "warm", "narrator", [cid_c, lid], s_primary, "closeup", 0.48),
-        L(f"We stick together on every doorway, {cn} tells him softly, and if the timer trips, nobody walks out alone.", f"STICK *TOGETHER | NOBODY *ALONE", "warm", cid_c, [lid, cid_c, aid], s_primary, "two_shot", 0.36),
-        L(f"Even {an} stops joking long enough to hand {ln} his backup chalk stick like a knight offering a slightly crumbling sword.", f"CRUMBLING *CHALK | LOYAL *FRIEND", "happy", "narrator", [aid, lid, cid_c], s_primary, "medium", 0.28),
-        L(f"They step out into crisp daylight, unaware that someone behind the upper oak shutters just recorded the exact minute they left.", f"WATCHED *FROM | UPPER *SHUTTERS", "tense", "narrator", [lid, tid], s_primary, "establishing", 0.58),
-        L(f"Every detail from earlier chapters now converges onto one question nobody in {place_noun} dares ask aloud.", f"EVERY *CLUE | CONVERGES *NOW", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.52),
-        L(f"Why does {clean_topic} protect {tn}'s spotless reputation while quietly punishing ordinary neighbors who ask simple questions?", f"PROTECTS *POWER | PUNISHES *TRUTH", "tense", "narrator", [lid, tid], s_primary, "closeup", 0.60),
-        L(f"Across {place_noun}, ordinary clocks tick half a beat faster whenever truth gets close to daylight.", f"CLOCKS *RACE | CLOSE *TO *TRUTH", "tense", "narrator", [lid, aid], s_primary, "medium", 0.56, "tick"),
-        L(f"Before noon even settles, {ln} spots a fresh brass scratch along the doorframe that could only match {mn}'s {m_prop}.", f"FRESH *SCRATCH | {mn.upper()}'S *MARK", "curious", "narrator", [lid, mid], s_primary, "closeup", 0.58),
+        # --- ACT I: World, Rule Hook & Character Stakes (~36 lines) ---
+        L(f"{hook_prefix} breaking {clean_topic} changes everything you own.", f"{hook_prefix.upper()} | RULES *COST", "hook", "narrator", [lid], s_primary, "establishing", 0.48, "whoosh", "transition"),
+        L(f"Morning light spills across the oak worktables inside {place_noun} as footsteps echo down the corridor outside.", f"MORNING *LIGHT | CORRIDOR *STEPS", "curious", "narrator", [lid, cid_c], s_primary, "establishing", 0.36, None, "transition", "footsteps_stone"),
+        L(f"Remember the golden law around here: {world_rule}", f"GOLDEN *LAW | BY *HEART", "curious", cid_c, [lid, cid_c], s_primary, "two_shot", 0.42),
+        L(f"Keep your voice low near that hallway door—I heard the brass latch click twice already.", f"WATCH *THE *DOOR | BRASS *LATCH", "tense", cid_c, [lid, cid_c], s_primary, "two_shot", 0.46, None, "dialogue", "door_open_creak"),
+        L(f"Relax, {cn}! Nobody puts our names on {antag['name']}'s daily review sheet before the school bell chimes.", f"BEFORE *THE *BELL | RELAX", "smug", lid, [lid, cid_c], s_primary, "medium", 0.38, None, "dialogue", "bell_school"),
+        L(f"Did anyone spot {tn} by the front gate, or did I sprint up three flights of stairs for nothing?", f"OUT *OF *BREATH | FRONT *GATE", "happy", aid, [lid, cid_c, aid], s_primary, "medium", 0.28, "pop"),
+        L(f"Wait—you brought two cinnamon pretzels and a rattling {a_prop} to a secret ledger check?", f"PRETZELS *AND | STOPWATCH", "happy", cid_c, [cid_c, aid], s_primary, "two_shot", 0.26),
+        L(f"Hey, a guy needs brain fuel if we are borrowing the spare notebook before homeroom! Tell me {tn} didn't see us.", f"BORROWED *NOTEBOOK | BRAIN *FUEL", "smug", aid, [aid, lid, cid_c], s_primary, "closeup", 0.34, None, "dialogue", "paper_rustle"),
+        L(f"Hold on—look at my {l_prop}. Why is the brass needle shivering toward the window instead of north?", f"COMPASS *SHIVERS | WRONG *DIRECTION", "curious", lid, [lid, aid], s_primary, "closeup", 0.44, "tick", "dialogue", "clock_tick_soft"),
+        L(f"Every time you mention {clean_topic}, that needle locks straight onto {landmark}!", f"NEEDLE *LOCKS | ON *LANDMARK", "curious", lid, [lid, cid_c, aid], s_primary, "over_shoulder", 0.50),
+        L(f"Maybe the whole town superstition is just an overgrown hall-monitor prank—let me tap the console keyboard and check.", f"TAP *KEYBOARD | CHECK *RULE", "happy", aid, [aid, lid, cid_c], s_primary, "two_shot", 0.32, None, "dialogue", "keyboard_typing"),
+        L(f"Whoa—step back! That wall gauge just flashed an amber notice stamped with {ln}'s exact family surname!", f"FAMILY *NAME | AMBER *STAMP", "tense", cid_c, [cid_c, lid], s_primary, "closeup", 0.62, "pop"),
+        L(f"Wait a second—why would an ordinance written twenty years ago still track my last name inside {place_noun}?", f"WHY *TRACK *ME | TWENTY *YEARS", "curious", lid, [lid, cid_c], s_primary, "closeup", 0.58),
+        L(f"Flip your chalk notebook to the dog-eared margin right here—see how these three dates match the wall pattern?", f"THREE *DATES | MATCH *PATTERN", "curious", cid_c, [cid_c, lid], s_primary, "over_shoulder", 0.54, None, "dialogue", "paper_rustle"),
+        L(f"This chapter was never a random rule. Somebody built {clean_topic} specifically to bury {open_thread}!", f"BUILT *TO *BURY | HIDDEN *TRUTH", "determined", cid_c, [lid, cid_c], s_primary, "two_shot", 0.60),
+        L(f"Outside along the sunlit cedar path, neighbors hush their chatter as {tn} strolls past with his {t_prop}.", f"{tn.upper()} *PASSES | SUNLIT *PATH", "tense", "narrator", [tid, lid], s_park, "establishing", 0.55, None, "transition", "footsteps_stone"),
+        L(f"Guys, check my {a_prop}—we only have until sunset before the nightly lock seals every public record and drains our coin balance!", f"SUNSET *DEADLINE | RECORDS *SEAL", "scared", aid, [aid, lid, cid_c], s_primary, "closeup", 0.64, "tick", "dialogue", "coins_clink"),
+        L(f"I am not backing down now, {cn}. Somebody owes my family an honest answer on that ledger.", f"NO *RETREAT | HONEST *ANSWER", "determined", lid, [lid, cid_c], s_primary, "hero_pose", 0.58),
+        L(f"I know you don't back down—that's what scares me! Promise we check every doorway together before risking your charter.", f"STICK *TOGETHER | EVERY *DOORWAY", "warm", cid_c, [cid_c, lid], s_primary, "closeup", 0.48),
+        L(f"Deal. Nobody walks into a locked room alone today, not even when the clock starts counting fast.", f"NOBODY *ALONE | SOLID *DEAL", "warm", lid, [lid, cid_c, aid], s_primary, "two_shot", 0.36),
+        L(f"Here—take my backup stick of chalk too, just in case we need to sketch a quick exit threshold!", f"BACKUP *CHALK | LOYAL *FRIEND", "happy", aid, [aid, lid, cid_c], s_primary, "medium", 0.30, None, "dialogue", "chalk_write"),
+        L(f"Wait—look up at the oak shutters across the street. Did someone just write down the exact minute we walked out?", f"WATCHED *FROM | UPPER *SHUTTERS", "tense", cid_c, [cid_c, lid, tid], s_primary, "establishing", 0.58),
+        L(f"Every clue from earlier chapters converges onto one question nobody in {place_noun} dares ask out loud.", f"EVERY *CLUE | CONVERGES *NOW", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.52, None, "transition"),
+        L(f"Why does {clean_topic} shield {tn}'s spotless reputation while punishing ordinary neighbors for asking simple questions?", f"SHIELDS *POWER | PUNISHES *TRUTH", "tense", lid, [lid, tid], s_primary, "closeup", 0.60),
+        L(f"Listen to the town clocks—every single one ticks half a beat faster whenever we get close to daylight proof!", f"CLOCKS *RACE | HALF *A *BEAT", "tense", aid, [aid, lid], s_primary, "medium", 0.56, "tick", "dialogue", "clock_tick_soft"),
+        L(f"Hold everything! Look at this fresh brass scratch on the doorframe—that matches {mn}'s {m_prop}!", f"FRESH *SCRATCH | {mn.upper()}'S *MARK", "curious", lid, [lid, mid], s_primary, "closeup", 0.58, None, "dialogue", "door_open_creak"),
         L(f"If {mn} already visited this room before dawn, why did she leave the key tag turned upside down?", f"UPSIDE *DOWN | KEY *SIGNAL", "curious", lid, [lid, cid_c], s_primary, "over_shoulder", 0.55),
-        L(f"{an} taps the frame twice and mutters that upside-down tags always mean a locked inspection starts early today.", f"EARLY *INSPECTION | TAG *WARNING", "tense", aid, [aid, lid, cid_c], s_primary, "medium", 0.60),
-        L(f"Wait—nobody told us the afternoon shuttle changed route straight past the old archive courtyard.", f"ROUTE *CHANGED | TOWARD *ARCHIVE", "curious", "narrator", [lid, cid_c, aid], s_bus, "establishing", 0.52),
-        L(f"Climbing aboard before the folding doors hiss shut, the crew finds every passenger staring silently at identical paper slips.", f"SILENT *RIDERS | IDENTICAL *SLIPS", "tense", "narrator", [lid, cid_c, aid], s_bus, "medium", 0.62),
-        L(f"Even the cheerful driver avoids looking in the overhead mirror as the bus climbs toward {landmark}.", f"DRIVER *AVOIDS | OVERHEAD *MIRROR", "tense", "narrator", [lid, aid], s_bus, "closeup", 0.64),
-        L(f"{ln} leans toward {cn} with a wry crooked grin: remind me again why we never pick quiet hobbies like stamp collecting.", f"QUIET *HOBBIES | CROOKED *GRIN", "happy", lid, [lid, cid_c], s_bus, "two_shot", 0.34),
-        L(f"Because stamp albums never lock you inside an enchanted town rule before lunch, {cn} answers without missing a beat.", f"SHARP *REPLY | BEFORE *LUNCH", "warm", cid_c, [cid_c, lid], s_bus, "two_shot", 0.32),
-        L(f"That brief shared laugh settles their nerves right before the bus brakes outside the warm brick schoolhouse.", f"SHARED *LAUGH | BEFORE *STORM", "warm", "narrator", [lid, cid_c, aid], s_bus, "medium", 0.38),
-        L(f"Act One closes with all three friends stepping onto sunlit stone—one clue in hand and zero idea who already changed the locks.", f"ONE *CLUE | CHANGED *LOCKS", "tense", "narrator", [lid, cid_c, aid], s_school, "establishing", 0.58),
+        L(f"Because upside-down tags always mean a locked inspection starts early! We have to catch the afternoon shuttle right now.", f"EARLY *INSPECTION | CATCH *SHUTTLE", "tense", aid, [aid, lid, cid_c], s_primary, "medium", 0.60),
+        L(f"Moments later, the morning shuttle doors hiss shut as the three friends climb aboard toward {landmark}.", f"SHUTTLE *DOORS | ROUTE *CHANGED", "curious", "narrator", [lid, cid_c, aid], s_bus, "establishing", 0.52, None, "transition", "door_open_creak"),
+        L(f"Whoa—why is every single passenger staring silently at identical paper slips without saying a word?", f"SILENT *RIDERS | IDENTICAL *SLIPS", "tense", aid, [aid, lid, cid_c], s_bus, "medium", 0.62, None, "dialogue", "paper_rustle"),
+        L(f"Even the driver won't glance into the overhead mirror while we climb past the old archive courtyard.", f"DRIVER *AVOIDS | OVERHEAD *MIRROR", "tense", cid_c, [cid_c, lid], s_bus, "closeup", 0.64),
+        L(f"Remind me again why we never picked quiet hobbies like stamp collecting or crossword puzzles?", f"QUIET *HOBBIES | CROOKED *GRIN", "happy", lid, [lid, cid_c], s_bus, "two_shot", 0.34),
+        L(f"Because stamp albums never lock you inside an enchanted town rule before lunch, partner!", f"SHARP *REPLY | BEFORE *LUNCH", "warm", cid_c, [cid_c, lid], s_bus, "two_shot", 0.32),
+        L(f"Wait—the driver just dropped three brass coins into the fare box and pointed toward the brick schoolhouse bell.", f"FARE *COINS | SCHOOL *BELL", "curious", aid, [aid, lid, cid_c], s_bus, "medium", 0.42, None, "dialogue", "coins_clink"),
+        L(f"That's our stop! Grab your notebook and stick close—somebody already changed the locks inside Room Nine.", f"GRAB *NOTEBOOK | CHANGED *LOCKS", "tense", lid, [lid, cid_c, aid], s_school, "establishing", 0.58),
 
-        # --- ACT II: Investigation, Banter & Escalating Complications (~35 lines) ---
-        L(f"Inside the warm wood-trimmed classroom, chalk dust floats softly across morning sunbeams while desks sit strangely arranged in a circle.", f"DESKS *CIRCLED | SUNBEAMS *FALL", "curious", "narrator", [lid, cid_c, aid], s_school, "establishing", 0.44),
-        L(f"Notice anything odd about Desk Nine, {cn} murmurs, pointing toward a freshly inked ledger rule nobody signed yet.", f"DESK *NINE | UNSIGNED *RULE", "curious", cid_c, [cid_c, lid], s_school, "over_shoulder", 0.50),
-        L(f"Normally, anyone testing {clean_topic} leaves a harmless amber tally on the slate corner.", f"AMBER *TALLY | NORMAL *TEST", "neutral", "narrator", [lid, cid_c], s_school, "medium", 0.38),
-        L(f"Instead, {an} drops a single paperclip across the chalk boundary—and watches it snap upright like magnetized steel.", f"PAPERCLIP *SNAPS | BOUNDARY *LIVE", "twist", "narrator", [aid, lid, cid_c], s_school, "closeup", 0.66, "pop"),
-        L(f"Okay, that definitely was not in yesterday's rulebook, {an} squeaks, snatching his fingers back behind his sleeves.", f"NOT *IN *BOOK | QUICK *STEP *BACK", "scared", aid, [aid, lid], s_school, "closeup", 0.60),
-        L(f"{ln} kneels carefully beside the lower cabinet hinge and discovers a tucked cedar envelope addressed to {mn}.", f"CEDAR *ENVELOPE | ADDRESSED *TO *{mn.upper()}", "curious", "narrator", [lid, cid_c], s_school, "medium", 0.56),
-        L(f"Wait—inside the fold sits an old blueprint matching {l_prop}, drawn in ink decades before any of them were born.", f"OLD *BLUEPRINT | MATCHES *COMPASS", "curious", "narrator", [lid, cid_c], s_school, "closeup", 0.62),
+        # --- ACT II: Investigation, Banter & Escalating Complications (~36 lines) ---
+        L(f"Inside Oakwood Classroom Nine, chalk dust drifts through bright sunbeams across desks arranged in a strange circle.", f"DESKS *CIRCLED | CHALK *DUST", "curious", "narrator", [lid, cid_c, aid], s_school, "establishing", 0.44, None, "transition", "chalk_write"),
+        L(f"Look closely at Desk Nine—someone sketched a fresh ledger rule in white chalk that nobody signed yet.", f"DESK *NINE | UNSIGNED *RULE", "curious", cid_c, [cid_c, lid], s_school, "over_shoulder", 0.50, None, "dialogue", "chalk_write"),
+        L(f"Wait—normally testing {clean_topic} just leaves a harmless amber tally on the slate corner, right?", f"AMBER *TALLY | NORMAL *TEST", "curious", lid, [lid, cid_c], s_school, "medium", 0.40),
+        L(f"Let me test the boundary with one paperclip—whoa, did you see it snap upright like magnetized steel?!", f"PAPERCLIP *SNAPS | BOUNDARY *LIVE", "twist", aid, [aid, lid, cid_c], s_school, "closeup", 0.66, "pop"),
+        L(f"Okay, that definitely was not in yesterday's rulebook! Keep your fingers back behind your sleeves.", f"NOT *IN *BOOK | STEP *BACK", "scared", aid, [aid, lid], s_school, "closeup", 0.60),
+        L(f"Hold on—there's a tucked cedar envelope wedged right under the lower cabinet hinge addressed to {mn}!", f"CEDAR *ENVELOPE | FOR *{mn.upper()}", "curious", lid, [lid, cid_c], s_school, "medium", 0.56, None, "dialogue", "paper_rustle"),
+        L(f"Open the fold gently—wait, that's an old blueprint matching your exact {l_prop} drawn decades before we were born!", f"OLD *BLUEPRINT | MATCHES *COMPASS", "curious", cid_c, [cid_c, lid], s_school, "closeup", 0.62, None, "dialogue", "paper_rustle"),
         L(f"Why would {mn} sketch my exact {l_prop} next to a diagram labeled Emergency Bypass Three?", f"EMERGENCY *BYPASS | FAMILY *LINK", "tense", lid, [lid, cid_c], s_school, "closeup", 0.66),
-        L(f"Before {cn} can examine the back margin, heavy footsteps echo cleanly down the tiled corridor outside.", f"HEAVY *STEPS | OUTSIDE *DOOR", "tense", "narrator", [tid, lid, cid_c, aid], s_school, "medium", 0.72),
-        L(f"{tn} pushes the oak door open with an effortless smile that never quite reaches his sharp slate eyes.", f"{tn.upper()} *ENTERS | COLD *SMILE", "smug", "narrator", [tid, lid, cid_c], s_school, "establishing", 0.68),
-        L(f"Curious timing, young builders—I thought everyone knew this wing closes for calibration whenever {clean_topic} triggers.", f"WING *CLOSED | SMOOTH *EXCUSE", "smug", tid, [tid, lid, cid_c], s_school, "medium", 0.65),
-        L(f"{cn} slides the blueprint casually beneath her {c_prop} without blinking, keeping her shoulders relaxed and polite.", f"{cn.upper()} *HIDES | CALM *POISE", "determined", "narrator", [cid_c, tid], s_school, "over_shoulder", 0.68),
-        L(f"We were just checking why {an}'s {a_prop} keeps gaining four seconds every time it passes Room Nine, {ln} replies smoothly.", f"QUICK *COVER | TIMING *EXCUSE", "smug", lid, [lid, tid, aid], s_school, "two_shot", 0.62),
-        L(f"{tn} taps his polished {t_prop} twice, and a wall panel clicks down across the chalk chart behind them.", f"PANEL *DROPS | CHART *LOCKED", "tense", "narrator", [tid, lid], s_school, "closeup", 0.72, "pop"),
-        L(f"Rules keep {place_noun} safe, {tn} says evenly; digging up settled ledgers only hurts people who still depend on stability.", f"ORDER *OVER *TRUTH | VEILED *THREAT", "tense", tid, [tid, lid, cid_c], s_school, "closeup", 0.74),
-        L(f"The instant {tn} steps back into the sunlit corridor, {an} exhales like a deflating bicycle tire.", f"BREATH *OUT | CLOSE *CALL", "warm", "narrator", [aid, lid, cid_c], s_school, "medium", 0.42),
-        L(f"Remind me never to play poker against {cn}, {an} whispers, watching her slide the hidden page out cleanly.", f"CLEVER *SAVE | TEAM *RELIEF", "happy", aid, [aid, cid_c], s_school, "two_shot", 0.36),
-        L(f"Yet {cn}'s hands are shaking slightly now—she saw the signature tucked in the bottom corner of {tn}'s {t_prop}.", f"SHAKING *HANDS | SAW *SIGNATURE", "scared", "narrator", [cid_c, lid], s_school, "closeup", 0.64),
-        L(f"That was not a civic seal he carried—that was my brother's initials carved beside the bypass date, {cn} admits softly.", f"BROTHER'S *INITIALS | PERSONAL *STAKES", "sad", cid_c, [cid_c, lid], s_school, "closeup", 0.70),
-        L(f"Everything shifts in that quiet second: this is no longer an abstract puzzle, it is personal for everyone in the room.", f"NO *LONGER *GAME | PERSONAL *STAKE", "sad", "narrator", [lid, cid_c, aid], s_school, "two_shot", 0.66),
-        L(f"{ln} reaches across the desk and steadies {cn}'s wrist gently until the tremor slows.", f"STEADY *HAND | QUIET *SUPPORT", "warm", "narrator", [lid, cid_c], s_school, "closeup", 0.45),
-        L(f"If {tn} buried that record, someone older helped write the bypass first—and only {mn} remembers the original lock.", f"ONLY *{mn.upper()} | KNOWS *LOCK", "determined", lid, [lid, cid_c, aid], s_school, "medium", 0.62),
-        L(f"They slip out the side garden door toward {mn}'s cottage just as afternoon clouds gather warm gold along the rooftops.", f"GARDEN *EXIT | GOLDEN *CLOUDS", "curious", "narrator", [lid, cid_c, aid], s_park, "establishing", 0.50),
-        L(f"Along the park bench trail, small brass streetlamps click alive one by one with steady amber warmth.", f"AMBER *LAMPS | ALONG *PARK", "warm", "narrator", [lid, cid_c], s_park, "establishing", 0.40),
-        L(f"Suddenly {an} freezes mid-step—his {a_prop} is not gaining four seconds anymore; it is counting backward by full minutes.", f"COUNTING *BACKWARD | SUDDEN *SHIFT", "scared", "narrator", [aid, lid, cid_c], s_park, "closeup", 0.74, "tick"),
-        L(f"Guys, why are all the park fountains running straight upward into mist whenever we say {clean_topic}?", f"FOUNTAINS *RISE | RULE *ESCALATES", "curious", aid, [aid, lid, cid_c], s_park, "medium", 0.70),
-        L(f"Because {tn} just tightened the district threshold from warning mode to full lockdown before evening.", f"LOCKDOWN *MODE | TIGHTENING *NET", "tense", "narrator", [lid, cid_c, tid], s_park, "medium", 0.76),
-        L(f"Every block between here and {mn}'s porch now flashes polite amber detour signs blocking the short road.", f"AMBER *DETOURS | ROADS *BLOCKED", "tense", "narrator", [lid, cid_c, aid], s_park, "establishing", 0.70),
-        L(f"{cn} spots a narrow service footbridge behind the willow trees where old chalk marks still glow faintly in twilight.", f"WILLOW *BRIDGE | CHALK *MARKS", "curious", "narrator", [cid_c, lid, aid], s_park, "medium", 0.62),
-        L(f"If we cross before the park curfew chimes six, {mn} cannot turn us away at her front door.", f"BEFORE *CHIME *SIX | CROSS *BRIDGE", "determined", cid_c, [cid_c, lid, aid], s_park, "hero_pose", 0.68),
-        L(f"Sprinting single-file across smooth cedar planks, {an} drops his hat, catches it mid-stride, and barely clears the far rail.", f"SINGLE *FILE | CLEARS *BRIDGE", "tense", "narrator", [aid, lid, cid_c], s_park, "medium", 0.72, "whoosh"),
-        L(f"The bell tolls six precisely as their sneakers hit gravel, locking the wooden park gate solidly behind them.", f"GATE *LOCKS | RIGHT *ON *SIX", "scared", "narrator", [lid, cid_c, aid], s_park, "closeup", 0.76, "bam"),
-        L(f"Panting beside the warm yellow porch window, {ln} knocks twice and holds {l_prop} where {mn} can see it through the glass.", f"PORCH *KNOCK | COMPASS *IN *VIEW", "determined", "narrator", [lid, mid], s_home, "medium", 0.64),
-        L(f"A brass bolt slides back slowly—and {mn}'s silver spectacles catch the porch lantern as she stares at what they found.", f"BOLT *SLIDES | {mn.upper()} *STARES", "curious", "narrator", [mid, lid, cid_c], s_home, "closeup", 0.68),
-        L(f"Act Two ends inside {mn}'s living room, where old tea cools beside a secret nobody expected to survive until tonight.", f"COLD *TEA | BURIED *SECRET", "tense", "narrator", [mid, lid, cid_c], s_home, "medium", 0.64),
+        L(f"Shh—heavy footsteps are coming down the tiled hallway! Hide the paper right now!", f"HEAVY *STEPS | HIDE *BLUEPRINT", "tense", aid, [aid, lid, cid_c], s_school, "medium", 0.72, None, "dialogue", "footsteps_stone"),
+        L(f"The oak classroom door swings open as {tn} steps inside with a cool, effortless smile.", f"DOOR *SWINGS | {tn.upper()} *ENTERS", "smug", "narrator", [tid, lid, cid_c], s_school, "establishing", 0.68, None, "transition", "door_open_creak"),
+        L(f"Curious timing, young builders. I thought everyone knew this wing closes for calibration whenever {clean_topic} triggers.", f"WING *CLOSED | SMOOTH *EXCUSE", "smug", tid, [tid, lid, cid_c], s_school, "medium", 0.65),
+        L(f"We only stopped by because {an}'s {a_prop} keeps gaining four seconds every time it passes Room Nine, sir.", f"QUICK *COVER | TIMING *EXCUSE", "smug", lid, [lid, tid, aid], s_school, "two_shot", 0.62, None, "dialogue", "clock_tick_soft"),
+        L(f"Is that so? Let me tap this console keyboard—a safety shutter drops cleanly across your chalk chart for your own protection.", f"PANEL *DROPS | CHART *LOCKED", "tense", tid, [tid, lid, cid_c], s_school, "closeup", 0.72, "pop", "dialogue", "keyboard_typing"),
+        L(f"Rules keep {place_noun} safe. Digging up settled ledgers only hurts neighbors who still depend on civic stability.", f"ORDER *OVER *TRUTH | VEILED *THREAT", "tense", tid, [tid, lid, cid_c], s_school, "closeup", 0.74),
+        L(f"Footsteps fade down the corridor as the classroom door latches shut behind {tn}.", f"STEPS *FADE | DOOR *LATCHES", "warm", "narrator", [aid, lid, cid_c], s_school, "medium", 0.44, None, "transition", "door_open_creak"),
+        L(f"Whew! Remind me never to play poker against you, {cn}—you slid that blueprint under your notebook without blinking once!", f"CLEVER *SAVE | TEAM *RELIEF", "happy", aid, [aid, cid_c], s_school, "two_shot", 0.36, None, "dialogue", "paper_rustle"),
+        L(f"Wait—{cn}, your hands are shaking. What did you see inside {tn}'s {t_prop}?", f"SHAKING *HANDS | WHAT *HAPPENED", "curious", lid, [lid, cid_c], s_school, "closeup", 0.62),
+        L(f"That was not a civic seal he carried. Those were my older brother's initials carved beside the bypass date!", f"BROTHER'S *INITIALS | PERSONAL *STAKES", "sad", cid_c, [cid_c, lid], s_school, "closeup", 0.70),
+        L(f"Wait—so this isn't just about my family name anymore. Your brother was inside this same room before he vanished.", f"NOT *A *GAME | PERSONAL *STAKE", "sad", lid, [lid, cid_c, aid], s_school, "two_shot", 0.66),
+        L(f"Hold steady—I'm right here with you. If {tn} buried that record, only {mn} remembers how the original lock works.", f"ONLY *{mn.upper()} | STEADY *SUPPORT", "warm", lid, [lid, cid_c], s_school, "closeup", 0.52),
+        L(f"Then let's slip out the garden door toward {mn}'s cottage before the curfew bell rings six!", f"GARDEN *EXIT | BEFORE *SIX", "determined", cid_c, [cid_c, lid, aid], s_school, "medium", 0.60),
+        L(f"Across the cedar park trail, amber streetlamps flicker alive as evening mist settles around the footbridge.", f"PARK *TRAIL | AMBER *LAMPS", "warm", "narrator", [lid, cid_c, aid], s_park, "establishing", 0.48, None, "transition"),
+        L(f"Freeze! Look at my {a_prop}—it isn't gaining four seconds anymore, it's counting backward by full minutes!", f"COUNTING *BACKWARD | FREEZE *NOW", "scared", aid, [aid, lid, cid_c], s_park, "closeup", 0.74, "tick", "dialogue", "clock_tick_soft"),
+        L(f"Guys, why are all the park fountains shooting straight upward into mist whenever we say {clean_topic}?!", f"FOUNTAINS *RISE | RULE *ESCALATES", "curious", aid, [aid, lid, cid_c], s_park, "medium", 0.70),
+        L(f"Because {tn} just switched the district threshold from warning mode to full evening lockdown!", f"LOCKDOWN *MODE | TIGHTENING *NET", "tense", lid, [lid, cid_c, tid], s_park, "medium", 0.76),
+        L(f"Look—amber detour barriers are blocking the main avenue, and every coin meter is flashing red!", f"ROADS *BLOCKED | FLASHING *RED", "tense", aid, [aid, lid, cid_c], s_park, "establishing", 0.72, None, "dialogue", "coins_clink"),
+        L(f"Over there behind the willow trees! Old chalk marks still glow faintly across the narrow service footbridge!", f"WILLOW *BRIDGE | CHALK *MARKS", "curious", cid_c, [cid_c, lid, aid], s_park, "medium", 0.62, None, "dialogue", "chalk_write"),
+        L(f"If we cross before the park curfew bell chimes six, {mn} cannot turn us away at her front door!", f"BEFORE *CHIME *SIX | CROSS *BRIDGE", "determined", cid_c, [cid_c, lid, aid], s_park, "hero_pose", 0.68, None, "dialogue", "bell_school"),
+        L(f"Sprint single-file across the planks—don't drop your notebook!", f"SPRINT *SINGLE *FILE | CLEAR *RAIL", "tense", lid, [lid, aid, cid_c], s_park, "medium", 0.74, "whoosh", "dialogue", "footsteps_stone"),
+        L(f"Whoa—caught my hat mid-air! Did we clear the gate before the final bell chime?", f"CAUGHT *HAT | CLEARED *GATE", "scared", aid, [aid, lid, cid_c], s_park, "closeup", 0.76, "bam", "dialogue", "bell_school"),
+        L(f"Yes! Right on six! Now knock twice on {mn}'s porch window and hold your {l_prop} up to the warm glass.", f"PORCH *KNOCK | COMPASS *IN *VIEW", "determined", cid_c, [cid_c, lid], s_home, "medium", 0.66, None, "dialogue", "door_open_creak"),
+        L(f"A heavy brass bolt slides back slowly inside {mn}'s cottage as warm lamplight spills across the porch.", f"BOLT *SLIDES | WARM *LAMPLIGHT", "curious", "narrator", [mid, lid, cid_c], s_home, "closeup", 0.64, None, "transition", "door_open_creak"),
 
-        # --- ACT III: Revelations & Relationship Shift (~34 lines) ---
-        L(f"Inside {mn}'s quiet home, bookshelves stacked with stamped ledgers climb cleanly to timber rafters.", f"LEDGER *SHELVES | QUIET *HOME", "curious", "narrator", [mid, lid, cid_c, aid], s_home, "establishing", 0.50),
-        L(f"Put that blueprint down before the ink reacts to the room lantern, {mn} says sharply—not angry, but terrified.", f"VOICE *SHARP | TERRIFIED *MENTOR", "scared", mid, [mid, lid, cid_c], s_home, "closeup", 0.68),
-        L(f"{cn} refuses to lower the paper: you knew my brother had this bypass diagram, didn't you, {mn}?", f"{cn.upper()} *CONFRONTS | DEMANDS *TRUTH", "tense", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.74),
-        L(f"Silence stretches across the living room for four painful heartbeats while rain taps softly on the windowpane.", f"PAINFUL *SILENCE | RAIN *TAPS", "sad", "narrator", [mid, cid_c, lid], s_home, "closeup", 0.66),
-        L(f"I drew half of that page myself twenty years ago, {mn} confesses quietly, setting her {m_prop} down beside the teacup.", f"{mn.upper()} *CONFESSES | TWENTY *YEARS", "sad", mid, [mid, cid_c, lid], s_home, "closeup", 0.72),
-        L(f"We thought {clean_topic} would keep promises honest and protect young builders from being cheated by louder voices.", f"HONEST *INTENT | BUILT *TO *PROTECT", "sad", mid, [mid, lid, cid_c], s_home, "medium", 0.62),
-        L(f"Then {tn} discovered how to flip the penalty meter—turning a safety guardrail into a leash that locks people in.", f"GUARDRAIL *FLIPPED | INTO *A *LEASH", "twist", "narrator", [mid, tid, lid], s_home, "over_shoulder", 0.78, "subdrop"),
-        L(f"And instead of exposing him back then, you hid the key and let everyone blame {ln}'s family, {cn} whispers fiercely.", f"TRUST *FRACTURES | BITTER *REPROACH", "sad", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.76),
-        L(f"{ln} steps between them, realizing {cn} is hurt not just by {mn}, but because {ln} kept one secret of his own.", f"{ln.upper()} *CAUGHT | HIDDEN *DOUBT", "tense", "narrator", [lid, cid_c, mid], s_home, "medium", 0.70),
-        L(f"Wait—why does {an} suddenly back toward the coat rack looking guilty while holding his ringing {a_prop}?", f"{an.upper()} *GUILTY | RINGS *IN *HAND", "curious", "narrator", [aid, lid, cid_c], s_home, "closeup", 0.74),
-        L(f"Tell them what happened yesterday afternoon, {an}—don't let {tn} twist this onto you too, {ln} urges gently.", f"URGES *HONESTY | BETWEEN *FRIENDS", "determined", lid, [lid, aid, cid_c], s_home, "two_shot", 0.68),
-        L(f"{an}'s voice shakes: {tn} promised to erase my family's late fee if I simply turned in whoever asked about {open_thread}.", f"{an.upper()} *ADMITS | FORCED *BARGAIN", "sad", aid, [aid, lid, cid_c], s_home, "closeup", 0.80),
-        L(f"For three terrible seconds, {cn} stares at {an} in disbelief—wondering whether every detour today was quietly tracked.", f"STUNG *DISBELIEF | CRACKED *LOYALTY", "sad", "narrator", [cid_c, aid, lid], s_home, "two_shot", 0.78),
-        L(f"I never gave him your names, {an} blurts out, blinking back tears—I threw the tracker tag into the park fountain at noon!", f"THREW *TRACKER | CHOSE *FRIENDS", "determined", aid, [aid, cid_c, lid], s_home, "closeup", 0.76),
-        L(f"Look at {a_prop}—the dial isn't counting my mistakes, it's counting down until {tn} realizes I disobeyed him.", f"DISOBEYED *BOSS | TIMER *RUNS", "scared", aid, [aid, lid, cid_c], s_home, "closeup", 0.82, "tick"),
-        L(f"{cn}'s expression softens instantly from anger into fierce resolve as she pulls {an} away from the front curtain.", f"ANGER *MELTS | RESOLVE *RETURNS", "warm", "narrator", [cid_c, aid, lid], s_home, "two_shot", 0.60),
-        L(f"Nobody faces {tn} alone in this town, {cn} tells {an} firmly—you kept faith when it actually cost something.", f"KEPT *FAITH | NOBODY *ALONE", "warm", cid_c, [cid_c, aid], s_home, "two_shot", 0.52),
-        L(f"{mn} stands taller for the first time all evening, sliding the heaviest brass key off her ring onto the oak table.", f"HEAVIEST *KEY | ON *THE *TABLE", "determined", "narrator", [mid, lid, cid_c], s_home, "closeup", 0.68, "chime"),
-        L(f"She admits why she stalled them earlier: opening {landmark} before midnight triggers an irreversible public reset unless two keys turn together.", f"TWO *KEYS | PUBLIC *RESET", "curious", "narrator", [mid, lid, cid_c], s_home, "medium", 0.72),
-        L(f"One key is here in {mn}'s palm—and the twin seal sits locked inside {l_prop}, hidden inside the cracked casing {ln} carried all year.", f"TWIN *SEAL | INSIDE *COMPASS", "twist", "narrator", [lid, mid, cid_c], s_home, "closeup", 0.84, "bam"),
-        L(f"{ln} unscrews the tarnished brass backplate of {l_prop} and gasps as a notched triangular core slides neatly into view.", f"HIDDEN *CORE | SLIDES *OUT", "curious", "narrator", [lid, cid_c, aid], s_home, "closeup", 0.78),
-        L(f"My dad didn't leave town running away—he left this inside my pocket so someone honest could finish fixing {clean_topic}.", f"FATHER'S *TRUST | FINISH *THE *WORK", "warm", lid, [lid, cid_c, mid], s_home, "closeup", 0.70),
-        L(f"Even {mn} wipes a quiet tear beneath her spectacles, finally recognizing the courage she tried hiding behind caution.", f"{mn.upper()} *PROUD | OLD *FEAR *BREAKS", "warm", "narrator", [mid, lid], s_home, "medium", 0.56),
-        L(f"Then the front porch lantern snaps pitch dark—not from wind, but because {tn} just cut power to the outer plaza blocks.", f"LANTERN *OUT | POWER *CUT", "scared", "narrator", [tid, lid, cid_c, mid], s_home, "establishing", 0.86, "subdrop"),
-        L(f"Through twilight mist outside, three amber wardens approach along the hedge holding stamped lockdown orders.", f"THREE *WARDENS | LOCKDOWN *ORDERS", "scared", "narrator", [tid, lid, aid], s_plaza, "establishing", 0.84),
-        L(f"{mn} grabs her wool coat and opens the narrow pantry cellar stair: go through the old bakery tunnel straight into {landmark}.", f"CELLAR *TUNNEL | STRAIGHT *TO *PLAZA", "determined", mid, [mid, lid, cid_c, aid], s_home, "medium", 0.78),
-        L(f"What about you—if {tn} catches you stalling the wardens here, he revokes your archive charter permanently, {ln} protests.", f"WHAT *ABOUT *YOU | PROTESTS *LOYALTY", "tense", lid, [lid, mid], s_home, "two_shot", 0.76),
-        L(f"I wasted twenty years protecting ink over people, {mn} replies with a dry half-smile; tonight I choose my town.", f"CHOOSE *PEOPLE | DRY *HALF-SMILE", "determined", mid, [mid, lid, cid_c], s_home, "closeup", 0.74),
-        L(f"She locks the kitchen trapdoor gently behind them as heavy brass knockers pound against her front porch.", f"TRAPDOOR *SEALS | KNOCKERS *POUND", "scared", "narrator", [mid, lid, cid_c, aid], s_home, "medium", 0.84, "bam"),
-        L(f"Racing single-file beneath warm stone arches, the three friends test the damp stairs leading beneath {landmark}.", f"STONE *ARCHES | BENEATH *LANDMARK", "tense", "narrator", [lid, cid_c, aid], s_plaza, "medium", 0.80),
-        L(f"Wait—their pocket lantern flickers low just as {cn} spots carved numbers etched directly into the damp brickwork.", f"CARVED *NUMBERS | FLICKERING *LIGHT", "curious", "narrator", [cid_c, lid, aid], s_plaza, "over_shoulder", 0.76),
-        L(f"Those are the exact coordinates from {cn}'s brother's notebook—meaning he passed through this very tunnel searching for the same switch.", f"SAME *TUNNEL | BROTHER'S *PATH", "warm", "narrator", [cid_c, lid], s_plaza, "closeup", 0.72),
-        L(f"We are not starting from zero anymore, {ln} whispers, lifting {cn} across the slick step—he left us the road map.", f"NOT *FROM *ZERO | ROAD *MAP *FOUND", "determined", lid, [lid, cid_c, aid], s_plaza, "two_shot", 0.70),
-        L(f"Act Three closes at the base of the towering plaza staircase, where every truth is exposed and only one narrow sprint remains.", f"TOWER *STAIRS | ONE *SPRINT *LEFT", "tense", "narrator", [lid, cid_c, aid], s_plaza, "establishing", 0.82),
+        # --- ACT III: Revelations & Relationship Shift (~36 lines) ---
+        L(f"Put that blueprint down immediately before the old ink reacts to my room lantern!", f"VOICE *SHARP | TERRIFIED *MENTOR", "scared", mid, [mid, lid, cid_c], s_home, "closeup", 0.68),
+        L(f"No, {mn}—not until you answer honestly. You knew my brother carried this bypass diagram, didn't you?", f"{cn.upper()} *CONFRONTS | DEMANDS *TRUTH", "tense", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.74),
+        L(f"Rain taps steadily against the timber shutters while silence holds the living room for four slow beats.", f"RAIN *TAPS | PAINFUL *SILENCE", "sad", "narrator", [mid, cid_c, lid], s_home, "closeup", 0.66, None, "transition"),
+        L(f"I drew half of that page myself twenty years ago. Look beside the teacup—my {m_prop} still matches the corner seal.", f"{mn.upper()} *CONFESSES | TWENTY *YEARS", "sad", mid, [mid, cid_c, lid], s_home, "closeup", 0.72),
+        L(f"We honestly believed {clean_topic} would keep promises fair and protect young builders from being cheated by louder voices.", f"HONEST *INTENT | BUILT *TO *PROTECT", "sad", mid, [mid, lid, cid_c], s_home, "medium", 0.62),
+        L(f"Then {tn} rewired the penalty counter on the main terminal—turning a safety guardrail into a leash that locks neighbors in!", f"GUARDRAIL *FLIPPED | INTO *A *LEASH", "twist", mid, [mid, tid, lid], s_home, "over_shoulder", 0.78, "subdrop", "dialogue", "keyboard_typing"),
+        L(f"And instead of exposing him back then, you hid the archive key and let everyone blame {ln}'s family?!", f"TRUST *FRACTURES | BITTER *REPROACH", "sad", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.76),
+        L(f"Wait—why is {an} backing toward the coat rack looking guilty while his {a_prop} keeps buzzing?", f"{an.upper()} *GUILTY | BUZZES *IN *HAND", "curious", lid, [lid, aid, cid_c], s_home, "closeup", 0.74),
+        L(f"Tell us what happened yesterday afternoon, {an}. Don't let {tn} twist this onto you too.", f"URGES *HONESTY | BETWEEN *FRIENDS", "determined", lid, [lid, aid, cid_c], s_home, "two_shot", 0.68),
+        L(f"I didn't know what else to do! {tn} promised to erase my family's late fee coins if I turned in whoever asked about {open_thread}!", f"{an.upper()} *ADMITS | FORCED *BARGAIN", "sad", aid, [aid, lid, cid_c], s_home, "closeup", 0.80, None, "dialogue", "coins_clink"),
+        L(f"Wait—so every single detour we took today was quietly fed straight back to {tn}?!", f"STUNG *DISBELIEF | CRACKED *LOYALTY", "sad", cid_c, [cid_c, aid, lid], s_home, "two_shot", 0.78),
+        L(f"No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!", f"THREW *TRACKER | CHOSE *FRIENDS", "determined", aid, [aid, cid_c, lid], s_home, "closeup", 0.76),
+        L(f"Look at {a_prop}—the dial isn't tracking you guys, it's counting down until {tn} realizes I disobeyed him!", f"DISOBEYED *BOSS | TIMER *RUNS", "scared", aid, [aid, lid, cid_c], s_home, "closeup", 0.82, "tick", "dialogue", "clock_tick_soft"),
+        L(f"Hey—breathe, {an}. Nobody faces {tn} alone in this town. You kept faith when it actually cost you something.", f"KEPT *FAITH | NOBODY *ALONE", "warm", cid_c, [cid_c, aid, lid], s_home, "two_shot", 0.56),
+        L(f"Thank you for trusting me. I thought you'd never want me on the team after I took that envelope.", f"RELIEF *RETURNS | TEAM *UNITED", "warm", aid, [aid, cid_c, lid], s_home, "two_shot", 0.48),
+        L(f"Then look closely at the oak table, children. Here is the heaviest brass key off my archive ring.", f"HEAVIEST *KEY | ON *THE *TABLE", "determined", mid, [mid, lid, cid_c], s_home, "closeup", 0.68, "chime"),
+        L(f"Opening {landmark} before midnight triggers an irreversible public reset—unless two matched keys turn together.", f"TWO *KEYS | PUBLIC *RESET", "curious", mid, [mid, lid, cid_c], s_home, "medium", 0.72),
+        L(f"Where is the twin seal if you locked yours away twenty years ago?", f"WHERE *IS *TWIN | SEAL *HIDDEN", "curious", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.74),
+        L(f"Right inside your pocket, {ln}. Unscrew the tarnished backplate of your {l_prop} right now!", f"TWIN *SEAL | INSIDE *COMPASS", "twist", mid, [mid, lid, cid_c], s_home, "closeup", 0.84, "bam"),
+        L(f"Wait—there really is a notched triangular brass core tucked beneath the dial! My dad left this for me?", f"HIDDEN *CORE | SLIDES *OUT", "curious", lid, [lid, cid_c, aid], s_home, "closeup", 0.78),
+        L(f"Your father never ran away in shame, {ln}. He trusted you to finish fixing {clean_topic} when the town was ready.", f"FATHER'S *TRUST | FINISH *THE *WORK", "warm", mid, [mid, lid, cid_c], s_home, "closeup", 0.68),
+        L(f"Hearing that finally makes every piece click into place—he left me a map, not a mystery.", f"EVERY *PIECE | CLICKS *IN *PLACE", "warm", lid, [lid, cid_c, mid], s_home, "medium", 0.58),
+        L(f"Whoa—the porch lantern just snapped pitch dark! Someone cut power to the outer plaza blocks!", f"LANTERN *OUT | POWER *CUT", "scared", aid, [aid, tid, lid, cid_c, mid], s_home, "establishing", 0.86, "subdrop"),
+        L(f"Footsteps crunch across the gravel outside as three wardens approach holding stamped lockdown orders.", f"THREE *WARDENS | GRAVEL *STEPS", "scared", "narrator", [tid, lid, aid], s_plaza, "establishing", 0.84, None, "transition", "footsteps_stone"),
+        L(f"Grab your coats and take the pantry cellar stair—the old bakery tunnel leads straight beneath {landmark}!", f"CELLAR *TUNNEL | STRAIGHT *TO *PLAZA", "determined", mid, [mid, lid, cid_c, aid], s_home, "medium", 0.78, None, "dialogue", "door_open_creak"),
+        L(f"What about you?! If {tn} catches you stalling the wardens here, he revokes your archive charter permanently!", f"WHAT *ABOUT *YOU | PROTESTS *LOYALTY", "tense", lid, [lid, mid], s_home, "two_shot", 0.76),
+        L(f"I wasted twenty years protecting paper ledgers over living people. Tonight I choose my town—now run!", f"CHOOSE *PEOPLE | NOW *RUN", "determined", mid, [mid, lid, cid_c], s_home, "closeup", 0.74),
+        L(f"The kitchen trapdoor clicks shut behind them as heavy knockers pound against {mn}'s front door.", f"TRAPDOOR *SEALS | KNOCKERS *POUND", "scared", "narrator", [mid, lid, cid_c, aid], s_home, "medium", 0.84, "bam", "door_open_creak"),
+        L(f"Hold the lantern higher on these damp stone steps—watch your footing under the archway!", f"STONE *ARCHES | WATCH *FOOTING", "tense", lid, [lid, cid_c, aid], s_plaza, "medium", 0.80, None, "dialogue", "footsteps_stone"),
+        L(f"Wait—shine that beam left! Look at those chalk numbers carved straight into the brick wall!", f"CARVED *NUMBERS | FLICKERING *LIGHT", "curious", cid_c, [cid_c, lid, aid], s_plaza, "over_shoulder", 0.76, None, "dialogue", "chalk_write"),
+        L(f"Those match the exact coordinates in my brother's notebook—he passed through this very tunnel searching for the same switch!", f"SAME *TUNNEL | BROTHER'S *PATH", "warm", cid_c, [cid_c, lid], s_plaza, "closeup", 0.72, None, "dialogue", "paper_rustle"),
+        L(f"Then we are not starting from zero anymore, {cn}. He left us the road map right to the top.", f"NOT *FROM *ZERO | ROAD *MAP *FOUND", "determined", lid, [lid, cid_c, aid], s_plaza, "two_shot", 0.70),
 
-        # --- ACT IV: Countdown Crisis, Climax & Hard Choices (~34 lines) ---
-        L(f"Up on Twilight Plaza, amber storm clouds swirl around {landmark} while mechanical chimes begin counting the final sixty seconds.", f"SIXTY *SECONDS | FINAL *COUNTDOWN", "scared", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.90, "alarm"),
-        L(f"Citizens crowd behind wooden barricades watching overhead gauges tick toward permanent midnight lock across {place_noun}.", f"CROWD *WATCHES | PERMANENT *LOCK", "tense", "narrator", [lid, tid], s_plaza, "establishing", 0.86),
-        L(f"{tn} stands beside the brass pedestal holding his {t_prop}, ready to ratify the permanent lockdown before the sixty-second chime completes.", f"{tn.upper()} *READY | RATIFY *LOCKDOWN", "smug", "narrator", [tid, lid], s_plaza, "medium", 0.88),
-        L(f"The iron cellar grate bursts upward behind the stone fountain as {ln}, {cn}, and {an} scramble straight onto the open flagstones.", f"GRATE *BURSTS | CREW *EMERGES", "determined", "narrator", [lid, cid_c, aid], s_plaza, "hero_pose", 0.86, "whoosh"),
-        L(f"Stop them before they reach the twin keyholes, {tn} snaps, losing his calm executive polish for the very first time.", f"LOSES *POLISH | BLOCK *STAIRS", "tense", tid, [tid, lid, cid_c], s_plaza, "closeup", 0.90),
-        L(f"Two heavy sliding barriers slam shut across the main steps, cutting {cn} and {an} off from the central pedestal.", f"BARRIERS *SLAM | TEAM *SPLIT", "scared", "narrator", [lid, cid_c, aid], s_plaza, "medium", 0.92, "bam"),
-        L(f"{ln} leaps onto the eastern stone railing alone, clutching both the notched brass core and {mn}'s heavy archive key.", f"{ln.upper()} *LEAPS | BOTH *KEYS", "determined", "narrator", [lid, tid], s_plaza, "hero_pose", 0.90),
-        L(f"Wait—turning the master lock requires TWO people standing ten paces apart at the exact same split second!", f"REQUIRES *TWO | TEN *PACES *APART", "scared", "narrator", [lid, cid_c, aid], s_plaza, "closeup", 0.94, "subdrop"),
-        L(f"{ln} tries stretching across the brass rail with his coat sleeve—and fails by three agonizing inches as the dial ticks twenty.", f"FAILS *BY *INCHES | DIAL *TICKS *TWENTY", "scared", "narrator", [lid], s_plaza, "closeup", 0.95),
-        L(f"{tn} laughs breathlessly, stepping forward with his {t_prop}: give me the brass core, {ln}, and I will keep your family name clear forever.", f"TEMPTING *OFFER | TRAP *CLOSING", "smug", tid, [tid, lid], s_plaza, "two_shot", 0.90),
-        L(f"Look at {an} pinned against the wet grate and {cn} bruised from forcing the barrier—one signature buys everyone safe passage.", f"HARD *CHOICE | SAFETY *VS *TRUTH", "sad", "narrator", [lid, cid_c, aid, tid], s_plaza, "closeup", 0.92),
-        L(f"For two brutal seconds, {ln} feels every ounce of fear his father must have felt twenty years ago.", f"BRUTAL *CHOICE | FEAR *WEIGHS", "sad", "narrator", [lid], s_plaza, "closeup", 0.90),
-        L(f"Then {cn} shouts across the roaring wind: throw me the second key, {ln}—we finish what my brother started!", f"THROW *THE *KEY | FIERCE *CRY", "determined", cid_c, [cid_c, lid], s_plaza, "medium", 0.92),
-        L(f"Wait—remembering {an}'s earlier fumble, {ln} notices the drainage grate under the barrier isn't locked from underneath.", f"DRAINAGE *GRATE | CLEVER *GAP", "curious", "narrator", [lid, aid], s_plaza, "over_shoulder", 0.88),
+        # --- ACT IV: Countdown Crisis, Climax & Hard Choices (~36 lines) ---
+        L(f"Up on Twilight Plaza, storm clouds swirl around {landmark} while mechanical chimes begin counting the final sixty seconds.", f"SIXTY *SECONDS | FINAL *COUNTDOWN", "scared", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.90, "alarm", "transition", "clock_tick_soft"),
+        L(f"Listen to that bell—the crowd behind the barricades thinks {tn}'s midnight lock is already sealed!", f"CROWD *WATCHES | PERMANENT *LOCK", "tense", aid, [aid, lid, tid], s_plaza, "establishing", 0.86, None, "dialogue", "bell_school"),
+        L(f"Hold steady—one more push on this iron cellar grate and we pop straight onto the open flagstones!", f"GRATE *BURSTS | CREW *EMERGES", "determined", lid, [lid, cid_c, aid], s_plaza, "hero_pose", 0.86, "whoosh"),
+        L(f"Stop them before they reach the twin keyholes! Seal the main staircase right now!", f"LOSES *POLISH | BLOCK *STAIRS", "tense", tid, [tid, lid, cid_c], s_plaza, "closeup", 0.90),
+        L(f"Look out! Two sliding iron barriers just slammed across the steps—{cn} and {an} are cut off on the far side!", f"BARRIERS *SLAM | TEAM *SPLIT", "scared", lid, [lid, cid_c, aid], s_plaza, "medium", 0.92, "bam", "door_open_creak"),
+        L(f"I have both keys over here on the eastern rail, {cn}—hang on!", f"BOTH *KEYS | EASTERN *RAIL", "determined", lid, [lid, tid], s_plaza, "hero_pose", 0.90),
+        L(f"Wait—look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!", f"REQUIRES *TWO | TEN *PACES *APART", "scared", cid_c, [lid, cid_c, aid], s_plaza, "closeup", 0.94, "subdrop"),
+        L(f"No—my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!", f"FAILS *BY *INCHES | DIAL *TICKS *TWENTY", "scared", lid, [lid], s_plaza, "closeup", 0.95, None, "dialogue", "clock_tick_soft"),
+        L(f"Give me the brass core right now, {ln}, and I will wipe your family's slate clean forever. No more debts, no more trouble.", f"TEMPTING *OFFER | TRAP *CLOSING", "smug", tid, [tid, lid], s_plaza, "two_shot", 0.90),
+        L(f"Think carefully—look at {an} pinned by the grate and {cn} bruised from the barrier. One signature buys everyone safe passage.", f"HARD *CHOICE | SAFETY *VS *TRUTH", "sad", tid, [tid, lid, cid_c, aid], s_plaza, "closeup", 0.92),
+        L(f"Don't listen to him, {ln}! Throw me the second key across the wind—we finish what my brother started!", f"THROW *THE *KEY | FIERCE *CRY", "determined", cid_c, [cid_c, lid], s_plaza, "medium", 0.92),
+        L(f"Wait—look at the drainage grate under the barrier! It isn't locked from underneath!", f"DRAINAGE *GRATE | CLEVER *GAP", "curious", lid, [lid, aid], s_plaza, "over_shoulder", 0.88),
         L(f"{an}, check your {a_prop}—call the exact three-second window between barrier sweeps right now!", f"CALL *THE *WINDOW | EXACT *TIMING", "determined", lid, [lid, aid, cid_c], s_plaza, "two_shot", 0.90),
-        L(f"Watching the brass pendulum swing above them, {an} steadies his breathing for once in his life and counts aloud: three, two, slide!", f"{an.upper()} *STEADY | COUNTS *WINDOW", "determined", aid, [aid, cid_c], s_plaza, "closeup", 0.92, "tick"),
-        L(f"{cn} dives beneath the lifted iron teeth just as {ln} slides {mn}'s archive key across the wet flagstones straight into her waiting hand.", f"KEY *SLIDES | PERFECT *CATCH", "determined", "narrator", [cid_c, lid], s_plaza, "medium", 0.94, "whoosh"),
-        L(f"Twelve seconds remain on the towering clockface while {tn} lunges to block {cn}'s side of the pedestal.", f"TWELVE *SECONDS | {tn.upper()} *LUNGES", "scared", "narrator", [tid, cid_c, lid], s_plaza, "two_shot", 0.96, "alarm"),
-        L(f"Hold the side latch, {an}, yells {ln}—and {an} wedges his heavy satchel buckle straight into the sliding gear track.", f"SATCHEL *WEDGED | TRACK *STALLED", "determined", "narrator", [aid, tid, lid], s_plaza, "medium", 0.94),
-        L(f"The jammed barrier screeches to a halt, giving {cn} half a heartbeat to reach the western bronze socket.", f"BARRIER *JAMS | HALF *A *SECOND", "tense", "narrator", [cid_c, aid], s_plaza, "closeup", 0.95),
-        L(f"Nine, eight, seven—{ln} grips the eastern compass core while {cn} aligns the notched archive key across the plaza.", f"SEVEN *SECONDS | ALIGN *BOTH *KEYS", "scared", "narrator", [lid, cid_c], s_plaza, "two_shot", 0.96, "tick"),
-        L(f"They meet eyes across swirling autumn leaves—no more hidden doubts, no more carrying secrets alone.", f"MEET *EYES | FULL *TRUST", "warm", "narrator", [lid, cid_c], s_plaza, "two_shot", 0.88),
-        L(f"Wait—if we turn both keys right now, {tn}'s override still stays locked unless we expose the missing charter signature aloud!", f"MISSING *DETAIL | SPEAK *ALOUD", "twist", cid_c, [cid_c, lid], s_plaza, "closeup", 0.94),
-        L(f"Remembering the town rule from Act One—every spoken promise binds truth in open daylight—{ln} faces the crowd.", f"SPEAK *TO *CROWD | ACT *ONE *RULE", "determined", "narrator", [lid, tid], s_plaza, "hero_pose", 0.92),
-        L(f"Here is why {open_thread} stayed buried, {ln} calls across the echoing plaza, holding the stained blueprint high above the lantern glow.", f"BLUEPRINT *RAISED | TRUTH *SPOKEN", "determined", lid, [lid, cid_c, aid, tid], s_plaza, "hero_pose", 0.94),
-        L(f"At three seconds left, {ln} and {cn} twist both bronze keys simultaneously with everything they have.", f"TWIST *TOGETHER | THREE *SECONDS", "determined", "narrator", [lid, cid_c], s_plaza, "closeup", 0.98, "bam"),
-        L(f"Silence falls across {place_noun} for one suspended second as every gear inside {landmark} shudders and stops.", f"GEARS *STOP | SUSPENDED *SECOND", "tense", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.92),
-        L(f"Then golden warmth ripples outward from the pedestal—not blinding glare, just clean morning light breaking through heavy clouds.", f"MORNING *LIGHT | CLOUDS *PART", "triumph", "narrator", [lid, cid_c, aid], s_plaza, "establishing", 0.72, "chime"),
-        L(f"Every rigged tally bar on {tn}'s {t_prop} snaps cleanly to zero, unlocking every sealed ledger page across the plaza.", f"SEALED *PAGES | UNLOCK *CLEANLY", "triumph", "narrator", [tid, lid, cid_c], s_plaza, "closeup", 0.68, "sparkle"),
-        L(f"{tn} stares down at his open ledger in stunned defeat, realizing the town's original rule just evaluated his own hidden ledger honestly.", f"OWN *RULE | JUDGES *AUTHOR", "twist", "narrator", [tid, lid], s_plaza, "closeup", 0.75),
-        L(f"Old {mn} steps calmly out from beside the stone archway, nodded to by town elders who finally heard the entire truth.", f"{mn.upper()} *STEPS *OUT | ELDERS *LISTEN", "warm", "narrator", [mid, lid, cid_c], s_plaza, "medium", 0.56),
-        L(f"Wait—nobody expected what drops out from behind the unsealed brass dial inside the central pedestal.", f"SOMETHING *DROPS | UNSEALED *DIAL", "twist", "narrator", [lid, cid_c], s_plaza, "closeup", 0.74, "pop"),
-        L(f"It is a folded brass name-tag tied with red cord—the exact matching half to {cn}'s missing wrist cord!", f"MATCHING *CORD | MISSING *LINK", "twist", "narrator", [cid_c, lid], s_plaza, "closeup", 0.78, "bam"),
-        L(f"Act Four hits full emotional peak as {cn} lifts the tag slowly, realizing her brother left the final clue waiting right here.", f"FINAL *CLUE | BROTHER'S *TAG", "warm", "narrator", [cid_c, lid, aid], s_plaza, "two_shot", 0.64),
+        L(f"Steady breathing... watching the pendulum swing... three, two, slide right now, {cn}!", f"{an.upper()} *STEADY | COUNTS *WINDOW", "determined", aid, [aid, cid_c], s_plaza, "closeup", 0.92, "tick", "dialogue", "clock_tick_soft"),
+        L(f"Catch! Slide that archive key straight across the wet stones—got it cleanly!", f"KEY *SLIDES | PERFECT *CATCH", "determined", cid_c, [cid_c, lid], s_plaza, "medium", 0.94, "whoosh"),
+        L(f"Twelve seconds left on the clockface! {tn} is lunging toward {cn}'s side of the pedestal!", f"TWELVE *SECONDS | {tn.upper()} *LUNGES", "scared", lid, [tid, cid_c, lid], s_plaza, "two_shot", 0.96, "alarm"),
+        L(f"Hold the side latch, {an}—wedge your satchel buckle straight into the sliding gear track!", f"SATCHEL *WEDGED | TRACK *STALLED", "determined", lid, [aid, tid, lid], s_plaza, "medium", 0.94),
+        L(f"Got it jammed! Go, {cn}—you have half a second to reach the western bronze socket!", f"BARRIER *JAMS | HALF *A *SECOND", "tense", aid, [aid, cid_c], s_plaza, "closeup", 0.95),
+        L(f"Nine, eight, seven—my compass core is seated on the east side. Align yours on the west!", f"SEVEN *SECONDS | ALIGN *BOTH *KEYS", "scared", lid, [lid, cid_c], s_plaza, "two_shot", 0.96, "tick"),
+        L(f"Wait—if we turn both keys right now, {tn}'s keyboard override stays active unless we speak the missing charter truth aloud!", f"MISSING *DETAIL | SPEAK *ALOUD", "twist", cid_c, [cid_c, lid], s_plaza, "closeup", 0.94, None, "dialogue", "keyboard_typing"),
+        L(f"Remember the town rule from Act One—every spoken promise binds truth in open daylight! Everybody listen!", f"SPEAK *TO *CROWD | ACT *ONE *RULE", "determined", lid, [lid, tid], s_plaza, "hero_pose", 0.92),
+        L(f"Here is why {open_thread} stayed buried for twenty years—read the blueprint names right above the lantern!", f"BLUEPRINT *RAISED | TRUTH *SPOKEN", "determined", lid, [lid, cid_c, aid, tid], s_plaza, "hero_pose", 0.94),
+        L(f"Three seconds left—on my mark, twist both keys together with everything you've got!", f"TWIST *TOGETHER | THREE *SECONDS", "determined", cid_c, [lid, cid_c], s_plaza, "closeup", 0.98, "bam"),
+        L(f"Every gear inside {landmark} shudders and stops dead for one suspended heartbeat.", f"GEARS *STOP | SUSPENDED *SECOND", "tense", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.92, None, "transition"),
+        L(f"Look at the sky—golden morning light is breaking straight through the clouds without a single shadow left!", f"MORNING *LIGHT | CLOUDS *PART", "triumph", aid, [lid, cid_c, aid], s_plaza, "establishing", 0.72, "chime", "dialogue", "bell_school"),
+        L(f"Every rigged tally bar on {tn}'s {t_prop} just snapped to zero—every sealed ledger page is unlocking!", f"SEALED *PAGES | UNLOCK *CLEANLY", "triumph", cid_c, [tid, lid, cid_c], s_plaza, "closeup", 0.68, "sparkle", "dialogue", "paper_rustle"),
+        L(f"Impossible... the town's original rule evaluated my own hidden ledger instead of theirs.", f"OWN *RULE | JUDGES *AUTHOR", "twist", tid, [tid, lid], s_plaza, "closeup", 0.75),
+        L(f"Look beside the archway—{mn} stepped out with the town elders, and they heard every word you spoke!", f"{mn.upper()} *STEPS *OUT | ELDERS *LISTEN", "warm", lid, [mid, lid, cid_c], s_plaza, "medium", 0.56),
+        L(f"Wait—what just dropped out from behind the unsealed brass dial inside the central pedestal?", f"SOMETHING *DROPS | UNSEALED *DIAL", "twist", aid, [lid, cid_c, aid], s_plaza, "closeup", 0.74, "pop"),
+        L(f"It is a folded brass name-tag tied with red cord—the exact matching half to my brother's missing wrist cord!", f"MATCHING *CORD | MISSING *LINK", "twist", cid_c, [cid_c, lid], s_plaza, "closeup", 0.78, "bam"),
 
-        # --- ACT V: Twist Payoff, Warm Resolution & Series Relay (~32 lines) ---
-        L(f"Actually, {clean_topic} was never designed to punish mistakes forever—it was built to hold people together until truth caught up.", f"ACTUALLY *BUILT | TO *UNITE", "twist", "narrator", [lid, cid_c, mid], s_primary, "establishing", 0.48),
-        L(f"Across {place_noun}, locked classroom doors swing smoothly open while neighbors step onto sunny porches comparing notes without fear.", f"DOORS *OPEN | SUNNY *PORCHES", "happy", "narrator", [lid, cid_c, aid], s_primary, "establishing", 0.34, "chime"),
-        L(f"Instead of losing his studio charter or town home, {an} watches his late-fee mark vanish completely from the central board.", f"MARK *VANISHES | {an.upper()} *CLEARED", "happy", "narrator", [aid, lid, cid_c], s_primary, "medium", 0.28),
-        L(f"Not bad for a guy who dropped his pretzels twice before breakfast, {an} jokes, spinning his repaired {a_prop} proudly.", f"PRETZEL *JOKE | PROUD *FRIEND", "happy", aid, [aid, lid, cid_c], s_primary, "two_shot", 0.22),
-        L(f"{cn} hugs both {ln} and {an} tightly before walking over to stand beside {mn} near the sunlit bench.", f"WARM *HUG | FRIENDS *HEAL", "warm", "narrator", [cid_c, lid, aid, mid], s_park, "two_shot", 0.24),
-        L(f"Thank you for trusting us before midnight, {cn} tells {mn} quietly—it takes real courage to admit an old mistake.", f"GRATEFUL *WORDS | REAL *COURAGE", "warm", cid_c, [cid_c, mid], s_park, "two_shot", 0.26),
-        L(f"{mn} smiles warmly and hands {cn} the clean untouched key ring: the archive belongs to honest builders now, not frightened keepers.", f"HANDS *KEYS | HONEST *BUILDERS", "warm", mid, [mid, cid_c, lid], s_park, "medium", 0.24),
-        L(f"Even {tn} pauses beside the plaza steps before stepping down—for once offering no polished speech, only a quiet nod toward {mn}.", f"QUIET *NOD | HUMBLED *RIVAL", "neutral", "narrator", [tid, mid], s_plaza, "medium", 0.35),
-        L(f"Later that afternoon, the three friends gather around their favorite oak table in {place_noun} with fresh warm cocoa.", f"OAK *TABLE | WARM *COCOA", "warm", "narrator", [lid, cid_c, aid], s_primary, "medium", 0.20),
-        L(f"{ln} sets {l_prop} squarely between them on the grain wood—its brass needle pointing straight north without shaking once.", f"POINTS *NORTH | STEADY *AT *LAST", "triumph", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.25),
-        L(f"Remember when we thought {clean_topic} was just another strange superstition?", f"STRANGE *RULE | LOOK *BACK", "curious", lid, [lid, cid_c, aid], s_primary, "two_shot", 0.26),
+        # --- ACT V: Twist Payoff, Warm Resolution & Series Relay (~34 lines) ---
+        L(f"Actually, {clean_topic} was never designed to punish honest mistakes—it was built to hold neighbors together until truth caught up.", f"ACTUALLY *BUILT | TO *UNITE", "twist", mid, [lid, cid_c, mid], s_primary, "establishing", 0.48),
+        L(f"Across {place_noun}, locked classroom doors swing wide open while neighbors step onto sunny porches comparing notebooks.", f"DOORS *OPEN | SUNNY *PORCHES", "happy", "narrator", [lid, cid_c, aid], s_primary, "establishing", 0.34, "chime", "transition", "door_open_creak"),
+        L(f"Look at the central board, guys—my family's late-fee coins just cleared completely back to zero!", f"MARK *VANISHES | {an.upper()} *CLEARED", "happy", aid, [aid, lid, cid_c], s_primary, "medium", 0.28, None, "dialogue", "coins_clink"),
+        L(f"Not bad for a guy who dropped two cinnamon pretzels before breakfast, right? Even my {a_prop} runs smoothly again!", f"PRETZEL *JOKE | PROUD *FRIEND", "happy", aid, [aid, lid, cid_c], s_primary, "two_shot", 0.22),
+        L(f"Thank you for trusting us before midnight, {mn}. It takes real courage to admit an old mistake aloud.", f"GRATEFUL *WORDS | REAL *COURAGE", "warm", cid_c, [cid_c, mid], s_park, "two_shot", 0.26),
+        L(f"Keep the clean key ring, {cn}. The archive belongs to honest builders now, never frightened keepers.", f"HANDS *KEYS | HONEST *BUILDERS", "warm", mid, [mid, cid_c, lid], s_park, "medium", 0.24),
+        L(f"Even {tn} pauses beside the plaza steps with a quiet nod toward {mn} before walking down alone.", f"QUIET *NOD | HUMBLED *RIVAL", "neutral", "narrator", [tid, mid], s_plaza, "medium", 0.35, None, "transition", "footsteps_stone"),
+        L(f"Later that afternoon, warm cocoa steams across the oak table inside {place_noun} as {ln} sets down {l_prop}.", f"OAK *TABLE | WARM *COCOA", "warm", "narrator", [lid, cid_c, aid], s_primary, "medium", 0.22, None, "transition"),
+        L(f"Look at the compass needle—pointing straight north on the wood grain without shaking a single millimeter!", f"POINTS *NORTH | STEADY *AT *LAST", "triumph", lid, [lid, cid_c, aid], s_primary, "closeup", 0.25),
+        L(f"Remember this morning when we thought {clean_topic} was just another strange superstition?", f"STRANGE *RULE | LOOK *BACK", "curious", lid, [lid, cid_c, aid], s_primary, "two_shot", 0.26),
         L(f"Turns out every bizarre rule in {stitle} only held power while people stayed afraid to talk honestly with each other.", f"HONESTY *FREES | EVERYONE", "warm", cid_c, [cid_c, lid, aid], s_primary, "two_shot", 0.28),
-        L(f"As golden afternoon light catches the glass window, {an} flips open the final corner of {cn}'s brother's brass tag.", f"FINAL *CORNER | REVEALS *MORE", "curious", "narrator", [aid, cid_c, lid], s_primary, "over_shoulder", 0.45),
-        L(f"Etched along the inside rim in tiny crisp numerals sits a fresh date—pointing straight toward tomorrow morning.", f"FRESH *DATE | TOMORROW *MORNING", "twist", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.56, "pop"),
+        L(f"Hey—wait a minute! Flip open that last corner of your brother's brass tag under the sunlight!", f"FINAL *CORNER | REVEALS *MORE", "curious", aid, [aid, cid_c, lid], s_primary, "over_shoulder", 0.45),
+        L(f"There is a fresh date etched along the inside rim—pointing straight toward tomorrow morning!", f"FRESH *DATE | TOMORROW *MORNING", "twist", cid_c, [lid, cid_c, aid], s_primary, "closeup", 0.56, "pop"),
     ]
 
     if ep_num < tot_ep:
         relay = cliff or f"{ln}, {cn}, and {an} follow the newly uncovered clue straight into the next test."
         lines.extend([
-            L(f"Wait—just as everyone thinks the mystery settled, {l_prop} clicks softly once toward the locked northern stairwell.", f"SOFT *CLICK | NORTHERN *STAIR", "twist", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.62, "tick"),
-            L(f"The truth they unlocked today only opened the outer gate of {stitle}.", f"OUTER *GATE | ONLY *CHAPTER *{ep_num}", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.58),
-            L(f"Up next in Episode {ep_num + 1}: {relay}", f"EPISODE *{ep_num + 1} | {stitle.upper()[:20]}", "hook", "narrator", [lid, cid_c, aid], s_primary, "hero_pose", 0.65, "huss"),
+            L(f"Did you hear that? My {l_prop} just clicked softly once toward the locked northern stairwell!", f"SOFT *CLICK | NORTHERN *STAIR", "twist", lid, [lid, cid_c, aid], s_primary, "closeup", 0.62, "tick", "dialogue", "clock_tick_soft"),
+            L(f"The truth they unlocked today only opened the outer gate of {stitle}.", f"OUTER *GATE | ONLY *CHAPTER *{ep_num}", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.58, None, "transition"),
+            L(f"Up next in Episode {ep_num + 1}: {relay}", f"EPISODE *{ep_num + 1} | {stitle.upper()[:20]}", "hook", "narrator", [lid, cid_c, aid], s_primary, "hero_pose", 0.65, "huss", "transition"),
         ])
     else:
         lines.extend([
-            L(f"Looking back across every test from episode one to tonight, every lock across {place_noun} finally stands wide open.", f"EVERY *LOCK | WIDE *OPEN", "triumph", "narrator", [lid, cid_c, aid, mid], s_primary, "establishing", 0.35, "chime"),
-            L(f"Because {ln}, {cn}, {an}, and even reluctant {mn} chose honesty over silence, the whole town breathes freely at last.", f"HONESTY *WON | BREATHES *FREELY", "warm", "narrator", [lid, cid_c, aid, mid], s_park, "hero_pose", 0.25),
-            L(f"Turns out the greatest loophole inside {stitle} was never a secret switch—it was friends refusing to walk away from one another.", f"GREATEST *LOOPHOLE | LOYAL *FRIENDS", "twist", "narrator", [lid, cid_c, aid], s_park, "two_shot", 0.30, "huss"),
+            L(f"Look around {place_noun}—every locked door from chapter one to tonight finally stands wide open!", f"EVERY *LOCK | WIDE *OPEN", "triumph", lid, [lid, cid_c, aid, mid], s_primary, "establishing", 0.35, "chime", "dialogue", "door_open_creak"),
+            L(f"Because {ln}, {cn}, {an}, and {mn} chose honesty over silence, the whole town breathes freely at last.", f"HONESTY *WON | BREATHES *FREELY", "warm", "narrator", [lid, cid_c, aid, mid], s_park, "hero_pose", 0.25, None, "transition"),
+            L(f"Turns out the greatest loophole inside {stitle} was never a secret switch—it was friends refusing to walk away from one another.", f"GREATEST *LOOPHOLE | LOYAL *FRIENDS", "twist", cid_c, [lid, cid_c, aid], s_park, "two_shot", 0.30, "huss"),
         ])
 
     # Expand cleanly with non-repeating character reflections & scene details if below target_words
     lines = _expand_coherent_beats(lines, cid, clean_topic, stitle, ep_num, lead, co, ally, mentor, antag, target_words)
+    if _de is not None:
+        lines = _de.promote_narrator_lines_to_dialogue(lines, bible, target_min_dialogue_ratio=0.72)
     return lines
 
 
@@ -913,7 +943,7 @@ def _expand_coherent_beats(
     antag: Mapping[str, Any],
     target_words: int,
 ) -> List[Dict[str, Any]]:
-    """Append unique, non-repeating scene & character beats until target_words is reached."""
+    """Append unique, non-repeating multi-character scene beats until target_words is reached."""
     if _wc(lines) >= target_words:
         return lines
 
@@ -928,28 +958,39 @@ def _expand_coherent_beats(
     m_prop = (mentor.get("appearance") or {}).get("prop", "key")
     lid, cid_c, aid, mid, tid = lead["id"], co["id"], ally["id"], mentor["id"], antag["id"]
     s_main = "daylight_town" if cid == "backpage" else "lab_studio"
+    place_label = "Cedar Creek" if cid == "backpage" else "Studio Four"
 
     extra_pool: List[Dict[str, Any]] = [
-        {"text": f"Looking closer at {l_prop}, {ln} notices tiny hairline engravings showing how previous generations navigated {topic} without panic.", "caps": "HAIRLINE *MARKS | OLD *WISDOM", "emotion": "curious", "speaker": "narrator", "cast": [lid, cid_c], "setting": s_main, "shot": "closeup", "tension": 0.45, "sfx": None},
-        {"text": f"Notice how every single engraving aligns cleanly with the three dates circled inside {cn}'s {c_prop}, {ln} points out quietly.", "caps": "THREE *DATES | ALIGN *CLEANLY", "emotion": "curious", "speaker": lid, "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.48, "sfx": "tick"},
-        {"text": f"Wait until {an} spots what sits tucked behind the dusty baseboard beside the archive stairs—three faded chalk ribbons tied in knots.", "caps": "CHALK *RIBBONS | TIED *IN *KNOTS", "emotion": "curious", "speaker": "narrator", "cast": [aid, lid], "setting": "classroom_warm", "shot": "medium", "tension": 0.50, "sfx": None},
-        {"text": f"Each knot marks a winter when ordinary residents quietly protected each other from harsh penalties without bragging once.", "caps": "QUIET *BRAVERY | ZERO *BRAGGING", "emotion": "warm", "speaker": "narrator", "cast": [cid_c, mid], "setting": "home_living", "shot": "medium", "tension": 0.35, "sfx": None},
-        {"text": f"Even {mn} admits that watching young people solve problems together restores faith she thought faded decades ago.", "caps": "FAITH *RESTORED | TOGETHER", "emotion": "warm", "speaker": mid, "cast": [mid, lid, cid_c], "setting": "home_living", "shot": "two_shot", "tension": 0.30, "sfx": None},
-        {"text": f"Meanwhile across town, {tn} reviews old ledger transcripts alone, discovering that shortcuts always leave invisible fractures behind.", "caps": "INVISIBLE *CRACKS | SHORTCUT *COST", "emotion": "sad", "speaker": "narrator", "cast": [tid], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.55, "sfx": None},
-        {"text": f"Nobody wins an unfair game for long when teammates keep accurate notes and stand beside one another in daylight.", "caps": "ACCURATE *NOTES | DAYLIGHT *TRUTH", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "medium", "tension": 0.42, "sfx": None},
-        {"text": f"{an} taps {a_prop} playfully against his palm: next time anyone asks for a volunteer, maybe let me pack two extra snacks first.", "caps": "TWO *SNACKS | READY *NEXT *TIME", "emotion": "happy", "speaker": aid, "cast": [aid, lid, cid_c], "setting": "park_path", "shot": "two_shot", "tension": 0.22, "sfx": "pop"},
-        {"text": f"Laughter echoes softly across the sunlit path as {cn} tucks the brass tag securely inside her {c_prop} pocket.", "caps": "SUNLIT *PATH | SAFE *KEEPING", "emotion": "warm", "speaker": "narrator", "cast": [cid_c, aid, lid], "setting": "park_path", "shot": "medium", "tension": 0.24, "sfx": None},
-        {"text": f"Every promise spoken during chapter {ep_num} of {stitle} proved one simple truth: courage grows louder whenever shared between loyal friends.", "caps": "SHARED *COURAGE | LOUDER *TOGETHER", "emotion": "triumph", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.32, "sfx": "chime"},
-        {"text": f"Later at the warm bus stop, neighbors trade cheerful stories about the afternoon sky clearing right over {stitle}.", "caps": "CLEAR *SKY | CHEERFUL *STOP", "emotion": "happy", "speaker": "narrator", "cast": [lid, cid_c], "setting": "bus_interior", "shot": "establishing", "tension": 0.25, "sfx": None},
-        {"text": f"Even {mn}'s old {m_prop} chimes softly once on the shelf—not locking anything out, just marking the hour of a fair beginning.", "caps": "FAIR *BEGINNING | SOFT *CHIME", "emotion": "warm", "speaker": "narrator", "cast": [mid], "setting": "home_living", "shot": "closeup", "tension": 0.28, "sfx": "chime"},
-        {"text": f"Before heading home, {ln} sketches the entire sequence cleanly onto a spare leaf so nobody forgets what happened here.", "caps": "SKETCHES *PATH | NEVER *FORGET", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.30, "sfx": None},
-        {"text": f"From the corner bench, {cn} adds one final warm note in the margin: rules change fastest when honest friends refuse to blink.", "caps": "HONEST *FRIENDS | REFUSE *TO *BLINK", "emotion": "warm", "speaker": cid_c, "cast": [cid_c, lid, aid], "setting": "park_path", "shot": "two_shot", "tension": 0.26, "sfx": None},
-        {"text": f"And as dusk settles cleanly over the rooftops without a single shadow blocking the doors, Chapter {ep_num} reaches its steady close.", "caps": "STEADY *CLOSE | CLEAR *DOORS", "emotion": "happy", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.22, "sfx": None},
-        {"text": f"Small daily choices by {ln}, {cn}, and {an} reshaped an entire system that everyone else assumed was permanent.", "caps": "SMALL *CHOICES | RESHAPED *ALL", "emotion": "triumph", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.30, "sfx": None},
-        {"text": f"What looked like an impossible barrier at sunrise became a doorway into something fairer by nightfall.", "caps": "IMPOSSIBLE *BARRIER | FAIR *DOORWAY", "emotion": "warm", "speaker": "narrator", "cast": [lid, cid_c], "setting": "twilight_plaza", "shot": "establishing", "tension": 0.28, "sfx": None},
-        {"text": f"Every character carries one clear lesson forward: keep your word, guard your teammates, and never surrender curiosity to fear.", "caps": "GUARD *TEAMMATES | KEEP *CURIOSITY", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c, aid, mid], "setting": s_main, "shot": "medium", "tension": 0.34, "sfx": None},
-        {"text": f"Even {tn}'s quiet exit taught the sharpest warning of all—controlling people through hidden rules always breaks under open scrutiny.", "caps": "OPEN *SCRUTINY | BREAKS *CONTROL", "emotion": "curious", "speaker": "narrator", "cast": [tid, lid], "setting": s_main, "shot": "medium", "tension": 0.40, "sfx": None},
-        {"text": f"Back in {s_main.replace('_', ' ')}, warm lamp oil glows steadily beside clean timber beams as tomorrow's work waits calmly.", "caps": "WARM *LAMPS | TOMORROW *WAITS", "emotion": "warm", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.20, "sfx": None},
+        {"text": f"Look closer at the back rim of my {l_prop}—these hairline engravings show how earlier builders navigated {topic} without panicking.", "caps": "HAIRLINE *MARKS | OLD *WISDOM", "emotion": "curious", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c], "setting": s_main, "shot": "closeup", "tension": 0.45, "sfx": None},
+        {"text": f"Notice how every single engraving aligns cleanly with the three dates circled inside my {c_prop}, right here on page nine.", "caps": "THREE *DATES | ALIGN *CLEANLY", "emotion": "curious", "speaker": cid_c, "line_type": "dialogue", "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.48, "sfx": "tick", "action_cue": "paper_rustle"},
+        {"text": f"Hey, check out what sits tucked behind the dusty baseboard beside the archive stairs—three faded chalk ribbons tied in knots!", "caps": "CHALK *RIBBONS | TIED *IN *KNOTS", "emotion": "curious", "speaker": aid, "line_type": "dialogue", "cast": [aid, lid], "setting": "classroom_warm", "shot": "medium", "tension": 0.50, "sfx": None, "action_cue": "chalk_write"},
+        {"text": f"Each knot marks a winter when ordinary neighbors quietly protected each other from harsh penalties without bragging once.", "caps": "QUIET *BRAVERY | ZERO *BRAGGING", "emotion": "warm", "speaker": mid, "line_type": "dialogue", "cast": [cid_c, mid], "setting": "home_living", "shot": "medium", "tension": 0.35, "sfx": None},
+        {"text": f"Watching all of you solve problems together restores faith I honestly thought had faded decades ago.", "caps": "FAITH *RESTORED | TOGETHER", "emotion": "warm", "speaker": mid, "line_type": "dialogue", "cast": [mid, lid, cid_c], "setting": "home_living", "shot": "two_shot", "tension": 0.30, "sfx": None},
+        {"text": f"I checked the old ledger transcripts on the main keyboard—every shortcut I took only left deeper fractures behind.", "caps": "INVISIBLE *CRACKS | SHORTCUT *COST", "emotion": "sad", "speaker": tid, "line_type": "dialogue", "cast": [tid], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.55, "sfx": None, "action_cue": "keyboard_typing"},
+        {"text": f"Nobody wins an unfair game for long when teammates keep accurate notebook records and stand beside one another in daylight!", "caps": "ACCURATE *NOTES | DAYLIGHT *TRUTH", "emotion": "determined", "speaker": cid_c, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "medium", "tension": 0.42, "sfx": None, "action_cue": "paper_rustle"},
+        {"text": f"Next time anyone asks for a volunteer, maybe let me pack two extra snacks and check my {a_prop} first!", "caps": "TWO *SNACKS | READY *NEXT *TIME", "emotion": "happy", "speaker": aid, "line_type": "dialogue", "cast": [aid, lid, cid_c], "setting": "park_path", "shot": "two_shot", "tension": 0.22, "sfx": "pop", "action_cue": "clock_tick_soft"},
+        {"text": f"Let me tuck that brass tag safely inside my {c_prop} pocket before evening shadows reach the park bench.", "caps": "SUNLIT *PATH | SAFE *KEEPING", "emotion": "warm", "speaker": cid_c, "line_type": "dialogue", "cast": [cid_c, aid, lid], "setting": "park_path", "shot": "medium", "tension": 0.24, "sfx": None},
+        {"text": f"Every promise we kept during chapter {ep_num} of {stitle} proved one thing: courage grows louder whenever shared between loyal friends!", "caps": "SHARED *COURAGE | LOUDER *TOGETHER", "emotion": "triumph", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.32, "sfx": "chime"},
+        {"text": f"Look out the bus window—neighbors at the corner stop are cheering as the afternoon sky clears right over {stitle}!", "caps": "CLEAR *SKY | CHEERFUL *STOP", "emotion": "happy", "speaker": aid, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": "bus_interior", "shot": "establishing", "tension": 0.25, "sfx": None},
+        {"text": f"Listen—even my old {m_prop} chimes once on the shelf, marking the hour of a fairer beginning instead of a locked door.", "caps": "FAIR *BEGINNING | SOFT *CHIME", "emotion": "warm", "speaker": mid, "line_type": "dialogue", "cast": [mid], "setting": "home_living", "shot": "closeup", "tension": 0.28, "sfx": "chime", "action_cue": "bell_school"},
+        {"text": f"Hold on—let me sketch this entire sequence cleanly onto a spare chalk slate so nobody forgets what happened here.", "caps": "SKETCHES *PATH | NEVER *FORGET", "emotion": "determined", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.30, "sfx": None, "action_cue": "chalk_write"},
+        {"text": f"I added one final note in the margin: rules change fastest when honest friends refuse to blink under pressure.", "caps": "HONEST *FRIENDS | REFUSE *TO *BLINK", "emotion": "warm", "speaker": cid_c, "line_type": "dialogue", "cast": [cid_c, lid, aid], "setting": "park_path", "shot": "two_shot", "tension": 0.26, "sfx": None},
+        {"text": f"Every coin meter along the avenue finally reads fair balance—zero hidden penalties left anywhere in sight!", "caps": "FAIR *BALANCE | ZERO *PENALTIES", "emotion": "happy", "speaker": aid, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.22, "sfx": None, "action_cue": "coins_clink"},
+        {"text": f"Small daily choices by {ln}, {cn}, and {an} reshaped a whole system everyone else assumed was permanent.", "caps": "SMALL *CHOICES | RESHAPED *ALL", "emotion": "triumph", "speaker": "narrator", "line_type": "transition", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.30, "sfx": None},
+        {"text": f"What looked like an impossible locked doorway at sunrise turned into an open invitation by dusk.", "caps": "IMPOSSIBLE *DOOR | OPEN *BY *DUSK", "emotion": "warm", "speaker": mid, "line_type": "dialogue", "cast": [lid, cid_c, mid], "setting": "twilight_plaza", "shot": "establishing", "tension": 0.28, "sfx": None, "action_cue": "door_open_creak"},
+        {"text": f"Promise me we keep our word, guard our teammates, and never surrender curiosity to fear—no matter what tomorrow brings.", "caps": "GUARD *TEAMMATES | KEEP *CURIOSITY", "emotion": "determined", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c, aid, mid], "setting": s_main, "shot": "medium", "tension": 0.34, "sfx": None},
+        {"text": f"Controlling people through hidden rules always fractures under open daylight scrutiny—even {tn} saw that tonight.", "caps": "OPEN *SCRUTINY | BREAKS *CONTROL", "emotion": "curious", "speaker": cid_c, "line_type": "dialogue", "cast": [tid, lid, cid_c], "setting": s_main, "shot": "medium", "tension": 0.40, "sfx": None},
+        {"text": f"Warm lamp oil glows steadily beside clean timber beams as tomorrow's work waits calmly in {place_label}.", "caps": "WARM *LAMPS | TOMORROW *WAITS", "emotion": "warm", "speaker": "narrator", "line_type": "transition", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.20, "sfx": None},
+        {"text": f"Wait—did {an} seriously balance three brass coins on top of his {a_prop} while walking backward up the steps?", "caps": "THREE *COINS | BALANCED *CLEAN", "emotion": "happy", "speaker": lid, "line_type": "dialogue", "cast": [lid, aid], "setting": s_main, "shot": "two_shot", "tension": 0.24, "sfx": None, "action_cue": "coins_clink"},
+        {"text": f"Hey, steady nerves take practice! If our next chapter needs fast footsteps and sharper timing, I am officially ready.", "caps": "STEADY *NERVES | READY *NOW", "emotion": "happy", "speaker": aid, "line_type": "dialogue", "cast": [aid, lid, cid_c], "setting": s_main, "shot": "two_shot", "tension": 0.26, "sfx": None, "action_cue": "footsteps_stone"},
+        {"text": f"Look at the studio keyboard—every timestamp from tonight saved cleanly into the shared public log for everyone to verify.", "caps": "SHARED *LOG | VERIFIED *CLEAN", "emotion": "triumph", "speaker": cid_c, "line_type": "dialogue", "cast": [cid_c, lid], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.30, "sfx": None, "action_cue": "keyboard_typing"},
+        {"text": f"Good. When neighbors read that log tomorrow morning, nobody will ever doubt why we opened the vault together.", "caps": "OPENED *VAULT | TOGETHER", "emotion": "warm", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "medium", "tension": 0.28, "sfx": None},
+        {"text": f"Wait—before we lock up for tonight, check whether the front classroom bell needs rewinding for tomorrow's first class.", "caps": "CHECK *BELL | TOMORROW *CLASS", "emotion": "curious", "speaker": mid, "line_type": "dialogue", "cast": [mid, cid_c], "setting": "classroom_warm", "shot": "medium", "tension": 0.32, "sfx": None, "action_cue": "bell_school"},
+        {"text": f"Already checked it, {mn}—the pendulum ticks smoothly on time, and every door latch opens freely from both sides.", "caps": "TICKS *ON *TIME | OPENS *FREELY", "emotion": "warm", "speaker": cid_c, "line_type": "dialogue", "cast": [cid_c, mid], "setting": "classroom_warm", "shot": "two_shot", "tension": 0.25, "sfx": "tick", "action_cue": "clock_tick_soft"},
+        {"text": f"Wait until you hear what the morning baker whispered when we walked past—he's already baking extra pretzels for victory day!", "caps": "EXTRA *PRETZELS | VICTORY *DAY", "emotion": "happy", "speaker": aid, "line_type": "dialogue", "cast": [aid, lid, cid_c], "setting": s_main, "shot": "two_shot", "tension": 0.22, "sfx": "pop", "action_cue": "footsteps_stone"},
+        {"text": f"Count me in for two cinnamon ones, {an}—after tonight's sprint through the cellar stairs, we definitely earned breakfast!", "caps": "EARNED *BREAKFAST | AFTER *SPRINT", "emotion": "happy", "speaker": lid, "line_type": "dialogue", "cast": [lid, aid, cid_c], "setting": s_main, "shot": "two_shot", "tension": 0.20, "sfx": None},
+        {"text": f"Keep that chalk notebook close beside your compass, {ln}. Something tells me Chapter {ep_num} was only the warm-up.", "caps": "KEEP *NOTEBOOK | ONLY *WARM-UP", "emotion": "curious", "speaker": cid_c, "line_type": "dialogue", "cast": [cid_c, lid], "setting": s_main, "shot": "closeup", "tension": 0.42, "sfx": None, "action_cue": "paper_rustle"},
+        {"text": f"Whatever rule shows up next inside {stitle}, we face it the exact same way—heads up, notes open, and side by side.", "caps": "HEADS *UP | SIDE *BY *SIDE", "emotion": "determined", "speaker": lid, "line_type": "dialogue", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.38, "sfx": None},
     ]
 
     seen_texts = {re.sub(r"\s+", " ", str(l["text"]).strip().lower()) for l in lines}
@@ -979,19 +1020,19 @@ def _expand_coherent_beats(
     while _wc(out) < target_words:
         facet_place, facet_set, facet_em, facet_ten = facets[(counter - 1) % len(facets)]
         speaker_c = (lid, cid_c, aid, mid)[(counter - 1) % 4]
-        speaker_name = {"leo": ln, "kai": ln, "maya": cn, "zoe": cn, "owen": an, "liam": an, "marta": mn, "nora": mn}.get(speaker_c, ln)
         dyn_text = (
-            f"Note {counter} in {cn}'s margin records how {speaker_name} double-checked the {facet_place} detail "
-            f"during Chapter {ep_num} of {stitle} so no hidden contradiction could slip past {topic}."
+            f"Check margin entry {counter} near the {facet_place}—I double-checked every detail for Chapter {ep_num} "
+            f"of {stitle} so nothing contradicts what we proved about {topic}."
         )
         norm_d = re.sub(r"\s+", " ", dyn_text.lower())
         if norm_d not in seen_texts:
             seen_texts.add(norm_d)
             out.insert(insert_at, {
                 "text": dyn_text,
-                "caps": f"MARGIN *NOTE | {facet_place.upper()}",
+                "caps": f"MARGIN *ENTRY | {facet_place.upper()}",
                 "emotion": facet_em,
-                "speaker": "narrator",
+                "speaker": speaker_c,
+                "line_type": "dialogue",
                 "cast": [speaker_c, cid_c] if speaker_c != cid_c else [lid, cid_c],
                 "setting": facet_set,
                 "shot": "medium",
@@ -1599,6 +1640,28 @@ def build_long_form_script(channel_config, topic_entry):
             f"Watch all five chapters in order on our official series playlist."
         )
 
+    # Enforce transition-only narration on animated story episodes and attach structured DialogueLine metadata
+    is_analytical = bool(used_curated or used_analytical)
+    if _de is not None:
+        if not is_analytical:
+            lines = _de.promote_narrator_lines_to_dialogue(lines, bible, target_min_dialogue_ratio=0.70)
+        voice_assignments = (bible or {}).get("voice_assignments") or None
+        default_setting = "daylight_town" if cid == "backpage" else "lab_studio"
+        structured_lines, _scenes = _de.structure_script_dialogue(
+            lines,
+            bible,
+            voice_assignments=voice_assignments,
+            default_setting=default_setting,
+        )
+        lines = [
+            {
+                **orig,
+                **dl.to_script_dict(),
+                "sfx": orig.get("sfx") if "sfx" in orig else dl.sfx_cue,
+            }
+            for orig, dl in zip(lines, structured_lines)
+        ]
+
     total_words = _wc(lines)
     est_duration_secs = estimate_script_duration(lines)
     est_duration_mins = est_duration_secs / 60.0
@@ -1620,4 +1683,5 @@ def build_long_form_script(channel_config, topic_entry):
         "est_duration_secs": est_duration_secs,
         "est_duration_mins": est_duration_mins,
         "token_usage": token_usage,
+        "is_analytical": is_analytical,
     }

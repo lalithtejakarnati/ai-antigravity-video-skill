@@ -7,6 +7,15 @@
   "category_name": "Education",
   "voice": "en-US-ChristopherNeural",
   "voice_speed": 1.15,
+  "voice_mode": "multi_character",
+  "tts_provider_priority": [
+    "gemini_tts",
+    "edge_tts",
+    "elevenlabs",
+    "google_cloud_tts",
+    "kokoro"
+  ],
+  "narrator_policy": "transition_only",
   "shorts_voice": "en-US-ChristopherNeural",
   "shorts_rate": "+15%",
   "shorts_pitch": "+18Hz",

@@ -39,7 +39,13 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.build_dashboard import build_dashboard, collect_dashboard_status, render_dashboard_html
+from scripts.build_dashboard import (
+    build_dashboard,
+    collect_dashboard_status,
+    enrich_status_with_voice_summary,
+    render_dashboard_html,
+)
+from scripts.job_store import create_or_resume_job, mark_job_failed, mark_stage_done
 from scripts.publication_verifier import parse_iso_utc, upsert_alert, verify_due_publications
 
 CHANNELS_DIR = ROOT_DIR / "channels"
@@ -391,6 +397,8 @@ def run_job_with_retries(
     sleep_fn: Callable[[float], None] = time.sleep,
     lease_lock: Optional[PersistentLeaseLock] = None,
     webhook_url: Optional[str] = None,
+    jobs_db_path: Optional[Path] = None,
+    store_snapshot_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """Run a scheduled production job with exponential backoff retries and failure alerting."""
     cid = job_spec["channel_id"]
@@ -398,10 +406,35 @@ def run_job_with_retries(
     job_id = job_spec["job_id"]
     exec_fn = runner_fn or (lambda c, f: _default_pipeline_runner(c, f))
 
+    db_path = jobs_db_path or jobs_file.with_suffix(".db")
+    snap_path = store_snapshot_path or jobs_file.with_name(f"{jobs_file.stem}_checkpoints.json")
+    idempotency_key = str(job_spec.get("idempotency_key") or f"sched:{cid}:{fmt}:{job_spec.get('target_date') or job_id}")
+    store_job: Optional[Dict[str, Any]] = None
+    try:
+        store_job = create_or_resume_job(
+            channel_id=cid,
+            fmt=fmt,
+            idempotency_key=idempotency_key,
+            metadata={
+                "scheduler_job_id": job_id,
+                "target_date": job_spec.get("target_date"),
+                "publish_slot_utc": job_spec.get("publish_slot_utc"),
+                "reason": job_spec.get("reason"),
+            },
+            db_path=db_path,
+            snapshot_path=snap_path,
+        )
+    except Exception:
+        store_job = None
+
     started_at = datetime.now(timezone.utc)
     attempt_history: List[Dict[str, Any]] = []
     job_record: Dict[str, Any] = {
         **job_spec,
+        "idempotency_key": idempotency_key,
+        "store_job_id": store_job.get("job_id") if store_job else None,
+        "resumed_from_checkpoint": bool(store_job.get("resumed")) if store_job else False,
+        "checkpoint_next_stage": store_job.get("next_stage") if store_job else None,
         "status": "running",
         "attempts": 0,
         "max_retries": max_retries,
@@ -437,10 +470,39 @@ def run_job_with_retries(
         job_record["last_error"] = err_msg
 
         if rc == 0:
+            if store_job and store_job.get("job_id"):
+                try:
+                    if not store_job.get("already_completed"):
+                        done_ckpt = mark_stage_done(
+                            store_job["job_id"],
+                            "verify_public",
+                            metadata={"scheduler_job_id": job_id, "attempts": attempt},
+                            db_path=db_path,
+                            snapshot_path=snap_path,
+                        )
+                        job_record["checkpoint_status"] = done_ckpt.get("status", "completed")
+                        job_record["checkpoint_next_stage"] = done_ckpt.get("next_stage")
+                except Exception:
+                    pass
             job_record["status"] = "succeeded"
             job_record["finished_at"] = now.isoformat()
             _upsert_job_record(jobs_file, job_record)
             return job_record
+
+        if store_job and store_job.get("job_id"):
+            try:
+                fail_ckpt = mark_job_failed(
+                    store_job["job_id"],
+                    stage=str(store_job.get("next_stage") or "render"),
+                    error_msg=err_msg or f"Process exited with code {rc}",
+                    max_retries=max_retries,
+                    base_backoff_seconds=base_delay_seconds,
+                    db_path=db_path,
+                    snapshot_path=snap_path,
+                )
+                job_record["checkpoint_status"] = fail_ckpt.get("status")
+            except Exception:
+                pass
 
         if attempt < max_retries:
             delay = min(300.0, base_delay_seconds * (2 ** (attempt - 1))) + random.uniform(0.0, 2.0)
@@ -662,6 +724,7 @@ def create_http_server(
                 if status_file.exists():
                     data = _read_json(status_file)
                     if isinstance(data, dict):
+                        data = enrich_status_with_voice_summary(data, hdir)
                         self._send_json(200, data)
                         return
                 status = collect_dashboard_status(

@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "license_policy": "All catalog items are CC0 original synthesized assets verified safe for commercial YouTube monetization.",
+  "asset_count": 30,
+  "assets": {
+    "footsteps_stone": {
+      "id": "footsteps_stone",
+      "category": "foley",
+      "tags": [
+        "walk",
+        "steps",
+        "corridor",
+        "town"
+      ],
+      "description": "Three light footsteps on stone pavement",
+      "duration_s": 1.05,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/footsteps_stone.wav",
+      "sha256": "39581c4a9dd591dd"
+    },
+    "door_open_creak": {
+      "id": "door_open_creak",
+      "category": "foley",
+      "tags": [
+        "door",
+        "room",
+        "enter",
+        "latch"
+      ],
+      "description": "Door latch click followed by gentle wood creak",
+      "duration_s": 0.65,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/door_open_creak.wav",
+      "sha256": "ead3552d1da56ba7"
+    },
+    "paper_rustle": {
+      "id": "paper_rustle",
+      "category": "foley",
+      "tags": [
+        "paper",
+        "notebook",
+        "blueprint",
+        "page"
+      ],
+      "description": "Crisp page turn / blueprint unfold",
+      "duration_s": 0.45,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/paper_rustle.wav",
+      "sha256": "4b96beaa8cfe14f5"
+    },
+    "chalk_write": {
+      "id": "chalk_write",
+      "category": "foley",
+      "tags": [
+        "chalk",
+        "classroom",
+        "write",
+        "sketch"
+      ],
+      "description": "Three quick chalk marks on a slate board",
+      "duration_s": 0.48,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/chalk_write.wav",
+      "sha256": "a04a7f7e31aa731e"
+    },
+    "clock_tick_soft": {
+      "id": "clock_tick_soft",
+      "category": "foley",
+      "tags": [
+        "clock",
+        "tick",
+        "timer",
+        "stopwatch"
+      ],
+      "description": "Warm mechanical pocket-watch tick-tock",
+      "duration_s": 0.75,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/clock_tick_soft.wav",
+      "sha256": "03ce576832812e5a"
+    },
+    "bell_school": {
+      "id": "bell_school",
+      "category": "foley",
+      "tags": [
+        "bell",
+        "chime",
+        "school",
+        "clocktower"
+      ],
+      "description": "Warm resonant town/school bell chime",
+      "duration_s": 1.2,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/bell_school.wav",
+      "sha256": "16b1b78b37dd9485"
+    },
+    "keyboard_typing": {
+      "id": "keyboard_typing",
+      "category": "foley",
+      "tags": [
+        "keyboard",
+        "type",
+        "computer",
+        "lab"
+      ],
+      "description": "Light tactile laptop typing burst",
+      "duration_s": 0.55,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/keyboard_typing.wav",
+      "sha256": "638ce9a348d753ef"
+    },
+    "coins_clink": {
+      "id": "coins_clink",
+      "category": "foley",
+      "tags": [
+        "coin",
+        "money",
+        "price",
+        "metal"
+      ],
+      "description": "Crisp brass coin clink",
+      "duration_s": 0.45,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/coins_clink.wav",
+      "sha256": "2a46d8388c7c110e"
+    },
+    "object_thud": {
+      "id": "object_thud",
+      "category": "foley",
+      "tags": [
+        "drop",
+        "thud",
+        "impact",
+        "snap"
+      ],
+      "description": "Warm grounded wood/table thud",
+      "duration_s": 0.28,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/object_thud.wav",
+      "sha256": "5a8517eac085a0b0"
+    },
+    "rain_splash": {
+      "id": "rain_splash",
+      "category": "foley",
+      "tags": [
+        "rain",
+        "water",
+        "storm"
+      ],
+      "description": "Soft rain gust / splash",
+      "duration_s": 0.65,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/rain_splash.wav",
+      "sha256": "c67b05385ac244e6"
+    },
+    "whoosh_transition": {
+      "id": "whoosh_transition",
+      "category": "transition",
+      "tags": [
+        "whoosh",
+        "cut",
+        "scene"
+      ],
+      "description": "Airy whoosh scene transition",
+      "duration_s": 0.42,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/whoosh_transition.wav",
+      "sha256": "4ca57a66e9620f5e"
+    },
+    "pop_ui": {
+      "id": "pop_ui",
+      "category": "ui",
+      "tags": [
+        "pop",
+        "appear",
+        "reveal"
+      ],
+      "description": "Clean rounded visual pop",
+      "duration_s": 0.11,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/pop_ui.wav",
+      "sha256": "812f9bda7d83b4d0"
+    },
+    "sparkle_discovery": {
+      "id": "sparkle_discovery",
+      "category": "accent",
+      "tags": [
+        "sparkle",
+        "chime",
+        "eureka",
+        "win"
+      ],
+      "description": "Bright ascending harmonic sparkle",
+      "duration_s": 0.65,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/sparkle_discovery.wav",
+      "sha256": "177c5ed8ba516a52"
+    },
+    "subdrop_impact": {
+      "id": "subdrop_impact",
+      "category": "accent",
+      "tags": [
+        "subdrop",
+        "twist",
+        "reveal"
+      ],
+      "description": "Smooth warm sub-bass dramatic drop",
+      "duration_s": 0.55,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/subdrop_impact.wav",
+      "sha256": "973b78e0ab8040e5"
+    },
+    "alarm_alert": {
+      "id": "alarm_alert",
+      "category": "accent",
+      "tags": [
+        "alarm",
+        "warning",
+        "danger"
+      ],
+      "description": "Gentle tension warning pulse",
+      "duration_s": 0.5,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/alarm_alert.wav",
+      "sha256": "697e8e72f7289152"
+    },
+    "bam_accent": {
+      "id": "bam_accent",
+      "category": "accent",
+      "tags": [
+        "bam",
+        "boom",
+        "twist",
+        "impact"
+      ],
+      "description": "Clean cinematic low accent boom",
+      "duration_s": 0.45,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/bam_accent.wav",
+      "sha256": "247249318f69f581"
+    },
+    "amb_daylight_town": {
+      "id": "amb_daylight_town",
+      "category": "ambience",
+      "tags": [
+        "daylight_town",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Warm sunny neighborhood air + distant birds",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_daylight_town.wav",
+      "sha256": "4b5e9f687849bf5d"
+    },
+    "amb_twilight_plaza": {
+      "id": "amb_twilight_plaza",
+      "category": "ambience",
+      "tags": [
+        "twilight_plaza",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Evening breeze and gentle square resonance",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_twilight_plaza.wav",
+      "sha256": "2318097bdd54acc4"
+    },
+    "amb_classroom_warm": {
+      "id": "amb_classroom_warm",
+      "category": "ambience",
+      "tags": [
+        "classroom_warm",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Quiet warm wooden room tone",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_classroom_warm.wav",
+      "sha256": "391f318a484ddaac"
+    },
+    "amb_lab_studio": {
+      "id": "amb_lab_studio",
+      "category": "ambience",
+      "tags": [
+        "lab_studio",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Clean bright creative workshop room tone",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_lab_studio.wav",
+      "sha256": "ba52860e6732325e"
+    },
+    "amb_park_breeze": {
+      "id": "amb_park_breeze",
+      "category": "ambience",
+      "tags": [
+        "park_breeze",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Soft rustling cedar leaves in daylight park",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_park_breeze.wav",
+      "sha256": "5929fbe11699953a"
+    },
+    "amb_home_warm": {
+      "id": "amb_home_warm",
+      "category": "ambience",
+      "tags": [
+        "home_warm",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Cozy evening living room stillness",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_home_warm.wav",
+      "sha256": "2bd23efe5b12a4c4"
+    },
+    "amb_bus_cabin": {
+      "id": "amb_bus_cabin",
+      "category": "ambience",
+      "tags": [
+        "bus_cabin",
+        "ambience",
+        "roomtone"
+      ],
+      "description": "Soft low town-shuttle cabin hum",
+      "duration_s": 6.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/amb_bus_cabin.wav",
+      "sha256": "684ed0f7ebd19a8a"
+    },
+    "mood_happy": {
+      "id": "mood_happy",
+      "category": "music",
+      "tags": [
+        "happy",
+        "bgm",
+        "score"
+      ],
+      "description": "Warm bright C-major storytelling progression",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_happy.wav",
+      "sha256": "e0be6d2d97b8a3b0"
+    },
+    "mood_peaceful": {
+      "id": "mood_peaceful",
+      "category": "music",
+      "tags": [
+        "peaceful",
+        "bgm",
+        "score"
+      ],
+      "description": "Gentle Am7 peaceful acoustic pad",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_peaceful.wav",
+      "sha256": "71d82b80b3f271dc"
+    },
+    "mood_sad": {
+      "id": "mood_sad",
+      "category": "music",
+      "tags": [
+        "sad",
+        "bgm",
+        "score"
+      ],
+      "description": "Reflective tender minor-seventh chord bed",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_sad.wav",
+      "sha256": "d3963be017660c9a"
+    },
+    "mood_suspense": {
+      "id": "mood_suspense",
+      "category": "music",
+      "tags": [
+        "suspense",
+        "bgm",
+        "score"
+      ],
+      "description": "Measured D-diminished suspense tension pulse",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_suspense.wav",
+      "sha256": "5882b6733e160a44"
+    },
+    "mood_funny": {
+      "id": "mood_funny",
+      "category": "music",
+      "tags": [
+        "funny",
+        "bgm",
+        "score"
+      ],
+      "description": "Playful light pizzicato-style D7 bounce",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_funny.wav",
+      "sha256": "523170919fce3f33"
+    },
+    "mood_emotional": {
+      "id": "mood_emotional",
+      "category": "music",
+      "tags": [
+        "emotional",
+        "bgm",
+        "score"
+      ],
+      "description": "Heartfelt Gmaj7 uplifting emotional swell",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_emotional.wav",
+      "sha256": "d5712b9e7fe26980"
+    },
+    "mood_climax": {
+      "id": "mood_climax",
+      "category": "music",
+      "tags": [
+        "climax",
+        "bgm",
+        "score"
+      ],
+      "description": "Rich cinematic F-major resolution chord bed",
+      "duration_s": 8.0,
+      "sample_rate": 48000,
+      "license": "CC0-Original-Synthetic",
+      "commercial_ok": true,
+      "path": "/Users/teja/ai-antigravity-video-skill-main/assets/sfx/catalog/mood_climax.wav",
+      "sha256": "e10a3ef52507c39b"
+    }
+  }
+}

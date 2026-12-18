@@ -21,7 +21,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Set, Tuple
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -127,7 +127,7 @@ def probe_media_file(file_path: Path) -> Dict[str, Any]:
         "-v", "error",
         "-show_entries", (
             "format=duration,size,bit_rate:"
-            "stream=index,codec_name,codec_type,width,height,r_frame_rate,avg_frame_rate,pix_fmt,sample_rate,channels,duration"
+            "stream=index,codec_name,codec_type,width,height,r_frame_rate,avg_frame_rate,nb_frames,pix_fmt,sample_rate,channels,duration"
         ),
         "-of", "json",
         str(file_path),
@@ -137,6 +137,198 @@ def probe_media_file(file_path: Path) -> Dict[str, Any]:
         raise RuntimeError(f"FFprobe failed on {file_path}: {res.stderr}")
 
     return json.loads(res.stdout)
+
+
+def _parse_fps_fraction(raw: Any) -> Optional[float]:
+    """Parse an ffprobe frame-rate fraction string such as '24/1' or '24000/1001'."""
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        val = float(raw)
+        return val if math.isfinite(val) and val > 0 else None
+    text = str(raw).strip()
+    if not text:
+        return None
+    if "/" in text:
+        parts = text.split("/", 1)
+        try:
+            num = float(parts[0])
+            den = float(parts[1])
+            if den <= 0:
+                return None
+            val = num / den
+            return val if math.isfinite(val) and val > 0 else None
+        except (TypeError, ValueError):
+            return None
+    try:
+        val = float(text)
+        return val if math.isfinite(val) and val > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _probe_video_frame_timestamps(video_path: Path, max_window_s: float = 20.0) -> List[float]:
+    """Inspect decoded video frame presentation timestamps via ffprobe."""
+    ffprobe_bin = _find_ffprobe_bin()
+    if not ffprobe_bin:
+        return []
+    cmd = [
+        ffprobe_bin,
+        "-v", "error",
+        "-select_streams", "v:0",
+        "-read_intervals", f"%+{max_window_s:.1f}",
+        "-show_entries", "frame=best_effort_timestamp_time,pkt_pts_time",
+        "-of", "json",
+        str(video_path),
+    ]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        if res.returncode != 0:
+            return []
+        payload = json.loads(res.stdout or "{}")
+        timestamps: List[float] = []
+        for frame in payload.get("frames") or []:
+            if not isinstance(frame, dict):
+                continue
+            raw_t = frame.get("best_effort_timestamp_time")
+            if raw_t is None:
+                raw_t = frame.get("pkt_pts_time")
+            if raw_t is None:
+                continue
+            try:
+                t_val = float(raw_t)
+                if math.isfinite(t_val):
+                    timestamps.append(t_val)
+            except (TypeError, ValueError):
+                continue
+        return timestamps
+    except Exception:
+        return []
+
+
+def check_frame_smoothness(
+    video_path: Path,
+    expected_fps: Optional[float] = None,
+    min_fps: float = 20.0,
+    min_vfr_ratio: float = 0.85,
+    metrics_out: Optional[Dict[str, Any]] = None,
+) -> Tuple[bool, List[str]]:
+    """Inspect ffprobe r_frame_rate, avg_frame_rate, nb_frames, and frame timestamps for smoothness."""
+    v_path = Path(video_path)
+    issues: List[str] = []
+    metrics: Dict[str, Any] = {
+        "r_fps": None,
+        "avg_fps": None,
+        "vfr_ratio": None,
+        "nb_frames": None,
+        "nb_frame_ratio": None,
+        "sampled_frames": 0,
+        "max_frame_gap_s": None,
+        "min_fps_threshold": float(min_fps),
+        "min_vfr_ratio_threshold": float(min_vfr_ratio),
+        "passed": True,
+    }
+    if not v_path.exists():
+        issues.append(f"Video file not found for frame smoothness check: {v_path}")
+        metrics["passed"] = False
+        if metrics_out is not None:
+            metrics_out.update(metrics)
+        return False, issues
+
+    try:
+        probe = probe_media_file(v_path)
+    except Exception as exc:
+        issues.append(f"FRAME SMOOTHNESS VIOLATION: FFprobe failed on {v_path.name}: {exc}")
+        metrics["passed"] = False
+        if metrics_out is not None:
+            metrics_out.update(metrics)
+        return False, issues
+
+    v_streams = [s for s in probe.get("streams", []) if s.get("codec_type") == "video"]
+    if not v_streams:
+        issues.append("FRAME SMOOTHNESS VIOLATION: Container has no video stream.")
+        metrics["passed"] = False
+        if metrics_out is not None:
+            metrics_out.update(metrics)
+        return False, issues
+
+    vs = v_streams[0]
+    r_fps = _parse_fps_fraction(vs.get("r_frame_rate"))
+    avg_fps = _parse_fps_fraction(vs.get("avg_frame_rate"))
+    nb_raw = vs.get("nb_frames")
+    nb_frames = int(nb_raw) if nb_raw is not None and str(nb_raw).strip().isdigit() else None
+    dur_raw = vs.get("duration") or probe.get("format", {}).get("duration")
+    try:
+        duration = float(dur_raw) if dur_raw is not None else None
+    except (TypeError, ValueError):
+        duration = None
+
+    vfr_ratio: Optional[float] = None
+    if r_fps and avg_fps:
+        vfr_ratio = avg_fps / r_fps
+
+    nb_ratio: Optional[float] = None
+    if nb_frames is not None and duration and duration > 0.5 and r_fps:
+        nb_ratio = nb_frames / (duration * r_fps)
+
+    timestamps = _probe_video_frame_timestamps(v_path)
+    max_gap_s: Optional[float] = None
+    if len(timestamps) >= 2:
+        deltas = [timestamps[i] - timestamps[i - 1] for i in range(1, len(timestamps))]
+        max_gap_s = max(deltas)
+        min_delta = min(deltas)
+        if min_delta < -0.005:
+            issues.append(
+                f"FRAME SMOOTHNESS VIOLATION: Non-monotonic frame timestamp delta ({min_delta:.4f}s)."
+            )
+        ref_fps = avg_fps or r_fps or 24.0
+        stutter_limit = max(0.5, 4.0 / max(1.0, ref_fps))
+        if max_gap_s > stutter_limit:
+            issues.append(
+                f"FRAME SMOOTHNESS VIOLATION: Dropped-frame stutter detected "
+                f"(max frame gap {max_gap_s:.3f}s > {stutter_limit:.3f}s at {ref_fps:.1f}fps)."
+            )
+
+    if avg_fps is None:
+        issues.append("FRAME SMOOTHNESS VIOLATION: Could not determine avg_frame_rate.")
+    else:
+        if avg_fps < float(min_fps):
+            issues.append(
+                f"FRAME SMOOTHNESS VIOLATION: Average FPS {avg_fps:.2f} < {float(min_fps):.2f} fps minimum."
+            )
+        if expected_fps is not None and float(expected_fps) > 0:
+            exp_f = float(expected_fps)
+            if avg_fps < exp_f * 0.85 or abs(avg_fps - exp_f) > max(2.0, exp_f * 0.25):
+                issues.append(
+                    f"FRAME SMOOTHNESS VIOLATION: Average FPS {avg_fps:.2f} deviates from expected {exp_f:.2f} fps."
+                )
+
+    if vfr_ratio is not None and vfr_ratio < float(min_vfr_ratio):
+        issues.append(
+            f"FRAME SMOOTHNESS VIOLATION: VFR/drop-frame ratio {vfr_ratio:.3f} "
+            f"(avg_fps={avg_fps:.2f} / r_fps={r_fps:.2f}) < {float(min_vfr_ratio):.2f}."
+        )
+
+    if nb_ratio is not None and nb_ratio < float(min_vfr_ratio):
+        issues.append(
+            f"FRAME SMOOTHNESS VIOLATION: Frame count ratio {nb_ratio:.3f} "
+            f"({nb_frames} frames over {duration:.2f}s @ {r_fps:.2f}fps) < {float(min_vfr_ratio):.2f}."
+        )
+
+    metrics.update({
+        "r_fps": round(r_fps, 3) if r_fps else None,
+        "avg_fps": round(avg_fps, 3) if avg_fps else None,
+        "vfr_ratio": round(vfr_ratio, 4) if vfr_ratio is not None else None,
+        "nb_frames": nb_frames,
+        "nb_frame_ratio": round(nb_ratio, 4) if nb_ratio is not None else None,
+        "sampled_frames": len(timestamps),
+        "max_frame_gap_s": round(max_gap_s, 4) if max_gap_s is not None else None,
+        "passed": len(issues) == 0,
+    })
+    if metrics_out is not None:
+        metrics_out.update(metrics)
+
+    return len(issues) == 0, issues
 
 
 def check_black_frames(
@@ -235,6 +427,55 @@ def _estimate_min_script_duration(script_lines: Sequence[Any]) -> float:
     return (total_words / 4.5) * 0.75
 
 
+def _measure_ebur128(ffmpeg_bin: str, video_path: Path) -> Dict[str, Any]:
+    """Run optional FFmpeg ebur128 filter to measure integrated LUFS, LRA, and true peak."""
+    metrics: Dict[str, Any] = {}
+    cmd = [
+        ffmpeg_bin,
+        "-v", "info",
+        "-i", str(video_path),
+        "-vn",
+        "-af", "ebur128=peak=true",
+        "-f", "null",
+        "-",
+    ]
+    try:
+        res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        if res.returncode != 0:
+            return metrics
+        stderr = res.stderr or ""
+        summary_idx = stderr.rfind("Summary:")
+        tail = stderr[summary_idx:] if summary_idx != -1 else stderr[-1200:]
+        m_i = re.search(r"I:\s*(-?\d+(?:\.\d+)?|-?inf)\s*LUFS", tail, re.IGNORECASE)
+        if m_i:
+            raw_i = m_i.group(1).lower()
+            metrics["integrated_lufs"] = -120.0 if "inf" in raw_i else float(raw_i)
+        m_lra = re.search(r"LRA:\s*(-?\d+(?:\.\d+)?)\s*LU", tail, re.IGNORECASE)
+        if m_lra:
+            metrics["lra_lu"] = float(m_lra.group(1))
+        m_pk = re.search(r"Peak:\s*(-?\d+(?:\.\d+)?|-?inf)\s*dB(?:FS|TP)", tail, re.IGNORECASE)
+        if m_pk:
+            raw_pk = m_pk.group(1).lower()
+            metrics["true_peak_dbtp"] = -120.0 if "inf" in raw_pk else float(raw_pk)
+    except Exception:
+        pass
+    return metrics
+
+
+def _first_numeric(mapping: Mapping[str, Any], keys: Sequence[str]) -> Optional[float]:
+    for key in keys:
+        val = mapping.get(key)
+        if val is None or isinstance(val, bool):
+            continue
+        try:
+            fval = float(val)
+            if math.isfinite(fval):
+                return fval
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
 def check_audio_integrity(
     video_path: Path,
     expected_audio_duration: Optional[float] = None,
@@ -243,10 +484,25 @@ def check_audio_integrity(
     max_continuous_silence: float = 2.5,
     max_duration_drift: float = 2.5,
     duration_hint: Optional[float] = None,
+    project_dir: Optional[Path] = None,
+    min_dialogue_bgm_sep_db: float = 5.0,
+    max_true_peak_dbtp: float = -0.3,
+    metrics_out: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str]]:
-    """Verify non-silent audio track, no excessive mid-video silence, and duration alignment."""
+    """Verify non-silent audio track, loudness/SNR telemetry, no excessive silence, and duration alignment."""
     issues: List[str] = []
+    metrics: Dict[str, Any] = {
+        "integrated_lufs": None,
+        "true_peak_dbtp": None,
+        "lra_lu": None,
+        "dialogue_bgm_separation_db": None,
+        "mix_telemetry_present": False,
+        "passed": True,
+    }
     if not video_path.exists():
+        metrics["passed"] = False
+        if metrics_out is not None:
+            metrics_out.update(metrics)
         return False, [f"Video file not found for audio check: {video_path}"]
 
     duration = duration_hint
@@ -345,6 +601,62 @@ def check_audio_integrity(
                     f"({total_silence:.2f}s silent out of {duration:.2f}s)."
                 )
 
+            ebur = _measure_ebur128(ffmpeg_bin, video_path)
+            if ebur:
+                metrics.update(ebur)
+                lufs_str = f"{ebur['integrated_lufs']:.1f} LUFS" if "integrated_lufs" in ebur else "n/a"
+                pk_str = f"{ebur['true_peak_dbtp']:.1f} dBTP" if "true_peak_dbtp" in ebur else "n/a"
+                print(f"[QA-Audio] {video_path.name}: I={lufs_str}, TruePeak={pk_str}")
+
+    if project_dir is not None:
+        mix_tel_path = Path(project_dir) / "data" / "mix_telemetry.json"
+        if mix_tel_path.exists():
+            try:
+                mix_tel = json.loads(mix_tel_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                mix_tel = None
+                issues.append(f"AUDIO MIX VIOLATION: Invalid JSON in {mix_tel_path.name}: {exc}")
+            if isinstance(mix_tel, dict):
+                metrics["mix_telemetry_present"] = True
+                sep_db = _first_numeric(
+                    mix_tel,
+                    (
+                        "dialogue_bgm_separation_db",
+                        "dialogue_to_bgm_separation_db",
+                        "dialogue_bgm_sep_db",
+                        "dialogue_snr_db",
+                        "snr_db",
+                    ),
+                )
+                if sep_db is None:
+                    dlg_lufs = _first_numeric(mix_tel, ("dialogue_lufs", "dialogue_rms_db", "speech_lufs"))
+                    bgm_lufs = _first_numeric(mix_tel, ("bgm_lufs", "bgm_rms_db", "music_lufs"))
+                    if dlg_lufs is not None and bgm_lufs is not None:
+                        sep_db = dlg_lufs - bgm_lufs
+                if sep_db is not None:
+                    metrics["dialogue_bgm_separation_db"] = round(sep_db, 2)
+                    if sep_db < float(min_dialogue_bgm_sep_db):
+                        issues.append(
+                            f"AUDIO MIX VIOLATION: Dialogue-to-BGM separation {sep_db:.2f} dB "
+                            f"< {float(min_dialogue_bgm_sep_db):.1f} dB minimum."
+                        )
+
+                tel_peak = _first_numeric(
+                    mix_tel,
+                    ("true_peak_dbtp", "peak_dbtp", "true_peak_db", "peak_db", "max_true_peak_dbtp"),
+                )
+                if tel_peak is not None:
+                    metrics["true_peak_dbtp"] = round(tel_peak, 2)
+                    if tel_peak > float(max_true_peak_dbtp):
+                        issues.append(
+                            f"AUDIO MIX VIOLATION: Audio true peak {tel_peak:.2f} dBTP "
+                            f"> {float(max_true_peak_dbtp):.1f} dBTP ceiling."
+                        )
+
+                tel_lufs = _first_numeric(mix_tel, ("integrated_lufs", "lufs"))
+                if tel_lufs is not None and metrics.get("integrated_lufs") is None:
+                    metrics["integrated_lufs"] = round(tel_lufs, 2)
+
     if duration is not None:
         if expected_audio_duration is not None and float(expected_audio_duration) > 0:
             exp_dur = float(expected_audio_duration)
@@ -362,6 +674,9 @@ def check_audio_integrity(
                     f"narration length ({min_plausible:.2f}s) for the provided script."
                 )
 
+    metrics["passed"] = len(issues) == 0
+    if metrics_out is not None:
+        metrics_out.update(metrics)
     return len(issues) == 0, issues
 
 
@@ -841,6 +1156,218 @@ def _discover_project_inputs(
     return resolved_thumb, resolved_exp_dur, resolved_script_lines, caption_sources, resolved_title
 
 
+def _read_optional_json(path: Path) -> Tuple[Optional[Any], Optional[str]]:
+    if not path.exists():
+        return None, None
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), None
+    except Exception as exc:
+        return None, str(exc)
+
+
+def check_voice_and_sfx_qa(
+    project_dir: Optional[Path],
+    script_data: Optional[Mapping[str, Any]] = None,
+    metrics_out: Optional[Dict[str, Any]] = None,
+) -> Tuple[bool, List[str]]:
+    """Audit character voice distinctness/consistency and SFX timing/licensing."""
+    issues: List[str] = []
+    pdir = Path(project_dir) if project_dir is not None else None
+    metrics: Dict[str, Any] = {
+        "speaking_characters": [],
+        "voice_by_character": {},
+        "distinct_voice_count": 0,
+        "tts_telemetry_present": False,
+        "sfx_plan_present": False,
+        "sfx_event_count": 0,
+        "sfx_all_licensed": None,
+        "passed": True,
+    }
+
+    if pdir is None and script_data is None:
+        if metrics_out is not None:
+            metrics_out.update(metrics)
+        return True, []
+
+    resolved_script: Optional[Mapping[str, Any]] = script_data
+    if resolved_script is None and pdir is not None:
+        s_raw, s_err = _read_optional_json(pdir / "script.json")
+        if s_err:
+            issues.append(f"VOICE/SFX QA ERROR: Invalid JSON in script.json: {s_err}")
+        elif isinstance(s_raw, dict):
+            resolved_script = s_raw
+
+    lines_data: Optional[Any] = None
+    tts_tel: Optional[Any] = None
+    sfx_plan: Optional[Any] = None
+    if pdir is not None:
+        lines_data, l_err = _read_optional_json(pdir / "data" / "lines.json")
+        if l_err:
+            issues.append(f"VOICE/SFX QA ERROR: Invalid JSON in data/lines.json: {l_err}")
+        tts_tel, t_err = _read_optional_json(pdir / "data" / "tts_telemetry.json")
+        if t_err:
+            issues.append(f"VOICE/SFX QA ERROR: Invalid JSON in data/tts_telemetry.json: {t_err}")
+        sfx_plan, x_err = _read_optional_json(pdir / "data" / "sfx_plan.json")
+        if x_err:
+            issues.append(f"SFX QA ERROR: Invalid JSON in data/sfx_plan.json: {x_err}")
+
+    # Collect per-character voice usage across lines.json, script.json, and tts_telemetry.json
+    speaking_chars: List[str] = []
+    voice_by_char: Dict[str, str] = {}
+    recorded_inconsistency: Set[Tuple[str, str, str]] = set()
+
+    def _observe_line(sp_raw: Any, vid_raw: Any) -> None:
+        sp = str(sp_raw or "").strip().lower()
+        vid = str(vid_raw or "").strip()
+        if not sp or sp == "narrator":
+            return
+        if sp not in speaking_chars:
+            speaking_chars.append(sp)
+        if not vid:
+            return
+        prev = voice_by_char.get(sp)
+        if prev is not None and prev != vid:
+            key = (sp, prev, vid)
+            if key not in recorded_inconsistency:
+                recorded_inconsistency.add(key)
+                issues.append(
+                    f"VOICE CONSISTENCY VIOLATION: Character '{sp}' switched voice mid-episode ({prev} -> {vid})."
+                )
+        else:
+            voice_by_char[sp] = vid
+
+    def _scan_line_sequence(seq: Any) -> None:
+        if not isinstance(seq, list):
+            return
+        for item in seq:
+            if not isinstance(item, dict):
+                continue
+            sp = item.get("character_id") or item.get("speaker")
+            vid = item.get("voice_id") or item.get("provider_voice_id") or item.get("voice")
+            _observe_line(sp, vid)
+
+    has_realized_voices = False
+    if isinstance(lines_data, dict):
+        line_seq = lines_data.get("lines") or []
+        has_realized_voices = any(
+            isinstance(ln, dict) and (ln.get("voice_id") or ln.get("provider_voice_id") or ln.get("voice"))
+            for ln in line_seq
+        )
+        _scan_line_sequence(line_seq)
+    elif isinstance(lines_data, list):
+        has_realized_voices = any(
+            isinstance(ln, dict) and (ln.get("voice_id") or ln.get("provider_voice_id") or ln.get("voice"))
+            for ln in lines_data
+        )
+        _scan_line_sequence(lines_data)
+
+    # Check planned script lines only when realized audio lines didn't carry per-line voice IDs
+    # (so clean full-character provider fallback in data/lines.json isn't misflagged against planned script.json)
+    if isinstance(resolved_script, Mapping) and not has_realized_voices:
+        _scan_line_sequence(resolved_script.get("lines"))
+
+    if isinstance(tts_tel, dict):
+        metrics["tts_telemetry_present"] = True
+        for map_key in ("speaker_voices", "character_voices", "voices_by_character", "voice_by_character"):
+            cmap = tts_tel.get(map_key)
+            if isinstance(cmap, dict):
+                for char_k, v_val in cmap.items():
+                    if isinstance(v_val, dict):
+                        vid = v_val.get("voice_id") or v_val.get("provider_voice_id") or v_val.get("voice")
+                    else:
+                        vid = v_val
+                    _observe_line(char_k, vid)
+        for list_key in ("segments", "lines"):
+            _scan_line_sequence(tts_tel.get(list_key))
+
+    # Collision check when >=2 non-narrator characters speak and voice IDs are known
+    if len(speaking_chars) >= 2 and voice_by_char:
+        by_voice: Dict[str, List[str]] = {}
+        for ch, vid in voice_by_char.items():
+            by_voice.setdefault(vid, []).append(ch)
+        for vid, chars in sorted(by_voice.items()):
+            if len(chars) >= 2:
+                issues.append(
+                    f"VOICE COLLISION VIOLATION: Speaking characters {sorted(chars)} share voice_id '{vid}'."
+                )
+
+    metrics["speaking_characters"] = speaking_chars
+    metrics["voice_by_character"] = voice_by_char
+    metrics["distinct_voice_count"] = len(set(voice_by_char.values()))
+
+    # Audit data/sfx_plan.json when present
+    if isinstance(sfx_plan, dict):
+        metrics["sfx_plan_present"] = True
+        all_lic = sfx_plan.get("all_licensed")
+        metrics["sfx_all_licensed"] = all_lic
+        if all_lic is not True:
+            issues.append(
+                f"SFX LICENSE VIOLATION: sfx_plan.json 'all_licensed' is {all_lic!r} (must be True)."
+            )
+
+        dur_raw = sfx_plan.get("duration_s")
+        if dur_raw is None and isinstance(lines_data, dict):
+            dur_raw = lines_data.get("duration")
+        if dur_raw is None and isinstance(tts_tel, dict):
+            dur_raw = tts_tel.get("duration_s")
+        try:
+            dur_s = float(dur_raw) if dur_raw is not None else None
+        except (TypeError, ValueError):
+            dur_s = None
+            issues.append(f"SFX PLAN VIOLATION: Invalid duration_s '{dur_raw}' in sfx_plan.json.")
+
+        events = sfx_plan.get("sfx_events") or []
+        if isinstance(events, list):
+            metrics["sfx_event_count"] = len(events)
+            for idx, ev in enumerate(events):
+                if not isinstance(ev, dict):
+                    continue
+                at_raw = ev.get("at_s", ev.get("t"))
+                try:
+                    at_s = float(at_raw)
+                except (TypeError, ValueError):
+                    issues.append(f"SFX TIMING VIOLATION: sfx_events[{idx}] has non-numeric timestamp '{at_raw}'.")
+                    continue
+                if not math.isfinite(at_s) or at_s < 0.0 or (dur_s is not None and at_s > dur_s):
+                    issues.append(
+                        f"SFX TIMING VIOLATION: sfx_events[{idx}] ({ev.get('asset_id', 'sfx')}) "
+                        f"at {at_s:.3f}s is outside [0, {dur_s if dur_s is not None else '?'}]."
+                    )
+                if ev.get("licensed") is False or ev.get("commercial_ok") is False:
+                    issues.append(
+                        f"SFX LICENSE VIOLATION: sfx_events[{idx}] ({ev.get('asset_id', 'sfx')}) is not licensed."
+                    )
+
+        for seg_key in ("ambience_segments", "music_segments"):
+            segs = sfx_plan.get(seg_key) or []
+            if isinstance(segs, list):
+                for idx, seg in enumerate(segs):
+                    if not isinstance(seg, dict):
+                        continue
+                    if seg.get("licensed") is False or seg.get("commercial_ok") is False:
+                        issues.append(
+                            f"SFX LICENSE VIOLATION: {seg_key}[{idx}] ({seg.get('asset_id', 'bed')}) is not licensed."
+                        )
+                    st_raw = seg.get("start_s")
+                    en_raw = seg.get("end_s")
+                    if st_raw is not None and en_raw is not None:
+                        try:
+                            st_s = float(st_raw)
+                            en_s = float(en_raw)
+                            if st_s < 0.0 or en_s < st_s or (dur_s is not None and en_s > dur_s + 0.05):
+                                issues.append(
+                                    f"SFX TIMING VIOLATION: {seg_key}[{idx}] [{st_s:.3f}, {en_s:.3f}] "
+                                    f"outside [0, {dur_s if dur_s is not None else '?'}]."
+                                )
+                        except (TypeError, ValueError):
+                            issues.append(f"SFX TIMING VIOLATION: {seg_key}[{idx}] has invalid bounds.")
+
+    metrics["passed"] = len(issues) == 0
+    if metrics_out is not None:
+        metrics_out.update(metrics)
+    return len(issues) == 0, issues
+
+
 def validate_video_qa(
     mp4_path: Path,
     format_type: str,
@@ -860,6 +1387,9 @@ def validate_video_qa(
     max_short_duration: float = 65.0,
     min_file_size: Optional[int] = None,
     run_ffmpeg_checks: bool = True,
+    strict_smoothness: bool = False,
+    expected_fps: Optional[float] = None,
+    report_out: Optional[Dict[str, Any]] = None,
 ) -> Tuple[bool, List[str]]:
     """Comprehensive video quality audit. Returns ``(passed: bool, issues: List[str])``."""
     issues: List[str] = []
@@ -957,8 +1487,27 @@ def validate_video_qa(
         )
     )
 
-    # 3. Black Frame & Audio Integrity Checks
+    resolved_proj = Path(proj_dir) if proj_dir is not None else (
+        mp4_path.parent.parent if mp4_path.parent.name == "renders" else None
+    )
+
+    # 3. Frame Smoothness, Black Frame & Audio Integrity Checks
+    smooth_metrics: Dict[str, Any] = {}
+    audio_metrics: Dict[str, Any] = {}
+    voice_sfx_metrics: Dict[str, Any] = {}
+
     if run_ffmpeg_checks and v_streams:
+        s_min_fps = 20.0 if strict_smoothness else 12.0
+        s_min_ratio = 0.85 if strict_smoothness else 0.70
+        _, smooth_issues = check_frame_smoothness(
+            mp4_path,
+            expected_fps=expected_fps,
+            min_fps=s_min_fps,
+            min_vfr_ratio=s_min_ratio,
+            metrics_out=smooth_metrics,
+        )
+        issues.extend(smooth_issues)
+
         _, bf_issues = check_black_frames(mp4_path, duration_hint=duration)
         issues.extend(bf_issues)
     if run_ffmpeg_checks and a_streams:
@@ -967,6 +1516,8 @@ def validate_video_qa(
             expected_audio_duration=resolved_exp_dur,
             script_lines=resolved_script_lines,
             duration_hint=duration,
+            project_dir=resolved_proj,
+            metrics_out=audio_metrics,
         )
         issues.extend(audio_issues)
     elif resolved_exp_dur is not None and resolved_exp_dur > 0:
@@ -976,6 +1527,17 @@ def validate_video_qa(
                 f"TRUNCATED NARRATION / DURATION DRIFT: Video duration {duration:.2f}s "
                 f"drifts {drift:.2f}s from expected audio duration {float(resolved_exp_dur):.2f}s (> 2.50s)."
             )
+
+    # 3b. Voice distinctness/consistency & SFX timing/licensing audit
+    script_payload: Optional[Dict[str, Any]] = (
+        {"lines": list(resolved_script_lines)} if resolved_script_lines is not None else None
+    )
+    _, voice_sfx_issues = check_voice_and_sfx_qa(
+        resolved_proj,
+        script_data=script_payload,
+        metrics_out=voice_sfx_metrics,
+    )
+    issues.extend(voice_sfx_issues)
 
     # 4. Zero-text visuals & Caption bounds
     issues.extend(validate_zero_text_visuals(proj_dir=proj_dir, mp4_path=mp4_path))
@@ -1008,6 +1570,37 @@ def validate_video_qa(
     issues.extend(content_issues)
 
     passed = len(issues) == 0
+    qa_report = {
+        "video_path": str(mp4_path),
+        "format": fmt,
+        "duration_s": round(duration, 3),
+        "width": w,
+        "height": h,
+        "passed": passed,
+        "issues": list(issues),
+        "smoothness": smooth_metrics,
+        "audio": audio_metrics,
+        "voice_and_sfx": voice_sfx_metrics,
+    }
+    if report_out is not None:
+        report_out.update(qa_report)
+    if resolved_proj is not None and (resolved_proj / "data").is_dir():
+        try:
+            (resolved_proj / "data" / "qa_report.json").write_text(
+                json.dumps(qa_report, indent=2), encoding="utf-8"
+            )
+        except OSError:
+            pass
+    print(
+        f"[QA-Summary] {mp4_path.name} passed={passed} "
+        f"smooth(fps={smooth_metrics.get('avg_fps')}, ratio={smooth_metrics.get('vfr_ratio')}) "
+        f"audio(lufs={audio_metrics.get('integrated_lufs')}, peak={audio_metrics.get('true_peak_dbtp')}, "
+        f"snr={audio_metrics.get('dialogue_bgm_separation_db')}) "
+        f"voice_sfx(chars={len(voice_sfx_metrics.get('speaking_characters') or [])}, "
+        f"voices={voice_sfx_metrics.get('distinct_voice_count')}, "
+        f"sfx={voice_sfx_metrics.get('sfx_event_count')}, "
+        f"licensed={voice_sfx_metrics.get('sfx_all_licensed')})"
+    )
     return passed, issues
 
 

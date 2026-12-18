@@ -1,8 +1,9 @@
 """Persistent Production Cost & YouTube Quota Ledger.
 
 Tracks LLM token spend (Gemini 2.5 Pro/Flash/Flash-Lite), TTS synthesis volume
-(Edge TTS / Kokoro), CI compute minutes, and YouTube Data API v3 quota units
-in ``history/cost_ledger.json`` with configurable daily/monthly spending caps.
+(Edge TTS / Kokoro / Gemini TTS / ElevenLabs / Google Cloud TTS), CI compute minutes,
+and YouTube Data API v3 quota units in ``history/cost_ledger.json`` with configurable
+daily/monthly spending caps.
 """
 from __future__ import annotations
 
@@ -33,6 +34,22 @@ GEMINI_PRICING_PER_1M: Dict[str, Dict[str, float]] = {
 TTS_PRICING_PER_1M_CHARS: Dict[str, float] = {
     "edge_tts": 0.0,
     "kokoro": 0.0,
+    "gemini_tts": 0.40,
+    "elevenlabs": 180.0,
+    "google_cloud_tts": 16.0,
+}
+
+_TTS_PROVIDER_ALIASES: Dict[str, str] = {
+    "edge-tts": "edge_tts",
+    "edge": "edge_tts",
+    "kokoro_onnx": "kokoro",
+    "gemini-tts": "gemini_tts",
+    "gemini_tts": "gemini_tts",
+    "elevenlabs": "elevenlabs",
+    "eleven_labs": "elevenlabs",
+    "google-cloud-tts": "google_cloud_tts",
+    "google_cloud_tts": "google_cloud_tts",
+    "gcp_tts": "google_cloud_tts",
 }
 
 # USD per runner minute
@@ -99,9 +116,15 @@ def estimate_gemini_cost_usd(
     return round(in_cost + out_cost, 8)
 
 
+def _normalize_tts_provider(provider: str) -> str:
+    p = str(provider or "").strip().lower()
+    return _TTS_PROVIDER_ALIASES.get(p, p)
+
+
 def estimate_tts_cost_usd(provider: str = "edge_tts", characters: int = 0) -> float:
     """Compute USD cost for TTS character synthesis."""
-    rate = TTS_PRICING_PER_1M_CHARS.get(str(provider or "").strip().lower(), 0.0)
+    norm = _normalize_tts_provider(provider)
+    rate = TTS_PRICING_PER_1M_CHARS.get(norm, 0.0)
     return round((max(0, int(characters)) / 1_000_000.0) * rate, 8)
 
 
@@ -346,7 +369,8 @@ def record_cost(
             input_tokens=input_tokens,
             output_tokens=output_tokens,
         )
-    elif prov_norm in ("edge_tts", "kokoro"):
+    elif _normalize_tts_provider(prov_norm) in TTS_PRICING_PER_1M_CHARS:
+        prov_norm = _normalize_tts_provider(prov_norm)
         computed_usd = estimate_tts_cost_usd(provider=prov_norm, characters=tts_chars)
     elif prov_norm == "ci_compute":
         computed_usd = round(max(0.0, float(compute_minutes)) * CI_COMPUTE_USD_PER_MIN, 8)

@@ -127,6 +127,15 @@ except ImportError:  # pragma: no cover - direct scripts/ execution
     from publication_verifier import verify_due_publications
     from build_dashboard import build_dashboard
 try:
+    from scripts import dialogue_engine, voice_registry
+except ImportError:
+    try:
+        import dialogue_engine
+        import voice_registry
+    except ImportError:  # pragma: no cover
+        dialogue_engine = None
+        voice_registry = None
+try:
     from scripts.voice import resolve_voice_config
 except ImportError:
     from voice import resolve_voice_config
@@ -1365,23 +1374,29 @@ def _generate_gemini_short_script(
     allowed_settings = "daylight_town, classroom_warm, bus_interior, twilight_plaza, lab_studio, home_living, park_path"
     allowed_emotions = "hook, curious, happy, tense, scared, sad, determined, smug, twist, triumph, warm, neutral"
     prompt = (
-        f"Write a self-contained 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}' (Universe: '{series_title}').\n"
+        f"Write a self-contained 45 to 55 second YouTube Shorts multi-character script for: '{clean_topic_name}' (Universe: '{series_title}').\n"
         f"{channel_guide}\n"
         "Strict rules:\n"
         "- Make it 100% understandable to someone who has never seen the long-form series.\n"
         "- LINE 1 MUST start with 'In this town,' or 'In this world,' in 4-7 words setting the rule immediately.\n"
-        "- Write 21 to 25 crisp narrative lines totaling 155 to 180 spoken words (7 to 8 words/line).\n"
+        "- MULTI-CHARACTER DIALOGUE (>=70%): characters speak directly to each other using explicit 'speaker' character IDs (never a single narrator reading the whole story). Reserve 'narrator' strictly for line 1 hook and brief transitions.\n"
+        "- NO REPORTING TAGS: write ONLY spoken dialogue in 'text' (never 'Maya warns' or 'Owen whispers').\n"
+        "- CONTEXTUAL ACTION CUES: weave physical actions (footsteps, door, notebook, clock, bell, chalk, keyboard, coins) for foley SFX.\n"
+        "- Write 20 to 25 crisp lines totaling 135 to 170 spoken words (6 to 8 words/line).\n"
         "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
-        "- Avoid generic labels like 'Story 1' or 'Story 2'.\n"
+        "- Avoid generic labels like 'Story 1' or 'Story 2' and avoid neon/cyberpunk aesthetics.\n"
         "- Return ONLY a JSON array of objects with keys:\n"
         "  'text': spoken line,\n"
         "  'caps': spoken subtitle pop chunks derived ONLY from words in 'text' (NEVER stage/setting tags like BUS_INTERIOR or character cues), formatted 'WORD | *WORD',\n"
         f"  'emotion': one of [{allowed_emotions}],\n"
-        "  'speaker': character lowercase id (or 'narrator'),\n"
+        "  'speaker': character lowercase id (or 'narrator' strictly for hook/transition),\n"
+        "  'line_type': 'dialogue'|'transition',\n"
+        "  'cast': array of visible character ids,\n"
         f"  'setting': one of [{allowed_settings}],\n"
         "  'shot': 'establishing'|'medium'|'closeup'|'two_shot'|'hero_pose',\n"
         "  'tension': number 0.0 to 1.0,\n"
-        "  'sfx': null|'whoosh'|'pop'|'tick'|'chime'|'alarm'|'subdrop'|'sparkle'|'bam'|'huss'.\n"
+        "  'sfx': null|'whoosh'|'pop'|'tick'|'chime'|'alarm'|'subdrop'|'sparkle'|'bam'|'huss',\n"
+        "  'action_cue': optional SFX hint (footsteps/door/notebook/clock/bell/chalk/keyboard/coins).\n"
     )
     if build_short_prompt:
         prompt += "\n\nAdditional pacing guidance (keep 'caps' strictly spoken words from 'text', never scene/stage labels):\n" + build_short_prompt(
@@ -1457,6 +1472,10 @@ def _generate_gemini_short_script(
                 wc = sum(len(x["text"].split()) for x in clean)
                 if wc >= 120:
                     clean = _trim_short_lines_to_target(clean, max_words=185)
+                    if dialogue_engine is not None:
+                        clean = dialogue_engine.promote_narrator_lines_to_dialogue(
+                            clean, bible, target_min_dialogue_ratio=0.70
+                        )
                     clean = _enrich_script_lines(clean, cid, bible=bible)
                     final_wc = sum(len(x["text"].split()) for x in clean)
                     print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
@@ -1475,151 +1494,138 @@ def _generate_gemini_short_script(
 
 
 def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict) -> list:
-    """Topic-faithful 45-55s (~115-128 word) Short scripts when Gemini is unavailable."""
+    """Topic-faithful 45-55s (~120-145 word) multi-character interactive Short scripts."""
     low = clean_topic_name.lower()
     if cid == "backpage":
         if "million" in low or "step" in low:
             return [
-                {"text": "In this town, everyone only gets one million steps for their entire life!", "caps": "In this *town | *1,000,000 | *steps"},
-                {"text": "A glowing number on your chest counts down every single time your foot touches the ground.", "caps": "Chest *counter | ticks *down"},
-                {"text": "Hit zero, and your legs freeze into solid stone forever.", "caps": "Hit *ZERO | solid *stone"},
-                {"text": "Meanwhile, kids ride red wagons to school, grandma zip-lines over traffic, and nobody runs.", "caps": "Grandma *ziplines | nobody *runs"},
-                {"text": "Smartly, giant street signs warn everyone every single morning: No running, emergencies only!", "caps": "No *RUNNING | emergencies *ONLY"},
-                {"text": "But twelve-year-old Leo smugly wastes his counter racing dogs past the schoolyard bees.", "caps": "Leo *races | *WASTING *STEPS"},
-                {"text": "Suddenly, angry bees chase him screaming down the sidewalk as his chest badge flashes crimson red!", "caps": "Bees *SWARM | Flashing *RED"},
-                {"text": "Nine, eight, three, two—he dives headfirst onto his living room rug at step one.", "caps": "ONE *step | *LEFT"},
-                {"text": "Wait—fire sparks inside his kitchen, so Leo grabs his sister and takes that final heroic step outside.", "caps": "*HERO *step | frozen *outside"},
-                {"text": "How many steps would you have left right now? Drop a comment and follow for Part Two!", "caps": "Your *steps? | *COMMENT!"},
+                {"text": "In this town, you only get one million steps for life.", "caps": "One *MILLION | *STEPS", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "establishing", "tension": 0.45, "sfx": "whoosh"},
+                {"text": "Look at my chest counter, Maya—every footstep drops another digit!", "caps": "CHEST *COUNTER | DROPS *DIGIT", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.40, "sfx": "tick", "action_cue": "footsteps_stone"},
+                {"text": "Then stop pacing on the sidewalk! Hit zero and your legs freeze solid.", "caps": "STOP *PACING | FREEZE *SOLID", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "closeup", "tension": 0.62, "sfx": None},
+                {"text": "Wait—even Grandma zip-lines to the bakery while I ride this wagon.", "caps": "GRANDMA *ZIPLINES | RIDE *WAGON", "emotion": "happy", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "park_path", "shot": "medium", "tension": 0.30, "sfx": "pop"},
+                {"text": "Relax, Owen! Watch me race past the schoolyard bees before the bell rings.", "caps": "RACE *BEES | BEFORE *BELL", "emotion": "smug", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "owen"], "setting": "park_path", "shot": "medium", "tension": 0.50, "sfx": None, "action_cue": "bell_school"},
+                {"text": "Leo, watch out—your chest badge is flashing crimson! You are down to nine!", "caps": "BADGE *CRIMSON | DOWN *NINE", "emotion": "scared", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "park_path", "shot": "closeup", "tension": 0.85, "sfx": "alarm"},
+                {"text": "Eight, four, two—I dove through our front door at step one!", "caps": "ONE *STEP | *LEFT", "emotion": "scared", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "home_living", "shot": "closeup", "tension": 0.90, "sfx": "bam", "action_cue": "door_open_creak"},
+                {"text": "Wait—smoke in the kitchen! Grab my hand, Leo, don't spend your last step!", "caps": "SMOKE *KITCHEN | LAST *STEP", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "home_living", "shot": "two_shot", "tension": 0.94, "sfx": None},
+                {"text": "I carried you safely outside on step zero—turns out saving family unlocks infinite steps!", "caps": "STEP *ZERO | *UNLOCKS", "emotion": "twist", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.55, "sfx": "sparkle"},
+                {"text": "How many steps would you save today? Tell us in the comments!", "caps": "HOW *MANY | *COMMENT", "emotion": "warm", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.25, "sfx": None},
             ]
         if "lie" in low or "lies" in low:
             return [
-                {"text": "In this world, every single lie turns your skin bright neon glowing blue.", "caps": "Every *LIE | glows *BLUE"},
-                {"text": "Tiny white lies leave a spot on your cheek, while massive betrayals light up like a siren.", "caps": "White *lies | massive *siren"},
-                {"text": "So Sam covers his forehead with thick stage paint to win student council president.", "caps": "Thick *paint | fake *promises"},
-                {"text": "During his huge speech in front of three thousand cheering students, Sam steps toward the mic.", "caps": "Three *thousand | *watching"},
-                {"text": "I never cheated once, Sam grins into the auditorium spotlights.", "caps": "I *NEVER | *cheated"},
-                {"text": "Suddenly, overhead sprinklers hiss alive from a ceiling prank—washing straight through his makeup.", "caps": "*SPRINKLERS | wash *paint"},
-                {"text": "His whole face explodes blinding neon cyan while every student screams in shock.", "caps": "Blinding *CYAN | gym *gasps"},
-                {"text": "Wait—the principal runs up yelling we never tell lies here, and his entire suit glows bright blue.", "caps": "Principal *GLOWS | *SECRET"},
-                {"text": "How bright blue would your face shine before dinner? Drop a comment and follow for more!", "caps": "*HOW *BLUE | *COMMENT!"},
+                {"text": "In this town, every lie turns your skin bright blue.", "caps": "EVERY *LIE | BRIGHT *BLUE", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["leo", "maya"], "setting": "classroom_warm", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
+                {"text": "Tiny white lies leave cheek spots, Maya—big ones flash like sirens!", "caps": "CHEEK *SPOTS | BIG *SIRENS", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "classroom_warm", "shot": "two_shot", "tension": 0.45, "sfx": "pop"},
+                {"text": "Then why is Councilman Caleb wearing thick stage paint before the town assembly?", "caps": "THICK *PAINT | TOWN *ASSEMBLY", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "classroom_warm", "shot": "over_shoulder", "tension": 0.62, "sfx": None},
+                {"text": "Citizens, I never altered a single coin in the public ledger!", "caps": "NEVER *ALTERED | SINGLE *COIN", "emotion": "smug", "speaker": "caleb", "line_type": "dialogue", "cast": ["caleb", "leo", "maya"], "setting": "twilight_plaza", "shot": "hero_pose", "tension": 0.70, "sfx": None, "action_cue": "coins_clink"},
+                {"text": "Check the clocktower timer, Leo—the rain sprinklers trigger in three, two, one!", "caps": "CHECK *TIMER | *SPRINKLERS", "emotion": "determined", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.84, "sfx": "tick", "action_cue": "clock_tick_soft"},
+                {"text": "Whoa—the water washed his makeup clean off! His whole face is glowing blue!", "caps": "WASHED *CLEAN | GLOWING *BLUE", "emotion": "twist", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "caleb", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.92, "sfx": "bam"},
+                {"text": "Impossible! I tell the truth here—wait, why are my hands turning blue too?!", "caps": "TURNING *BLUE | *IMPOSSIBLE", "emotion": "scared", "speaker": "caleb", "line_type": "dialogue", "cast": ["caleb", "marta"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.88, "sfx": "alarm"},
+                {"text": "Because chalk ledgers never lie, Councilman—actually, the truth bell just cleared everyone else.", "caps": "TRUTH *BELL | *CLEARED", "emotion": "triumph", "speaker": "marta", "line_type": "dialogue", "cast": ["marta", "maya", "leo"], "setting": "twilight_plaza", "shot": "two_shot", "tension": 0.40, "sfx": "chime", "action_cue": "bell_school"},
+                {"text": "How blue would you glow this week? Comment below and follow!", "caps": "HOW *BLUE | *COMMENT", "emotion": "happy", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.25, "sfx": None},
             ]
         if "sound" in low or "noise" in low:
             return [
-                {"text": "In this quiet valley town, nobody can make a single sound above forty decibels.", "caps": "Forty *decibels | *SILENT *TOWN"},
-                {"text": "Glowing red sound meters line every sidewalk, ready to trigger town hall alarms.", "caps": "Sound *METERS | every *corner"},
-                {"text": "People wear fluffy foam slippers and whisper in handwritten classroom signs all day.", "caps": "Foam *slippers | hand *signs"},
-                {"text": "Clara sneaks home clutching a crispy bag of loud kettle potato chips behind pillows.", "caps": "Crispy *CHIPS | secret *bite"},
-                {"text": "Suddenly, her silly golden puppy leaps onto the table and knocks over a crystal glass vase.", "caps": "Puppy *BUMPS | glass *vase"},
-                {"text": "Clara dives mid-air and catches it inches above wood—just as her elbow slams the metal toaster.", "caps": "*SLAMS | *TOASTER"},
-                {"text": "CLANG—every street meter outside flashes blinding crimson while heavy front doors creak wide open.", "caps": "Blinding *RED | door *opens"},
-                {"text": "She squeezes her eyes shut waiting for the worst—until a cheerful voice laughs on speaker.", "caps": "*SURPRISE | speaker *laughs"},
-                {"text": "Turns out breaking the rule to save a puppy wins golden VIP headphones! Comment what you thought!", "caps": "Saved *PUPPY | *COMMENT!"},
+                {"text": "In this town, nobody may speak above forty decibels.", "caps": "FORTY *DECIBELS | SILENT *TOWN", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["maya", "owen"], "setting": "daylight_town", "shot": "establishing", "tension": 0.45, "sfx": "whoosh"},
+                {"text": "Whisper gently, Owen—sound meters line every porch ready to trip the town alarm.", "caps": "WHISPER *GENTLY | SOUND *METERS", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.56, "sfx": None},
+                {"text": "Check out my foam slippers and chalk slate! Zero noise all morning.", "caps": "FOAM *SLIPPERS | ZERO *NOISE", "emotion": "smug", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "maya"], "setting": "home_living", "shot": "medium", "tension": 0.34, "sfx": None, "action_cue": "chalk_write"},
+                {"text": "Hold on—why did you bring crispy kettle chips inside the wooden kitchen?!", "caps": "CRISPY *CHIPS | WOODEN *KITCHEN", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "owen", "maya"], "setting": "home_living", "shot": "two_shot", "tension": 0.52, "sfx": None, "action_cue": "paper_rustle"},
+                {"text": "Watch out—the puppy just bumped the glass vase off the counter!", "caps": "PUPPY *BUMPS | GLASS *VASE", "emotion": "scared", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "home_living", "shot": "closeup", "tension": 0.86, "sfx": "alarm"},
+                {"text": "Caught the vase—oh no, my elbow slammed the metal toaster!", "caps": "ELBOW *SLAMMED | *TOASTER", "emotion": "scared", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya", "owen"], "setting": "home_living", "shot": "closeup", "tension": 0.94, "sfx": "bam"},
+                {"text": "Footsteps outside! Old Marta just opened our front door!", "caps": "MARTA *OPENED | FRONT *DOOR", "emotion": "tense", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "marta", "maya"], "setting": "home_living", "shot": "establishing", "tension": 0.80, "sfx": None, "action_cue": "door_open_creak"},
+                {"text": "Actually, breaking silence to save a helpless puppy wins golden quiet passes!", "caps": "SAVED *PUPPY | GOLDEN *PASSES", "emotion": "twist", "speaker": "marta", "line_type": "dialogue", "cast": ["marta", "maya", "leo"], "setting": "home_living", "shot": "two_shot", "tension": 0.35, "sfx": "sparkle"},
+                {"text": "Would you risk the alarm to save the puppy? Comment below!", "caps": "RISK *ALARM | *COMMENT", "emotion": "warm", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "home_living", "shot": "two_shot", "tension": 0.24, "sfx": None},
             ]
         if "room nine" in low or "last" in low:
             return [
-                {"text": "In this school, never become the very last student left inside Classroom Nine.", "caps": "Never *LAST | Classroom *Nine"},
-                {"text": "When the three o'clock bell rings, thirty kids stampede out toward sunny buses immediately.", "caps": "Three *o'clock | everyone *runs"},
-                {"text": "Maya drops her silver locker key beneath a desk in the empty back corner.", "caps": "Dropped *KEY | back *row"},
-                {"text": "Before she can stand up, the heavy oak door slams locked all by itself.", "caps": "*DOOR *SLAMS | locked *in"},
-                {"text": "Yellow walls turn pitch dark while every wooden chair spins straight toward her silently.", "caps": "Chairs *TURN | *SILENTLY"},
-                {"text": "A ten-second countdown flashes red above the blackboard as cold wind shakes the curtains.", "caps": "Ten *SECONDS | left *red"},
-                {"text": "At two seconds left, Maya spots a note hidden beneath the desk reading: Open the curtain!", "caps": "Hidden *NOTE | open *curtain"},
-                {"text": "She rips the drape open—revealing a glowing golden portal straight back into sunny hallway.", "caps": "Golden *PORTAL | *ESCAPES"},
-                {"text": "Nobody ever dropped a pencil in Room Nine again! Subscribe so Episode Two plays next!", "caps": "Room *Nine | *SUBSCRIBE!"},
+                {"text": "In this school, never stay last inside Classroom Nine.", "caps": "NEVER *LAST | CLASSROOM *NINE", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["maya", "leo"], "setting": "classroom_warm", "shot": "establishing", "tension": 0.50, "sfx": "whoosh"},
+                {"text": "The three o'clock bell just rang—grab your notebook and sprint, Maya!", "caps": "THREE *BELL | *SPRINT", "emotion": "tense", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "classroom_warm", "shot": "two_shot", "tension": 0.65, "sfx": None, "action_cue": "bell_school"},
+                {"text": "Wait—I dropped my silver locker key beneath the back row desk!", "caps": "DROPPED *KEY | BACK *ROW", "emotion": "scared", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "classroom_warm", "shot": "closeup", "tension": 0.78, "sfx": "pop", "action_cue": "paper_rustle"},
+                {"text": "Maya, watch out—the heavy oak door just slammed shut by itself!", "caps": "DOOR *SLAMS | LOCKED *IN", "emotion": "scared", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "classroom_warm", "shot": "closeup", "tension": 0.88, "sfx": "bam", "action_cue": "door_open_creak"},
+                {"text": "Look at the blackboard—every chair turned toward me and a ten-second clock is ticking!", "caps": "CHAIRS *TURN | *TEN *SECONDS", "emotion": "scared", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen"], "setting": "classroom_warm", "shot": "closeup", "tension": 0.94, "sfx": "tick", "action_cue": "clock_tick_soft"},
+                {"text": "Check under the chalk ledge, Maya—did Old Marta leave a note?", "caps": "CHALK *LEDGE | MARTA *NOTE", "emotion": "determined", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "maya"], "setting": "classroom_warm", "shot": "over_shoulder", "tension": 0.82, "sfx": None, "action_cue": "chalk_write"},
+                {"text": "Got it! It says open the golden curtain—wait, it's a sunlit doorway straight into the hall!", "caps": "SUNLIT *DOORWAY | *ESCAPES", "emotion": "twist", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo", "owen"], "setting": "classroom_warm", "shot": "hero_pose", "tension": 0.48, "sfx": "sparkle"},
+                {"text": "Good thing you caught that latch with two seconds left on my stopwatch!", "caps": "TWO *SECONDS | *STOPWATCH", "emotion": "warm", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.30, "sfx": "chime"},
+                {"text": "Subscribe so Episode Two inside Room Nine plays next!", "caps": "ROOM *NINE | *SUBSCRIBE", "emotion": "happy", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.24, "sfx": None},
             ]
         if "sleep" in low or "midnight" in low or "12" in low or "three knocks" in low or "knocks" in low:
             return [
-                {"text": "In this town, falling asleep past midnight drops you inside a silent empty clone neighborhood.", "caps": "Past *MIDNIGHT | clone *town"},
-                {"text": "Neighbors chug giant espresso mugs and bounce on trampolines just to stay awake past twelve.", "caps": "Stay *AWAKE | past *twelve"},
-                {"text": "Owen accidentally nods off on his cozy living room sofa for five short minutes.", "caps": "Owen *SLEEPS | five *minutes"},
-                {"text": "When he blinks awake, every car vanished, moons hang frozen, and red Past Due signs lock every porch.", "caps": "Moon *FROZEN | *PAST *DUE"},
-                {"text": "Heavy footsteps echo behind him—a dark clone wearing his exact blue hoodie rounds the corner.", "caps": "Dark *CLONE | chasing *fast"},
-                {"text": "Owen sprints full speed up to his porch at one fifty-nine AM with nowhere else to hide.", "caps": "One *minute | *NOWHERE *LEFT"},
-                {"text": "Wait—remembering how dreams work, Owen slams an icy bucket of rainwater over his own head.", "caps": "Ice *WATER | *SHOCK"},
-                {"text": "With a sharp gasp, he wakes straight back inside noisy sunny morning reality safely.", "caps": "Wakes *UP | *SAVED!"},
-                {"text": "Could you stay awake until two AM? Like and comment before sleep hits!", "caps": "Could *YOU | *COMMENT!"},
+                {"text": "In this town, sleeping past midnight locks you inside empty streets.", "caps": "PAST *MIDNIGHT | EMPTY *STREETS", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["owen", "leo"], "setting": "twilight_plaza", "shot": "establishing", "tension": 0.50, "sfx": "whoosh"},
+                {"text": "Stay awake, Owen! Drink another cocoa and keep your stopwatch ticking past twelve.", "caps": "STAY *AWAKE | PAST *TWELVE", "emotion": "tense", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "owen"], "setting": "home_living", "shot": "two_shot", "tension": 0.56, "sfx": "tick", "action_cue": "clock_tick_soft"},
+                {"text": "I only closed my eyes for five minutes on the sofa—why did every car vanish?!", "caps": "EVERY *CAR | *VANISHED", "emotion": "scared", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.78, "sfx": "subdrop"},
+                {"text": "Wait—heavy footsteps behind you! Look out, a shadow in your exact hoodie is sprinting!", "caps": "HEAVY *FOOTSTEPS | *SPRINTING", "emotion": "scared", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen"], "setting": "twilight_plaza", "shot": "medium", "tension": 0.90, "sfx": "alarm", "action_cue": "footsteps_stone"},
+                {"text": "I reached my porch door at one fifty-nine, Maya—and the latch is frozen solid!", "caps": "PORCH *DOOR | *FROZEN", "emotion": "scared", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "maya"], "setting": "home_living", "shot": "closeup", "tension": 0.94, "sfx": "bam", "action_cue": "door_open_creak"},
+                {"text": "Remember how waking up works, Owen—splash that icy rainwater bucket right now!", "caps": "ICE *WATER | *RIGHT *NOW", "emotion": "determined", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen"], "setting": "home_living", "shot": "two_shot", "tension": 0.86, "sfx": "pop"},
+                {"text": "Whoa—it worked! Actually, sunlight is pouring through the window and my notebook is back!", "caps": "SUNLIGHT *BACK | *SAVED", "emotion": "twist", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "home_living", "shot": "hero_pose", "tension": 0.36, "sfx": "chime", "action_cue": "paper_rustle"},
+                {"text": "Could you stay awake until two AM? Comment below and follow!", "caps": "STAY *AWAKE | *COMMENT", "emotion": "warm", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "owen"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.24, "sfx": None},
             ]
         rules_line = clean_topic_name.rstrip(".?!")
         return [
-            {"text": f"In this strange world, {rules_line} turns ordinary life into chaos.", "caps": "In this *world | *PURE *CHAOS"},
-            {"text": f"Nobody dares break it, because everyone knows: {rules_line}.", "caps": "Nobody *BREAKS | the *rule"},
-            {"text": "Most neighbors play it safe using ridiculous tricks while pretending everything is normal.", "caps": "Play it *SAFE | pretend *normal"},
-            {"text": "Only Leo decides to test what actually happens when someone breaks the rule at sunset.", "caps": "Leo *TESTS | the *rule"},
-            {"text": "Suddenly, red alarms flash across dark rooftops as heavy vault doors swing wide open.", "caps": "*RED *ALARMS | doors *open"},
-            {"text": "Running at full sprint past stunned townspeople, Leo spots one glowing secret switch nobody saw.", "caps": "Full *SPRINT | hidden *switch"},
-            {"text": "Wait—pressing the hidden switch flips the entire bizarre town rule completely upside down.", "caps": "Flips *UPSIDE | *DOWN"},
-            {"text": f"Now everyone cheers Leo, because for the first time: {rules_line} finally makes sense!", "caps": "Leo *WINS | rule *broken"},
-            {"text": "Would you break the rule or follow it forever? Like and follow for more weird worlds!", "caps": "Break *RULE? | *FOLLOW!"},
+            {"text": f"In this town, {rules_line} flips ordinary life upside down.", "caps": "IN *THIS *TOWN | *UPSIDE *DOWN", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
+            {"text": f"Maya, check your notebook—nobody breaks {rules_line} without triggering the square bell!", "caps": "CHECK *NOTEBOOK | SQUARE *BELL", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
+            {"text": "Look at Owen's stopwatch—why is everybody pretending this bizarre law feels normal?", "caps": "WHY *PRETEND | *BIZARRE *LAW", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen", "leo"], "setting": "daylight_town", "shot": "medium", "tension": 0.58, "sfx": None, "action_cue": "clock_tick_soft"},
+            {"text": "I'm stepping past the chalk boundary right now—let's see what happens at sunset!", "caps": "CHALK *BOUNDARY | AT *SUNSET", "emotion": "determined", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "twilight_plaza", "shot": "hero_pose", "tension": 0.72, "sfx": None, "action_cue": "chalk_write"},
+            {"text": "Wait—hear those footsteps and heavy vault doors creaking open behind the clocktower?!", "caps": "VAULT *DOORS | CREAKING *OPEN", "emotion": "scared", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.88, "sfx": "alarm", "action_cue": "door_open_creak"},
+            {"text": "Leo, grab that hidden brass lever beside the bell chime before Caleb reaches the gate!", "caps": "BRASS *LEVER | BELL *CHIME", "emotion": "determined", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo", "caleb"], "setting": "twilight_plaza", "shot": "two_shot", "tension": 0.92, "sfx": "bam", "action_cue": "bell_school"},
+            {"text": f"Wait—turning the lever actually turned {rules_line} into a gift for everyone!", "caps": "ACTUALLY *TURNED | INTO *A *GIFT", "emotion": "twist", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya", "owen"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.42, "sfx": "sparkle"},
+            {"text": "Would you test the rule or play it safe? Drop a comment!", "caps": "TEST *RULE | *COMMENT", "emotion": "warm", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.26, "sfx": None},
         ]
 
-    # promptlogic
+    # promptlogic (bright colorful daylight simulation — strictly zero neon)
     if "blink" in low or "100" in low:
         return [
-            {"text": "In this neon city, a glowing HUD pays you one hundred dollars every single blink.", "caps": "Hundred *DOLLARS | every *BLINK"},
-            {"text": "At first, everyone celebrates walking past golden cyber billboards fluttering their eyelashes rapidly.", "caps": "Easy *CASH | billboards *glow"},
-            {"text": "Meanwhile rich billionaires stare wide-eyed refusing to touch overpriced diamond water bottles.", "caps": "Rich *STARE | sky *prices"},
-            {"text": "Then Kai spots tiny glowing print beneath his HUD: All store prices scale directly with your bank.", "caps": "Prices *SCALE | *WITH *CASH"},
-            {"text": "Smartly, Kai sits beside a strong cool desk fan fluttering his eyelashes twenty times a second.", "caps": "Desk *FAN | *FAST *BLINKS"},
-            {"text": "Ding, ding, ding—his glowing badge shoots past ten million dollars right before the noon alarm hits.", "caps": "Ten *MILLION | before *noon"},
-            {"text": "Suddenly, one slice of pepperoni pizza climbs to fifty thousand dollars—making billionaires furious!", "caps": "Pizza *COSTS | fifty *K"},
-            {"text": "Nobody in the entire city can afford lunch, groceries, or bus tickets without going broke fast.", "caps": "Everyone *STUCK | prices *high"},
-            {"text": "Instead of hoarding cash, Kai donates every single dollar to zero at an empty cyber kiosk.", "caps": "Resets to *ZERO | *SMART *HACK"},
-            {"text": "Instantly prices plummet back to one buck, letting him buy the entire pizza franchise legally!", "caps": "Prices *ONE | buys *SHOP"},
-            {"text": "Wait—one final blink pays a hundred bucks right after he signs the deed! Drop a comment and follow!", "caps": "Free *PIZZA | *FOLLOW!"},
+            {"text": "In this world, every single blink pays one hundred dollars.", "caps": "HUNDRED *DOLLARS | EVERY *BLINK", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "establishing", "tension": 0.45, "sfx": "whoosh"},
+            {"text": "Look at my coin balance climbing on the studio console, Zoe!", "caps": "COIN *BALANCE | *CLIMBING", "emotion": "happy", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.35, "sfx": "pop", "action_cue": "coins_clink"},
+            {"text": "Hold on, Kai—read the fine print on your tablet: store prices scale with your bank!", "caps": "READ *PRINT | PRICES *SCALE", "emotion": "tense", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.60, "sfx": None, "action_cue": "keyboard_typing"},
+            {"text": "Oops—I sat beside the desk fan blinking twenty times a second past ten million!", "caps": "DESK *FAN | TEN *MILLION", "emotion": "smug", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "kai", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.72, "sfx": "tick"},
+            {"text": "Great, Liam—now one slice of pizza costs fifty thousand dollars at lunch!", "caps": "PIZZA *COSTS | FIFTY *K", "emotion": "scared", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "liam"], "setting": "daylight_town", "shot": "closeup", "tension": 0.85, "sfx": "alarm"},
+            {"text": "Watch this smart fix—I'm donating every single coin down to zero on the kiosk!", "caps": "DONATING *ALL | DOWN *ZERO", "emotion": "determined", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.76, "sfx": "chime", "action_cue": "coins_clink"},
+            {"text": "Wait—prices instantly dropped back to one dollar, and one final blink just bought lunch!", "caps": "ONE *DOLLAR | BOUGHT *LUNCH", "emotion": "twist", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "liam"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.35, "sfx": "sparkle"},
+            {"text": "What would you buy first before blinking? Comment below!", "caps": "BUY *FIRST | *COMMENT", "emotion": "warm", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.24, "sfx": None},
         ]
     if "lie" in low or "1,000" in low or "1000" in low:
         return [
-            {"text": "In this city, a smart AI bracelet steals one thousand dollars whenever you tell a lie.", "caps": "Each *LIE | costs *$1,000"},
-            {"text": "Politicians whisper in two-word sentences and flashy salespeople stay sweating silently at desks.", "caps": "Brutal *HONESTY | silent *sales"},
-            {"text": "One Friday, Liam's angry boss storms down server racks screaming who wiped the client drive.", "caps": "Database *WIPED | server *alarms"},
-            {"text": "He points at Liam yelling: Admit you stayed late breaking files last night!", "caps": "Boss *BLAMES | quiet *Liam"},
-            {"text": "Liam smiles calmly toward the bracelet and speaks loudly: No, our manager deleted it at eight.", "caps": "Speaks *TRUTH | *ZERO *ZAP"},
-            {"text": "His wristband stays bright emerald green while the panicked manager starts sweating bullets.", "caps": "Band *GREEN | manager *sweats"},
-            {"text": "That is impossible, I never even opened that admin folder, the manager yells back.", "caps": "Manager *LIES | watch *wrist"},
-            {"text": "Once at dusk, three red sparks wipe three grand straight off his bracelet onto the giant projector.", "caps": "ZAP *THREE | *GRAND *GONE"},
-            {"text": "Meanwhile Liam's spotless emerald wristband earns a bonus prize from the stunned company board.", "caps": "Honest *WIN | emerald *GLOW"},
-            {"text": "How much cash would your lies cost this week? Like and comment honestly!", "caps": "Lost *CASH? | *COMMENT!"},
+            {"text": "In this world, a smart wristband charges one thousand dollars per lie.", "caps": "EACH *LIE | ONE *THOUSAND", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["liam", "zoe"], "setting": "lab_studio", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
+            {"text": "Nobody speaks above a whisper around Director Todd's office today, Liam.", "caps": "WHISPER *AROUND | TODD *OFFICE", "emotion": "tense", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "liam"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.54, "sfx": None},
+            {"text": "Liam! Someone wiped the client keyboard log last night—admit you broke the server!", "caps": "WIPED *LOG | ADMIT *NOW", "emotion": "tense", "speaker": "todd", "line_type": "dialogue", "cast": ["todd", "liam", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.80, "sfx": "bam", "action_cue": "keyboard_typing"},
+            {"text": "No, sir—I locked the studio door at six, and our manager ran that script at eight.", "caps": "LOCKED *DOOR | MANAGER *SCRIPT", "emotion": "determined", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "todd"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.72, "sfx": None, "action_cue": "door_open_creak"},
+            {"text": "Look, Liam's wristband stayed emerald green! Your turn, Director Todd.", "caps": "WRISTBAND *GREEN | YOUR *TURN", "emotion": "smug", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "todd", "liam"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.84, "sfx": "pop"},
+            {"text": "That is impossible—I never touched that admin folder once last night!", "caps": "NEVER *TOUCHED | ADMIN *FOLDER", "emotion": "scared", "speaker": "todd", "line_type": "dialogue", "cast": ["todd", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.92, "sfx": "alarm"},
+            {"text": "Whoa—three red sparks just drained three thousand coins straight into Liam's bonus ledger!", "caps": "THREE *SPARKS | BONUS *LEDGER", "emotion": "twist", "speaker": "nora", "line_type": "dialogue", "cast": ["nora", "liam", "zoe"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.42, "sfx": "sparkle", "action_cue": "coins_clink"},
+            {"text": "How much would your lies cost this week? Comment honestly!", "caps": "COST *WEEK | *COMMENT", "emotion": "happy", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.24, "sfx": None},
         ]
     if "price" in low or "floating" in low or "level" in low or "hud" in low:
         return [
-            {"text": "In this neon world, every human walks down streets with their secret value overhead.", "caps": "Secret *VALUE | glowing *HUD"},
-            {"text": "Pop stars flash neon ten million while quiet coder Maya walks hallway tiles reading Error Zero.", "caps": "Maya *READS | *ERROR *ZERO"},
-            {"text": "Clumsy rich classmates laugh past her lockers—until a solar blackout freezes every AI drone.", "caps": "Solar *BLACKOUT | drones *drop"},
-            {"text": "Every smart glass door slams shut across town with zero power or Wi-Fi anywhere.", "caps": "Doors *LOCKED | zero *signal"},
-            {"text": "Everyone panics at dead touchscreens because nobody remembers manual wiring anymore.", "caps": "Smart *KIDS | trapped *cold"},
-            {"text": "Maya pulls a rusty screwdriver out of her bag and hotwires backup emergency relays by hand.", "caps": "Rusty *TOOL | *MANUAL *FIX"},
-            {"text": "Boom—emerald grid lights roar across fifty skyscrapers while Maya's HUD explodes pure gold!", "caps": "Power *BACK | turns *GOLD"},
-            {"text": "Nine, zero, infinite—her glowing gold crown outshines every luxury penthouse tower in sight.", "caps": "*INFINITE | beats *hype"},
-            {"text": "Soon quiet coders everywhere trade shiny badges for real practical skills nobody else practiced.", "caps": "Real *SKILLS | *VICTORY"},
-            {"text": "What would your floating number say today? Follow and comment below!", "caps": "Your *NUMBER? | *FOLLOW!"},
+            {"text": "In this world, everyone carries their live skill score overhead.", "caps": "SKILL *SCORE | *OVERHEAD", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["kai", "zoe"], "setting": "classroom_warm", "shot": "establishing", "tension": 0.46, "sfx": "whoosh"},
+            {"text": "Look at Todd's badge flashing ten thousand while mine just reads Error Zero!", "caps": "BADGE *FLASHING | ERROR *ZERO", "emotion": "sad", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "classroom_warm", "shot": "two_shot", "tension": 0.56, "sfx": "pop"},
+            {"text": "Ignore his bragging, Zoe—wait, why did every daylight door lock and the school bell freeze?", "caps": "DOORS *LOCKED | BELL *FROZE", "emotion": "scared", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe", "todd"], "setting": "classroom_warm", "shot": "closeup", "tension": 0.84, "sfx": "alarm", "action_cue": "door_open_creak"},
+            {"text": "Solar blackout! None of the automated touchscreens work without Wi-Fi!", "caps": "SOLAR *BLACKOUT | NO *TOUCHSCREENS", "emotion": "scared", "speaker": "todd", "line_type": "dialogue", "cast": ["todd", "zoe", "kai"], "setting": "lab_studio", "shot": "medium", "tension": 0.88, "sfx": None},
+            {"text": "Step aside—I kept Nora's copper wiring notebook and a manual brass screwdriver right here.", "caps": "WIRING *NOTEBOOK | MANUAL *FIX", "emotion": "determined", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.78, "sfx": "tick", "action_cue": "paper_rustle"},
+            {"text": "Listen to the keyboard relays click alive—actually, Error Zero meant unbreakable offline power!", "caps": "RELAYS *CLICK | *UNBREAKABLE", "emotion": "twist", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.44, "sfx": "sparkle", "action_cue": "keyboard_typing"},
+            {"text": "Real craft always beats hollow scoreboards when the lights go out, Zoe.", "caps": "REAL *CRAFT | BEATS *SCOREBOARDS", "emotion": "warm", "speaker": "nora", "line_type": "dialogue", "cast": ["nora", "zoe", "kai"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.28, "sfx": "chime"},
+            {"text": "What skill would your badge show today? Comment below!", "caps": "YOUR *BADGE | *COMMENT", "emotion": "happy", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.22, "sfx": None},
         ]
     if "iq" in low or "24 hours" in low or "laziness" in low or "sleep" in low or "phone" in low:
         return [
-            {"text": "In this world, once on your birthday, a microchip gives twenty-four hours of infinite IQ.", "caps": "One *DAY | *INFINITE *IQ"},
-            {"text": "Most teenagers sprint toward casinos or stock charts trying to print billions before midnight.", "caps": "Greedy *TEENS | rush *charts"},
-            {"text": "Wait—smart city firewalls freeze every greedy account trying instant market trades at dawn.", "caps": "Market *BLOCKS | fast *trades"},
-            {"text": "So Zoe wakes up at six AM with lightning blue eyes and completely ignores Wall Street.", "caps": "Zoe *IGNORES | easy *cash"},
-            {"text": "Instead, she codes a tiny custom AI coach recording every smart shortcut she spots today.", "caps": "Builds *COACH | saves *brain"},
-            {"text": "At midnight, her temporary superpower shuts off and classmates wake up totally confused.", "caps": "*MIDNIGHT | power *gone"},
-            {"text": "Zoe simply taps Run—letting her genius custom script print quiet automated income every week!", "caps": "Taps *RUN | wins *YEAR"},
-            {"text": "Instead of racing human hustle, she builds systems that keep multiplying long after midnight.", "caps": "Smart *SYSTEM | never *sleeps"},
-            {"text": "What would you build in twenty-four hours of infinite IQ? Comment below!", "caps": "Your *BUILD? | *COMMENT!"},
+            {"text": "In this world, your birthday unlocks twenty-four hours of genius IQ.", "caps": "TWENTY-FOUR *HOURS | GENIUS *IQ", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["zoe", "kai"], "setting": "lab_studio", "shot": "establishing", "tension": 0.45, "sfx": "whoosh"},
+            {"text": "Zoe, everyone else sprinted toward stock tickers—why are you sitting at a quiet chalk desk?", "caps": "STOCK *TICKERS | CHALK *DESK", "emotion": "curious", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "classroom_warm", "shot": "two_shot", "tension": 0.50, "sfx": None, "action_cue": "chalk_write"},
+            {"text": "Because city firewalls freeze greedy instant trades by noon, Kai! Check the clock.", "caps": "FIREWALLS *FREEZE | BY *NOON", "emotion": "smug", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "classroom_warm", "shot": "closeup", "tension": 0.65, "sfx": "tick", "action_cue": "clock_tick_soft"},
+            {"text": "Wait—my account just got locked! Zoe, what are you typing on that studio keyboard?", "caps": "ACCOUNT *LOCKED | STUDIO *KEYBOARD", "emotion": "scared", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "zoe", "kai"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.80, "sfx": "alarm", "action_cue": "keyboard_typing"},
+            {"text": "I built an open coaching notebook so every smart shortcut stays saved after midnight.", "caps": "COACHING *NOTEBOOK | AFTER *MIDNIGHT", "emotion": "determined", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "liam", "kai"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.68, "sfx": "pop", "action_cue": "paper_rustle"},
+            {"text": "Midnight bell just chimed—wait, your temporary IQ ended, yet our coin ledger keeps growing!", "caps": "MIDNIGHT *BELL | *GROWING", "emotion": "twist", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.38, "sfx": "sparkle", "action_cue": "bell_school"},
+            {"text": "What would you build in twenty-four genius hours? Comment below!", "caps": "YOUR *BUILD | *COMMENT", "emotion": "warm", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.24, "sfx": None},
         ]
     rules_line = clean_topic_name.rstrip(".?!")
     return [
-        {"text": f"In this neon world, {rules_line} flips every normal human rule upside down.", "caps": "Unreal *WORLD | flips *rules"},
-        {"text": f"Floating holographic counters glow above citizens living by one law: {rules_line}.", "caps": "Glowing *HUD | one *law"},
-        {"text": "While flashy millionaires panic over dropping red numbers, quiet tinkerer Kai spots a loophole.", "caps": "Kai *SPOTS | hidden *glitch"},
-        {"text": "Suddenly, drone sirens flash crimson across tall glass towers as systems go haywire.", "caps": "*ALARM *DRONES | city *locks"},
-        {"text": "Kai sprints inside the server vault with three seconds left on his glowing chest timer.", "caps": "Three *SECONDS | sprints *in"},
-        {"text": "Tapping one tiny override key flips every red drain straight into emerald compounding!", "caps": "Flips *GREEN | *HUGE *WIN"},
-        {"text": "The whole simulation watches in shock as one quiet underdog outsmarts the entire algorithm.", "caps": "Underdog *WINS | *SIMULATION"},
-        {"text": "Red sirens freeze into bright gold fireworks while billboards flash a brand-new server rule.", "caps": "Gold *FIREWORKS | new *RULE"},
-        {"text": "Would you survive this glitch or crack the code faster? Like and follow for Part Two!", "caps": "Crack *CODE? | *FOLLOW!"},
+        {"text": f"In this world, {rules_line} flips every rule upside down.", "caps": "IN *THIS *WORLD | FLIPS *RULES", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
+        {"text": f"Zoe, look at the daylight ledger—every citizen obeys {rules_line} without asking why!", "caps": "DAYLIGHT *LEDGER | WITHOUT *ASKING", "emotion": "curious", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
+        {"text": "Wait—spot that tiny loophole on Todd's keyboard before the studio doors seal?", "caps": "TINY *LOOPHOLE | STUDIO *DOORS", "emotion": "tense", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "todd"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.68, "sfx": None, "action_cue": "keyboard_typing"},
+        {"text": "Three seconds on my timer, Kai—tap the emerald override before the alarm sounds!", "caps": "THREE *SECONDS | EMERALD *OVERRIDE", "emotion": "scared", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "kai", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.88, "sfx": "alarm", "action_cue": "clock_tick_soft"},
+        {"text": "Got it! Look at the coin meters flipping from debt straight into shared credits!", "caps": "COIN *METERS | SHARED *CREDITS", "emotion": "triumph", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe", "liam"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.52, "sfx": "chime", "action_cue": "coins_clink"},
+        {"text": "Actually, Nora built that master loophole specifically for teammates who share credit honestly.", "caps": "BUILT *FOR | *TEAMMATES", "emotion": "twist", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "nora", "kai"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.36, "sfx": "sparkle"},
+        {"text": "Would you crack the code or follow the crowd? Comment below!", "caps": "CRACK *CODE | *COMMENT", "emotion": "warm", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.24, "sfx": None},
     ]
 
 
-def generate_channel_script(channel_config, topic_entry, style=None):
+def generate_channel_script(channel_config, topic_entry, style=None, dry_run=False):
     """Generate script lines conforming strictly to channel voice, Story Bible continuity, and visual rules."""
     topic = topic_entry["topic"]
     cid = channel_config["id"]
@@ -1639,12 +1645,57 @@ def generate_channel_script(channel_config, topic_entry, style=None):
     bible = topic_entry.get("story_bible")
     if bible is None:
         try:
-            bible = get_or_create_story_bible(channel_config, series_info)
+            bible = get_or_create_story_bible(
+                channel_config,
+                series_info,
+                history_dir=topic_entry.get("story_bible_dir"),
+            )
         except Exception:
             bible = None
 
+    series_id = str((bible or {}).get("series_id") or (series_info or {}).get("series_title") or f"{cid}_series")
+    voice_map: dict = {}
+    if voice_registry is not None:
+        try:
+            reg_dir = Path(topic_entry["story_bible_dir"]) if topic_entry.get("story_bible_dir") else HISTORY_DIR
+            voice_map = voice_registry.assign_cast_voices(
+                cid,
+                series_id,
+                bible,
+                preferred_providers=channel_config.get("tts_provider_priority"),
+                db_path=reg_dir / "voice_registry.db",
+                json_path=reg_dir / "voice_registry.json",
+                allow_network=(not dry_run),
+            )
+        except Exception:
+            voice_map = {}
+
+    if isinstance(bible, dict):
+        existing_va = bible.get("voice_assignments") or {}
+        if isinstance(existing_va, dict) and existing_va:
+            for k, v in existing_va.items():
+                if isinstance(v, dict) and v.get("provider_voice_id"):
+                    voice_map[k] = dict(v)
+        if voice_map:
+            bible["voice_assignments"] = voice_map
+            for ch in bible.get("characters") or []:
+                if isinstance(ch, dict) and ch.get("id"):
+                    ch_id = str(ch["id"]).strip().lower()
+                    rec = voice_map.get(ch_id)
+                    if isinstance(rec, dict) and not ch.get("voice_profile"):
+                        ch["voice_profile"] = {
+                            "provider": rec.get("provider", "edge_tts"),
+                            "provider_voice_id": rec.get("provider_voice_id", ""),
+                            "gender": rec.get("gender", ch.get("gender", "male")),
+                            "age_group": rec.get("age_group", ch.get("age_group", "adult")),
+                            "accent": rec.get("accent", "en-US"),
+                            "fallback_voice_id": rec.get("fallback_voice_id", ""),
+                            "kokoro_fallback_voice": rec.get("kokoro_fallback_voice", ""),
+                        }
+
     token_usage = {}
     continuity_result = None
+    is_analytical = False
 
     if is_long:
         try:
@@ -1655,6 +1706,7 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         lines = res["lines"]
         desc_blurb = res["desc_blurb"]
         token_usage = res.get("token_usage") or {}
+        is_analytical = bool(res.get("is_analytical", False))
         if res.get("story_bible"):
             bible = res["story_bible"]
         continuity_result = res.get("continuity")
@@ -1709,6 +1761,26 @@ def generate_channel_script(channel_config, topic_entry, style=None):
                 f"Full episode ({longform_ctx['series_title']} — {longform_ctx['ist_time']}): "
                 f"{longform_ctx['title']} on {channel_config.get('handle', '')}"
             )
+
+    if dialogue_engine is not None and lines:
+        if not is_analytical:
+            lines = dialogue_engine.promote_narrator_lines_to_dialogue(
+                lines, bible, target_min_dialogue_ratio=0.70
+            )
+        structured_lines, _scenes = dialogue_engine.structure_script_dialogue(
+            lines,
+            bible,
+            voice_assignments=voice_map,
+            default_setting="daylight_town" if cid == "backpage" else "lab_studio",
+        )
+        lines = [
+            {
+                **orig,
+                **dl.to_script_dict(),
+                "sfx": orig.get("sfx") if "sfx" in orig else dl.sfx_cue,
+            }
+            for orig, dl in zip(lines, structured_lines)
+        ]
 
     if validate_script:
         try:
@@ -1796,6 +1868,13 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         "style": style,
         "fps": render_fps,
         "voice_expressions": bool(is_block3d),
+        "voice_mode": channel_config.get("voice_mode", "multi_character"),
+        "tts_provider_priority": list(
+            channel_config.get("tts_provider_priority")
+            or ["gemini_tts", "edge_tts", "elevenlabs", "google_cloud_tts", "kokoro"]
+        ),
+        "narrator_policy": channel_config.get("narrator_policy", "transition_only"),
+        "character_voices": voice_map,
         "voice": voice,
         "speed": voice_speed,
         "rate": voice_rate,
@@ -1813,16 +1892,39 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         script_payload["series_title"] = series_info.get("series_title")
         script_payload["series_number"] = series_info.get("series_number")
     if bible:
+        def _char_payload(c: dict) -> dict:
+            ch_id = str(c.get("id") or "hero").strip().lower()
+            vp = c.get("voice_profile")
+            if not vp and isinstance(voice_map.get(ch_id), dict):
+                rec = voice_map[ch_id]
+                vp = {
+                    "provider": rec.get("provider", "edge_tts"),
+                    "provider_voice_id": rec.get("provider_voice_id", ""),
+                    "gender": rec.get("gender", c.get("gender", "male")),
+                    "age_group": rec.get("age_group", c.get("age_group", "adult")),
+                    "accent": rec.get("accent", "en-US"),
+                    "fallback_voice_id": rec.get("fallback_voice_id", ""),
+                    "kokoro_fallback_voice": rec.get("kokoro_fallback_voice", ""),
+                }
+            entry = {
+                "id": c.get("id", "hero"),
+                "name": c.get("name", "Hero"),
+                **(c.get("appearance") or {}),
+            }
+            if c.get("gender"):
+                entry["gender"] = c["gender"]
+            if c.get("age_group"):
+                entry["age_group"] = c["age_group"]
+            if vp:
+                entry["voice_profile"] = vp
+            return entry
+
         script_payload["story_bible"] = {
             "title": bible.get("series_title"),
             "setting": (bible.get("world_rules") or ["daylight_town"])[0],
             "world_rules": bible.get("world_rules", []),
             "characters": {
-                c.get("id", "hero"): {
-                    "id": c.get("id", "hero"),
-                    "name": c.get("name", "Hero"),
-                    **(c.get("appearance") or {}),
-                }
+                c.get("id", "hero"): _char_payload(c)
                 for c in (bible.get("characters") or [])
                 if isinstance(c, dict)
             },
@@ -2233,21 +2335,85 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None,
         v_pitch = script_data["script"].get("pitch", "")
         print(f"[{channel_config['name']}] Synthesizing narration ({v_actual} rate={v_rate} pitch={v_pitch})...")
         subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "voice.py"), str(proj_dir)], check=True)
-        # Log TTS cost telemetry if emitted
+        # Log real TTS provider & multi-voice breakdown telemetry if emitted
         tts_tel_path = proj_dir / "data" / "tts_telemetry.json"
         if tts_tel_path.exists():
             try:
                 tel = json.loads(tts_tel_path.read_text(encoding="utf-8"))
-                record_cost(
-                    channel_id=channel_config["id"],
-                    provider="edge_tts",
-                    fmt=fmt,
-                    series_id=str((topic_entry.get("series_info") or {}).get("series_title") or ""),
-                    episode=int((topic_entry.get("series_info") or {}).get("episode") or 0),
-                    operation="tts_synthesis",
-                    model=str(tel.get("voice") or v_actual or "edge_tts"),
-                    tts_chars=int(tel.get("tts_chars") or 0),
-                )
+                raw_prov = str(tel.get("provider") or tel.get("engine") or "edge_tts").strip().lower()
+                norm_prov = {
+                    "edge-tts": "edge_tts",
+                    "edge_tts": "edge_tts",
+                    "gemini-tts": "gemini_tts",
+                    "gemini_tts": "gemini_tts",
+                    "google-cloud-tts": "google_cloud_tts",
+                    "google_cloud_tts": "google_cloud_tts",
+                    "elevenlabs": "elevenlabs",
+                    "kokoro": "kokoro",
+                }.get(raw_prov, raw_prov.replace("-", "_"))
+
+                series_title_str = str((topic_entry.get("series_info") or {}).get("series_title") or "")
+                ep_int = int((topic_entry.get("series_info") or {}).get("episode") or 0)
+
+                provider_breakdown = tel.get("provider_breakdown") or tel.get("by_provider") or tel.get("providers_used")
+                voice_breakdown = tel.get("voice_breakdown") or tel.get("by_voice") or tel.get("speaker_voices") or tel.get("voices_used")
+                common_meta = {
+                    "tts_segments": int(tel.get("tts_segments") or 0),
+                    "cache_hits": int(tel.get("cache_hits") or 0),
+                    "cache_misses": int(tel.get("cache_misses") or 0),
+                    "cached_chars": int(tel.get("cached_chars") or 0),
+                    "uncached_chars": int(tel.get("uncached_chars") or 0),
+                    "duration_s": tel.get("duration_s"),
+                    "voice_breakdown": voice_breakdown or {},
+                    "provider_breakdown": provider_breakdown or {},
+                }
+
+                if isinstance(provider_breakdown, dict) and provider_breakdown:
+                    for p_key, p_stats in provider_breakdown.items():
+                        p_name = str(p_key).strip().lower().replace("-", "_")
+                        if isinstance(p_stats, dict):
+                            p_chars = int(p_stats.get("tts_chars") or p_stats.get("chars") or 0)
+                            p_usd = p_stats.get("usd") if p_stats.get("usd") is not None else p_stats.get("estimated_tts_usd")
+                            p_voices = p_stats.get("voices") or p_stats.get("voice") or tel.get("voice") or v_actual or p_name
+                            if isinstance(p_voices, list):
+                                p_model = ",".join(str(x) for x in p_voices[:6])
+                            else:
+                                p_model = str(p_voices)
+                        else:
+                            p_chars = int(p_stats or 0)
+                            p_usd = None
+                            p_model = str(tel.get("voice") or v_actual or p_name)
+                        record_cost(
+                            channel_id=channel_config["id"],
+                            provider=p_name,
+                            fmt=fmt,
+                            series_id=series_title_str,
+                            episode=ep_int,
+                            operation="tts_synthesis",
+                            model=p_model,
+                            tts_chars=p_chars,
+                            usd=float(p_usd) if p_usd is not None else None,
+                            metadata={**common_meta, "provider_stats": p_stats},
+                        )
+                else:
+                    est_usd = tel.get("estimated_tts_usd")
+                    voices_label = tel.get("voice") or v_actual or norm_prov
+                    if isinstance(voice_breakdown, dict) and voice_breakdown:
+                        voices_label = ",".join(sorted(str(k) for k in voice_breakdown.keys())[:6]) or voices_label
+                    elif isinstance(voice_breakdown, list) and voice_breakdown:
+                        voices_label = ",".join(str(x) for x in voice_breakdown[:6])
+                    record_cost(
+                        channel_id=channel_config["id"],
+                        provider=norm_prov,
+                        fmt=fmt,
+                        series_id=series_title_str,
+                        episode=ep_int,
+                        operation="tts_synthesis",
+                        model=str(voices_label),
+                        tts_chars=int(tel.get("tts_chars") or 0),
+                        usd=float(est_usd) if (est_usd is not None and norm_prov not in ("edge_tts", "kokoro")) else None,
+                        metadata=common_meta,
+                    )
             except Exception:
                 pass
         _ckpt("tts", {"narration_path": str(narration_wav)})

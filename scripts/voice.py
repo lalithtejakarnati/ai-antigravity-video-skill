@@ -12,7 +12,7 @@ spoken in ONE pass, so the intonation flows naturally; then every cut inside a s
 to the nearest pause, else placed by length). "gap" (on a sentence's last line) = the pause after that sentence.
 Write numbers the way they're SAID. Then run words.py for the word timings.
 """
-import argparse, asyncio, hashlib, inspect, io, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request, wave
+import argparse, asyncio, base64, hashlib, inspect, io, json, os, random, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, wave
 from pathlib import Path
 import numpy as np
 from scipy import signal
@@ -31,6 +31,22 @@ except ImportError:
             import asset_cache as _asset_cache  # type: ignore[no-redef]
         except ImportError:
             _asset_cache = None  # type: ignore[assignment]
+
+try:
+    from scripts import voice_registry as _voice_registry  # type: ignore[no-redef]
+except ImportError:
+    try:
+        import voice_registry as _voice_registry  # type: ignore[no-redef]
+    except ImportError:
+        _voice_registry = None  # type: ignore[assignment]
+
+try:
+    from scripts import cost_tracker as _cost_tracker  # type: ignore[no-redef]
+except ImportError:
+    try:
+        import cost_tracker as _cost_tracker  # type: ignore[no-redef]
+    except ImportError:
+        _cost_tracker = None  # type: ignore[assignment]
 
 HOME = Path(os.environ.get('FACELESS_HOME', Path.home() / '.faceless-shorts'))
 KDIR = HOME / 'kokoro'
@@ -728,6 +744,1079 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
     return ordered
 
 
+# ---------------------------------------------------------------------------
+# Multi-Character, Multi-Provider Synthesis (.env, Gemini TTS, ElevenLabs, GCP)
+# ---------------------------------------------------------------------------
+
+GEMINI_DEFAULT_TTS_MODEL = "gemini-2.5-flash-preview-tts"
+GEMINI_PREBUILT_VOICES = (
+    "Puck", "Charon", "Fenrir", "Orus", "Achird", "Algenib", "Alnilam", "Iapetus",
+    "Rasalgethi", "Kore", "Aoede", "Leda", "Zephyr", "Sulafat", "Gacrux", "Callirrhoe",
+)
+_GEMINI_VOICE_SET = {v.lower(): v for v in GEMINI_PREBUILT_VOICES}
+
+_EDGE_DISTINCT_FALLBACKS = (
+    "en-US-AndrewMultilingualNeural",
+    "en-US-AvaMultilingualNeural",
+    "en-US-BrianMultilingualNeural",
+    "en-US-EmmaMultilingualNeural",
+    "en-US-ChristopherNeural",
+    "en-US-JennyNeural",
+    "en-US-GuyNeural",
+    "en-US-AriaNeural",
+    "en-US-EricNeural",
+    "en-GB-SoniaNeural",
+    "en-GB-RyanNeural",
+    "en-AU-NatashaNeural",
+    "en-AU-WilliamMultilingualNeural",
+    "en-CA-LiamNeural",
+    "en-CA-ClaraNeural",
+)
+
+_KOKORO_DISTINCT_FALLBACKS = (
+    "am_puck",
+    "af_bella",
+    "am_michael",
+    "af_heart",
+    "am_fenrir",
+    "bf_emma",
+    "am_adam",
+    "af_nova",
+    "bm_george",
+    "af_nicole",
+    "am_liam",
+    "bf_alice",
+    "am_onyx",
+    "bm_fable",
+)
+
+_GEMINI_EMOTION_PROMPTS = {
+    "hook": "energetic, intriguing",
+    "curious": "curious, inquisitive",
+    "happy": "warm, upbeat",
+    "warm": "gentle, warm",
+    "sad": "soft, reflective",
+    "smug": "playful, dry",
+    "determined": "firm, resolute",
+    "tense": "tense, measured",
+    "scared": "urgent, breathless",
+    "panic": "urgent, breathless",
+    "twist": "dramatic, surprised",
+    "triumph": "bright, triumphant",
+    "eerie_deadpan": "calm, eerie deadpan",
+    "sarcastic_smug": "dry, sarcastic",
+    "win_hyped": "excited, upbeat",
+}
+
+_TTS_PROVIDER_ALIASES = {
+    "auto": "auto",
+    "edge": "edge_tts",
+    "edge-tts": "edge_tts",
+    "edge_tts": "edge_tts",
+    "gemini": "gemini_tts",
+    "gemini-tts": "gemini_tts",
+    "gemini_tts": "gemini_tts",
+    "elevenlabs": "elevenlabs",
+    "eleven_labs": "elevenlabs",
+    "google_cloud_tts": "google_cloud_tts",
+    "google-cloud-tts": "google_cloud_tts",
+    "gcp_tts": "google_cloud_tts",
+    "kokoro": "kokoro",
+    "kokoro_onnx": "kokoro",
+}
+
+
+class ProviderRateLimitError(RuntimeError):
+    """Raised when a cloud TTS provider returns HTTP 429 or transient quota throttling."""
+
+
+def _normalize_provider_name(provider):
+    raw = str(provider or "").strip().lower()
+    return _TTS_PROVIDER_ALIASES.get(raw, raw or "auto")
+
+
+def _load_dotenv_if_unset():
+    """Load API keys and TTS settings from repo or CWD .env if not already in os.environ."""
+    candidates = [
+        Path(__file__).resolve().parent.parent / ".env",
+        Path.cwd() / ".env",
+    ]
+    seen = set()
+    for env_file in candidates:
+        try:
+            resolved = str(env_file.resolve())
+        except OSError:
+            resolved = str(env_file)
+        if resolved in seen or not env_file.is_file():
+            continue
+        seen.add(resolved)
+        try:
+            for line in env_file.read_text(encoding="utf-8").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k = k.strip()
+                v = v.strip().strip('"').strip("'")
+                if k and not os.environ.get(k):
+                    os.environ[k] = v
+        except OSError:
+            pass
+
+
+def _resample_to_sr(arr, src_sr, dst_sr=SR):
+    if arr is None or len(arr) == 0 or int(src_sr) == int(dst_sr):
+        return arr
+    src_n = len(arr)
+    dst_n = max(1, int(round(src_n * float(dst_sr) / float(src_sr))))
+    return np.interp(
+        np.linspace(0.0, src_n - 1, dst_n),
+        np.arange(src_n, dtype=np.float64),
+        arr.astype(np.float64),
+    )
+
+
+def _decode_pcm_l16_or_wav(raw_bytes, mime_type=""):
+    """Decode raw L16 PCM or WAV bytes returned by Gemini/Google TTS into 24kHz float64 array."""
+    if not raw_bytes:
+        return None
+    if raw_bytes[:4] == b"RIFF":
+        arr = _wav_bytes_to_float_audio(raw_bytes)
+        if arr is not None:
+            try:
+                with wave.open(io.BytesIO(raw_bytes), "rb") as wf:
+                    src_sr = wf.getframerate()
+                arr = _resample_to_sr(arr, src_sr, SR)
+            except Exception:
+                pass
+        return arr
+    sample_rate = SR
+    m = re.search(r"rate=(\d+)", str(mime_type or ""), re.IGNORECASE)
+    if m:
+        try:
+            sample_rate = max(8000, int(m.group(1)))
+        except ValueError:
+            sample_rate = SR
+    usable = len(raw_bytes) - (len(raw_bytes) % 2)
+    if usable <= 0:
+        return None
+    arr = np.frombuffer(raw_bytes[:usable], dtype="<i2").astype(np.float64) / 32768.0
+    if sample_rate != SR:
+        arr = _resample_to_sr(arr, sample_rate, SR)
+    return arr if len(arr) > 0 else None
+
+
+def _decode_mp3_bytes_to_float_audio(mp3_bytes):
+    """Convert MP3 audio bytes (e.g. ElevenLabs) into 24kHz mono float64 via ffmpeg."""
+    if not mp3_bytes or len(mp3_bytes) < 64:
+        raise RuntimeError("Empty MP3 audio payload")
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg binary is required to decode MP3 TTS audio")
+    with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as f_mp3, \
+         tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f_wav:
+        mp3_path = f_mp3.name
+        wav_path = f_wav.name
+    try:
+        Path(mp3_path).write_bytes(mp3_bytes)
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", mp3_path, "-ar", str(SR), "-ac", "1", wav_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        _, arr = wavfile.read(wav_path)
+        return arr.astype(np.float64) / 32768.0
+    finally:
+        if os.path.exists(mp3_path):
+            os.unlink(mp3_path)
+        if os.path.exists(wav_path):
+            os.unlink(wav_path)
+
+
+def _equalize_turn_rms(arr, target_dbfs=-19.0, max_gain_db=18.0, min_gain_db=-18.0):
+    """Balance active speech RMS across speakers/providers to ~ -19 dBFS before concatenation."""
+    if arr is None or len(arr) == 0:
+        return arr
+    x = np.asarray(arr, dtype=np.float64)
+    abs_x = np.abs(x)
+    peak = float(abs_x.max()) if len(x) else 0.0
+    if peak < 1e-6:
+        return x
+    active = x[abs_x > max(0.005, peak * 0.05)]
+    sample_slice = active if len(active) >= 64 else x
+    rms = float(np.sqrt(np.mean(sample_slice ** 2) + 1e-12))
+    if rms < 1e-6:
+        return x
+    target_rms = 10.0 ** (float(target_dbfs) / 20.0)
+    gain = target_rms / rms
+    gain = max(10.0 ** (float(min_gain_db) / 20.0), min(10.0 ** (float(max_gain_db) / 20.0), gain))
+    out = x * gain
+    out_peak = float(np.abs(out).max())
+    if out_peak > 0.91:
+        out = out * (0.91 / out_peak)
+    return np.clip(out, -0.95, 0.95)
+
+
+def _build_gemini_delivery_prompt(text, delivery_style="", emotion="neutral", is_question=False):
+    """Build gentle delivery direction for Gemini TTS without altering the words spoken."""
+    spoken = str(text or "").strip()
+    if not spoken:
+        return spoken
+    emo_key = str(emotion or "neutral").strip().lower()
+    style_raw = str(delivery_style or "").strip()
+    hints = []
+    if style_raw and style_raw.lower() not in ("conversational", "neutral", "default"):
+        hints.append(style_raw.replace("_", " ").lower())
+    emo_hint = _GEMINI_EMOTION_PROMPTS.get(emo_key)
+    if emo_hint and emo_hint not in " ".join(hints):
+        hints.append(emo_hint)
+    if not hints:
+        return spoken
+    tone = ", ".join(hints[:2])
+    return f"Speak in a {tone} tone: {spoken}"
+
+
+def _synthesize_gemini_tts(
+    text,
+    voice_name,
+    model=GEMINI_DEFAULT_TTS_MODEL,
+    delivery_style="",
+    emotion="neutral",
+    is_question=False,
+    cadence=None,
+    timeout=30.0,
+):
+    """Synthesize speech via Gemini TTS REST API (L16 24kHz PCM -> float64 normalized)."""
+    _load_dotenv_if_unset()
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not configured")
+
+    clean_model = str(model or GEMINI_DEFAULT_TTS_MODEL).replace("models/", "").strip() or GEMINI_DEFAULT_TTS_MODEL
+    canonical_voice = _GEMINI_VOICE_SET.get(str(voice_name or "").strip().lower(), str(voice_name or "Puck").strip() or "Puck")
+    prompt_text = _build_gemini_delivery_prompt(
+        text, delivery_style=delivery_style, emotion=emotion, is_question=is_question
+    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"parts": [{"text": prompt_text}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {
+                        "voiceName": canonical_voice,
+                    }
+                }
+            },
+        },
+    }
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=float(timeout)) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        err_body = ""
+        try:
+            err_body = err.read().decode("utf-8", errors="ignore")[:240]
+        except Exception:
+            pass
+        if err.code == 429:
+            raise ProviderRateLimitError(f"Gemini TTS HTTP 429 rate limited: {err_body}") from err
+        raise RuntimeError(f"Gemini TTS HTTP {err.code}: {err_body}") from err
+    except urllib.error.URLError as err:
+        raise RuntimeError(f"Gemini TTS network error: {err.reason}") from err
+
+    inline = None
+    for cand in resp_data.get("candidates") or []:
+        parts = ((cand.get("content") or {}).get("parts")) or []
+        for part in parts:
+            idata = part.get("inlineData") or part.get("inline_data")
+            if isinstance(idata, dict) and idata.get("data"):
+                inline = idata
+                break
+        if inline:
+            break
+    if not inline:
+        raise RuntimeError("Gemini TTS response contained no inlineData audio")
+
+    raw_bytes = base64.b64decode(inline["data"])
+    mime_type = str(inline.get("mimeType") or inline.get("mime_type") or "audio/L16;codec=pcm;rate=24000")
+    arr = _decode_pcm_l16_or_wav(raw_bytes, mime_type=mime_type)
+    if arr is None or len(arr) < 120:
+        raise RuntimeError("Gemini TTS decoded empty audio buffer")
+    arr = trim(arr)
+    return _polish_voice(arr, cadence=cadence)
+
+
+def _synthesize_elevenlabs_tts(
+    text,
+    voice_id,
+    model_id="eleven_multilingual_v2",
+    stability=0.5,
+    similarity_boost=0.75,
+    style=0.0,
+    is_question=False,
+    cadence=None,
+    timeout=30.0,
+):
+    """Synthesize speech via ElevenLabs REST API (MP3 -> ffmpeg 24kHz mono float64)."""
+    _load_dotenv_if_unset()
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("ELEVENLABS_API_KEY is not configured")
+    vid = str(voice_id or "").strip()
+    if not vid:
+        raise RuntimeError("ElevenLabs voice_id missing")
+
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{vid}"
+    payload = {
+        "text": str(text),
+        "model_id": str(model_id or "eleven_multilingual_v2"),
+        "voice_settings": {
+            "stability": float(stability),
+            "similarity_boost": float(similarity_boost),
+            "style": float(style),
+            "use_speaker_boost": True,
+        },
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "audio/mpeg",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=float(timeout)) as resp:
+            mp3_bytes = resp.read()
+    except urllib.error.HTTPError as err:
+        if err.code == 429:
+            raise ProviderRateLimitError(f"ElevenLabs HTTP 429 rate limited") from err
+        raise RuntimeError(f"ElevenLabs TTS HTTP {err.code}") from err
+    except urllib.error.URLError as err:
+        raise RuntimeError(f"ElevenLabs TTS network error: {err.reason}") from err
+
+    arr = trim(_decode_mp3_bytes_to_float_audio(mp3_bytes))
+    if len(arr) < 120:
+        raise RuntimeError("ElevenLabs TTS decoded empty audio")
+    return _polish_voice(arr, cadence=cadence)
+
+
+def _synthesize_google_cloud_tts(
+    text,
+    voice_name,
+    language_code=None,
+    speaking_rate=1.0,
+    pitch=0.0,
+    is_question=False,
+    cadence=None,
+    timeout=30.0,
+):
+    """Synthesize speech via Google Cloud Text-to-Speech API (LINEAR16 24kHz -> float64)."""
+    _load_dotenv_if_unset()
+    api_key = (os.environ.get("GOOGLE_TTS_API_KEY") or os.environ.get("GOOGLE_CLOUD_TTS_KEY") or "").strip()
+    token = os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN", "").strip()
+    if not api_key and not token:
+        raise RuntimeError("GOOGLE_TTS_API_KEY / CLOUDSDK_AUTH_ACCESS_TOKEN is not configured")
+
+    vname = str(voice_name or "en-US-Neural2-J").strip()
+    if not language_code:
+        parts = vname.split("-")
+        language_code = f"{parts[0]}-{parts[1]}" if len(parts) >= 2 else "en-US"
+
+    url = "https://texttospeech.googleapis.com/v1/text:synthesize"
+    headers = {"Content-Type": "application/json"}
+    if api_key:
+        url += f"?key={api_key}"
+    elif token:
+        headers["Authorization"] = f"Bearer {token}"
+
+    audio_cfg = {
+        "audioEncoding": "LINEAR16",
+        "sampleRateHertz": SR,
+    }
+    if "chirp" not in vname.lower() and "journey" not in vname.lower():
+        if abs(float(speaking_rate) - 1.0) > 1e-3:
+            audio_cfg["speakingRate"] = max(0.5, min(2.0, float(speaking_rate)))
+        if abs(float(pitch)) > 1e-3:
+            audio_cfg["pitch"] = max(-20.0, min(20.0, float(pitch)))
+
+    payload = {
+        "input": {"text": str(text)},
+        "voice": {"languageCode": language_code, "name": vname},
+        "audioConfig": audio_cfg,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=float(timeout)) as resp:
+            resp_data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        if err.code == 429:
+            raise ProviderRateLimitError("Google Cloud TTS HTTP 429 rate limited") from err
+        raise RuntimeError(f"Google Cloud TTS HTTP {err.code}") from err
+    except urllib.error.URLError as err:
+        raise RuntimeError(f"Google Cloud TTS network error: {err.reason}") from err
+
+    b64 = resp_data.get("audioContent")
+    if not b64:
+        raise RuntimeError("Google Cloud TTS returned empty audioContent")
+    arr = _decode_pcm_l16_or_wav(base64.b64decode(b64), mime_type=f"audio/L16;rate={SR}")
+    if arr is None or len(arr) < 120:
+        raise RuntimeError("Google Cloud TTS decoded empty audio")
+    arr = trim(arr)
+    if is_question:
+        arr = _apply_question_inflection(arr, rise_semitones=1.1)
+    return _polish_voice(arr, cadence=cadence)
+
+
+def _synthesize_kokoro_sync(text, kokoro_voice="am_puck", speed=1.0, is_question=False, cadence=None):
+    k = _get_kokoro()
+    vec = _load_kokoro_voice_vec(kokoro_voice)
+    k_lang = "en-gb" if str(kokoro_voice).startswith("b") else "en-us"
+    raw = trim(np.asarray(k.create(text, voice=vec, speed=speed, lang=k_lang)[0], dtype=np.float64))
+    if is_question:
+        raw = _apply_question_inflection(raw)
+    return _polish_voice(raw, cadence=cadence)
+
+
+class _AsyncRateLimiter:
+    """Async interval pacer enforcing FACELESS_GEMINI_TTS_MAX_RPS."""
+
+    def __init__(self, max_rps):
+        rps = float(max_rps or 0.0)
+        self._min_interval = (1.0 / rps) if rps > 0 else 0.0
+        self._lock = asyncio.Lock()
+        self._next_time = 0.0
+
+    async def wait(self):
+        if self._min_interval <= 0.0:
+            return
+        async with self._lock:
+            loop = asyncio.get_running_loop()
+            now = loop.time()
+            if now < self._next_time:
+                await asyncio.sleep(self._next_time - now)
+                now = loop.time()
+            self._next_time = max(now, self._next_time) + self._min_interval
+
+
+def _infer_provider_from_voice_id(voice_id):
+    vid = str(voice_id or "").strip()
+    if not vid:
+        return "edge_tts"
+    if vid.lower() in _GEMINI_VOICE_SET:
+        return "gemini_tts"
+    if vid.startswith(("am_", "af_", "bm_", "bf_")) or "+" in vid:
+        return "kokoro"
+    if "neural" in vid.lower() or re.match(r"^[a-z]{2}-[A-Z]{2}-", vid):
+        if any(tag in vid for tag in ("Chirp", "Studio", "Neural2", "Journey", "Wavenet")):
+            return "google_cloud_tts"
+        return "edge_tts"
+    if len(vid) >= 18 and vid.isalnum():
+        return "elevenlabs"
+    return "edge_tts"
+
+
+def _pick_unused_voice(pool, used_ids, seed_key):
+    unused = [v for v in pool if v not in used_ids]
+    choices = unused if unused else list(pool)
+    idx = hashlib.sha256(str(seed_key).encode("utf-8")).digest()[0] % len(choices)
+    chosen = choices[idx]
+    used_ids.add(chosen)
+    return chosen
+
+
+def _normalize_cast_voice_spec(
+    char_id,
+    raw_spec,
+    used_edge_ids,
+    used_kokoro_ids,
+    used_gemini_ids,
+    default_voice,
+    default_rate_pct,
+    default_pitch_hz,
+    default_kokoro,
+    primary_override="auto",
+):
+    raw = dict(raw_spec) if isinstance(raw_spec, dict) else ({"voice_id": str(raw_spec)} if raw_spec else {})
+    cid = str(char_id or "narrator").strip().lower() or "narrator"
+
+    vid = str(raw.get("provider_voice_id") or raw.get("voice_id") or raw.get("voice") or "").strip()
+    prov = _normalize_provider_name(raw.get("provider") or raw.get("voice_provider") or "")
+    if prov == "auto":
+        prov = _infer_provider_from_voice_id(vid) if vid else "edge_tts"
+    if not vid:
+        vid = default_voice if cid == "narrator" else _pick_unused_voice(_EDGE_DISTINCT_FALLBACKS, used_edge_ids, cid)
+
+    fb_edge = str(raw.get("fallback_voice_id") or "").strip()
+    if not fb_edge:
+        if prov == "edge_tts" and vid:
+            fb_edge = vid
+            used_edge_ids.add(fb_edge)
+        else:
+            fb_edge = _pick_unused_voice(_EDGE_DISTINCT_FALLBACKS, used_edge_ids, f"{cid}:edge")
+    else:
+        used_edge_ids.add(fb_edge)
+
+    fb_kokoro = str(raw.get("kokoro_fallback_voice") or raw.get("kokoro_voice") or "").strip()
+    if not fb_kokoro:
+        if prov == "kokoro" and vid:
+            fb_kokoro = vid
+            used_kokoro_ids.add(fb_kokoro)
+        elif cid == "narrator" and default_kokoro:
+            fb_kokoro = default_kokoro
+            used_kokoro_ids.add(fb_kokoro)
+        else:
+            fb_kokoro = _pick_unused_voice(_KOKORO_DISTINCT_FALLBACKS, used_kokoro_ids, f"{cid}:kokoro")
+    else:
+        used_kokoro_ids.add(fb_kokoro)
+
+    gemini_voice = vid if prov == "gemini_tts" else _pick_unused_voice(GEMINI_PREBUILT_VOICES, used_gemini_ids, f"{cid}:gem")
+    used_gemini_ids.add(gemini_voice)
+
+    rate_base = raw.get("rate_base_pct")
+    if rate_base is None:
+        rate_base = raw.get("rate_pct")
+    pitch_base = raw.get("pitch_base_hz")
+    if pitch_base is None:
+        pitch_base = raw.get("pitch_hz")
+
+    # Respect VOICE_PRIMARY_PROVIDER override cleanly without collapsing characters
+    ov = _normalize_provider_name(primary_override)
+    if ov == "edge_tts":
+        prov = "edge_tts"
+        vid = fb_edge
+    elif ov == "kokoro":
+        prov = "kokoro"
+        vid = fb_kokoro
+    elif ov == "gemini_tts" and os.environ.get("GEMINI_API_KEY", "").strip():
+        prov = "gemini_tts"
+        vid = gemini_voice
+    elif ov in ("elevenlabs", "google_cloud_tts") and prov != ov:
+        pass  # Keep per-character IDs unless already mapped to that provider
+
+    if rate_base is None:
+        rate_base = int(default_rate_pct) if (cid == "narrator" and vid == default_voice) else 8
+    if pitch_base is None:
+        pitch_base = int(default_pitch_hz) if (cid == "narrator" and vid == default_voice) else 1
+
+    return {
+        "character_id": cid,
+        "provider": prov,
+        "voice_id": vid,
+        "voice_model_id": str(raw.get("voice_model_id") or GEMINI_DEFAULT_TTS_MODEL),
+        "rate_base_pct": int(rate_base),
+        "pitch_base_hz": int(pitch_base),
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": fb_edge,
+        "kokoro_fallback_voice": fb_kokoro,
+        "delivery_style": str(raw.get("delivery_style") or ""),
+        "pronunciation_hints": dict(raw.get("pronunciation_hints") or {}),
+    }
+
+
+def _resolve_cast_voice_map(
+    proj_dir,
+    script_obj,
+    channel_id,
+    default_voice,
+    default_rate_pct,
+    default_pitch_hz,
+    default_kokoro,
+):
+    """Resolve speaker -> voice profile map from script.json, Story Bible, or line annotations.
+
+    Returns None when neither character_voices, story_bible, line-level voice
+    assignments, nor VOICE_PRIMARY_PROVIDER override are present (preserving
+    legacy single-voice Edge/Kokoro behavior cleanly).
+    """
+    primary_override = _normalize_provider_name(
+        os.environ.get("VOICE_PRIMARY_PROVIDER") or script_obj.get("voice_primary_provider") or "auto"
+    )
+    script_lines = list(script_obj.get("lines") or [])
+    raw_char_voices = script_obj.get("character_voices")
+    has_char_voices = isinstance(raw_char_voices, dict) and len(raw_char_voices) > 0
+    has_line_voices = any(
+        isinstance(ln, dict) and (ln.get("voice_provider") or ln.get("voice_id"))
+        for ln in script_lines
+    )
+
+    bible = script_obj.get("story_bible") if isinstance(script_obj.get("story_bible"), dict) else None
+    bible_path = Path(proj_dir) / "story_bible.json"
+    if bible is None and bible_path.is_file():
+        try:
+            loaded_bible = json.loads(bible_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_bible, dict):
+                bible = loaded_bible
+        except Exception:
+            bible = None
+    has_story_bible = isinstance(bible, dict) and bool(bible.get("characters"))
+
+    if not has_char_voices and not has_story_bible and not has_line_voices and primary_override == "auto":
+        return None
+
+    seed_map = {}
+    if has_char_voices:
+        for k, v in raw_char_voices.items():
+            seed_map[str(k).strip().lower()] = v
+    elif has_story_bible and _voice_registry is not None:
+        series_id = str(script_obj.get("series_id") or bible.get("series_id") or "")
+        reg_db_env = os.environ.get("FACELESS_VOICE_REGISTRY_DB", "").strip()
+        reg_db = Path(reg_db_env) if reg_db_env else None
+        allow_net = os.environ.get("FACELESS_OFFLINE", "").strip().lower() not in ("1", "true", "yes")
+        try:
+            assigned = _voice_registry.assign_cast_voices(
+                channel_id=str(channel_id or "backpage"),
+                series_id=series_id,
+                bible=bible,
+                db_path=reg_db,
+                allow_network=allow_net,
+            )
+            seed_map.update({str(k).strip().lower(): v for k, v in assigned.items()})
+        except Exception as err:
+            print(f"[voice] WARNING: voice_registry lookup failed ({err}); falling back to line/curated cast map", flush=True)
+
+    # Also merge any line-level voice_provider / voice_id annotations
+    for ln in script_lines:
+        if not isinstance(ln, dict):
+            continue
+        sp = str(ln.get("character_id") or ln.get("speaker") or "narrator").strip().lower() or "narrator"
+        if sp not in seed_map:
+            entry = {}
+            if ln.get("voice_provider"):
+                entry["provider"] = ln.get("voice_provider")
+            if ln.get("voice_id"):
+                entry["voice_id"] = ln.get("voice_id")
+            if ln.get("delivery_style"):
+                entry["delivery_style"] = ln.get("delivery_style")
+            seed_map[sp] = entry
+
+    used_edge_ids = set()
+    used_kokoro_ids = set()
+    used_gemini_ids = set()
+    cast_map = {}
+
+    # Seed used IDs from explicitly provided entries first to prevent collisions
+    for sp, spec in seed_map.items():
+        if isinstance(spec, dict):
+            fb = str(spec.get("fallback_voice_id") or "").strip()
+            if fb:
+                used_edge_ids.add(fb)
+            kf = str(spec.get("kokoro_fallback_voice") or spec.get("kokoro_voice") or "").strip()
+            if kf:
+                used_kokoro_ids.add(kf)
+            pv = str(spec.get("provider_voice_id") or spec.get("voice_id") or "").strip()
+            if pv in _GEMINI_VOICE_SET.values():
+                used_gemini_ids.add(pv)
+
+    for sp, spec in seed_map.items():
+        cast_map[sp] = _normalize_cast_voice_spec(
+            sp,
+            spec,
+            used_edge_ids=used_edge_ids,
+            used_kokoro_ids=used_kokoro_ids,
+            used_gemini_ids=used_gemini_ids,
+            default_voice=default_voice,
+            default_rate_pct=default_rate_pct,
+            default_pitch_hz=default_pitch_hz,
+            default_kokoro=default_kokoro,
+            primary_override=primary_override,
+        )
+
+    # Ensure every speaker appearing in script_lines has a normalized entry
+    for ln in script_lines:
+        if not isinstance(ln, dict):
+            continue
+        sp = str(ln.get("character_id") or ln.get("speaker") or "narrator").strip().lower() or "narrator"
+        if sp not in cast_map:
+            cast_map[sp] = _normalize_cast_voice_spec(
+                sp,
+                {},
+                used_edge_ids=used_edge_ids,
+                used_kokoro_ids=used_kokoro_ids,
+                used_gemini_ids=used_gemini_ids,
+                default_voice=default_voice,
+                default_rate_pct=default_rate_pct,
+                default_pitch_hz=default_pitch_hz,
+                default_kokoro=default_kokoro,
+                primary_override=primary_override,
+            )
+
+    return cast_map
+
+
+def _select_gemini_longform_indices(jobs, max_turns=36):
+    """Select key emotional/hero/short turns for Gemini TTS in long-form (>45 groups)."""
+    total = len(jobs)
+    if total <= 45:
+        return set(range(total))
+    selected = set()
+    scored = []
+    for item in jobs:
+        idx, text, expr_cfg = item[0], item[1], (item[2] or {})
+        emo = str(expr_cfg.get("emotion") or expr_cfg.get("expr") or "neutral").lower()
+        spk = str(expr_cfg.get("speaker") or "narrator").lower()
+        if idx < 3 or idx >= total - 2:
+            selected.add(idx)
+            continue
+        score = 0
+        if emo in ("hook", "twist", "scared", "panic", "triumph"):
+            score += 4
+        elif emo in ("tense", "sad", "determined"):
+            score += 2
+        if spk != "narrator":
+            score += 2
+        if len(str(text)) <= 140:
+            score += 1
+        if score >= 3:
+            scored.append((score, -len(str(text)), idx))
+    scored.sort(reverse=True)
+    for _, _, idx in scored:
+        if len(selected) >= max(5, int(max_turns)):
+            break
+        selected.add(idx)
+    return selected
+
+
+async def _synthesize_multi_voice_batch(
+    jobs,
+    base_rate_pct=0,
+    base_pitch_hz=0,
+    speed=1.0,
+    cache=None,
+    stats=None,
+    gemini_max_concurrency=2,
+    edge_max_concurrency=4,
+    is_long_form=False,
+):
+    """Synthesize multi-character turns across Gemini TTS, ElevenLabs, GCP TTS, Edge Neural, and Kokoro.
+
+    Preserves distinct per-character voices on all fallbacks, applies per-turn RMS
+    equalization (-19 dBFS) and dead-air stripping, and caches by actual
+    (provider, voice_id, rate, pitch, text, emotion).
+    """
+    _load_dotenv_if_unset()
+    ordered = [None] * len(jobs)
+    turn_results = {}
+    already_stripped = set()
+
+    gemini_rps = float(os.environ.get("FACELESS_GEMINI_TTS_MAX_RPS", "2.0") or "2.0")
+    gemini_sem = asyncio.Semaphore(max(1, int(gemini_max_concurrency)))
+    gemini_limiter = _AsyncRateLimiter(gemini_rps)
+    edge_sem = asyncio.Semaphore(max(1, int(edge_max_concurrency)))
+    cloud_sem = asyncio.Semaphore(3)
+
+    longform_max_gem = int(os.environ.get("FACELESS_GEMINI_LONGFORM_MAX_TURNS", "36") or "36")
+    gemini_priority_indices = _select_gemini_longform_indices(jobs, max_turns=longform_max_gem)
+    gemini_throttled_state = {"tripped": False, "429_count": 0}
+
+    sig_params = inspect.signature(_synthesize_edge_async).parameters
+    accepts_cadence = "cadence" in sig_params or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig_params.values()
+    )
+
+    def _job_parts(job):
+        if len(job) >= 4:
+            return job[0], job[1], job[2] or {}, job[3] or {}
+        idx, text, expr_cfg = job[0], job[1], job[2] or {}
+        return idx, text, expr_cfg, {
+            "character_id": str(expr_cfg.get("speaker") or "narrator").lower(),
+            "provider": "edge_tts",
+            "voice_id": VIRAL_VOICE,
+            "voice_model_id": GEMINI_DEFAULT_TTS_MODEL,
+            "rate_base_pct": base_rate_pct,
+            "pitch_base_hz": base_pitch_hz,
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": VIRAL_VOICE,
+            "kokoro_fallback_voice": "am_puck",
+            "delivery_style": "",
+        }
+
+    def _make_cache_key(prov, vid, eff_rate, eff_pitch, text, emo, delivery_style=""):
+        if _asset_cache is None:
+            return None
+        extra = {"provider": prov}
+        if prov == "gemini_tts" and delivery_style:
+            extra["delivery_style"] = delivery_style
+        return _asset_cache.tts_segment_key(
+            voice=vid,
+            rate=eff_rate,
+            pitch=eff_pitch,
+            text=text,
+            emotion=emo,
+            **extra,
+        )
+
+    async def _run_edge_for_spec(text, expr_cfg, voice_id, rate_b, pitch_b):
+        eff = _effective_line_prosody(voice_id, rate_b, pitch_b, expr_cfg, speed)
+        kwargs = {
+            "voice": voice_id,
+            "speed": eff["speed"],
+            "rate": eff["rate"],
+            "pitch": eff["pitch"],
+            "volume": eff["volume"],
+            "is_question": bool(expr_cfg.get("q")),
+            "sem": edge_sem,
+        }
+        if accepts_cadence and expr_cfg.get("cadence"):
+            kwargs["cadence"] = expr_cfg.get("cadence")
+        arr = await _synthesize_edge_async(text, **kwargs)
+        return arr, eff
+
+    async def _process_one(job):
+        idx, text, expr_cfg, vspec = _job_parts(job)
+        emo = str(expr_cfg.get("emotion") or expr_cfg.get("expr") or "neutral").strip().lower() or "neutral"
+        delivery_style = str(expr_cfg.get("delivery_style") or vspec.get("delivery_style") or "").strip()
+        rate_b = int(vspec.get("rate_base_pct", base_rate_pct))
+        pitch_b = int(vspec.get("pitch_base_hz", base_pitch_hz))
+
+        target_prov = _normalize_provider_name(vspec.get("provider") or "edge_tts")
+        target_vid = str(vspec.get("voice_id") or vspec.get("fallback_voice_id") or VIRAL_VOICE)
+        fb_edge_vid = str(vspec.get("fallback_voice_id") or VIRAL_VOICE)
+        fb_kokoro_vid = str(vspec.get("kokoro_fallback_voice") or "am_puck")
+
+        # Long-form Gemini quota protection: route non-hero turns directly to distinct Edge voice
+        if target_prov == "gemini_tts" and (
+            (len(jobs) > 45 and idx not in gemini_priority_indices)
+            or gemini_throttled_state["tripped"]
+            or not os.environ.get("GEMINI_API_KEY", "").strip()
+        ):
+            target_prov = "edge_tts"
+            target_vid = fb_edge_vid
+
+        # Build candidate attempts in priority order without ever collapsing characters
+        attempts = []
+        if target_prov == "gemini_tts":
+            attempts.append(("gemini_tts", target_vid))
+            attempts.append(("edge_tts", fb_edge_vid))
+            attempts.append(("kokoro", fb_kokoro_vid))
+        elif target_prov == "elevenlabs":
+            if os.environ.get("ELEVENLABS_API_KEY", "").strip():
+                attempts.append(("elevenlabs", target_vid))
+            attempts.append(("edge_tts", fb_edge_vid))
+            attempts.append(("kokoro", fb_kokoro_vid))
+        elif target_prov == "google_cloud_tts":
+            if os.environ.get("GOOGLE_TTS_API_KEY", "").strip() or os.environ.get("CLOUDSDK_AUTH_ACCESS_TOKEN", "").strip():
+                attempts.append(("google_cloud_tts", target_vid))
+            attempts.append(("edge_tts", fb_edge_vid))
+            attempts.append(("kokoro", fb_kokoro_vid))
+        elif target_prov == "kokoro":
+            attempts.append(("kokoro", target_vid or fb_kokoro_vid))
+        else:
+            attempts.append(("edge_tts", target_vid))
+            attempts.append(("kokoro", fb_kokoro_vid))
+
+        # 1. Check cache across candidate providers before hitting network
+        if cache is not None and _asset_cache is not None and getattr(cache, "enabled", True):
+            for cand_prov, cand_vid in attempts:
+                cand_eff = _effective_line_prosody(cand_vid, rate_b, pitch_b, expr_cfg, speed)
+                ckey = _make_cache_key(
+                    cand_prov, cand_vid, cand_eff["rate"], cand_eff["pitch"], text, emo,
+                    delivery_style=delivery_style,
+                )
+                if not ckey:
+                    continue
+                cached_bytes = cache.get_bytes(_asset_cache.CATEGORY_TTS_SEGMENTS, ckey)
+                if cached_bytes is not None:
+                    arr = _wav_bytes_to_float_audio(cached_bytes)
+                    if arr is not None:
+                        return idx, arr, cand_prov, cand_vid, True, len(text)
+
+        # 2. Synthesize with graceful per-character fallback chain
+        last_err = None
+        for cand_prov, cand_vid in attempts:
+            if cand_prov == "gemini_tts" and gemini_throttled_state["tripped"]:
+                continue
+            cand_eff = _effective_line_prosody(cand_vid, rate_b, pitch_b, expr_cfg, speed)
+            try:
+                if cand_prov == "gemini_tts":
+                    async with gemini_sem:
+                        await gemini_limiter.wait()
+                        arr = await asyncio.to_thread(
+                            _synthesize_gemini_tts,
+                            text,
+                            cand_vid,
+                            model=str(vspec.get("voice_model_id") or GEMINI_DEFAULT_TTS_MODEL),
+                            delivery_style=delivery_style,
+                            emotion=emo,
+                            is_question=bool(expr_cfg.get("q")),
+                            cadence=expr_cfg.get("cadence"),
+                        )
+                elif cand_prov == "elevenlabs":
+                    async with cloud_sem:
+                        arr = await asyncio.to_thread(
+                            _synthesize_elevenlabs_tts,
+                            text,
+                            cand_vid,
+                            model_id=str(vspec.get("voice_model_id") or "eleven_multilingual_v2"),
+                            is_question=bool(expr_cfg.get("q")),
+                            cadence=expr_cfg.get("cadence"),
+                        )
+                elif cand_prov == "google_cloud_tts":
+                    async with cloud_sem:
+                        arr = await asyncio.to_thread(
+                            _synthesize_google_cloud_tts,
+                            text,
+                            cand_vid,
+                            speaking_rate=cand_eff["speed"],
+                            is_question=bool(expr_cfg.get("q")),
+                            cadence=expr_cfg.get("cadence"),
+                        )
+                elif cand_prov == "edge_tts":
+                    arr, cand_eff = await _run_edge_for_spec(text, expr_cfg, cand_vid, rate_b, pitch_b)
+                elif cand_prov == "kokoro":
+                    arr = await asyncio.to_thread(
+                        _synthesize_kokoro_sync,
+                        text,
+                        cand_vid,
+                        speed=cand_eff["speed"],
+                        is_question=bool(expr_cfg.get("q")),
+                        cadence=expr_cfg.get("cadence"),
+                    )
+                else:
+                    raise RuntimeError(f"Unsupported TTS provider: {cand_prov}")
+
+                clean_arr = _strip_dead_air_array(arr)
+                clean_arr = _equalize_turn_rms(clean_arr, target_dbfs=-19.0)
+                if cache is not None and _asset_cache is not None and getattr(cache, "enabled", True):
+                    ckey = _make_cache_key(
+                        cand_prov, cand_vid, cand_eff["rate"], cand_eff["pitch"], text, emo,
+                        delivery_style=delivery_style,
+                    )
+                    if ckey:
+                        cache.put_bytes(
+                            _asset_cache.CATEGORY_TTS_SEGMENTS,
+                            ckey,
+                            _float_audio_to_wav_bytes(clean_arr),
+                            ext=".wav",
+                            metadata={
+                                "provider": cand_prov,
+                                "voice": cand_vid,
+                                "emotion": emo,
+                                "chars": len(text),
+                                "already_trimmed": True,
+                            },
+                            overwrite=True,
+                        )
+                return idx, clean_arr, cand_prov, cand_vid, False, len(text)
+            except ProviderRateLimitError as rle:
+                last_err = rle
+                if cand_prov == "gemini_tts":
+                    gemini_throttled_state["429_count"] += 1
+                    gemini_throttled_state["tripped"] = True
+                    print(f"[voice] Gemini TTS rate limited on group {idx}; falling back to {fb_edge_vid}: {rle}", flush=True)
+            except Exception as err:
+                last_err = err
+                print(f"[voice] {cand_prov} ({cand_vid}) failed on group {idx}: {err}; trying next character fallback", flush=True)
+
+        raise RuntimeError(f"All TTS providers failed for group {idx}: {last_err}")
+
+    results = list(await asyncio.gather(*(_process_one(job) for job in jobs)))
+
+    # Guarantee 100% single-voice consistency per character across the entire episode
+    voices_seen_by_spk = {}
+    for pos, (idx, arr, used_prov, used_vid, is_hit, n_chars) in enumerate(results):
+        _, _, expr_cfg, vspec = _job_parts(jobs[idx])
+        spk = str(vspec.get("character_id") or expr_cfg.get("speaker") or "narrator").lower()
+        voices_seen_by_spk.setdefault(spk, set()).add((used_prov, used_vid))
+
+    inconsistent_spks = {spk for spk, vset in voices_seen_by_spk.items() if len(vset) > 1}
+    if inconsistent_spks:
+        for pos, (idx, arr, used_prov, used_vid, is_hit, n_chars) in enumerate(list(results)):
+            j_idx, j_text, expr_cfg, vspec = _job_parts(jobs[idx])
+            spk = str(vspec.get("character_id") or expr_cfg.get("speaker") or "narrator").lower()
+            if spk not in inconsistent_spks:
+                continue
+            target_fb_vid = str(vspec.get("fallback_voice_id") or VIRAL_VOICE)
+            if used_prov == "edge_tts" and used_vid == target_fb_vid:
+                continue
+            rate_b = int(vspec.get("rate_base_pct", base_rate_pct))
+            pitch_b = int(vspec.get("pitch_base_hz", base_pitch_hz))
+            emo = str(expr_cfg.get("emotion") or expr_cfg.get("expr") or "neutral").strip().lower() or "neutral"
+            try:
+                fb_arr, _ = await _run_edge_for_spec(j_text, expr_cfg, target_fb_vid, rate_b, pitch_b)
+                fb_prov, fb_vid = "edge_tts", target_fb_vid
+            except Exception:
+                fb_vid = str(vspec.get("kokoro_fallback_voice") or "am_puck")
+                fb_arr = await asyncio.to_thread(
+                    _synthesize_kokoro_sync, j_text, fb_vid, speed=speed, is_question=bool(expr_cfg.get("q"))
+                )
+                fb_prov = "kokoro"
+            fb_arr = _equalize_turn_rms(_strip_dead_air_array(fb_arr), target_dbfs=-19.0)
+            results[pos] = (idx, fb_arr, fb_prov, fb_vid, False, len(j_text))
+
+    cache_hits = 0
+    cached_chars = 0
+    provider_breakdown = {}
+    speaker_voices = {}
+
+    for idx, arr, used_prov, used_vid, is_hit, n_chars in results:
+        ordered[idx] = arr
+        already_stripped.add(idx)
+        turn_results[idx] = {
+            "provider": used_prov,
+            "voice_id": used_vid,
+            "cache_hit": bool(is_hit),
+            "chars": int(n_chars),
+        }
+        if is_hit:
+            cache_hits += 1
+            cached_chars += int(n_chars)
+
+        pb = provider_breakdown.setdefault(
+            used_prov,
+            {"segments": 0, "chars": 0, "uncached_chars": 0, "cache_hits": 0, "estimated_usd": 0.0},
+        )
+        pb["segments"] += 1
+        pb["chars"] += int(n_chars)
+        if is_hit:
+            pb["cache_hits"] += 1
+        else:
+            pb["uncached_chars"] += int(n_chars)
+
+        _, _, expr_cfg, vspec = _job_parts(jobs[idx])
+        spk = str(vspec.get("character_id") or expr_cfg.get("speaker") or "narrator").lower()
+        sv = speaker_voices.setdefault(
+            spk,
+            {
+                "provider": used_prov,
+                "voice_id": used_vid,
+                "fallback_provider": vspec.get("fallback_provider", "edge_tts"),
+                "fallback_voice_id": vspec.get("fallback_voice_id", ""),
+                "kokoro_fallback_voice": vspec.get("kokoro_fallback_voice", ""),
+                "segments": 0,
+                "chars": 0,
+            },
+        )
+        sv["segments"] += 1
+        sv["chars"] += int(n_chars)
+
+    if stats is not None:
+        stats["cache_hits"] = int(stats.get("cache_hits", 0)) + cache_hits
+        stats["cached_chars"] = int(stats.get("cached_chars", 0)) + cached_chars
+        stats["already_stripped"] = already_stripped
+        stats["turn_results"] = turn_results
+        stats["provider_breakdown"] = provider_breakdown
+        stats["speaker_voices"] = speaker_voices
+
+    return ordered
+
+
 def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voice=None, requested_rate=None, requested_pitch=None, requested_speed=None, channel_config=None):
     """Resolve the voice profile based on channel, format (short/long), and visual style.
 
@@ -882,6 +1971,7 @@ def main():
         ensure_models()
         return
     if not a.project: ap.error('project folder missing')
+    _load_dotenv_if_unset()
     P = Path(a.project); S = json.loads((P / 'script.json').read_text())
 
     cid = S.get('channel') or S.get('channel_id')
@@ -962,6 +2052,8 @@ def main():
                 'cadence': 'neutral',
                 'source': 'flat',
             }
+        if first_ln.get('delivery_style'):
+            cfg['delivery_style'] = str(first_ln.get('delivery_style'))
         group_exprs.append(cfg)
         prev_speaker = cfg.get('speaker', 'narrator')
 
@@ -974,7 +2066,48 @@ def main():
     cache = _asset_cache.AssetCache() if use_cache else None
     batch_stats = {'cache_hits': 0, 'cached_chars': 0, 'already_stripped': set()}
 
-    if is_edge:
+    cast_voice_map = None if a.voice else _resolve_cast_voice_map(
+        P, S, cid, voice, base_rate_pct, base_pitch_hz, kokoro_fb
+    )
+    k = None
+    vec = None
+    lang = 'en-gb' if voice.startswith('b') else 'en-us'
+
+    if cast_voice_map is not None:
+        multi_jobs = []
+        for idx, g in enumerate(groups):
+            first_ln = script_lines[g[0]]
+            spk_key = str(
+                first_ln.get('character_id')
+                or group_exprs[idx].get('speaker')
+                or first_ln.get('speaker')
+                or 'narrator'
+            ).strip().lower() or 'narrator'
+            vspec = cast_voice_map.get(spk_key) or cast_voice_map.get('narrator') or {
+                'character_id': spk_key,
+                'provider': 'edge_tts' if is_edge else 'kokoro',
+                'voice_id': voice,
+                'rate_base_pct': base_rate_pct,
+                'pitch_base_hz': base_pitch_hz,
+                'fallback_provider': 'edge_tts',
+                'fallback_voice_id': voice,
+                'kokoro_fallback_voice': kokoro_fb,
+            }
+            multi_jobs.append((idx, group_texts[idx], group_exprs[idx], vspec))
+        group_audio = asyncio.run(
+            _synthesize_multi_voice_batch(
+                multi_jobs,
+                base_rate_pct=base_rate_pct,
+                base_pitch_hz=base_pitch_hz,
+                speed=speed,
+                cache=cache,
+                stats=batch_stats,
+                gemini_max_concurrency=2,
+                edge_max_concurrency=4,
+                is_long_form=(str(fmt or '').lower() == 'long'),
+            )
+        )
+    elif is_edge:
         batch_jobs = [(idx, group_texts[idx], group_exprs[idx]) for idx in range(len(groups))]
         group_audio = asyncio.run(
             _synthesize_edge_batch(
@@ -990,9 +2123,6 @@ def main():
             )
         )
     else:
-        k = None
-        vec = None
-        lang = 'en-gb' if voice.startswith('b') else 'en-us'
         group_audio = []
         for idx, grp_text in enumerate(group_texts):
             e = group_exprs[idx]
@@ -1041,13 +2171,23 @@ def main():
     # loaded from cache or already stripped prior to caching are skipped.
     already_stripped = batch_stats.get('already_stripped') or set()
     group_audio = [
-        (x if (idx in already_stripped or x is None) else _strip_dead_air_array(x))
+        _equalize_turn_rms(x if (idx in already_stripped or x is None) else _strip_dead_air_array(x))
         for idx, x in enumerate(group_audio)
     ]
 
+    turn_results = batch_stats.get('turn_results') or {}
     out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(script_lines)
     for idx, g in enumerate(groups):
         expr_cfg = group_exprs[idx]
+        t_res = turn_results.get(idx) or {
+            'provider': 'edge_tts' if is_edge else 'kokoro',
+            'voice_id': voice,
+            'cache_hit': False,
+            'chars': len(group_texts[idx]),
+        }
+        used_provider = t_res['provider']
+        used_voice_id = t_res['voice_id']
+
         if expr_cfg['pre_pause'] > 0 and g[0] > 0:
             pause_arr = np.zeros(int(expr_cfg['pre_pause'] * SR))
             out.append(pause_arr)
@@ -1055,15 +2195,16 @@ def main():
         x = group_audio[idx]
         cuts = [0.0]
         if len(g) > 1:                                    # find each cut inside the sentence
-            if is_edge:
+            if used_provider != 'kokoro':
                 lens = np.array([max(1.0, float(len(script_lines[i]['text'].split()))) for i in g], dtype=float)
             else:
                 e = expr_cfg
-                sp = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)['speed']
+                sp = _effective_line_prosody(used_voice_id, base_rate_pct, base_pitch_hz, e, speed)['speed']
                 if k is None:
                     k = _get_kokoro()
-                    vec = _load_kokoro_voice_vec(voice)
-                lens = np.array([len(trim(np.asarray(k.create(script_lines[i]['text'], voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))) for i in g], dtype=float)
+                k_vec = _load_kokoro_voice_vec(used_voice_id)
+                k_lang = 'en-gb' if str(used_voice_id).startswith('b') else 'en-us'
+                lens = np.array([len(trim(np.asarray(k.create(script_lines[i]['text'], voice=k_vec, speed=sp, lang=k_lang)[0], dtype=np.float64))) for i in g], dtype=float)
             pauses = silences(x)
             for c in np.cumsum(lens)[:-1] / lens.sum() * len(x) / SR:
                 near = [p for p in pauses if abs((p[0] + p[1]) / 2 - c) < 0.4]
@@ -1072,16 +2213,26 @@ def main():
         n = len(x) / SR
         for j, i in enumerate(g):
             a = 0.0 if j == 0 else cuts[j][1]; b = n if j == len(g) - 1 else cuts[j + 1][0]
+            ln_raw = script_lines[i]
+            spk_name = str(ln_raw.get('speaker') or expr_cfg.get('speaker') or 'narrator')
+            char_id = str(ln_raw.get('character_id') or spk_name).strip().lower() or 'narrator'
+            line_type = str(ln_raw.get('line_type') or ('dialogue' if char_id != 'narrator' else 'narration'))
+            scene_id = str(ln_raw.get('scene_id') or 'scene_001')
             lines[i] = {
                 'i': i,
-                'text': script_lines[i]['text'],
+                'text': ln_raw['text'],
                 'start': round(t + a, 3),
                 'end': round(t + b, 3),
                 'expr': expr_cfg['expr'],
                 'emotion': expr_cfg.get('emotion', expr_cfg['expr']),
-                'speaker': expr_cfg.get('speaker', 'narrator'),
+                'speaker': spk_name,
+                'character_id': char_id,
+                'voice_provider': used_provider,
+                'voice_id': used_voice_id,
+                'line_type': line_type,
+                'scene_id': scene_id,
             }
-            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] {script_lines[i]["text"]}', flush=True)
+            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] ({used_provider}:{used_voice_id}) {ln_raw["text"]}', flush=True)
         gap = np.zeros(int(float(script_lines[g[-1]].get('gap', S.get('gap', 0.3))) * SR))
         out += [x, gap]; t += (len(x) + len(gap)) / SR
     outro = np.zeros(int(float(S.get('outro', 0.9)) * SR)); out.append(outro)
@@ -1091,14 +2242,80 @@ def main():
     dur = len(y) / SR
     rate_desc = rate or f"{int(round((speed - 1.0) * 100)):+d}%"
     pitch_desc = pitch or "+0Hz"
-    (P / 'data/lines.json').write_text(json.dumps({'duration': round(dur, 3), 'voice': voice, 'speed': speed, 'rate': rate_desc, 'pitch': pitch_desc, 'lines': lines}, indent=1))
+
+    provider_breakdown = dict(batch_stats.get('provider_breakdown') or {})
+    speaker_voices = dict(batch_stats.get('speaker_voices') or {})
+    if not provider_breakdown:
+        single_prov = 'edge_tts' if is_edge else 'kokoro'
+        total_c = sum(len(txt) for txt in group_texts)
+        chits = min(len(groups), int(batch_stats.get('cache_hits', 0)))
+        cchars = min(total_c, int(batch_stats.get('cached_chars', 0)))
+        provider_breakdown[single_prov] = {
+            'segments': len(groups),
+            'chars': total_c,
+            'uncached_chars': max(0, total_c - cchars),
+            'cache_hits': chits,
+            'estimated_usd': 0.0,
+        }
+    if not speaker_voices:
+        for idx, g in enumerate(groups):
+            ln_raw = script_lines[g[0]]
+            spk = str(ln_raw.get('character_id') or group_exprs[idx].get('speaker') or 'narrator').strip().lower() or 'narrator'
+            sv = speaker_voices.setdefault(
+                spk,
+                {
+                    'provider': 'edge_tts' if is_edge else 'kokoro',
+                    'voice_id': voice,
+                    'fallback_provider': 'edge_tts',
+                    'fallback_voice_id': voice,
+                    'kokoro_fallback_voice': kokoro_fb,
+                    'segments': 0,
+                    'chars': 0,
+                },
+            )
+            sv['segments'] += 1
+            sv['chars'] += len(group_texts[idx])
+
+    lines_payload = {
+        'duration': round(dur, 3),
+        'voice': voice,
+        'speed': speed,
+        'rate': rate_desc,
+        'pitch': pitch_desc,
+        'speaker_voices': speaker_voices,
+        'lines': lines,
+    }
+    (P / 'data/lines.json').write_text(json.dumps(lines_payload, indent=1))
 
     total_chars = sum(len(txt) for txt in group_texts)
     cache_hits = min(len(groups), int(batch_stats.get('cache_hits', 0)))
     cached_chars = min(total_chars, int(batch_stats.get('cached_chars', 0)))
     uncached_chars = max(0, total_chars - cached_chars)
-    cost_per_1m = float(os.environ.get('FACELESS_TTS_COST_PER_1M_CHARS', '0') or 0.0)
-    estimated_tts_usd = round((uncached_chars / 1_000_000.0) * cost_per_1m, 6)
+    env_cost_per_1m = float(os.environ.get('FACELESS_TTS_COST_PER_1M_CHARS', '0') or 0.0)
+    estimated_tts_usd = 0.0
+    for prov_name, pdata in provider_breakdown.items():
+        unch = int(pdata.get('uncached_chars', 0))
+        if env_cost_per_1m > 0.0:
+            p_usd = round((unch / 1_000_000.0) * env_cost_per_1m, 6)
+        elif _cost_tracker is not None:
+            p_usd = round(_cost_tracker.estimate_tts_cost_usd(prov_name, unch), 6)
+        else:
+            fallback_rates = {'gemini_tts': 0.40, 'elevenlabs': 180.0, 'google_cloud_tts': 16.0}
+            p_usd = round((unch / 1_000_000.0) * fallback_rates.get(prov_name, 0.0), 6)
+        pdata['estimated_usd'] = p_usd
+        estimated_tts_usd += p_usd
+    estimated_tts_usd = round(estimated_tts_usd, 6)
+
+    used_providers = list(provider_breakdown.keys())
+    if len(used_providers) > 1:
+        engine_label = 'multi'
+    elif used_providers == ['edge_tts']:
+        engine_label = 'edge-tts'
+    elif used_providers:
+        engine_label = used_providers[0]
+    else:
+        engine_label = 'edge-tts' if is_edge else 'kokoro'
+
     telemetry = {
         'tts_chars': total_chars,
         'tts_segments': len(groups),
@@ -1108,11 +2325,14 @@ def main():
         'uncached_chars': uncached_chars,
         'estimated_tts_usd': estimated_tts_usd,
         'voice': voice,
-        'engine': 'edge-tts' if is_edge else 'kokoro',
+        'engine': engine_label,
         'duration_s': round(dur, 3),
+        'speaker_voices': speaker_voices,
+        'providers': provider_breakdown,
+        'provider_breakdown': provider_breakdown,
     }
     (P / 'data/tts_telemetry.json').write_text(json.dumps(telemetry, indent=2), encoding='utf-8')
-    print(f'data/narration.wav ({dur:.2f} s, {voice} rate={rate_desc} pitch={pitch_desc}) + data/lines.json + data/tts_telemetry.json. Next: words.py')
+    print(f'data/narration.wav ({dur:.2f} s, {engine_label}, {len(speaker_voices)} voice(s), rate={rate_desc} pitch={pitch_desc}) + data/lines.json + data/tts_telemetry.json. Next: words.py')
 
 
 if __name__ == '__main__':

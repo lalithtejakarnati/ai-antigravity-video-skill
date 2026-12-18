@@ -28,7 +28,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 from zoneinfo import ZoneInfo
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -36,6 +36,14 @@ CHANNELS_DIR = ROOT_DIR / "channels"
 HISTORY_DIR = ROOT_DIR / "history"
 TOPICS_DIR = ROOT_DIR / "topics"
 DASHBOARD_DIR = ROOT_DIR / "dashboard"
+
+VOICE_PROVIDER_DISPLAY = (
+    ("gemini_tts", "Gemini TTS"),
+    ("edge_tts", "Edge-TTS"),
+    ("elevenlabs", "ElevenLabs"),
+    ("google_cloud_tts", "Google Cloud TTS"),
+    ("kokoro", "Kokoro-82M"),
+)
 
 SENSITIVE_KEY_TOKENS = (
     "refresh_token",
@@ -311,6 +319,269 @@ def _summarize_jobs(raw_jobs: Any) -> Dict[str, Any]:
     }
 
 
+def collect_voice_providers_status(history_dir: Path) -> Dict[str, Any]:
+    """Load discovered voice provider availability from voice_catalog_cache.json or voice_registry."""
+    cache_path = history_dir / "voice_catalog_cache.json"
+    raw_catalog = _read_json(cache_path, default=None)
+    if not isinstance(raw_catalog, dict) or not isinstance(raw_catalog.get("providers"), dict):
+        try:
+            try:
+                from scripts import voice_registry as vr
+            except ImportError:
+                import voice_registry as vr
+            raw_catalog = vr.discover_voice_catalogs(
+                use_cache=True,
+                cache_path=cache_path,
+                allow_network=False,
+            )
+        except Exception:
+            raw_catalog = {}
+
+    raw_providers = (raw_catalog or {}).get("providers") or {}
+    providers_out: Dict[str, Dict[str, Any]] = {}
+    for pid, label in VOICE_PROVIDER_DISPLAY:
+        info = raw_providers.get(pid) if isinstance(raw_providers.get(pid), dict) else {}
+        providers_out[pid] = {
+            "id": pid,
+            "label": label,
+            "available": bool(info.get("available", False)),
+            "configured": bool(info.get("configured", False)),
+            "count": int(info.get("count", 0) or 0),
+            "source": info.get("source"),
+            "reason": info.get("reason"),
+        }
+
+    return {
+        "fetched_at": (raw_catalog or {}).get("fetched_at"),
+        "total_voices": int((raw_catalog or {}).get("total_voices", 0) or 0),
+        "available_provider_count": sum(1 for p in providers_out.values() if p["available"]),
+        "providers": providers_out,
+    }
+
+
+def collect_voice_registry_summary(history_dir: Path) -> Dict[str, Any]:
+    """Load persistent per-channel character voice assignments from voice_registry.db / .json."""
+    rows: List[Dict[str, Any]] = []
+    db_path = history_dir / "voice_registry.db"
+    json_path = history_dir / "voice_registry.json"
+
+    if db_path.exists():
+        try:
+            try:
+                from scripts import voice_registry as vr
+            except ImportError:
+                import voice_registry as vr
+            rows = vr.get_channel_voice_registry(db_path=db_path)
+        except Exception:
+            rows = []
+
+    if not rows:
+        raw_json = _read_json(json_path, default={})
+        if isinstance(raw_json, dict) and isinstance(raw_json.get("characters"), list):
+            rows = [r for r in raw_json["characters"] if isinstance(r, dict)]
+        elif isinstance(raw_json, list):
+            rows = [r for r in raw_json if isinstance(r, dict)]
+
+    normalized: List[Dict[str, Any]] = []
+    by_channel: Dict[str, List[Dict[str, Any]]] = {}
+    for r in rows:
+        cid = str(r.get("channel_id") or "default").lower()
+        status_val = str(r.get("status") or "active")
+        locked_val = bool(r.get("locked", status_val == "active"))
+        item = {
+            "channel_id": cid,
+            "character_id": str(r.get("character_id") or ""),
+            "character_name": str(r.get("character_name") or r.get("character_id") or ""),
+            "role": str(r.get("role") or ""),
+            "provider": str(r.get("provider") or ""),
+            "provider_voice_id": str(r.get("provider_voice_id") or r.get("voice_id") or ""),
+            "voice_model_id": str(r.get("voice_model_id") or ""),
+            "gender": str(r.get("gender") or ""),
+            "age_group": str(r.get("age_group") or ""),
+            "accent": str(r.get("accent") or ""),
+            "timbre": str(r.get("timbre") or ""),
+            "fallback_provider": str(r.get("fallback_provider") or "edge_tts"),
+            "fallback_voice_id": str(r.get("fallback_voice_id") or ""),
+            "kokoro_fallback_voice": str(r.get("kokoro_fallback_voice") or ""),
+            "license_status": str(r.get("license_status") or "commercial_verified"),
+            "youtube_monetization_ok": bool(r.get("youtube_monetization_ok", True)),
+            "status": status_val,
+            "locked": locked_val,
+            "updated_at": r.get("updated_at"),
+        }
+        normalized.append(item)
+        by_channel.setdefault(cid, []).append(item)
+
+    return {
+        "total_characters": len(normalized),
+        "channels_covered": sorted(by_channel.keys()),
+        "by_channel": by_channel,
+        "characters": normalized,
+    }
+
+
+def enrich_status_with_voice_summary(status_data: Dict[str, Any], history_dir: Path) -> Dict[str, Any]:
+    """Ensure status payloads (e.g. /api/status) include voice_providers and voice_registry summaries."""
+    out = dict(status_data)
+    if "voice_providers" not in out:
+        out["voice_providers"] = collect_voice_providers_status(history_dir)
+    if "voice_registry" not in out:
+        out["voice_registry"] = collect_voice_registry_summary(history_dir)
+    return _sanitize_public_data(out)
+
+
+def _num_or_none(val: Any) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        f = float(val)
+        return round(f, 2) if f == f else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _collect_render_telemetry(
+    root_dir: Path,
+    history_dir: Path,
+    jobs_recent: Sequence[Dict[str, Any]],
+    all_uploads: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Aggregate recent render performance & audio telemetry (FPS, render duration, LUFS, SNR, SFX)."""
+    records: List[Dict[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def _add_record(rec: Dict[str, Any]) -> None:
+        fps = _num_or_none(rec.get("fps") or rec.get("avg_fps"))
+        render_s = _num_or_none(rec.get("render_duration_s") or rec.get("elapsed_s") or rec.get("render_time_s"))
+        lufs = _num_or_none(rec.get("lufs") or rec.get("integrated_lufs"))
+        peak = _num_or_none(rec.get("true_peak_dbtp") or rec.get("peak_dbtp"))
+        snr = _num_or_none(
+            rec.get("dialogue_snr_db")
+            or rec.get("dialogue_bgm_separation_db")
+            or rec.get("dialogue_to_bgm_separation_db")
+            or rec.get("snr_db")
+        )
+        sfx_raw = rec.get("sfx_count") or rec.get("sfx_event_count")
+        sfx_cnt = int(sfx_raw) if sfx_raw is not None and not isinstance(sfx_raw, bool) else None
+        if all(v is None for v in (fps, render_s, lufs, snr, sfx_cnt)):
+            return
+        label = str(rec.get("label") or rec.get("title") or rec.get("project") or rec.get("job_id") or "render")
+        cid = str(rec.get("channel_id") or "-")
+        ts = str(rec.get("timestamp") or rec.get("updated_at") or rec.get("rendered_at") or "")
+        dedup_key = f"{cid}:{label}:{ts}"
+        if dedup_key in seen_keys:
+            return
+        seen_keys.add(dedup_key)
+        records.append({
+            "label": label,
+            "channel_id": cid,
+            "format": str(rec.get("format") or "-").lower(),
+            "fps": fps,
+            "render_duration_s": render_s,
+            "lufs": lufs,
+            "true_peak_dbtp": peak,
+            "dialogue_snr_db": snr,
+            "sfx_count": sfx_cnt,
+            "timestamp": ts,
+        })
+
+    # 1. Explicit history/render_telemetry.json (or qa_telemetry.json)
+    for fname in ("render_telemetry.json", "qa_telemetry.json"):
+        raw = _read_json(history_dir / fname, default=None)
+        items = (
+            raw.get("records") or raw.get("recent") or raw.get("renders") or []
+            if isinstance(raw, dict)
+            else (raw if isinstance(raw, list) else [])
+        )
+        for item in items:
+            if isinstance(item, dict):
+                _add_record(item)
+
+    # 2. Job metadata / artifacts in jobs_state.json
+    for j in jobs_recent:
+        meta = j.get("metadata") if isinstance(j.get("metadata"), dict) else {}
+        arts = j.get("artifacts") if isinstance(j.get("artifacts"), dict) else {}
+        combined = {**arts, **meta}
+        if combined:
+            _add_record({
+                **combined,
+                "label": combined.get("title") or meta.get("topic") or j.get("job_id"),
+                "channel_id": j.get("channel_id"),
+                "format": j.get("format"),
+                "timestamp": j.get("updated_at") or j.get("finished_at") or j.get("completed_at"),
+            })
+
+    # 3. Upload records carrying QA/render telemetry
+    for u in all_uploads:
+        _add_record({
+            **u,
+            "label": u.get("title") or u.get("video_id"),
+            "timestamp": u.get("published_at") or u.get("publish_at"),
+        })
+
+    # 4. Bounded scan of recent project data directories (qa_report.json / mix_telemetry.json / sfx_plan.json)
+    for parent_name in ("projects", "output"):
+        p_root = root_dir / parent_name
+        if not p_root.is_dir():
+            continue
+        try:
+            proj_dirs = sorted(
+                [d for d in p_root.iterdir() if d.is_dir() and (d / "data").is_dir()],
+                key=lambda d: d.stat().st_mtime,
+                reverse=True,
+            )[:10]
+        except OSError:
+            proj_dirs = []
+        for pdir in proj_dirs:
+            qa_rep = _read_json(pdir / "data" / "qa_report.json", default={}) or {}
+            mix_tel = _read_json(pdir / "data" / "mix_telemetry.json", default={}) or {}
+            sfx_plan = _read_json(pdir / "data" / "sfx_plan.json", default={}) or {}
+            r_tel = _read_json(pdir / "data" / "render_telemetry.json", default={}) or {}
+            smooth = qa_rep.get("smoothness") if isinstance(qa_rep.get("smoothness"), dict) else {}
+            aud = qa_rep.get("audio") if isinstance(qa_rep.get("audio"), dict) else {}
+            vsfx = qa_rep.get("voice_and_sfx") if isinstance(qa_rep.get("voice_and_sfx"), dict) else {}
+            _add_record({
+                "label": pdir.name,
+                "channel_id": r_tel.get("channel_id") or "-",
+                "format": qa_rep.get("format") or r_tel.get("format") or "-",
+                "fps": r_tel.get("fps") or smooth.get("avg_fps"),
+                "render_duration_s": r_tel.get("render_duration_s") or r_tel.get("elapsed_s"),
+                "lufs": aud.get("integrated_lufs") or mix_tel.get("integrated_lufs"),
+                "true_peak_dbtp": aud.get("true_peak_dbtp") or mix_tel.get("true_peak_dbtp"),
+                "dialogue_snr_db": (
+                    aud.get("dialogue_bgm_separation_db")
+                    or mix_tel.get("dialogue_bgm_separation_db")
+                    or mix_tel.get("dialogue_snr_db")
+                ),
+                "sfx_count": (
+                    vsfx.get("sfx_event_count")
+                    if vsfx.get("sfx_event_count") is not None
+                    else (len(sfx_plan.get("sfx_events") or []) if isinstance(sfx_plan, dict) and "sfx_events" in sfx_plan else None)
+                ),
+                "timestamp": r_tel.get("timestamp") or datetime.fromtimestamp(pdir.stat().st_mtime, tz=timezone.utc).isoformat(),
+            })
+
+    records.sort(key=lambda r: str(r.get("timestamp") or ""), reverse=True)
+    recent = records[:15]
+
+    def _avg(vals: List[Optional[float]]) -> Optional[float]:
+        clean = [v for v in vals if v is not None]
+        return round(sum(clean) / len(clean), 2) if clean else None
+
+    sfx_vals = [r["sfx_count"] for r in recent if r.get("sfx_count") is not None]
+    return {
+        "count": len(recent),
+        "summary": {
+            "avg_fps": _avg([r.get("fps") for r in recent]),
+            "avg_render_duration_s": _avg([r.get("render_duration_s") for r in recent]),
+            "avg_lufs": _avg([r.get("lufs") for r in recent]),
+            "avg_dialogue_snr_db": _avg([r.get("dialogue_snr_db") for r in recent]),
+            "total_sfx_count": sum(sfx_vals) if sfx_vals else 0,
+        },
+        "recent": recent,
+    }
+
+
 def collect_dashboard_status(
     *,
     root_dir: Optional[Path] = None,
@@ -352,6 +623,9 @@ def collect_dashboard_status(
     raw_health = _read_json(hdir / "worker_health.json", default={})
     if not isinstance(raw_health, dict):
         raw_health = {}
+
+    voice_providers = collect_voice_providers_status(hdir)
+    voice_registry = collect_voice_registry_summary(hdir)
 
     last_hb = _parse_dt(raw_health.get("last_heartbeat"))
     hb_age_sec = round((now - last_hb).total_seconds(), 1) if last_hb else None
@@ -484,6 +758,7 @@ def collect_dashboard_status(
                 "recent": sorted(enriched_uploads, key=lambda x: str(x.get("published_at") or ""), reverse=True)[:12],
             },
             "analytics_insights": insights,
+            "voice_cast": voice_registry.get("by_channel", {}).get(cid, []),
         }
 
     all_sorted = sorted(
@@ -492,6 +767,13 @@ def collect_dashboard_status(
         reverse=True,
     )
     next_publish_slots.sort(key=lambda x: str(x.get("next_utc") or ""))
+
+    render_telemetry = _collect_render_telemetry(
+        rdir,
+        hdir,
+        jobs_summary.get("recent") or [],
+        all_sorted,
+    )
 
     open_alerts = [a for a in alerts_list if not a.get("resolved", False)]
     status_payload = {
@@ -529,6 +811,9 @@ def collect_dashboard_status(
         },
         "next_publish_slots": next_publish_slots,
         "style_winners": style_winners,
+        "voice_providers": voice_providers,
+        "voice_registry": voice_registry,
+        "render_telemetry": render_telemetry,
     }
     return _sanitize_public_data(status_payload)
 
@@ -868,6 +1153,48 @@ def render_dashboard_html(status: Optional[Dict[str, Any]] = None) -> str:
       </div>
     </section>
 
+    <div class="section-title">
+      <span>Voice Providers &amp; Persistent Character Voice Registry</span>
+      <span class="ch-meta" id="voice-catalog-meta"></span>
+    </div>
+    <section class="slots-grid" id="voice-providers-grid" style="margin-bottom:12px;"></section>
+    <section class="table-wrap" style="margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Character &amp; Role</th>
+            <th>Provider &amp; Voice ID</th>
+            <th>Gender / Accent</th>
+            <th>Fallback Voice</th>
+            <th>License &amp; Lock</th>
+          </tr>
+        </thead>
+        <tbody id="voice-registry-tbody"></tbody>
+      </table>
+    </section>
+
+    <div class="section-title">
+      <span>Recent Render Performance &amp; Audio Telemetry</span>
+      <span class="ch-meta" id="render-telemetry-summary"></span>
+    </div>
+    <section class="table-wrap" style="margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Render / Project</th>
+            <th>Channel / Format</th>
+            <th>FPS</th>
+            <th>Render Duration</th>
+            <th>Loudness (LUFS / Peak)</th>
+            <th>Dialogue SNR</th>
+            <th>SFX Count</th>
+          </tr>
+        </thead>
+        <tbody id="render-telemetry-tbody"></tbody>
+      </table>
+    </section>
+
     <div class="section-title"><span>Scheduler Jobs &amp; Retry History</span></div>
     <section class="table-wrap">
       <table>
@@ -1043,6 +1370,65 @@ def render_dashboard_html(status: Optional[Dict[str, Any]] = None) -> str:
             '<td>' + esc(j.last_error || j.finished_at || j.completed_at || j.updated_at || "-") + '</td>' +
           '</tr>'
         ).join("") : '<tr><td colspan="6" class="empty">No scheduler jobs recorded yet.</td></tr>';
+
+        // Voice Providers & Character Voice Registry
+        const vp = data.voice_providers || {{}};
+        const vpMap = vp.providers || {{}};
+        const vpList = Object.values(vpMap);
+        const vpMeta = document.getElementById("voice-catalog-meta");
+        if (vpMeta) {{
+          vpMeta.textContent = vp.fetched_at
+            ? ("Catalog synced: " + vp.fetched_at + " (" + (vp.total_voices || 0) + " voices)")
+            : "Offline / cached provider status";
+        }}
+        document.getElementById("voice-providers-grid").innerHTML = vpList.length ? vpList.map(p =>
+          '<div class="slot-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<strong>' + esc(p.label || p.id) + '</strong>' +
+              (p.available ? '<span class="pill ok">Available</span>' : '<span class="pill warn">Unavailable</span>') +
+            '</div>' +
+            '<div class="ch-meta">Voices: <strong>' + esc(p.count || 0) + '</strong>' + (p.source ? ' &middot; ' + esc(p.source) : '') + '</div>' +
+            (p.reason ? '<div class="ch-meta">' + esc(p.reason) + '</div>' : '') +
+          '</div>'
+        ).join("") : '<div class="empty">No voice provider catalog cached yet.</div>';
+
+        const vr = data.voice_registry || {{}};
+        const vrChars = vr.characters || [];
+        document.getElementById("voice-registry-tbody").innerHTML = vrChars.length ? vrChars.map(c =>
+          '<tr>' +
+            '<td><strong>' + esc(c.channel_id) + '</strong></td>' +
+            '<td><div><strong>' + esc(c.character_name) + '</strong></div><div class="ch-meta">' + esc(c.role || c.character_id) + '</div></td>' +
+            '<td><div><span class="pill info">' + esc(c.provider) + '</span></div><div class="mono" style="margin-top:3px;">' + esc(c.provider_voice_id) + '</div></td>' +
+            '<td>' + esc(c.gender || "-") + ' / ' + esc(c.accent || "-") + '</td>' +
+            '<td><div class="mono">' + esc(c.fallback_voice_id || "-") + '</div>' + (c.kokoro_fallback_voice ? '<div class="ch-meta">Kokoro: <span class="mono">' + esc(c.kokoro_fallback_voice) + '</span></div>' : '') + '</td>' +
+            '<td>' + (c.locked ? '<span class="pill ok">Locked</span>' : '<span class="pill">' + esc(c.status || "active") + '</span>') + ' <div class="ch-meta" style="margin-top:3px;">' + esc(c.license_status || "-") + (c.youtube_monetization_ok ? ' (Monetization OK)' : ' (Review)') + '</div></td>' +
+          '</tr>'
+        ).join("") : '<tr><td colspan="6" class="empty">No character voice assignments locked yet.</td></tr>';
+
+        // Recent Render Performance & Audio Telemetry
+        const rt = data.render_telemetry || {{}};
+        const rtSum = rt.summary || {{}};
+        const rtSummaryEl = document.getElementById("render-telemetry-summary");
+        if (rtSummaryEl) {{
+          const parts = [];
+          if (rtSum.avg_fps != null) parts.push("Avg FPS: " + rtSum.avg_fps);
+          if (rtSum.avg_render_duration_s != null) parts.push("Avg Render: " + rtSum.avg_render_duration_s + "s");
+          if (rtSum.avg_lufs != null) parts.push("Avg LUFS: " + rtSum.avg_lufs);
+          if (rtSum.avg_dialogue_snr_db != null) parts.push("Avg SNR: " + rtSum.avg_dialogue_snr_db + " dB");
+          rtSummaryEl.textContent = parts.length ? parts.join(" · ") : "Awaiting render telemetry";
+        }}
+        const rtRows = rt.recent || [];
+        document.getElementById("render-telemetry-tbody").innerHTML = rtRows.length ? rtRows.map(r =>
+          '<tr>' +
+            '<td><div><strong>' + esc(r.label) + '</strong></div>' + (r.timestamp ? '<div class="mono">' + esc(r.timestamp) + '</div>' : '') + '</td>' +
+            '<td>' + esc(r.channel_id) + ' / ' + esc(String(r.format || "-").toUpperCase()) + '</td>' +
+            '<td class="mono">' + (r.fps != null ? esc(r.fps) : "-") + '</td>' +
+            '<td class="mono">' + (r.render_duration_s != null ? esc(r.render_duration_s) + 's' : "-") + '</td>' +
+            '<td class="mono">' + (r.lufs != null ? esc(r.lufs) + ' LUFS' : "-") + (r.true_peak_dbtp != null ? ' / ' + esc(r.true_peak_dbtp) + ' dBTP' : '') + '</td>' +
+            '<td class="mono">' + (r.dialogue_snr_db != null ? esc(r.dialogue_snr_db) + ' dB' : "-") + '</td>' +
+            '<td class="mono">' + (r.sfx_count != null ? esc(r.sfx_count) : "-") + '</td>' +
+          '</tr>'
+        ).join("") : '<tr><td colspan="7" class="empty">No render performance or audio telemetry recorded yet.</td></tr>';
       }}
 
       function renderUploads() {{

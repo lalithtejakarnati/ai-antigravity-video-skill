@@ -6,6 +6,7 @@ import {
   EmotionType,
   PropType,
   clamp,
+  easeOutCubic,
   hashString,
   seededRandom,
 } from '../types';
@@ -24,6 +25,9 @@ export type CastRigProps = {
   rotationY?: number;
   poseHint?: PoseHint;
   heldProp?: PropType;
+  isSpeaking?: boolean;
+  speakerPosition?: [number, number, number] | null;
+  speakerMouthOpen?: number;
 };
 
 function shadeHex(hex: string, factor: number): string {
@@ -180,10 +184,30 @@ function drawPantsCanvas(appearance: CharacterAppearance): HTMLCanvasElement {
   return canvas;
 }
 
+function computeSpringDampedBlink(timeSec: number, charId: string): number {
+  const blinkOffset = (hashString(charId) % 23) * 0.13;
+  const cycle = (timeSec + blinkOffset) % 3.2;
+  const closeDur = 0.055;
+  const holdDur = 0.02;
+  const openDur = 0.145;
+  if (cycle < closeDur) {
+    return easeOutCubic(cycle / closeDur);
+  }
+  if (cycle < closeDur + holdDur) {
+    return 1;
+  }
+  if (cycle < closeDur + holdDur + openDur) {
+    const u = (cycle - closeDur - holdDur) / openDur;
+    // Critically damped spring-style reopen envelope settling smoothly to 0
+    return clamp(Math.exp(-5.2 * u) * (1 + 5.2 * u) * (1 - u), 0, 1);
+  }
+  return 0;
+}
+
 function paintFaceCanvas(
   canvas: HTMLCanvasElement,
   emotion: EmotionType,
-  isBlinking: boolean,
+  blinkAmount: number,
   mouthOpenQ: number,
   mouthWideQ: number,
   appearance: CharacterAppearance
@@ -261,9 +285,11 @@ function paintFaceCanvas(
   };
 
   const isIntense = emotion === 'scared' || emotion === 'twist';
+  const isFullBlink = blinkAmount >= 0.85;
+  const partialBlink = !isIntense && !isFullBlink ? clamp(blinkAmount, 0, 0.85) : 0;
 
   // Eyes
-  if (isBlinking && !isIntense) {
+  if (isFullBlink && !isIntense) {
     g.strokeStyle = ink;
     g.lineWidth = 9.5;
     g.lineCap = 'round';
@@ -321,14 +347,15 @@ function paintFaceCanvas(
       g.beginPath();
       g.arc(ex - 4, ey, 3.8, 0, Math.PI * 2);
       g.fill();
-      // Upper lid crisp line for intense focus
+      // Upper lid crisp line for intense focus + smooth blink drop
+      const lidDrop = partialBlink * 22;
       g.fillStyle = appearance.skin;
-      g.fillRect(ex - 26, ey - 20, 52, 16);
+      g.fillRect(ex - 26, ey - 20, 52, 16 + lidDrop);
       g.strokeStyle = ink;
       g.lineWidth = 8.5;
       g.beginPath();
-      g.moveTo(ex - 24, ey - 4);
-      g.lineTo(ex + 24, ey - 4);
+      g.moveTo(ex - 24, ey - 4 + lidDrop);
+      g.lineTo(ex + 24, ey - 4 + lidDrop);
       g.stroke();
       drawLashes(ex, idx === 1);
     });
@@ -345,13 +372,14 @@ function paintFaceCanvas(
       g.beginPath();
       g.arc(ex + 4, ey + 6, 8.5, 0, Math.PI * 2);
       g.fill();
+      const lidDrop = partialBlink * 20;
       g.fillStyle = appearance.skin;
-      g.fillRect(ex - 26, ey - 18, 52, 18);
+      g.fillRect(ex - 26, ey - 18, 52, 18 + lidDrop);
       g.strokeStyle = ink;
       g.lineWidth = 8.5;
       g.beginPath();
-      g.moveTo(ex - 24, ey);
-      g.lineTo(ex + 24, ey + (idx === 1 ? 3 : -2));
+      g.moveTo(ex - 24, ey + lidDrop);
+      g.lineTo(ex + 24, ey + (idx === 1 ? 3 : -2) + lidDrop);
       g.stroke();
       drawLashes(ex, idx === 1);
     });
@@ -360,17 +388,22 @@ function paintFaceCanvas(
     [exL, exR].forEach((ex, idx) => {
       const rx = emotion === 'curious' && idx === 1 ? 19 : 20;
       const ry = emotion === 'curious' && idx === 1 ? 20 : 27;
+      const blinkScaleY = 1 - partialBlink * 0.84;
+      const effRy = Math.max(4, ry * blinkScaleY);
+      const eyAdj = ey + (emotion === 'sad' ? 4 : 0) + partialBlink * 6;
       g.fillStyle = ink;
       g.beginPath();
-      g.ellipse(ex, ey + (emotion === 'sad' ? 4 : 0), rx, ry, 0, 0, Math.PI * 2);
+      g.ellipse(ex, eyAdj, rx, effRy, 0, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#FFFFFF';
-      g.beginPath();
-      g.arc(ex - 5, ey - 8, 7.5, 0, Math.PI * 2);
-      g.fill();
-      g.beginPath();
-      g.arc(ex + 5, ey + 8, 3.8, 0, Math.PI * 2);
-      g.fill();
+      if (partialBlink < 0.55) {
+        g.fillStyle = '#FFFFFF';
+        g.beginPath();
+        g.arc(ex - 5, eyAdj - 8 * blinkScaleY, 7.5, 0, Math.PI * 2);
+        g.fill();
+        g.beginPath();
+        g.arc(ex + 5, eyAdj + 8 * blinkScaleY, 3.8, 0, Math.PI * 2);
+        g.fill();
+      }
       drawLashes(ex, idx === 1);
     });
   }
@@ -523,6 +556,9 @@ export const CastRig: React.FC<CastRigProps> = ({
   rotationY = 0,
   poseHint = 'idle',
   heldProp = '',
+  isSpeaking = false,
+  speakerPosition = null,
+  speakerMouthOpen = 0,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const hipsRef = useRef<THREE.Group>(null);
@@ -532,7 +568,9 @@ export const CastRig: React.FC<CastRigProps> = ({
   const armRRef = useRef<THREE.Group>(null);
   const legLRef = useRef<THREE.Group>(null);
   const legRRef = useRef<THREE.Group>(null);
+  const propGroupRef = useRef<THREE.Group>(null);
   const faceKeyRef = useRef<string>('');
+  const lastMatsRef = useRef<unknown>(null);
 
   // Shared Geometries (allocated once per mount, disposed cleanly on unmount)
   const geos = useMemo(() => {
@@ -564,6 +602,19 @@ export const CastRig: React.FC<CastRigProps> = ({
       propFlashlight: new THREE.CylinderGeometry(0.06, 0.06, 0.36, 10),
       propMoney: new THREE.BoxGeometry(0.28, 0.14, 0.18),
       propKey: new THREE.BoxGeometry(0.08, 0.08, 0.36),
+      propCompassBody: new THREE.CylinderGeometry(0.13, 0.13, 0.05, 16),
+      propCompassDial: new THREE.CylinderGeometry(0.105, 0.105, 0.054, 16),
+      propCompassNeedle: new THREE.BoxGeometry(0.024, 0.058, 0.14),
+      propLanternHandle: new THREE.TorusGeometry(0.10, 0.016, 8, 16, Math.PI),
+      propLanternCap: new THREE.CylinderGeometry(0.08, 0.13, 0.08, 12),
+      propLanternGlass: new THREE.CylinderGeometry(0.10, 0.10, 0.20, 12),
+      propLanternBase: new THREE.CylinderGeometry(0.12, 0.13, 0.06, 12),
+      propWhiteboardFrame: new THREE.BoxGeometry(0.42, 0.32, 0.03),
+      propWhiteboardFace: new THREE.BoxGeometry(0.36, 0.26, 0.034),
+      propWhiteboardBar: new THREE.BoxGeometry(0.14, 0.035, 0.038),
+      propLedgerCover: new THREE.BoxGeometry(0.30, 0.38, 0.075),
+      propLedgerPages: new THREE.BoxGeometry(0.27, 0.35, 0.06),
+      propLedgerClasp: new THREE.BoxGeometry(0.05, 0.08, 0.082),
     };
   }, []);
 
@@ -613,6 +664,18 @@ export const CastRig: React.FC<CastRigProps> = ({
     const goldMat = new THREE.MeshStandardMaterial({ color: '#E5A93C', roughness: 0.3, metalness: 0.65 });
 
     const flashlightLensMat = new THREE.MeshStandardMaterial({ color: '#FEF08A', roughness: 0.25, metalness: 0.1 });
+    const compassDialMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.35 });
+    const compassNeedleMat = new THREE.MeshStandardMaterial({ color: '#D94E41', roughness: 0.4 });
+    const lanternGlowMat = new THREE.MeshStandardMaterial({
+      color: '#FDE68A',
+      emissive: '#D97706',
+      emissiveIntensity: 0.32,
+      roughness: 0.28,
+    });
+    const whiteboardFaceMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.45 });
+    const whiteboardAccentMat = new THREE.MeshStandardMaterial({ color: '#2563EB', roughness: 0.5 });
+    const ledgerCoverMat = new THREE.MeshStandardMaterial({ color: '#78350F', roughness: 0.72, metalness: 0.08 });
+    const ledgerPagesMat = new THREE.MeshStandardMaterial({ color: '#FEF3C7', roughness: 0.85 });
 
     return {
       shirtTex,
@@ -636,6 +699,13 @@ export const CastRig: React.FC<CastRigProps> = ({
       moneyMat,
       goldMat,
       flashlightLensMat,
+      compassDialMat,
+      compassNeedleMat,
+      lanternGlowMat,
+      whiteboardFaceMat,
+      whiteboardAccentMat,
+      ledgerCoverMat,
+      ledgerPagesMat,
     };
   }, [
     appearance.id,
@@ -648,6 +718,7 @@ export const CastRig: React.FC<CastRigProps> = ({
     appearance.hair,
     appearance.trimCol,
     appearance.accessory,
+    appearance.lashes,
   ]);
 
   useEffect(() => {
@@ -672,28 +743,38 @@ export const CastRig: React.FC<CastRigProps> = ({
       mats.moneyMat.dispose();
       mats.goldMat.dispose();
       mats.flashlightLensMat.dispose();
+      mats.compassDialMat.dispose();
+      mats.compassNeedleMat.dispose();
+      mats.lanternGlowMat.dispose();
+      mats.whiteboardFaceMat.dispose();
+      mats.whiteboardAccentMat.dispose();
+      mats.ledgerCoverMat.dispose();
+      mats.ledgerPagesMat.dispose();
     };
   }, [mats]);
 
-  // Deterministic blinking offset per character
-  const blinkOffset = (hashString(appearance.id) % 23) * 0.13;
-  const blinkCycle = (timeSec + blinkOffset) % 3.2;
-  const isBlinking = blinkCycle < 0.12;
+  // Smooth spring-damped blinking curve quantized cleanly to minimize canvas repaints
+  const blinkRaw = computeSpringDampedBlink(timeSec, appearance.id);
+  const blinkQ = blinkRaw <= 0.06 ? 0 : Math.round(clamp(blinkRaw) * 4) / 4;
 
   // Quantize mouth to avoid redundant 512x512 canvas repaints
   const mouthOpenQ = mouthOpen <= 0.06 ? 0 : Math.round(clamp(mouthOpen) * 4) / 4;
   const mouthWideQ = mouthOpen <= 0.06 ? 0 : Math.round(clamp(mouthWide) * 2) / 2;
 
   useLayoutEffect(() => {
-    const key = `${appearance.id}|${emotion}|${isBlinking ? 1 : 0}|${mouthOpenQ}|${mouthWideQ}`;
+    if (lastMatsRef.current !== mats) {
+      lastMatsRef.current = mats;
+      faceKeyRef.current = '';
+    }
+    const key = `${appearance.id}|${appearance.lashes ? 1 : 0}|${emotion}|${blinkQ}|${mouthOpenQ}|${mouthWideQ}`;
     if (key !== faceKeyRef.current) {
       faceKeyRef.current = key;
-      paintFaceCanvas(mats.faceCanvas, emotion, isBlinking, mouthOpenQ, mouthWideQ, appearance);
+      paintFaceCanvas(mats.faceCanvas, emotion, blinkQ, mouthOpenQ, mouthWideQ, appearance);
       mats.faceTex.needsUpdate = true;
     }
-  }, [mats, appearance, emotion, isBlinking, mouthOpenQ, mouthWideQ]);
+  }, [mats, appearance, emotion, blinkQ, mouthOpenQ, mouthWideQ]);
 
-  // Deterministic Emotion & Acting Kinematics
+  // Deterministic Emotion & Acting Kinematics + Attentive Listener Reactions
   useLayoutEffect(() => {
     const root = rootRef.current;
     const hips = hipsRef.current;
@@ -704,6 +785,8 @@ export const CastRig: React.FC<CastRigProps> = ({
     const legL = legLRef.current;
     const legR = legRRef.current;
     if (!root || !hips || !torso || !head || !armL || !armR || !legL || !legR) return;
+
+    const charPhase = (hashString(appearance.id) % 31) * 0.21;
 
     // Snappy entrance squash-stretch over first 0.14s of shot
     const popEnv = shotElapsed < 0.14 ? Math.sin((shotElapsed / 0.14) * Math.PI) * 0.07 : 0;
@@ -719,27 +802,61 @@ export const CastRig: React.FC<CastRigProps> = ({
     legL.rotation.set(0, 0, 0);
     legR.rotation.set(0, 0, 0);
 
-    // Head attitude from emotion + subtle lip-sync speech nod
-    const speechNod = mouthOpen > 0.08 ? Math.sin(timeSec * 14) * 0.04 * mouthOpen : 0;
+    // Head attitude from emotion + smooth speech nod + attentive listener reactions
+    const speechNod = mouthOpen > 0.08 ? Math.sin(timeSec * 10.5) * 0.036 * clamp(mouthOpen) : 0;
+    const listenBlend = easeOutCubic(clamp(shotElapsed / 0.34, 0, 1));
+    const isListeningToOther = !isSpeaking && speakerPosition != null;
+    let listenerYaw = 0;
+    let listenerNod = 0;
+    let listenerTilt = 0;
+
+    if (isListeningToOther && speakerPosition) {
+      const dx = speakerPosition[0] - position[0];
+      const dz = speakerPosition[2] - position[2];
+      if (dx * dx + dz * dz > 0.04) {
+        const worldYaw = Math.atan2(dx, dz);
+        let relYaw = worldYaw - rotationY;
+        while (relYaw > Math.PI) relYaw -= Math.PI * 2;
+        while (relYaw < -Math.PI) relYaw += Math.PI * 2;
+        listenerYaw = clamp(relYaw, -0.45, 0.45) * listenBlend;
+      }
+      const cadence = clamp(speakerMouthOpen);
+      listenerNod =
+        (Math.sin(timeSec * 2.2 + charPhase) * 0.042 +
+          Math.sin(timeSec * 4.4 + charPhase) * 0.028 * cadence) *
+        listenBlend;
+      listenerTilt = Math.sin(timeSec * 1.45 + charPhase) * 0.032 * listenBlend;
+    }
+
     if (emotion === 'curious' || emotion === 'hook') {
-      head.rotation.z = 0.12;
-      head.rotation.x = -0.04 + speechNod;
+      head.rotation.z = 0.10 + listenerTilt;
+      head.rotation.y = listenerYaw;
+      head.rotation.x = -0.04 + speechNod + listenerNod;
     } else if (emotion === 'smug') {
-      head.rotation.z = -0.10;
-      head.rotation.y = 0.12;
-      head.rotation.x = speechNod;
+      head.rotation.z = -0.10 + listenerTilt;
+      head.rotation.y = isListeningToOther ? listenerYaw : 0.12;
+      head.rotation.x = speechNod + listenerNod;
     } else if (emotion === 'sad') {
-      head.rotation.x = 0.18 + speechNod;
-      head.rotation.z = 0.05;
+      head.rotation.x = 0.18 + speechNod + listenerNod * 0.5;
+      head.rotation.y = listenerYaw * 0.7;
+      head.rotation.z = 0.05 + listenerTilt;
     } else if (emotion === 'scared' || emotion === 'twist') {
-      const shiver = (0.3 + tension * 0.7) * 0.04;
-      head.rotation.z = Math.sin(timeSec * 24) * shiver;
+      const shiver = (0.3 + tension * 0.7) * 0.035;
+      head.rotation.z = Math.sin(timeSec * 10.5) * shiver;
+      head.rotation.y = listenerYaw * 0.8;
       head.rotation.x = -0.08 + speechNod;
     } else if (emotion === 'triumph' || emotion === 'determined') {
-      head.rotation.x = -0.08 + speechNod;
+      head.rotation.x = -0.08 + speechNod + listenerNod;
+      head.rotation.y = listenerYaw;
+      head.rotation.z = listenerTilt;
     } else {
-      head.rotation.y = Math.sin(timeSec * 1.4) * 0.08;
-      head.rotation.x = speechNod;
+      head.rotation.y = isListeningToOther ? listenerYaw : Math.sin(timeSec * 1.4 + charPhase) * 0.08;
+      head.rotation.x = speechNod + listenerNod;
+      head.rotation.z = listenerTilt;
+    }
+
+    if (isListeningToOther) {
+      torso.rotation.y = listenerYaw * 0.28;
     }
 
     // Body choreography by poseHint + emotion
@@ -767,12 +884,12 @@ export const CastRig: React.FC<CastRigProps> = ({
       armL.rotation.z = -0.34;
       armR.rotation.z = 0.34;
     } else if (poseHint === 'panic' || emotion === 'scared') {
-      const w = Math.sin(timeSec * 16) * (0.4 + tension * 0.6);
-      hips.position.y = 0.72 + Math.abs(Math.sin(timeSec * 12)) * 0.06;
+      const w = Math.sin(timeSec * 10.5) * (0.4 + tension * 0.6);
+      hips.position.y = 0.72 + Math.abs(Math.sin(timeSec * 8)) * 0.06;
       torso.rotation.z = w * 0.09;
       torso.rotation.x = -0.06;
-      armL.rotation.x = -1.65 + Math.sin(timeSec * 14) * 0.22;
-      armR.rotation.x = -1.65 - Math.sin(timeSec * 14) * 0.22;
+      armL.rotation.x = -1.65 + Math.sin(timeSec * 9.5) * 0.20;
+      armR.rotation.x = -1.65 - Math.sin(timeSec * 9.5) * 0.20;
       armL.rotation.z = -0.32;
       armR.rotation.z = 0.32;
     } else if (emotion === 'twist') {
@@ -811,7 +928,44 @@ export const CastRig: React.FC<CastRigProps> = ({
       armR.rotation.x = (heldProp ? -0.92 : -0.22) - Math.abs(speakGest);
       armL.rotation.x = -0.12 - speakGest * 0.5;
     }
-  }, [emotion, tension, mouthOpen, timeSec, shotElapsed, poseHint, heldProp]);
+
+    // Gentle breathing/hover polish on handheld story props
+    const propGroup = propGroupRef.current;
+    if (propGroup) {
+      const isStoryProp =
+        heldProp === 'compass' ||
+        heldProp === 'lantern' ||
+        heldProp === 'whiteboard' ||
+        heldProp === 'ledger';
+      const hoverAmp = isStoryProp ? 0.022 : 0.008;
+      const hoverFreq = heldProp === 'lantern' ? 2.4 : 2.1;
+      const swayAmp = heldProp === 'lantern' ? 0.08 : isStoryProp ? 0.045 : 0.015;
+      propGroup.position.set(
+        0,
+        -0.74 + Math.sin(timeSec * hoverFreq + charPhase) * hoverAmp,
+        0.18
+      );
+      propGroup.rotation.set(
+        Math.cos(timeSec * 1.7 + charPhase) * (swayAmp * 0.5),
+        isStoryProp ? Math.sin(timeSec * 1.3 + charPhase) * swayAmp : 0,
+        Math.sin(timeSec * 1.9 + charPhase) * swayAmp
+      );
+    }
+  }, [
+    appearance.id,
+    emotion,
+    tension,
+    mouthOpen,
+    timeSec,
+    shotElapsed,
+    poseHint,
+    heldProp,
+    isSpeaking,
+    speakerPosition,
+    speakerMouthOpen,
+    position,
+    rotationY,
+  ]);
 
   return (
     <group ref={rootRef} position={position} rotation={[0, rotationY, 0]}>
@@ -915,7 +1069,7 @@ export const CastRig: React.FC<CastRigProps> = ({
             <mesh geometry={geos.armShirt} material={mats.sleeveMat} position={[0, -0.26, 0]} castShadow />
             <mesh geometry={geos.armHand} material={mats.skinMat} position={[0, -0.66, 0]} castShadow />
 
-            <group position={[0, -0.74, 0.18]}>
+            <group ref={propGroupRef} position={[0, -0.74, 0.18]}>
               {heldProp === 'phone' && (
                 <group>
                   <mesh geometry={geos.propPhone} material={mats.darkMat} position={[0, 0.05, 0.08]} castShadow />
@@ -951,6 +1105,41 @@ export const CastRig: React.FC<CastRigProps> = ({
               )}
               {heldProp === 'key' && (
                 <mesh geometry={geos.propKey} material={mats.goldMat} position={[0, 0.02, 0.18]} castShadow />
+              )}
+              {heldProp === 'compass' && (
+                <group position={[0, 0.03, 0.12]} rotation={[0.45, 0, 0]}>
+                  <mesh geometry={geos.propCompassBody} material={mats.goldMat} castShadow />
+                  <mesh geometry={geos.propCompassDial} material={mats.compassDialMat} position={[0, 0.004, 0]} />
+                  <mesh
+                    geometry={geos.propCompassNeedle}
+                    material={mats.compassNeedleMat}
+                    position={[0, 0.008, 0]}
+                    rotation={[0, Math.sin(timeSec * 1.6) * 0.22, 0]}
+                  />
+                </group>
+              )}
+              {heldProp === 'lantern' && (
+                <group position={[0, -0.04, 0.14]}>
+                  <mesh geometry={geos.propLanternHandle} material={mats.goldMat} position={[0, 0.16, 0]} />
+                  <mesh geometry={geos.propLanternCap} material={mats.darkMat} position={[0, 0.13, 0]} castShadow />
+                  <mesh geometry={geos.propLanternGlass} material={mats.lanternGlowMat} position={[0, 0, 0]} />
+                  <mesh geometry={geos.propLanternBase} material={mats.darkMat} position={[0, -0.12, 0]} castShadow />
+                </group>
+              )}
+              {heldProp === 'whiteboard' && (
+                <group position={[0, 0.06, 0.12]}>
+                  <mesh geometry={geos.propWhiteboardFrame} material={mats.darkMat} castShadow />
+                  <mesh geometry={geos.propWhiteboardFace} material={mats.whiteboardFaceMat} position={[0, 0, 0.002]} />
+                  <mesh geometry={geos.propWhiteboardBar} material={mats.whiteboardAccentMat} position={[-0.07, 0.05, 0.004]} />
+                  <mesh geometry={geos.propWhiteboardBar} material={mats.notebookMat} position={[0.07, -0.04, 0.004]} />
+                </group>
+              )}
+              {heldProp === 'ledger' && (
+                <group position={[0, 0.04, 0.11]}>
+                  <mesh geometry={geos.propLedgerCover} material={mats.ledgerCoverMat} castShadow />
+                  <mesh geometry={geos.propLedgerPages} material={mats.ledgerPagesMat} position={[0.015, 0, 0]} />
+                  <mesh geometry={geos.propLedgerClasp} material={mats.goldMat} position={[0.135, 0, 0]} />
+                </group>
               )}
             </group>
           </group>

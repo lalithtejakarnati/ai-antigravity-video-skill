@@ -76,11 +76,11 @@ jobs:
       IN_THIS_TOWN_BLENDER: "0"
       IN_THIS_TOWN_BLENDER_REPLACE: "0"
       BLOX_ENGINE: BLENDER_WORKBENCH
-      BLOX_FPS: "15"
+      BLOX_FPS: "24"
       BLOX_WIDTH: "1280"
       BLOX_HEIGHT: "720"
       BLOX_RENDER_TIMEOUT_SECONDS: "5400"
-      FPS: "15"
+      FPS: "24"
 
     steps:
       - name: Checkout repository

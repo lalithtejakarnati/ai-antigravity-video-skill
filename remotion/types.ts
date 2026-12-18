@@ -42,9 +42,33 @@ export type SfxType =
 
 export type HairStyle = 'spiky' | 'bob' | 'bun' | 'cap' | 'part' | 'curly' | 'short';
 export type AccessoryType = 'glasses' | 'headphones' | 'cap' | 'tie' | 'scarf' | 'badge' | 'none';
-export type PropType = 'phone' | 'flashlight' | 'money' | 'key' | 'tool' | 'notebook' | 'coffee' | '';
+export type PropType =
+  | 'phone'
+  | 'flashlight'
+  | 'money'
+  | 'key'
+  | 'tool'
+  | 'notebook'
+  | 'coffee'
+  | 'compass'
+  | 'lantern'
+  | 'whiteboard'
+  | 'ledger'
+  | '';
 
-export type ScriptLine = {
+export type DialogueLineType = 'dialogue' | 'narration' | 'aside' | 'sfx' | string;
+
+export type DialogueMetadata = {
+  character_id?: string;
+  line_type?: DialogueLineType;
+  voice_provider?: string;
+  voice_id?: string;
+  delivery_style?: string;
+  speaker_name?: string;
+  sfx_cue?: string | null;
+};
+
+export type ScriptLine = DialogueMetadata & {
   text: string;
   caps?: string;
   break?: boolean | number;
@@ -91,8 +115,9 @@ export type CharacterAppearance = {
   chestBadge?: string;
 };
 
-export type RawCharacterBible = Partial<CharacterAppearance> & {
+export type RawCharacterBible = Partial<Omit<CharacterAppearance, 'prop'>> & {
   id?: string;
+  prop?: PropType | string;
   skinColor?: string;
   hairColor?: string;
   shirtColor?: string;
@@ -152,7 +177,7 @@ export type ChannelTheme = {
   skyBottom: string;
 };
 
-export type BlockStoryProps = {
+export type BlockStoryProps = DialogueMetadata & {
   script: ScriptData;
   timedLines: TimedLine[];
   words: TimedWord[];
@@ -196,6 +221,30 @@ export function lerp(a: number, b: number, t: number): number {
 export function easeOutCubic(t: number): number {
   const c = clamp(t, 0, 1);
   return 1 - Math.pow(1 - c, 3);
+}
+
+/** Smooth C1 Hermite interpolation for camera damping and rig transitions. */
+export function easeInOutHermite(t: number): number {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
+/** Normalize raw prop descriptions (including story-bible phrases) into canonical PropType. */
+export function normalizeProp(raw?: string | null): PropType {
+  const t = String(raw || '').trim().toLowerCase();
+  if (!t) return '';
+  if (/\b(compass|bearing|pocket compass)\b/.test(t)) return 'compass';
+  if (/\b(lantern|storm lamp|oil lamp|candle)\b/.test(t)) return 'lantern';
+  if (/\b(whiteboard|dry-erase|flowchart|diagram|checklist)\b/.test(t)) return 'whiteboard';
+  if (/\b(ledger|ordinance|tome|archive|register)\b/.test(t)) return 'ledger';
+  if (/\b(phone|app|screen|message|texted)\b/.test(t)) return 'phone';
+  if (/\b(flashlight|torch|dark|power)\b/.test(t)) return 'flashlight';
+  if (/\b(money|cash|dollar|hundred|million|price|paid)\b/.test(t)) return 'money';
+  if (/\b(key|lock|unlock)\b/.test(t)) return 'key';
+  if (/\b(notebook|notes|homework|plan|journal)\b/.test(t)) return 'notebook';
+  if (/\b(coffee|mug|cup|tea)\b/.test(t)) return 'coffee';
+  if (t === 'tool') return 'tool';
+  return '';
 }
 
 export function resolveChannelTheme(channelId?: string): ChannelTheme {
@@ -605,6 +654,7 @@ export function resolveCharacterAppearance(
     shoes: coerceHexColor(bibleEntry.shoes || bibleEntry.shoesColor, fallback.shoes, 'clothing'),
     trimCol: trimRaw ? coerceHexColor(trimRaw, fallback.trimCol || '#FDE68A', 'clothing') : fallback.trimCol,
     hairStyle: inferredHairStyle,
+    prop: normalizeProp(bibleEntry.prop || fallback.prop),
   };
 }
 

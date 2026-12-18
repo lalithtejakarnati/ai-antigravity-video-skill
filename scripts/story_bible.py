@@ -12,9 +12,19 @@ Manages per-channel persistent Story Bibles in ``history/story_bible_<cid>.json`
 from __future__ import annotations
 
 import json
+import os
 import re
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+try:
+    from scripts import voice_registry as _vr
+except ImportError:  # pragma: no cover - direct scripts/ execution
+    try:
+        import voice_registry as _vr
+    except ImportError:
+        _vr = None
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 HISTORY_DIR = ROOT_DIR / "history"
@@ -268,6 +278,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "leo",
                 "name": "Leo Vance",
                 "role": "protagonist",
+                "gender": "male",
+                "age_group": "young",
                 "appearance": {
                     "skin": "warm tan",
                     "hair": "messy dark brown",
@@ -283,6 +295,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "maya",
                 "name": "Maya Chen",
                 "role": "co_lead",
+                "gender": "female",
+                "age_group": "young",
                 "appearance": {
                     "skin": "light olive",
                     "hair": "curly chestnut bob",
@@ -298,6 +312,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "owen",
                 "name": "Owen Brooks",
                 "role": "ally",
+                "gender": "male",
+                "age_group": "young",
                 "appearance": {
                     "skin": "fair freckled",
                     "hair": "sandy tousled hair",
@@ -313,6 +329,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "marta",
                 "name": "Old Marta Mercer",
                 "role": "mentor",
+                "gender": "female",
+                "age_group": "mature",
                 "appearance": {
                     "skin": "weathered ivory",
                     "hair": "silver braided bun",
@@ -328,6 +346,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "caleb",
                 "name": "Councilman Caleb Thorne",
                 "role": "antagonist_complex",
+                "gender": "male",
+                "age_group": "mature",
                 "appearance": {
                     "skin": "medium bronze",
                     "hair": "neat charcoal cropped hair",
@@ -427,6 +447,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "kai",
                 "name": "Kai Patel",
                 "role": "protagonist",
+                "gender": "male",
+                "age_group": "young",
                 "appearance": {
                     "skin": "warm brown",
                     "hair": "short wavy black",
@@ -442,6 +464,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "zoe",
                 "name": "Zoe Lin",
                 "role": "co_lead",
+                "gender": "female",
+                "age_group": "young",
                 "appearance": {
                     "skin": "warm ivory",
                     "hair": "sleek dark ponytail",
@@ -457,6 +481,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "liam",
                 "name": "Liam Mercer",
                 "role": "ally",
+                "gender": "male",
+                "age_group": "young",
                 "appearance": {
                     "skin": "light peach",
                     "hair": "copper curly hair",
@@ -472,6 +498,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "nora",
                 "name": "Nora Vance",
                 "role": "mentor",
+                "gender": "female",
+                "age_group": "mature",
                 "appearance": {
                     "skin": "rich mahogany",
                     "hair": "silver-streaked locs",
@@ -487,6 +515,8 @@ def _channel_blueprint(cid: str, series_num: int) -> Dict[str, Any]:
                 "id": "todd",
                 "name": "Director Todd Sterling",
                 "role": "antagonist_complex",
+                "gender": "male",
+                "age_group": "mature",
                 "appearance": {
                     "skin": "fair olive",
                     "hair": "swept-back silver-blond",
@@ -629,6 +659,102 @@ def _default_spin_offs(
     ]
 
 
+def _should_allow_voice_network() -> bool:
+    if os.environ.get("FACELESS_FORCE_VOICE_NETWORK") == "1":
+        return True
+    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1":
+        return False
+    if "PYTEST_CURRENT_TEST" in os.environ or ("unittest" in sys.modules and "pytest" in sys.modules):
+        return False
+    return True
+
+
+def _build_voice_profile(rec: Mapping[str, Any], char: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    c = char or {}
+    return {
+        "provider": str(rec.get("provider") or "edge_tts"),
+        "provider_voice_id": str(rec.get("provider_voice_id") or rec.get("voice_id") or ""),
+        "gender": str(rec.get("gender") or c.get("gender") or "male"),
+        "age_group": str(rec.get("age_group") or c.get("age_group") or "adult"),
+        "accent": str(rec.get("accent") or "en-US"),
+        "fallback_voice_id": str(rec.get("fallback_voice_id") or ""),
+        "kokoro_fallback_voice": str(rec.get("kokoro_fallback_voice") or ""),
+    }
+
+
+def _attach_voice_profiles(
+    bible: Dict[str, Any],
+    channel_config: Mapping[str, Any] | str,
+    path: Optional[Path] = None,
+    history_dir: Optional[Path] = None,
+) -> bool:
+    """Assign/sync persistent voice profiles via voice_registry without breaking offline tests."""
+    cid = _norm_cid(str(bible.get("channel_id") or "backpage"))
+    series_num = int(bible.get("series_number", 1) or 1)
+    series_id = str(bible.get("series_id") or f"{cid}_s{series_num}")
+    bp_chars = {c["id"]: c for c in _channel_blueprint(cid, series_num)["characters"]}
+
+    changed = False
+    for ch in bible.get("characters") or []:
+        if not isinstance(ch, dict):
+            continue
+        ch_id = str(ch.get("id") or "").lower()
+        bp_c = bp_chars.get(ch_id, {})
+        if not ch.get("gender") and bp_c.get("gender"):
+            ch["gender"] = bp_c["gender"]
+            changed = True
+        if not ch.get("age_group") and bp_c.get("age_group"):
+            ch["age_group"] = bp_c["age_group"]
+            changed = True
+
+    existing_va = bible.get("voice_assignments")
+    existing_va_dict = dict(existing_va) if isinstance(existing_va, Mapping) else {}
+
+    preferred_providers: Optional[List[str]] = None
+    if isinstance(channel_config, Mapping) and channel_config.get("tts_provider_priority"):
+        preferred_providers = [str(p) for p in channel_config["tts_provider_priority"] if str(p).strip()]
+
+    target = get_story_bible_path(cid, path=path, history_dir=history_dir)
+    db_path = target.parent / "voice_registry.db"
+    json_path = target.parent / "voice_registry.json"
+
+    assignments: Dict[str, Dict[str, Any]] = {}
+    if _vr is not None:
+        try:
+            assignments = _vr.assign_cast_voices(
+                cid,
+                series_id,
+                bible,
+                preferred_providers=preferred_providers,
+                db_path=db_path,
+                json_path=json_path,
+                allow_network=_should_allow_voice_network(),
+            )
+        except Exception:
+            assignments = {}
+
+    # Preserve previously locked voice assignments on the bible if already present
+    for k, v in existing_va_dict.items():
+        if isinstance(v, Mapping) and v.get("provider_voice_id"):
+            assignments[k] = dict(v)
+
+    if assignments:
+        if bible.get("voice_assignments") != assignments:
+            bible["voice_assignments"] = assignments
+            changed = True
+        for ch in bible.get("characters") or []:
+            if not isinstance(ch, dict) or not ch.get("id"):
+                continue
+            ch_id = str(ch["id"]).strip().lower()
+            rec = assignments.get(ch_id)
+            if isinstance(rec, Mapping):
+                vp = _build_voice_profile(rec, ch)
+                if ch.get("voice_profile") != vp:
+                    ch["voice_profile"] = vp
+                    changed = True
+    return changed
+
+
 def get_or_create_story_bible(
     channel_config: Mapping[str, Any] | str,
     series_state: Optional[Mapping[str, Any]] = None,
@@ -659,6 +785,16 @@ def get_or_create_story_bible(
         existing_title = str(existing.get("series_title", ""))
         same_title = (not raw_series_title) or (existing_title == series_title)
         if same_title and not any(p.search(existing_title) for p in _GENERIC_LABEL_PATTERNS):
+            needs_voice_sync = (
+                not existing.get("voice_assignments")
+                or any(
+                    not (isinstance(c, Mapping) and c.get("voice_profile") and c.get("gender") and c.get("age_group"))
+                    for c in (existing.get("characters") or [])
+                )
+            )
+            if needs_voice_sync:
+                if _attach_voice_profiles(existing, channel_config, path=path, history_dir=history_dir):
+                    save_story_bible(existing, path=path, history_dir=history_dir)
             return existing
 
     raw_outline = state.get("episode_outline") or []
@@ -745,6 +881,7 @@ def get_or_create_story_bible(
         ),
     }
 
+    _attach_voice_profiles(bible, channel_config, path=path, history_dir=history_dir)
     save_story_bible(bible, path=path, history_dir=history_dir)
     return bible
 
@@ -1123,6 +1260,86 @@ def validate_continuity(
         if not rel_cues and len(bible.get("characters") or []) >= 2:
             warnings.append("Script shows minimal direct character interaction or relationship movement.")
 
+    # Verify recurring characters retain consistent voice IDs across episodes & lines
+    expected_voices: Dict[str, str] = {}
+    voice_assignments = bible.get("voice_assignments") or {}
+    if isinstance(voice_assignments, Mapping):
+        for ch_id, prof in voice_assignments.items():
+            c_low = str(ch_id).strip().lower()
+            if c_low == "narrator" or not isinstance(prof, Mapping):
+                continue
+            vid = str(prof.get("provider_voice_id") or prof.get("voice_id") or "").strip()
+            if vid:
+                expected_voices[c_low] = vid
+
+    for ch in bible.get("characters") or []:
+        if not isinstance(ch, Mapping) or not ch.get("id"):
+            continue
+        c_low = str(ch["id"]).strip().lower()
+        vp = ch.get("voice_profile")
+        if isinstance(vp, Mapping):
+            vid = str(vp.get("provider_voice_id") or vp.get("voice_id") or "").strip()
+            if vid:
+                if c_low in expected_voices and expected_voices[c_low] != vid:
+                    errors.append(
+                        f"Character '{c_low}' voice_profile '{vid}' disagrees with bible voice_assignments '{expected_voices[c_low]}'."
+                    )
+                else:
+                    expected_voices[c_low] = vid
+
+    # Check voice consistency against previously completed episodes
+    for ep_sum in bible.get("episode_summaries") or []:
+        try:
+            ep_idx = int(ep_sum.get("episode", 0))
+        except (TypeError, ValueError):
+            ep_idx = 0
+        if ep_idx >= episode_num or ep_sum.get("status") != "completed":
+            continue
+        prev_voices = ep_sum.get("character_voices") or {}
+        if isinstance(prev_voices, Mapping):
+            for c_id, prev_vid in prev_voices.items():
+                c_low = str(c_id).strip().lower()
+                if c_low == "narrator":
+                    continue
+                prev_vid_s = str(prev_vid or "").strip()
+                if not prev_vid_s:
+                    continue
+                if c_low in expected_voices and expected_voices[c_low] != prev_vid_s:
+                    errors.append(
+                        f"Recurring character '{c_low}' voice changed from Episode {ep_idx} ('{prev_vid_s}') to Episode {episode_num} ('{expected_voices[c_low]}')."
+                    )
+                else:
+                    expected_voices[c_low] = prev_vid_s
+
+    # Check unique voice IDs across non-narrator cast (no cast voice collision)
+    seen_cast_voice: Dict[str, str] = {}
+    for c_low, vid in expected_voices.items():
+        if vid in seen_cast_voice and seen_cast_voice[vid] != c_low:
+            errors.append(
+                f"Voice collision: recurring characters '{seen_cast_voice[vid]}' and '{c_low}' share voice ID '{vid}'."
+            )
+        else:
+            seen_cast_voice[vid] = c_low
+
+    # Check per-line voice_id consistency if lines carry voice_id metadata
+    line_voices: Dict[str, str] = {}
+    for idx, line in enumerate(lines, start=1):
+        if not isinstance(line, Mapping):
+            continue
+        sp = str(line.get("character_id") or line.get("speaker") or "").strip().lower()
+        vid = str(line.get("voice_id") or "").strip()
+        if not sp or sp == "narrator" or not vid:
+            continue
+        if sp in line_voices and line_voices[sp] != vid:
+            errors.append(
+                f"Line {idx}: character '{sp}' voice switched mid-episode ('{line_voices[sp]}' -> '{vid}')."
+            )
+        line_voices[sp] = vid
+        if sp in expected_voices and expected_voices[sp] != vid:
+            errors.append(
+                f"Line {idx}: character '{sp}' uses voice '{vid}' instead of locked Story Bible voice '{expected_voices[sp]}'."
+            )
+
     return {
         "passed": len(errors) == 0,
         "errors": errors,
@@ -1250,6 +1467,20 @@ def record_episode_completion(
             if relay_seed not in remaining_open and not any(clean_title in r for r in remaining_open):
                 remaining_open.append(relay_seed)
 
+    ep_voices: Dict[str, str] = {}
+    for ch_id, prof in (bible.get("voice_assignments") or {}).items():
+        if str(ch_id).lower() != "narrator" and isinstance(prof, Mapping):
+            vid = str(prof.get("provider_voice_id") or prof.get("voice_id") or "").strip()
+            if vid:
+                ep_voices[str(ch_id).lower()] = vid
+    for line in script_lines:
+        if not isinstance(line, Mapping):
+            continue
+        sp = str(line.get("character_id") or line.get("speaker") or "").strip().lower()
+        vid = str(line.get("voice_id") or "").strip()
+        if sp and sp != "narrator" and vid:
+            ep_voices[sp] = vid
+
     ep_entry = {
         "episode": ep,
         "title": clean_title,
@@ -1268,6 +1499,7 @@ def record_episode_completion(
             "peak_tension": round(max(tensions), 2) if tensions else 0.9,
         },
         "characters_featured": sorted(speakers_seen),
+        "character_voices": ep_voices,
         "status": "completed",
     }
 
@@ -1419,6 +1651,7 @@ def derive_short_concept_from_bible(
         "parent_episode": chosen.get("parent_episode", 1),
         "series_id": resolved_bible.get("series_id"),
         "series_title": resolved_bible.get("series_title"),
+        "voice_assignments": resolved_bible.get("voice_assignments", {}),
         "prompt_context": prompt_context,
     }
 
