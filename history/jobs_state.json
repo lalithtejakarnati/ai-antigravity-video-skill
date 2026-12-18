@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T04:21:35.915556+00:00",
+  "updated_at": "2026-12-18T10:07:36.916743+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,100 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 1,
+  "total_jobs": 2,
   "counts": {
     "pending": 0,
     "running": 1,
     "completed": 0,
-    "failed": 0,
+    "failed": 1,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_f92938dc1b89",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+      "status": "failed",
+      "current_stage": "upload",
+      "next_stage": "upload",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa"
+      ],
+      "remaining_stages": [
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T09:59:37.223333+00:00",
+        "story_bible": "2026-12-18T10:00:23.550683+00:00",
+        "script": "2026-12-18T10:00:23.553906+00:00",
+        "continuity": "2026-12-18T10:00:23.556210+00:00",
+        "tts": "2026-12-18T10:00:26.358994+00:00",
+        "words": "2026-12-18T10:00:39.001188+00:00",
+        "mix": "2026-12-18T10:00:44.267400+00:00",
+        "render": "2026-12-18T10:07:29.756235+00:00",
+        "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+        "qa": "2026-12-18T10:07:36.402637+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Everyone Lives In One Bus",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "duplicate_blocked",
+      "failed_stage": "upload",
+      "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+      "created_at": "2026-12-18T09:59:37.213336+00:00",
+      "updated_at": "2026-12-18T10:07:36.915436+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_7216d51d5c58",
       "channel_id": "promptlogic",
