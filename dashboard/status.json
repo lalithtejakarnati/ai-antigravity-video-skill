@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T08:25:07.172494+00:00",
+  "generated_at": "2026-12-18T10:08:13.157366+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -36,10 +36,10 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "10:00:00",
-          "next_utc": "2026-12-18T10:00:00Z",
-          "next_local": "2026-12-18 03:30 PM IST",
+          "next_utc": "2026-12-19T10:00:00Z",
+          "next_local": "2026-12-19 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 94.9
+          "minutes_until": 1431.8
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-18T11:45:00Z",
           "next_local": "2026-12-18 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": 199.9
+          "minutes_until": 96.8
         }
       },
       "series": {
@@ -568,7 +568,7 @@
           "next_utc": "2026-12-18T14:30:00Z",
           "next_local": "2026-12-18 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 364.9
+          "minutes_until": 261.8
         },
         "next_short": {
           "configured": true,
@@ -576,7 +576,7 @@
           "next_utc": "2026-12-19T17:00:00Z",
           "next_local": "2026-12-19 10:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1954.9
+          "minutes_until": 1851.8
         }
       },
       "series": {
@@ -811,7 +811,7 @@
             "publish_at": "2026-12-18T17:00:00Z",
             "published_at": "2026-12-18T04:21:35.926868+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-18T08:25:05.659102+00:00",
+            "verified_at": "2026-12-18T10:08:12.452903+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -1679,7 +1679,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-18T08:25:05.659102+00:00",
+        "verified_at": "2026-12-18T10:08:12.452903+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2336,7 +2336,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-18T08:25:05.659102+00:00",
+        "verified_at": "2026-12-18T10:08:12.452903+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3379,14 +3379,99 @@
   },
   "jobs": {
     "summary": {
-      "total": 1,
+      "total": 2,
       "succeeded": 0,
-      "failed": 0,
+      "failed": 1,
       "running": 1,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_f92938dc1b89",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-18T09:59:37.223333+00:00",
+          "story_bible": "2026-12-18T10:00:23.550683+00:00",
+          "script": "2026-12-18T10:00:23.553906+00:00",
+          "continuity": "2026-12-18T10:00:23.556210+00:00",
+          "tts": "2026-12-18T10:00:26.358994+00:00",
+          "words": "2026-12-18T10:00:39.001188+00:00",
+          "mix": "2026-12-18T10:00:44.267400+00:00",
+          "render": "2026-12-18T10:07:29.756235+00:00",
+          "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+          "qa": "2026-12-18T10:07:36.402637+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town Everyone Lives In One Bus",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+        "created_at": "2026-12-18T09:59:37.213336+00:00",
+        "updated_at": "2026-12-18T10:07:36.915436+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_7216d51d5c58",
         "channel_id": "promptlogic",
@@ -3475,7 +3560,93 @@
         "completed_at": null
       }
     ],
-    "failed": []
+    "failed": [
+      {
+        "job_id": "job_f92938dc1b89",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-18T09:59:37.223333+00:00",
+          "story_bible": "2026-12-18T10:00:23.550683+00:00",
+          "script": "2026-12-18T10:00:23.553906+00:00",
+          "continuity": "2026-12-18T10:00:23.556210+00:00",
+          "tts": "2026-12-18T10:00:26.358994+00:00",
+          "words": "2026-12-18T10:00:39.001188+00:00",
+          "mix": "2026-12-18T10:00:44.267400+00:00",
+          "render": "2026-12-18T10:07:29.756235+00:00",
+          "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+          "qa": "2026-12-18T10:07:36.402637+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town Everyone Lives In One Bus",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+        "created_at": "2026-12-18T09:59:37.213336+00:00",
+        "updated_at": "2026-12-18T10:07:36.915436+00:00",
+        "completed_at": null
+      }
+    ]
   },
   "costs": {
     "total_usd": 0.0007,
@@ -3550,25 +3721,13 @@
       "channel_id": "backpage",
       "channel_name": "The Back Page",
       "handle": "@onthebackpage",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "10:00:00",
-      "next_utc": "2026-12-18T10:00:00Z",
-      "next_local": "2026-12-18 03:30 PM IST",
-      "today_covered": false,
-      "minutes_until": 94.9
-    },
-    {
-      "channel_id": "backpage",
-      "channel_name": "The Back Page",
-      "handle": "@onthebackpage",
       "format": "short",
       "configured": true,
       "slot_utc_hhmmss": "11:45:00",
       "next_utc": "2026-12-18T11:45:00Z",
       "next_local": "2026-12-18 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": 199.9
+      "minutes_until": 96.8
     },
     {
       "channel_id": "promptlogic",
@@ -3580,7 +3739,19 @@
       "next_utc": "2026-12-18T14:30:00Z",
       "next_local": "2026-12-18 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 364.9
+      "minutes_until": 261.8
+    },
+    {
+      "channel_id": "backpage",
+      "channel_name": "The Back Page",
+      "handle": "@onthebackpage",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "10:00:00",
+      "next_utc": "2026-12-19T10:00:00Z",
+      "next_local": "2026-12-19 03:30 PM IST",
+      "today_covered": false,
+      "minutes_until": 1431.8
     },
     {
       "channel_id": "promptlogic",
@@ -3592,7 +3763,7 @@
       "next_utc": "2026-12-19T17:00:00Z",
       "next_local": "2026-12-19 10:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1954.9
+      "minutes_until": 1851.8
     }
   ],
   "style_winners": {
