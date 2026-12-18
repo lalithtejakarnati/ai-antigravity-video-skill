@@ -274,6 +274,8 @@ function startAssetServer(projectDir) {
       });
       fs.createReadStream(abs).pipe(res);
     });
+    srv.keepAliveTimeout = 200;
+    srv.headersTimeout = 5000;
     srv.listen(0, '127.0.0.1', () => {
       const addr = srv.address();
       resolve({ server: srv, port: typeof addr === 'object' && addr ? addr.port : 0 });
@@ -493,12 +495,17 @@ async function main() {
     );
   } finally {
     if (assetServer) {
+      assetServer.server.closeAllConnections?.();
       assetServer.server.close();
     }
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
