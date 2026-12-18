@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:23:03.034704+00:00",
+  "generated_at": "2026-12-18T04:44:21.946576+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-18T10:00:00Z",
           "next_local": "2026-12-18 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 336.9
+          "minutes_until": 315.6
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-18T11:45:00Z",
           "next_local": "2026-12-18 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": 441.9
+          "minutes_until": 420.6
         }
       },
       "series": {
@@ -568,7 +568,7 @@
           "next_utc": "2026-12-18T14:30:00Z",
           "next_local": "2026-12-18 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 606.9
+          "minutes_until": 585.6
         },
         "next_short": {
           "configured": true,
@@ -576,7 +576,7 @@
           "next_utc": "2026-12-19T17:00:00Z",
           "next_local": "2026-12-19 10:30 PM IST",
           "today_covered": true,
-          "minutes_until": 2196.9
+          "minutes_until": 2175.6
         }
       },
       "series": {
@@ -811,7 +811,7 @@
             "publish_at": "2026-12-18T17:00:00Z",
             "published_at": "2026-12-18T04:21:35.926868+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-18T04:23:02.173920+00:00",
+            "verified_at": "2026-12-18T04:44:21.157699+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -1679,7 +1679,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-18T04:23:02.173920+00:00",
+        "verified_at": "2026-12-18T04:44:21.157699+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2336,7 +2336,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-18T04:23:02.173920+00:00",
+        "verified_at": "2026-12-18T04:44:21.157699+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3556,7 +3556,7 @@
       "next_utc": "2026-12-18T10:00:00Z",
       "next_local": "2026-12-18 03:30 PM IST",
       "today_covered": false,
-      "minutes_until": 336.9
+      "minutes_until": 315.6
     },
     {
       "channel_id": "backpage",
@@ -3568,7 +3568,7 @@
       "next_utc": "2026-12-18T11:45:00Z",
       "next_local": "2026-12-18 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": 441.9
+      "minutes_until": 420.6
     },
     {
       "channel_id": "promptlogic",
@@ -3580,7 +3580,7 @@
       "next_utc": "2026-12-18T14:30:00Z",
       "next_local": "2026-12-18 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 606.9
+      "minutes_until": 585.6
     },
     {
       "channel_id": "promptlogic",
@@ -3592,7 +3592,7 @@
       "next_utc": "2026-12-19T17:00:00Z",
       "next_local": "2026-12-19 10:30 PM IST",
       "today_covered": true,
-      "minutes_until": 2196.9
+      "minutes_until": 2175.6
     }
   ],
   "style_winners": {
