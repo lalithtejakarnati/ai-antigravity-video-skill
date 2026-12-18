@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Studio Operations Control Center</title>
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --backpage: #D97706;
+      --backpage-bg: #FEF3C7;
+      --promptlogic: #2563EB;
+      --promptlogic-bg: #DBEAFE;
+      --ok: #059669;
+      --ok-bg: #D1FAE5;
+      --warn: #D97706;
+      --warn-bg: #FEF3C7;
+      --err: #DC2626;
+      --err-bg: #FEE2E2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .pill.ok { background: var(--ok-bg); color: #065F46; border-color: #A7F3D0; }
+    .pill.warn { background: var(--warn-bg); color: #92400E; border-color: #FDE68A; }
+    .pill.err { background: var(--err-bg); color: #991B1B; border-color: #FECACA; }
+    .pill.info { background: var(--promptlogic-bg); color: #1E40AF; border-color: #BFDBFE; }
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:hover { background: var(--surface-alt); }
+    button.btn.active { background: var(--ink); color: #FFF; border-color: var(--ink); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.76rem; font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .hint { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 22px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .slot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .channels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .channel-card.backpage { border-top: 4px solid var(--backpage); }
+    .channel-card.promptlogic { border-top: 4px solid var(--promptlogic); }
+    .ch-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .ch-head h2 { margin: 0; font-size: 1.12rem; }
+    .ch-meta { font-size: 0.8rem; color: var(--muted); }
+    .sub-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-top: 12px;
+    }
+    .sub-box h3 {
+      margin: 0 0 6px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .ep-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ep-pill {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .ep-pill.done { background: var(--ok-bg); color: #065F46; border-color: #A7F3D0; }
+    .ep-pill.active { background: var(--promptlogic-bg); color: #1E40AF; border-color: #93C5FD; font-weight: 700; }
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--promptlogic);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.err { background: var(--err); }
+    .bar-fill.ok { background: var(--ok); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--subtle);
+      background: var(--surface-alt);
+    }
+    tr:last-child td { border-bottom: none; }
+    a { color: var(--promptlogic); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul.clean { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; color: var(--muted); }
+    .alert-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: #FFFBEB;
+      font-size: 0.84rem;
+    }
+    .alert-item.critical { border-left-color: var(--err); background: #FEF2F2; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.79rem; }
+    .empty { color: var(--subtle); font-size: 0.84rem; padding: 10px 0; }
+    @media (max-width: 720px) {
+      .channels-grid, .two-col { grid-template-columns: 1fr; }
+      .wrap { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <h1>YouTube Automation Control Center</h1>
+        <div class="sub">Dual-Channel Cloud Production, Live Publication Verification &amp; Series Telemetry &middot; Snapshot: <span id="generated-at">2026-12-18T02:00:04.607707+00:00</span></div>
+      </div>
+      <div class="topbar-controls">
+        <span id="worker-badge" class="pill">Worker: checking...</span>
+        <span id="tz-badge" class="pill info">TZ: Asia/Kolkata</span>
+        <button class="btn" id="refresh-btn" type="button">Refresh Now</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid"></section>
+
+    <div class="section-title"><span>Next Publish Slots</span><span class="ch-meta" id="worker-hb-meta"></span></div>
+    <section class="slots-grid" id="slots-grid"></section>
+
+    <div class="section-title"><span>Channel Status, 5-Episode Series, Story Bible &amp; Queues</span></div>
+    <section class="channels-grid" id="channels-grid"></section>
+
+    <div class="section-title">
+      <span>Uploads &amp; Live Publication Verification</span>
+      <div id="upload-filters" style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn active" data-filter="all" type="button">All</button>
+        <button class="btn" data-filter="VERIFIED_PUBLIC" type="button">Verified Public</button>
+        <button class="btn" data-filter="SCHEDULED_WAITING" type="button">Scheduled Waiting</button>
+        <button class="btn" data-filter="STUCK_PRIVATE" type="button">Stuck Private</button>
+        <button class="btn" data-filter="PROCESSING_FAILED" type="button">Failed</button>
+      </div>
+    </div>
+    <section class="table-wrap" style="margin-bottom:18px;">
+      <table>
+        <thead>
+          <tr>
+            <th>Channel</th>
+            <th>Format</th>
+            <th>Title &amp; Video</th>
+            <th>Publish Slot</th>
+            <th>Verification Status</th>
+            <th>Metrics</th>
+          </tr>
+        </thead>
+        <tbody id="uploads-tbody"></tbody>
+      </table>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;"><span>Cost &amp; Quota Utilization</span></div>
+        <div id="cost-panel"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0;"><span>Actionable Alerts &amp; Worker Health</span></div>
+        <div id="alerts-panel"></div>
+      </div>
+    </section>
+
+    <div class="section-title"><span>Scheduler Jobs &amp; Retry History</span></div>
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Job ID</th>
+            <th>Channel / Format</th>
+            <th>Target Date</th>
+            <th>Status</th>
+            <th>Attempts</th>
+            <th>Last Update / Error</th>
+          </tr>
+        </thead>
+        <tbody id="jobs-tbody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script id="dashboard-data" type="application/json">{"generated_at": "2026-12-18T02:00:04.607707+00:00", "timezone": "Asia/Kolkata", "channels": {"backpage": {"id": "backpage", "name": "The Back Page", "handle": "@onthebackpage", "channel_id": "UCnNlqx4Cu7OgNrpLAJ8iJRQ", "self_declared_made_for_kids": false, "story_universe": "In This Town: mysterious rule-bound neighborhoods and midnight survival thresholds told through rich 3D block-world storytelling.", "audience": "Curiosity-driven viewers obsessed with surreal rule-world mysteries, survival twists, and atmospheric 'In This Town' 3D stories.", "locked_style": "block-story", "visual_style": {"summary": "dark charcoal-slate (#1E2024) and warm amber (#E5A93C) editorial vector art with zero text", "theme": "editorial-noir", "colors": {"bg": "#1E2024", "surface": "#2A2E35", "amber": "#E5A93C", "cream": "#F4EBD9", "crimson": "#B83A4B", "cyan": "#4A90E2"}, "rules": ["Strict zero text on graphics (all verbal narrative is conveyed through voiceover and synchronized caption overlays).", "Minimalist, elegant editorial vector silhouettes, maps, and geometric diagram frames.", "High-contrast dramatic lighting between dark charcoal backgrounds and warm amber focal points."]}, "schedule": {"long_utc": "10:00:00", "long_ist_label": "3:30 PM IST", "short_utc": "11:45:00", "short_ist_label": "5:15 PM IST", "next_long": {"configured": true, "slot_utc_hhmmss": "10:00:00", "next_utc": "2026-12-18T10:00:00Z", "next_local": "2026-12-18 03:30 PM IST", "today_covered": false, "minutes_until": 479.9}, "next_short": {"configured": true, "slot_utc_hhmmss": "11:45:00", "next_utc": "2026-12-18T11:45:00Z", "next_local": "2026-12-18 05:15 PM IST", "today_covered": false, "minutes_until": 584.9}}, "series": {"series_number": 6, "series_title": "In This World: Unbroken Secret Rules", "series_style": "block-story", "series_playlist_id": null, "current_episode": 5, "total_episodes": 5, "episodes_completed": 4, "episode_outline": [{"episode": 1, "title": "In This Town, Nobody Can Breathe Outdoors After Noon (6 Stories)", "display_title": "Hold Your Breath Past Noon (6 Town Stories)", "cliffhanger": "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus."}, {"episode": 2, "title": "In This Town, Everyone Lives Inside One Moving Bus (6 Stories)", "display_title": "Everyone Lives Inside One Bus (Compilation)", "cliffhanger": "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years."}, {"episode": 3, "title": "In This World, The Sun Only Rises If Someone Laughs (6 Stories)", "display_title": "The Sun Only Rises When Someone Laughs (6 Stories)", "cliffhanger": "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head."}, {"episode": 4, "title": "Every Broken Promise Spawns A Floating Padlock (6 Town Stories)", "display_title": "Floating Padlocks Over Everyone's Head (6 Stories)", "cliffhanger": "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards."}, {"episode": 5, "title": "In This World, Memories Trade Like Cards (7 Finale Town Stories)", "display_title": "Memories Trade Like Cards (Finale Compilation)", "cliffhanger": "This concludes In This World: Unbroken Secret Rules. Watch all five chapters in order on our playlist."}]}, "story_bible": {"present": true, "universe": "The Clockmaker's Ledger", "characters": [{"id": "leo", "name": "Leo Vance", "role": "protagonist", "appearance": {"skin": "warm tan", "hair": "messy dark brown", "shirt": "terracotta canvas jacket over cream tee", "pants": "dark slate chinos", "accent": "brass lapel pin", "prop": "cracked brass pocket compass"}, "personality": "Restlessly curious, quick with dry sarcasm under stress, fiercely protective of friends once committed.", "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger."}, {"id": "maya", "name": "Maya Chen", "role": "co_lead", "appearance": {"skin": "light olive", "hair": "curly chestnut bob", "shirt": "warm amber knit sweater", "pants": "deep navy utility trousers", "accent": "woven crimson wrist cord", "prop": "chalk notebook and storm lantern"}, "personality": "Sharp pattern-finder, skeptical of easy excuses, secretly terrified of losing people she relies on.", "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives."}, {"id": "owen", "name": "Owen Brooks", "role": "ally", "appearance": {"skin": "fair freckled", "hair": "sandy tousled hair", "shirt": "sage cotton hoodie", "pants": "charcoal denim jeans", "accent": "canvas satchel strap", "prop": "vintage mechanical stopwatch"}, "personality": "Anxious over-preparer whose timing instincts and unexpected humor save the crew when plans fracture.", "motivation": "Prove he can stand his ground under pressure instead of retreating behind rulebooks."}, {"id": "marta", "name": "Old Marta Mercer", "role": "mentor", "appearance": {"skin": "weathered ivory", "hair": "silver braided bun", "shirt": "warm plum wool coat over cream blouse", "pants": "charcoal tailored skirt-trousers", "accent": "round brass spectacles", "prop": "ring of stamped archive keys"}, "personality": "Guarded, dryly witty keeper of town history who speaks in half-truths until forced to trust the kids.", "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth."}, {"id": "caleb", "name": "Councilman Caleb Thorne", "role": "antagonist_complex", "appearance": {"skin": "medium bronze", "hair": "neat charcoal cropped hair", "shirt": "slate waistcoat over crisp white oxford", "pants": "pressed obsidian slacks", "accent": "amber cufflinks", "prop": "iron-bound town ordinance ledger"}, "personality": "Controlled, persuasive civic leader convinced strict order is the only barrier against chaos.", "motivation": "Enforce the town's hidden rules at any cost so the buried mistake in his own youth never surfaces."}], "character_count": 5, "settings": [], "rules": ["Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.", "Townspeople rely on warm lantern light, chalk maps, and cedar-wood archivist vaults with natural amber warmth.", "Each rule in Cedar Creek was originally enacted to protect someone, even when later generations forgot why."], "unresolved_plot_points": ["Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago", "Who forged Councilman Caleb's signature on the original Cedar Creek charter", "How Maya's missing older brother's compass ended up inside Marta's archive"], "aesthetic": "warm mystery amber and twilight slate", "summary": "5 recurring characters \u00b7 3 world rules."}, "queues": {"short_count": 22, "long_count": 0, "other_count": 0, "total_count": 22, "short_items": ["[SHORT] Category 4: In This Town Everyone Lives In One Bus", "[SHORT] Category 4: In This Town The Sun Checks Who Sleeps", "[SHORT] Category 4: In This Town If You Breath You Freeze", "[SHORT] Category 4: In This World You Swap Lives Daily", "[SHORT] Category 4: In This Town Looking Up Is Banned", "[SHORT] Category 4: In This Town Mirrors Show Tomorrow", "[SHORT] Category 4: In This World Rain Falls Up When You Lie", "[SHORT] Category 4: In This Town Compliments Turn To Gold", "[SHORT] Category 4: Never Open The Yellow Locker At Noon", "[SHORT] Category 4: In This Town Shadows Freeze At Sunrise"], "long_items": []}, "uploads": {"total_videos": 58, "shorts_count": 29, "long_count": 29, "verified_public_count": 57, "scheduled_waiting_count": 0, "stuck_private_count": 0, "processing_failed_count": 0, "total_views": 16867, "total_likes": 226, "recent": [{"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "zLuAooCFsTY", "title": "In This World Your Shadow Controls You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T11:45:00Z", "published_at": "2026-12-17T10:32:16.354561+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/zLuAooCFsTY", "studio_url": "https://studio.youtube.com/video/zLuAooCFsTY/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "QR3zMQqUaxM", "title": "Floating Padlocks Over Everyone's Head (6 Stories) | In This World: Unbroken Secret Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T10:00:00Z", "published_at": "2026-12-17T07:52:41.058348+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/QR3zMQqUaxM", "studio_url": "https://studio.youtube.com/video/QR3zMQqUaxM/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JaIk9VZYvdE", "title": "In This Town If You Breathe You Freeze #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T11:45:00Z", "published_at": "2026-12-16T10:32:13.002517+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1140, "likes": 6, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JaIk9VZYvdE", "studio_url": "https://studio.youtube.com/video/JaIk9VZYvdE/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y3VKB-Yr-9w", "title": "The Sun Only Rises When Someone Laughs (6 Stories) | In This World: Unbroken Secret Rules (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T10:00:00Z", "published_at": "2026-12-16T07:52:19.012833+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 31, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y3VKB-Yr-9w", "studio_url": "https://studio.youtube.com/video/Y3VKB-Yr-9w/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "tOc_IudFT4A", "title": "Never Answer Three Knocks At 3 AM #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T11:45:00Z", "published_at": "2026-12-15T09:37:31.250617+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1116, "likes": 17, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/tOc_IudFT4A", "studio_url": "https://studio.youtube.com/video/tOc_IudFT4A/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "g4NsOJrNyv4", "title": "Everyone Lives Inside One Bus (Compilation) | In This World: Unbroken Secret Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T10:00:00Z", "published_at": "2026-12-15T07:53:04.783425+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 139, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/g4NsOJrNyv4", "studio_url": "https://studio.youtube.com/video/g4NsOJrNyv4/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "O41xcOdjvXQ", "title": "Hold Your Breath Past Noon (6 Town Stories) | In This World: Unbroken Secret Rules (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T10:00:00Z", "published_at": "2026-12-14T07:48:41.958416+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/O41xcOdjvXQ", "studio_url": "https://studio.youtube.com/video/O41xcOdjvXQ/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y4Sc4Xdmpac", "title": "In This World You Restart At Zero #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T11:45:00Z", "published_at": "2026-12-13T10:33:32.629883+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1224, "likes": 15, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y4Sc4Xdmpac", "studio_url": "https://studio.youtube.com/video/Y4Sc4Xdmpac/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "OxhXzqVsuFM", "title": "The Scientist Who Accidentally Poisoned the Planet | One Mistake, Five Disasters (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T10:00:00Z", "published_at": "2026-12-13T07:50:26.266118+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 195, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/OxhXzqVsuFM", "studio_url": "https://studio.youtube.com/video/OxhXzqVsuFM/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "qWAFPPvThFc", "title": "Every House Has A Secret Magic Line #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T11:45:00Z", "published_at": "2026-12-12T10:32:41.142468+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1172, "likes": 13, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/qWAFPPvThFc", "studio_url": "https://studio.youtube.com/video/qWAFPPvThFc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "kH6a7OAUk0s", "title": "Your Shadow Controls You (Finale Compilation) | In This Town: Forbidden World Rules (Ep. 5/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T10:00:00Z", "published_at": "2026-12-12T07:38:37.152494+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 110, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/kH6a7OAUk0s", "studio_url": "https://studio.youtube.com/video/kH6a7OAUk0s/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JjrCtOiyl9g", "title": "Sleep Is Illegal At Midnight (6 Stories) | In This Town: Forbidden World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T10:00:00Z", "published_at": "2026-12-11T07:51:00.678316+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JjrCtOiyl9g", "studio_url": "https://studio.youtube.com/video/JjrCtOiyl9g/edit"}]}, "analytics_insights": {}}, "promptlogic": {"id": "promptlogic", "name": "Practical Tech & Career Lab", "handle": "@promptlogiclab", "channel_id": "UCeUHOazenFjyyNgOvVq91ng", "self_declared_made_for_kids": false, "story_universe": "In This Simulation: bright daylight tech cities, classrooms, and future economy worlds where clever underdogs outsmart surreal AI and money rules.", "audience": "Tech-curious, career-minded, and personal-finance viewers who enjoy surreal 'In This Simulation' world rules, smart loopholes, and crisp 3D visual stories.", "locked_style": "block-story", "visual_style": {"summary": "bright, colorful daylight studio, campus, and city scenes (#EFF6FF, #FFFFFF, #2563EB, #10B981, #F59E0B), expressive 3D character animation, and clean props with zero static text", "theme": "colorful-daylight", "colors": {"bg": "#EFF6FF", "surface": "#FFFFFF", "border": "#CBD5E1", "sky": "#BAE6FD", "accent": "#2563EB", "mint": "#10B981", "emerald": "#059669", "amber": "#F59E0B", "slate": "#1E293B"}, "rules": ["Strict zero text on graphics (all story beats and mechanics are conveyed through expressive 3D props, clean visual metaphors, and synchronized voice captions).", "Bright, colorful daylight palette (sky blues, emeralds, warm amber, crisp whites) \u2014 strictly no neon, cyberpunk, or excessive glow effects.", "High-contrast clean lighting, readable silhouettes, and purposeful camera framing."]}, "schedule": {"long_utc": "14:30:00", "long_ist_label": "8:00 PM IST", "short_utc": "17:00:00", "short_ist_label": "10:30 PM IST", "next_long": {"configured": true, "slot_utc_hhmmss": "14:30:00", "next_utc": "2026-12-18T14:30:00Z", "next_local": "2026-12-18 08:00 PM IST", "today_covered": false, "minutes_until": 749.9}, "next_short": {"configured": true, "slot_utc_hhmmss": "17:00:00", "next_utc": "2026-12-18T17:00:00Z", "next_local": "2026-12-18 10:30 PM IST", "today_covered": false, "minutes_until": 899.9}}, "series": {"series_number": 6, "series_title": "In This World: Hidden Simulation Laws", "series_style": "block-story", "series_playlist_id": null, "current_episode": 5, "total_episodes": 5, "episodes_completed": 4, "episode_outline": [{"episode": 1, "title": "In This World, You Can Buy Extra Hours From The Future (6 Stories)", "display_title": "Buy Extra Hours From The Future (6 Stories)", "cliffhanger": "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax."}, {"episode": 2, "title": "What If Gravity Cost Ten Dollars Per Minute? (6 Unreal Stories)", "display_title": "Gravity Costs Ten Dollars Per Minute (Compilation)", "cliffhanger": "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud."}, {"episode": 3, "title": "In This Town, Only One Kid Still Knows Code (6 Surreal Stories)", "display_title": "Only One Kid Still Knows Code (6 Stories)", "cliffhanger": "In Episode Four, your bank balance literally serves as your battery charge for staying awake."}, {"episode": 4, "title": "In This World, Time Runs Directly On Your Bank Card (6 Stories)", "display_title": "Time Runs On Your Bank Card (6 Unreal Stories)", "cliffhanger": "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead."}, {"episode": 5, "title": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)", "display_title": "Every Lie Subtracts One Level (Finale Compilation)", "cliffhanger": "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist."}]}, "story_bible": {"present": false, "characters": [], "settings": [], "rules": [], "summary": "No story bible file yet."}, "queues": {"short_count": 21, "long_count": 0, "other_count": 0, "total_count": 21, "short_items": ["[SHORT] Category 1: In This Town Only 1 Person Knows Code", "[SHORT] Category 1: You Get 24 Hours Of Infinite IQ", "[SHORT] Category 2: In This World Time Is Your Bank Card", "[SHORT] Category 2: You See Floating Prices Over People", "[SHORT] Category 1: What If Every Lie Subtracted One Level", "[SHORT] Category 1: In This City Pings Weigh Five Pounds Each", "[SHORT] Category 2: In This World Kindness Charges Phones", "[SHORT] Category 1: What If Procrastination Spawned A Clone", "[SHORT] Category 2: In This City Passwords Turn Into Steel Locks", "[SHORT] Category 1: In This World Open Tabs Follow You Outside"], "long_items": []}, "uploads": {"total_videos": 57, "shorts_count": 24, "long_count": 33, "verified_public_count": 57, "scheduled_waiting_count": 0, "stuck_private_count": 0, "processing_failed_count": 0, "total_views": 3282, "total_likes": 50, "recent": [{"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "6Sa5WCUSdIE", "title": "In This World Errors Charge Real Cash #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T17:00:00Z", "published_at": "2026-12-17T10:34:22.896350+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/6Sa5WCUSdIE", "studio_url": "https://studio.youtube.com/video/6Sa5WCUSdIE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "MkDcfmB50M8", "title": "Time Runs On Your Bank Card (6 Unreal Stories) | In This World: Hidden Simulation Laws (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T14:30:00Z", "published_at": "2026-12-17T08:25:30.143354+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/MkDcfmB50M8", "studio_url": "https://studio.youtube.com/video/MkDcfmB50M8/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "8S-X--nwJhk", "title": "In This City You Are Paid To Sleep #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T17:00:00Z", "published_at": "2026-12-16T10:34:21.725585+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 14, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/8S-X--nwJhk", "studio_url": "https://studio.youtube.com/video/8S-X--nwJhk/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "0rEt0pnyhns", "title": "Only One Kid Still Knows Code (6 Stories) | In This World: Hidden Simulation Laws (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T14:30:00Z", "published_at": "2026-12-16T08:25:54.043110+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/0rEt0pnyhns", "studio_url": "https://studio.youtube.com/video/0rEt0pnyhns/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "9AZDqvpDk54", "title": "In This World You Buy Extra Hours #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T17:00:00Z", "published_at": "2026-12-15T09:38:57.060727+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 227, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/9AZDqvpDk54", "studio_url": "https://studio.youtube.com/video/9AZDqvpDk54/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "pSFWEphWdk8", "title": "Gravity Costs Ten Dollars Per Minute (Compilation) | In This World: Hidden Simulation Laws (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T14:30:00Z", "published_at": "2026-12-15T08:29:19.216167+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/pSFWEphWdk8", "studio_url": "https://studio.youtube.com/video/pSFWEphWdk8/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "DDX7u_GLe2A", "title": "Buy Extra Hours From The Future (6 Stories) | In This World: Hidden Simulation Laws (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T14:30:00Z", "published_at": "2026-12-14T08:21:15.997452+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/DDX7u_GLe2A", "studio_url": "https://studio.youtube.com/video/DDX7u_GLe2A/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "ofB5TVQ6OuE", "title": "What If Everyone Had A Life Level HUD #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T17:00:00Z", "published_at": "2026-12-13T10:37:37.664562+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 25, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/ofB5TVQ6OuE", "studio_url": "https://studio.youtube.com/video/ofB5TVQ6OuE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "Znr69AmlpVc", "title": "Automate 50 Daily Emails Before Breakfast with AI | The 10-Hour Workweek Stack (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T14:30:00Z", "published_at": "2026-12-13T08:25:37.774466+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Znr69AmlpVc", "studio_url": "https://studio.youtube.com/video/Znr69AmlpVc/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "4py4BBEZ_i0", "title": "In This Town Laziness Pays Millions #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T17:00:00Z", "published_at": "2026-12-12T10:35:14.161849+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1350, "likes": 7, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/4py4BBEZ_i0", "studio_url": "https://studio.youtube.com/video/4py4BBEZ_i0/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "yXucHbQZC08", "title": "In This World Deleting Files Erases You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T17:00:00Z", "published_at": "2026-12-11T10:31:38.707508+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 45, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/yXucHbQZC08", "studio_url": "https://studio.youtube.com/video/yXucHbQZC08/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "V0mBa72J218", "title": "Your Phone Shows Tomorrow (6 Surreal Stories) | In This Simulation: Unreal World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T14:30:00Z", "published_at": "2026-12-11T08:20:03.783359+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 15, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/V0mBa72J218", "studio_url": "https://studio.youtube.com/video/V0mBa72J218/edit"}]}, "analytics_insights": {}}}, "uploads": {"total": 115, "verified_public_count": 114, "scheduled_waiting_count": 0, "stuck_private_count": 0, "processing_failed_count": 0, "scheduled_waiting": [], "verified_public": [{"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "6Sa5WCUSdIE", "title": "In This World Errors Charge Real Cash #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T17:00:00Z", "published_at": "2026-12-17T10:34:22.896350+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/6Sa5WCUSdIE", "studio_url": "https://studio.youtube.com/video/6Sa5WCUSdIE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "MkDcfmB50M8", "title": "Time Runs On Your Bank Card (6 Unreal Stories) | In This World: Hidden Simulation Laws (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T14:30:00Z", "published_at": "2026-12-17T08:25:30.143354+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/MkDcfmB50M8", "studio_url": "https://studio.youtube.com/video/MkDcfmB50M8/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "zLuAooCFsTY", "title": "In This World Your Shadow Controls You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T11:45:00Z", "published_at": "2026-12-17T10:32:16.354561+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/zLuAooCFsTY", "studio_url": "https://studio.youtube.com/video/zLuAooCFsTY/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "QR3zMQqUaxM", "title": "Floating Padlocks Over Everyone's Head (6 Stories) | In This World: Unbroken Secret Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T10:00:00Z", "published_at": "2026-12-17T07:52:41.058348+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/QR3zMQqUaxM", "studio_url": "https://studio.youtube.com/video/QR3zMQqUaxM/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "8S-X--nwJhk", "title": "In This City You Are Paid To Sleep #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T17:00:00Z", "published_at": "2026-12-16T10:34:21.725585+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 14, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/8S-X--nwJhk", "studio_url": "https://studio.youtube.com/video/8S-X--nwJhk/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "0rEt0pnyhns", "title": "Only One Kid Still Knows Code (6 Stories) | In This World: Hidden Simulation Laws (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T14:30:00Z", "published_at": "2026-12-16T08:25:54.043110+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/0rEt0pnyhns", "studio_url": "https://studio.youtube.com/video/0rEt0pnyhns/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JaIk9VZYvdE", "title": "In This Town If You Breathe You Freeze #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T11:45:00Z", "published_at": "2026-12-16T10:32:13.002517+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1140, "likes": 6, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JaIk9VZYvdE", "studio_url": "https://studio.youtube.com/video/JaIk9VZYvdE/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y3VKB-Yr-9w", "title": "The Sun Only Rises When Someone Laughs (6 Stories) | In This World: Unbroken Secret Rules (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T10:00:00Z", "published_at": "2026-12-16T07:52:19.012833+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 31, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y3VKB-Yr-9w", "studio_url": "https://studio.youtube.com/video/Y3VKB-Yr-9w/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "9AZDqvpDk54", "title": "In This World You Buy Extra Hours #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T17:00:00Z", "published_at": "2026-12-15T09:38:57.060727+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 227, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/9AZDqvpDk54", "studio_url": "https://studio.youtube.com/video/9AZDqvpDk54/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "pSFWEphWdk8", "title": "Gravity Costs Ten Dollars Per Minute (Compilation) | In This World: Hidden Simulation Laws (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T14:30:00Z", "published_at": "2026-12-15T08:29:19.216167+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/pSFWEphWdk8", "studio_url": "https://studio.youtube.com/video/pSFWEphWdk8/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "tOc_IudFT4A", "title": "Never Answer Three Knocks At 3 AM #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T11:45:00Z", "published_at": "2026-12-15T09:37:31.250617+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1116, "likes": 17, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/tOc_IudFT4A", "studio_url": "https://studio.youtube.com/video/tOc_IudFT4A/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "g4NsOJrNyv4", "title": "Everyone Lives Inside One Bus (Compilation) | In This World: Unbroken Secret Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T10:00:00Z", "published_at": "2026-12-15T07:53:04.783425+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 139, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/g4NsOJrNyv4", "studio_url": "https://studio.youtube.com/video/g4NsOJrNyv4/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "DDX7u_GLe2A", "title": "Buy Extra Hours From The Future (6 Stories) | In This World: Hidden Simulation Laws (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T14:30:00Z", "published_at": "2026-12-14T08:21:15.997452+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/DDX7u_GLe2A", "studio_url": "https://studio.youtube.com/video/DDX7u_GLe2A/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "O41xcOdjvXQ", "title": "Hold Your Breath Past Noon (6 Town Stories) | In This World: Unbroken Secret Rules (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T10:00:00Z", "published_at": "2026-12-14T07:48:41.958416+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/O41xcOdjvXQ", "studio_url": "https://studio.youtube.com/video/O41xcOdjvXQ/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "ofB5TVQ6OuE", "title": "What If Everyone Had A Life Level HUD #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T17:00:00Z", "published_at": "2026-12-13T10:37:37.664562+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 25, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/ofB5TVQ6OuE", "studio_url": "https://studio.youtube.com/video/ofB5TVQ6OuE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "Znr69AmlpVc", "title": "Automate 50 Daily Emails Before Breakfast with AI | The 10-Hour Workweek Stack (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T14:30:00Z", "published_at": "2026-12-13T08:25:37.774466+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Znr69AmlpVc", "studio_url": "https://studio.youtube.com/video/Znr69AmlpVc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y4Sc4Xdmpac", "title": "In This World You Restart At Zero #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T11:45:00Z", "published_at": "2026-12-13T10:33:32.629883+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1224, "likes": 15, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y4Sc4Xdmpac", "studio_url": "https://studio.youtube.com/video/Y4Sc4Xdmpac/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "OxhXzqVsuFM", "title": "The Scientist Who Accidentally Poisoned the Planet | One Mistake, Five Disasters (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T10:00:00Z", "published_at": "2026-12-13T07:50:26.266118+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 195, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/OxhXzqVsuFM", "studio_url": "https://studio.youtube.com/video/OxhXzqVsuFM/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "4py4BBEZ_i0", "title": "In This Town Laziness Pays Millions #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T17:00:00Z", "published_at": "2026-12-12T10:35:14.161849+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1350, "likes": 7, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/4py4BBEZ_i0", "studio_url": "https://studio.youtube.com/video/4py4BBEZ_i0/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "qWAFPPvThFc", "title": "Every House Has A Secret Magic Line #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T11:45:00Z", "published_at": "2026-12-12T10:32:41.142468+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1172, "likes": 13, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/qWAFPPvThFc", "studio_url": "https://studio.youtube.com/video/qWAFPPvThFc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "kH6a7OAUk0s", "title": "Your Shadow Controls You (Finale Compilation) | In This Town: Forbidden World Rules (Ep. 5/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T10:00:00Z", "published_at": "2026-12-12T07:38:37.152494+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 110, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/kH6a7OAUk0s", "studio_url": "https://studio.youtube.com/video/kH6a7OAUk0s/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "yXucHbQZC08", "title": "In This World Deleting Files Erases You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T17:00:00Z", "published_at": "2026-12-11T10:31:38.707508+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 45, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/yXucHbQZC08", "studio_url": "https://studio.youtube.com/video/yXucHbQZC08/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "V0mBa72J218", "title": "Your Phone Shows Tomorrow (6 Surreal Stories) | In This Simulation: Unreal World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T14:30:00Z", "published_at": "2026-12-11T08:20:03.783359+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 15, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/V0mBa72J218", "studio_url": "https://studio.youtube.com/video/V0mBa72J218/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JjrCtOiyl9g", "title": "Sleep Is Illegal At Midnight (6 Stories) | In This Town: Forbidden World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T10:00:00Z", "published_at": "2026-12-11T07:51:00.678316+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JjrCtOiyl9g", "studio_url": "https://studio.youtube.com/video/JjrCtOiyl9g/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "o55IRzHrg8I", "title": "In This Town Sleep Is Illegal After 12 #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": null, "published_at": "2026-12-10T17:53:34.837245+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1115, "likes": 17, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/o55IRzHrg8I", "studio_url": "https://studio.youtube.com/video/o55IRzHrg8I/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "AxpQ6qSkBSY", "title": "What If AI Chose Your Entire Life #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T17:00:00Z", "published_at": "2026-12-10T10:33:13.145943+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 19, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/AxpQ6qSkBSY", "studio_url": "https://studio.youtube.com/video/AxpQ6qSkBSY/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "ce8XspY_0cw", "title": "In This City Every Lie Costs $1,000 (Compilation) | In This Simulation: Unreal World Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T14:30:00Z", "published_at": "2026-12-10T08:11:31.720456+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/ce8XspY_0cw", "studio_url": "https://studio.youtube.com/video/ce8XspY_0cw/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Uk0EY6XAdzA", "title": "Every Person Has A String On Their Back #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T11:45:00Z", "published_at": "2026-12-10T10:32:00.453580+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1244, "likes": 10, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Uk0EY6XAdzA", "studio_url": "https://studio.youtube.com/video/Uk0EY6XAdzA/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "RQHbz-85QQU", "title": "Never Leave Room Nine Last (6 Stories Compilation) | In This Town: Forbidden World Rules (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T10:00:00Z", "published_at": "2026-12-10T07:47:28.113169+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 11, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/RQHbz-85QQU", "studio_url": "https://studio.youtube.com/video/RQHbz-85QQU/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "gEZBxNz-Xek", "title": "In This City Every Lie Costs $1,000 #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-09T17:00:00Z", "published_at": "2026-12-09T10:33:59.754529+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 5, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/gEZBxNz-Xek", "studio_url": "https://studio.youtube.com/video/gEZBxNz-Xek/edit"}], "stuck_private": [], "processing_failed": [], "recent_all": [{"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "6Sa5WCUSdIE", "title": "In This World Errors Charge Real Cash #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T17:00:00Z", "published_at": "2026-12-17T10:34:22.896350+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/6Sa5WCUSdIE", "studio_url": "https://studio.youtube.com/video/6Sa5WCUSdIE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "MkDcfmB50M8", "title": "Time Runs On Your Bank Card (6 Unreal Stories) | In This World: Hidden Simulation Laws (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T14:30:00Z", "published_at": "2026-12-17T08:25:30.143354+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/MkDcfmB50M8", "studio_url": "https://studio.youtube.com/video/MkDcfmB50M8/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "zLuAooCFsTY", "title": "In This World Your Shadow Controls You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T11:45:00Z", "published_at": "2026-12-17T10:32:16.354561+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/zLuAooCFsTY", "studio_url": "https://studio.youtube.com/video/zLuAooCFsTY/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "QR3zMQqUaxM", "title": "Floating Padlocks Over Everyone's Head (6 Stories) | In This World: Unbroken Secret Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-17T10:00:00Z", "published_at": "2026-12-17T07:52:41.058348+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/QR3zMQqUaxM", "studio_url": "https://studio.youtube.com/video/QR3zMQqUaxM/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "8S-X--nwJhk", "title": "In This City You Are Paid To Sleep #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T17:00:00Z", "published_at": "2026-12-16T10:34:21.725585+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 14, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/8S-X--nwJhk", "studio_url": "https://studio.youtube.com/video/8S-X--nwJhk/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "0rEt0pnyhns", "title": "Only One Kid Still Knows Code (6 Stories) | In This World: Hidden Simulation Laws (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T14:30:00Z", "published_at": "2026-12-16T08:25:54.043110+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/0rEt0pnyhns", "studio_url": "https://studio.youtube.com/video/0rEt0pnyhns/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JaIk9VZYvdE", "title": "In This Town If You Breathe You Freeze #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T11:45:00Z", "published_at": "2026-12-16T10:32:13.002517+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1140, "likes": 6, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JaIk9VZYvdE", "studio_url": "https://studio.youtube.com/video/JaIk9VZYvdE/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y3VKB-Yr-9w", "title": "The Sun Only Rises When Someone Laughs (6 Stories) | In This World: Unbroken Secret Rules (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-16T10:00:00Z", "published_at": "2026-12-16T07:52:19.012833+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 31, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y3VKB-Yr-9w", "studio_url": "https://studio.youtube.com/video/Y3VKB-Yr-9w/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "9AZDqvpDk54", "title": "In This World You Buy Extra Hours #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T17:00:00Z", "published_at": "2026-12-15T09:38:57.060727+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 227, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/9AZDqvpDk54", "studio_url": "https://studio.youtube.com/video/9AZDqvpDk54/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "pSFWEphWdk8", "title": "Gravity Costs Ten Dollars Per Minute (Compilation) | In This World: Hidden Simulation Laws (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T14:30:00Z", "published_at": "2026-12-15T08:29:19.216167+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/pSFWEphWdk8", "studio_url": "https://studio.youtube.com/video/pSFWEphWdk8/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "tOc_IudFT4A", "title": "Never Answer Three Knocks At 3 AM #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T11:45:00Z", "published_at": "2026-12-15T09:37:31.250617+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1116, "likes": 17, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/tOc_IudFT4A", "studio_url": "https://studio.youtube.com/video/tOc_IudFT4A/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "g4NsOJrNyv4", "title": "Everyone Lives Inside One Bus (Compilation) | In This World: Unbroken Secret Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-15T10:00:00Z", "published_at": "2026-12-15T07:53:04.783425+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 139, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/g4NsOJrNyv4", "studio_url": "https://studio.youtube.com/video/g4NsOJrNyv4/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "DDX7u_GLe2A", "title": "Buy Extra Hours From The Future (6 Stories) | In This World: Hidden Simulation Laws (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T14:30:00Z", "published_at": "2026-12-14T08:21:15.997452+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/DDX7u_GLe2A", "studio_url": "https://studio.youtube.com/video/DDX7u_GLe2A/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "O41xcOdjvXQ", "title": "Hold Your Breath Past Noon (6 Town Stories) | In This World: Unbroken Secret Rules (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-14T10:00:00Z", "published_at": "2026-12-14T07:48:41.958416+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/O41xcOdjvXQ", "studio_url": "https://studio.youtube.com/video/O41xcOdjvXQ/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "ofB5TVQ6OuE", "title": "What If Everyone Had A Life Level HUD #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T17:00:00Z", "published_at": "2026-12-13T10:37:37.664562+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 25, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/ofB5TVQ6OuE", "studio_url": "https://studio.youtube.com/video/ofB5TVQ6OuE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "Znr69AmlpVc", "title": "Automate 50 Daily Emails Before Breakfast with AI | The 10-Hour Workweek Stack (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T14:30:00Z", "published_at": "2026-12-13T08:25:37.774466+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Znr69AmlpVc", "studio_url": "https://studio.youtube.com/video/Znr69AmlpVc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Y4Sc4Xdmpac", "title": "In This World You Restart At Zero #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T11:45:00Z", "published_at": "2026-12-13T10:33:32.629883+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1224, "likes": 15, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Y4Sc4Xdmpac", "studio_url": "https://studio.youtube.com/video/Y4Sc4Xdmpac/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "OxhXzqVsuFM", "title": "The Scientist Who Accidentally Poisoned the Planet | One Mistake, Five Disasters (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-13T10:00:00Z", "published_at": "2026-12-13T07:50:26.266118+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 195, "likes": 2, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/OxhXzqVsuFM", "studio_url": "https://studio.youtube.com/video/OxhXzqVsuFM/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "4py4BBEZ_i0", "title": "In This Town Laziness Pays Millions #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T17:00:00Z", "published_at": "2026-12-12T10:35:14.161849+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1350, "likes": 7, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/4py4BBEZ_i0", "studio_url": "https://studio.youtube.com/video/4py4BBEZ_i0/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "qWAFPPvThFc", "title": "Every House Has A Secret Magic Line #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T11:45:00Z", "published_at": "2026-12-12T10:32:41.142468+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1172, "likes": 13, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/qWAFPPvThFc", "studio_url": "https://studio.youtube.com/video/qWAFPPvThFc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "kH6a7OAUk0s", "title": "Your Shadow Controls You (Finale Compilation) | In This Town: Forbidden World Rules (Ep. 5/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-12T10:00:00Z", "published_at": "2026-12-12T07:38:37.152494+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 110, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/kH6a7OAUk0s", "studio_url": "https://studio.youtube.com/video/kH6a7OAUk0s/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "yXucHbQZC08", "title": "In This World Deleting Files Erases You #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T17:00:00Z", "published_at": "2026-12-11T10:31:38.707508+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 45, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/yXucHbQZC08", "studio_url": "https://studio.youtube.com/video/yXucHbQZC08/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "V0mBa72J218", "title": "Your Phone Shows Tomorrow (6 Surreal Stories) | In This Simulation: Unreal World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T14:30:00Z", "published_at": "2026-12-11T08:20:03.783359+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 15, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/V0mBa72J218", "studio_url": "https://studio.youtube.com/video/V0mBa72J218/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "JjrCtOiyl9g", "title": "Sleep Is Illegal At Midnight (6 Stories) | In This Town: Forbidden World Rules (Ep. 4/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-11T10:00:00Z", "published_at": "2026-12-11T07:51:00.678316+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 117, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/JjrCtOiyl9g", "studio_url": "https://studio.youtube.com/video/JjrCtOiyl9g/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "5guKkk4zn10", "title": "You Are Born With One Forbidden Word #shorts", "format": "short", "style": "block-story", "privacy": "private", "publish_at": null, "published_at": "2026-12-10T18:49:40.758571+00:00", "verified_public": false, "verified_at": null, "verification_status": "PRIVATE_OR_UNLISTED", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/5guKkk4zn10", "studio_url": "https://studio.youtube.com/video/5guKkk4zn10/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "o55IRzHrg8I", "title": "In This Town Sleep Is Illegal After 12 #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": null, "published_at": "2026-12-10T17:53:34.837245+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1115, "likes": 17, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/o55IRzHrg8I", "studio_url": "https://studio.youtube.com/video/o55IRzHrg8I/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "AxpQ6qSkBSY", "title": "What If AI Chose Your Entire Life #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T17:00:00Z", "published_at": "2026-12-10T10:33:13.145943+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 19, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/AxpQ6qSkBSY", "studio_url": "https://studio.youtube.com/video/AxpQ6qSkBSY/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "ce8XspY_0cw", "title": "In This City Every Lie Costs $1,000 (Compilation) | In This Simulation: Unreal World Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T14:30:00Z", "published_at": "2026-12-10T08:11:31.720456+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/ce8XspY_0cw", "studio_url": "https://studio.youtube.com/video/ce8XspY_0cw/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Uk0EY6XAdzA", "title": "Every Person Has A String On Their Back #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T11:45:00Z", "published_at": "2026-12-10T10:32:00.453580+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1244, "likes": 10, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Uk0EY6XAdzA", "studio_url": "https://studio.youtube.com/video/Uk0EY6XAdzA/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "RQHbz-85QQU", "title": "Never Leave Room Nine Last (6 Stories Compilation) | In This Town: Forbidden World Rules (Ep. 3/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-10T10:00:00Z", "published_at": "2026-12-10T07:47:28.113169+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 11, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/RQHbz-85QQU", "studio_url": "https://studio.youtube.com/video/RQHbz-85QQU/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "gEZBxNz-Xek", "title": "In This City Every Lie Costs $1,000 #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-09T17:00:00Z", "published_at": "2026-12-09T10:33:59.754529+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 5, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/gEZBxNz-Xek", "studio_url": "https://studio.youtube.com/video/gEZBxNz-Xek/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "qCdSiVr_sI8", "title": "In This World You Earn $100 Per Blink | In This Simulation: Unreal World Rules (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-09T14:30:00Z", "published_at": "2026-12-09T08:19:31.765522+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 4, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/qCdSiVr_sI8", "studio_url": "https://studio.youtube.com/video/qCdSiVr_sI8/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "xaBuHaQIe2I", "title": "In This Town Nobody Can Make A Sound #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-09T11:45:00Z", "published_at": "2026-12-09T10:32:42.248583+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1236, "likes": 13, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/xaBuHaQIe2I", "studio_url": "https://studio.youtube.com/video/xaBuHaQIe2I/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "U5XH9HlObR8", "title": "Everyone Sees Your Lies (6 Town Stories) | In This Town: Forbidden World Rules (Ep. 2/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": "2026-12-09T10:00:00Z", "published_at": "2026-12-09T07:55:48.169340+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 15, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/U5XH9HlObR8", "studio_url": "https://studio.youtube.com/video/U5XH9HlObR8/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "eTh03umvSIA", "title": "In This World You Earn $100 Every Blink #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": "2026-12-08T17:00:00Z", "published_at": "2026-12-08T15:19:30.506626+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/eTh03umvSIA", "studio_url": "https://studio.youtube.com/video/eTh03umvSIA/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "RW2LWwSHEp4", "title": "In This World Everyone Sees Your Lies #shorts", "format": "short", "style": "block-story", "privacy": "public", "publish_at": null, "published_at": "2026-12-08T12:11:22.207037+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1068, "likes": 7, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/RW2LWwSHEp4", "studio_url": "https://studio.youtube.com/video/RW2LWwSHEp4/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "auYjNEj6hCE", "title": "In This Town You Get 1,000,000 Steps (Compilation) | In This Town: Forbidden World Rules (Ep. 1/5)", "format": "long", "style": "block-story", "privacy": "public", "publish_at": null, "published_at": "2026-12-08T12:02:08.596778+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 54, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/auYjNEj6hCE", "studio_url": "https://studio.youtube.com/video/auYjNEj6hCE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "SgVs5rv2zSE", "title": "The 3-Prompt AI System That Turns Messy #shorts", "format": "short", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-07T17:00:00Z", "published_at": "2026-12-07T14:04:34.654593+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 9, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/SgVs5rv2zSE", "studio_url": "https://studio.youtube.com/video/SgVs5rv2zSE/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "_jfXRO3X21M", "title": "Day 1: Building a Free AI Agent That Works Overnight | Zero to AI Income Engine (Ep. 1/5)", "format": "long", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-07T14:30:00Z", "published_at": "2026-12-07T09:59:13.905436+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/_jfXRO3X21M", "studio_url": "https://studio.youtube.com/video/_jfXRO3X21M/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "1naTAglsCtY", "title": "Why Your Own Voice Sounds Completely #shorts", "format": "short", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-07T14:15:00Z", "published_at": "2026-12-07T14:02:45.719518+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1037, "likes": 11, "comments": 1, "avg_view_percentage": null, "url": "https://youtu.be/1naTAglsCtY", "studio_url": "https://studio.youtube.com/video/1naTAglsCtY/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "tphocVCu0Gc", "title": "How One Human Survived 18 Minutes Clinically Dead | Inside the Breaking Point (Ep. 5/5)", "format": "long", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-07T09:24:00Z", "published_at": "2026-12-07T09:40:41.515973+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 1, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/tphocVCu0Gc", "studio_url": "https://studio.youtube.com/video/tphocVCu0Gc/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "mI33GtePBPc", "title": "How a 1% Hidden Investment Fee Silently #shorts", "format": "short", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-06T17:00:00Z", "published_at": "2026-12-06T12:28:08.402533+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 15, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/mI33GtePBPc", "studio_url": "https://studio.youtube.com/video/mI33GtePBPc/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "pjnRc5coRWc", "title": "Year 30 Scoreboard: Retiring 15 Years Early on $80K | The Autopilot Machine (Ep. 5/5)", "format": "long", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-06T14:30:00Z", "published_at": "2026-12-06T09:38:16.821205+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/pjnRc5coRWc", "studio_url": "https://studio.youtube.com/video/pjnRc5coRWc/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "SlQgnvlqok4", "title": "What Happens to Your Heartbeat After 48 #shorts", "format": "short", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-06T12:39:00Z", "published_at": "2026-12-06T12:26:39.363422+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 349, "likes": 4, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/SlQgnvlqok4", "studio_url": "https://studio.youtube.com/video/SlQgnvlqok4/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "Fjwv4lfdoy8", "title": "Why 3 Days Without Water Breaks the Body Faster Than Food | Inside the Breaking Point (Ep. 4/5)", "format": "long", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-06T10:00:00Z", "published_at": "2026-12-06T09:07:45.611265+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 3, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Fjwv4lfdoy8", "studio_url": "https://studio.youtube.com/video/Fjwv4lfdoy8/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "FM45VS0vK9o", "title": "The 2-Minute AI Calendar Audit That Buys #shorts", "format": "short", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-05T17:00:00Z", "published_at": "2026-12-05T04:16:18.468981+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 8, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/FM45VS0vK9o", "studio_url": "https://studio.youtube.com/video/FM45VS0vK9o/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "qHCEA_WYUCE", "title": "The Exact Year Your Money Out-Earns Your Job (Year 20) | The Autopilot Machine (Ep. 4/5)", "format": "long", "style": "paint-dude", "privacy": "public", "publish_at": "2026-12-05T14:30:00Z", "published_at": "2026-12-05T05:04:01.239638+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 1, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/qHCEA_WYUCE", "studio_url": "https://studio.youtube.com/video/qHCEA_WYUCE/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "UM36F3mYWa4", "title": "Why Time Slows Down in Your Brain Right #shorts", "format": "short", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-05T11:45:00Z", "published_at": "2026-12-05T04:11:54.716432+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 90, "likes": 2, "comments": 1, "avg_view_percentage": null, "url": "https://youtu.be/UM36F3mYWa4", "studio_url": "https://studio.youtube.com/video/UM36F3mYWa4/edit"}, {"channel_id": "backpage", "channel_name": "The Back Page", "video_id": "iNI7EJ6hbh0", "title": "What Happens to Your Brain in 30 Days of Darkness | Inside the Breaking Point (Ep. 3/5)", "format": "long", "style": "inside-out", "privacy": "public", "publish_at": "2026-12-05T10:00:00Z", "published_at": "2026-12-04T15:50:36+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 0, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/iNI7EJ6hbh0", "studio_url": "https://studio.youtube.com/video/iNI7EJ6hbh0/edit"}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "video_id": "Zk-apyHVQZw", "title": "What Happens to Your Portfolio in a 40% Crash (Year 10) | The Autopilot Machine (Ep. 3/5)", "format": "long", "style": "paint-dude", "privacy": "public", "publish_at": null, "published_at": "2026-12-04T16:45:12.436775+00:00", "verified_public": true, "verified_at": "2026-12-18T01:50:32.652376+00:00", "verification_status": "VERIFIED_PUBLIC", "verification_error": null, "views": 2, "likes": 0, "comments": 0, "avg_view_percentage": null, "url": "https://youtu.be/Zk-apyHVQZw", "studio_url": "https://studio.youtube.com/video/Zk-apyHVQZw/edit"}]}, "jobs": {"summary": {"total": 0, "succeeded": 0, "failed": 0, "running": 0, "retrying": 0}, "active_job": null, "recent": [], "failed": []}, "costs": {"total_usd": 0.0007, "today_usd": 0.0007, "month_usd": 0.0007, "daily_budget_usd": 10.0, "budget_pct": 0.0, "quota_units_today": 0, "quota_units_total": 0, "daily_quota_limit": 10000, "quota_pct": 0.0, "by_service": {"gemini": 0.0007, "edge_tts": 0.0}, "entries": [{"entry_id": "cost_72f3f4340085", "timestamp": "2026-12-18T01:51:59.640907+00:00", "channel_id": "backpage", "series_id": "The Clockmaker's Ledger", "episode": 0, "format": "short", "provider": "gemini", "operation": "short_script", "model": "gemini-2.5-flash-lite", "input_tokens": 1108, "output_tokens": 1529, "tts_chars": 0, "compute_minutes": 0.0, "quota_units": 0, "usd": 0.0007224, "metadata": {}}, {"entry_id": "cost_fedf3084d681", "timestamp": "2026-12-18T01:52:10.495976+00:00", "channel_id": "backpage", "series_id": "", "episode": 0, "format": "short", "provider": "edge_tts", "operation": "tts_synthesis", "model": "en-US-ChristopherNeural", "input_tokens": 0, "output_tokens": 0, "tts_chars": 805, "compute_minutes": 0.0, "quota_units": 0, "usd": 0.0, "metadata": {}}]}, "alerts": [], "alerts_total_open": 0, "worker_health": {"status": "offline", "last_heartbeat": null, "heartbeat_age_seconds": null, "uptime_seconds": 0, "pid": null, "hostname": null, "timezone": "Asia/Kolkata", "last_tick_duration_s": null, "missed_schedules": [], "active_job": null, "errors": []}, "next_publish_slots": [{"channel_id": "backpage", "channel_name": "The Back Page", "handle": "@onthebackpage", "format": "long", "configured": true, "slot_utc_hhmmss": "10:00:00", "next_utc": "2026-12-18T10:00:00Z", "next_local": "2026-12-18 03:30 PM IST", "today_covered": false, "minutes_until": 479.9}, {"channel_id": "backpage", "channel_name": "The Back Page", "handle": "@onthebackpage", "format": "short", "configured": true, "slot_utc_hhmmss": "11:45:00", "next_utc": "2026-12-18T11:45:00Z", "next_local": "2026-12-18 05:15 PM IST", "today_covered": false, "minutes_until": 584.9}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "handle": "@promptlogiclab", "format": "long", "configured": true, "slot_utc_hhmmss": "14:30:00", "next_utc": "2026-12-18T14:30:00Z", "next_local": "2026-12-18 08:00 PM IST", "today_covered": false, "minutes_until": 749.9}, {"channel_id": "promptlogic", "channel_name": "Practical Tech & Career Lab", "handle": "@promptlogiclab", "format": "short", "configured": true, "slot_utc_hhmmss": "17:00:00", "next_utc": "2026-12-18T17:00:00Z", "next_local": "2026-12-18 10:30 PM IST", "today_covered": false, "minutes_until": 899.9}], "style_winners": {"version": "1.0.0", "winners": {"backpage": {"shorts": {"winning_style_id": "block-story", "channel_id": "backpage", "format": "shorts", "locked_at": "2026-12-07T15:08:57.426994+00:00", "sample_size": 10, "metrics": {"note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"}, "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)", "uploads_since_lock": 0}, "longform": {"winning_style_id": "block-story", "channel_id": "backpage", "format": "longform", "locked_at": "2026-12-07T15:08:57.426994+00:00", "sample_size": 10, "metrics": {"note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"}, "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)", "uploads_since_lock": 0}}, "promptlogic": {"shorts": {"winning_style_id": "block-story", "channel_id": "promptlogic", "format": "shorts", "locked_at": "2026-12-07T15:08:57.426994+00:00", "sample_size": 10, "metrics": {"note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"}, "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)", "uploads_since_lock": 0}, "longform": {"winning_style_id": "block-story", "channel_id": "promptlogic", "format": "longform", "locked_at": "2026-12-07T15:08:57.426994+00:00", "sample_size": 10, "metrics": {"note": "Upgraded to @therealkai37 / @Gneef 3D Block-World Cinema Engine"}, "reason": "Upgraded default engine across Shorts & Long-Form to 3D Block-World Surreal Storytelling (Kai/Gneef format)", "uploads_since_lock": 0}}}, "history": [{"action": "lock_winner", "timestamp": "2026-12-01T05:12:00+00:00", "channel_id": "backpage", "winning_style_id": "inside-out", "reason": "Live YouTube analytics analysis: inside-out achieved 3,379 views (843.5 Shorts avg)"}, {"action": "lock_winner", "timestamp": "2026-12-01T05:12:00+00:00", "channel_id": "promptlogic", "winning_style_id": "primate-econ", "reason": "Live YouTube analytics analysis: primate-econ achieved 529 views (#1 channel video)"}, {"action": "upgrade_3d_block_world", "timestamp": "2026-12-07T15:08:57.426994+00:00", "style_id": "block-story"}]}}</script>
+  <script>
+    (function () {
+      let activeFilter = "all";
+      let currentData = null;
+
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function statusBadge(st) {
+        if (st === "VERIFIED_PUBLIC" || st === "succeeded" || st === "completed" || st === "healthy") return '<span class="pill ok">' + esc(st) + '</span>';
+        if (st === "SCHEDULED_WAITING" || st === "retrying" || st === "running" || st === "pending" || st === "skipped_daily_limit") return '<span class="pill info">' + esc(st) + '</span>';
+        if (st === "STUCK_PRIVATE" || st === "degraded") return '<span class="pill warn">' + esc(st) + '</span>';
+        if (st === "PROCESSING_FAILED" || st === "failed" || st === "dead_letter" || st === "offline") return '<span class="pill err">' + esc(st) + '</span>';
+        return '<span class="pill">' + esc(st || "unknown") + '</span>';
+      }
+
+      function render(data) {
+        if (!data || typeof data !== "object") return;
+        currentData = data;
+
+        const genEl = document.getElementById("generated-at");
+        if (genEl && data.generated_at) genEl.textContent = data.generated_at;
+
+        const wh = data.worker_health || {};
+        const wb = document.getElementById("worker-badge");
+        const wState = wh.status || "offline";
+        wb.className = "pill " + (wState === "healthy" ? "ok" : (wState === "degraded" ? "warn" : "err"));
+        wb.textContent = "Worker: " + wState;
+
+        document.getElementById("tz-badge").textContent = "TZ: " + (data.timezone || "Asia/Kolkata");
+        const hbMeta = document.getElementById("worker-hb-meta");
+        hbMeta.textContent = wh.last_heartbeat ? ("Last heartbeat: " + wh.last_heartbeat) : "No worker heartbeat recorded yet";
+
+        const ups = data.uploads || {};
+        const jobs = (data.jobs && data.jobs.summary) || {};
+        const costs = data.costs || {};
+        const alertsCount = data.alerts_total_open || (data.alerts || []).length || 0;
+
+        document.getElementById("kpi-grid").innerHTML = [
+          { label: "Verified Public", val: ups.verified_public_count || 0, hint: "Confirmed live via videos.list" },
+          { label: "Scheduled Waiting", val: ups.scheduled_waiting_count || 0, hint: "Queued for publishAt slot" },
+          { label: "Stuck / Failed", val: (ups.stuck_private_count || 0) + (ups.processing_failed_count || 0), hint: alertsCount + " open alerts" },
+          { label: "Jobs Succeeded / Failed", val: (jobs.succeeded || 0) + " / " + (jobs.failed || 0), hint: (jobs.total || 0) + " total tracked runs" },
+          { label: "Spend Today / Month", val: "$" + Number(costs.today_usd || 0).toFixed(2) + " / $" + Number(costs.month_usd || 0).toFixed(2), hint: "Daily budget $" + Number(costs.daily_budget_usd || 5).toFixed(2) },
+          { label: "YT API Quota Today", val: (costs.quota_units_today || 0).toLocaleString(), hint: "of " + (costs.daily_quota_limit || 10000).toLocaleString() + " daily units" },
+        ].map(k => '<div class="kpi"><div class="label">' + esc(k.label) + '</div><div class="value">' + esc(k.val) + '</div><div class="hint">' + esc(k.hint) + '</div></div>').join("");
+
+        const slots = data.next_publish_slots || [];
+        document.getElementById("slots-grid").innerHTML = slots.length ? slots.map(s =>
+          '<div class="slot-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<strong>' + esc(s.channel_name) + ' &middot; ' + esc(String(s.format || "").toUpperCase()) + '</strong>' +
+              (s.today_covered ? '<span class="pill ok">Today Covered</span>' : '<span class="pill info">Upcoming</span>') +
+            '</div>' +
+            '<div class="mono">' + esc(s.next_local || s.next_utc) + '</div>' +
+            '<div class="ch-meta">UTC: ' + esc(s.next_utc) + ' (in ' + esc(s.minutes_until) + 'm)</div>' +
+          '</div>'
+        ).join("") : '<div class="empty">No publish slots configured.</div>';
+
+        const chMap = data.channels || {};
+        const chKeys = Object.keys(chMap);
+        document.getElementById("channels-grid").innerHTML = chKeys.length ? chKeys.map(cid => {
+          const ch = chMap[cid];
+          const ser = ch.series || {};
+          const sb = ch.story_bible || {};
+          const q = ch.queues || {};
+          const u = ch.uploads || {};
+          const ins = ch.analytics_insights || {};
+          const outline = ser.episode_outline || [];
+          const curEp = Number(ser.current_episode || 1);
+          const totEp = Number(ser.total_episodes || 5);
+          const pct = Math.min(100, Math.round((Number(ser.episodes_completed || 0) / Math.max(totEp, 1)) * 100));
+
+          const epPills = outline.map(e => {
+            const epN = Number(e.episode || 0);
+            const cls = epN < curEp ? "done" : (epN === curEp ? "active" : "");
+            return '<span class="ep-pill ' + cls + '" title="' + esc(e.title) + '">Ep ' + epN + '</span>';
+          }).join("");
+
+          const topStyle = (ins.top_styles && ins.top_styles[0]) ? (ins.top_styles[0].style + " (" + ins.top_styles[0].avg_views + " avg views)") : "Collecting samples";
+          const topTheme = (ins.top_themes && ins.top_themes[0]) ? ins.top_themes[0].theme : "N/A";
+
+          return '<div class="card channel-card ' + esc(cid) + '">' +
+            '<div class="ch-head">' +
+              '<div><h2>' + esc(ch.name) + '</h2><div class="ch-meta">' + esc(ch.handle) + ' &middot; <span class="mono">' + esc(ch.channel_id) + '</span></div></div>' +
+              '<div><span class="pill">Style: ' + esc(ch.locked_style) + '</span> <span class="pill">Kids: ' + esc(String(ch.self_declared_made_for_kids)) + '</span></div>' +
+            '</div>' +
+            '<div class="ch-meta">' + esc(ch.story_universe) + '</div>' +
+            '<div class="ch-meta" style="margin-top:6px;">Videos: <strong>' + esc(u.total_videos) + '</strong> &middot; Views: <strong>' + esc(Number(u.total_views || 0).toLocaleString()) + '</strong> &middot; Verified Public: <strong>' + esc(u.verified_public_count) + '</strong></div>' +
+            '<div class="sub-box">' +
+              '<h3>5-Episode Series Progress (Series #' + esc(ser.series_number) + ': ' + esc(ser.series_title) + ')</h3>' +
+              '<div class="ch-meta">Episode ' + esc(Math.min(curEp, totEp)) + ' / ' + esc(totEp) + ' &middot; Style: ' + esc(ser.series_style) + '</div>' +
+              '<div class="bar-track"><div class="bar-fill ok" style="width:' + pct + '%"></div></div>' +
+              '<div class="ep-row">' + (epPills || '<span class="ch-meta">No outline loaded</span>') + '</div>' +
+            '</div>' +
+            '<div class="sub-box">' +
+              '<h3>Story Bible &amp; Analytics Insights</h3>' +
+              '<div class="ch-meta">' + esc(sb.summary || "No story bible recorded.") + '</div>' +
+              '<div class="ch-meta" style="margin-top:4px;">Top Style: <strong>' + esc(topStyle) + '</strong> &middot; Top Theme: <strong>' + esc(topTheme) + '</strong></div>' +
+            '</div>' +
+            '<div class="sub-box">' +
+              '<h3>Topic Queues (Shorts: ' + esc(q.short_count) + ' &middot; Long: ' + esc(q.long_count) + ')</h3>' +
+              '<ul class="clean">' + ((q.short_items || []).slice(0, 4).map(t => '<li>' + esc(t) + '</li>').join("") || '<li>Queue empty (auto-refill ready)</li>') + '</ul>' +
+            '</div>' +
+          '</div>';
+        }).join("") : '<div class="empty">No channels loaded yet. Run scripts/build_dashboard.py or start scheduler_worker.py.</div>';
+
+        renderUploads();
+
+        // Cost & Quota panel
+        const budgetPct = Number(costs.budget_pct || 0);
+        const quotaPct = Number(costs.quota_pct || 0);
+        const svcHtml = Object.entries(costs.by_service || {}).map(([s, c]) => '<span class="pill">' + esc(s) + ': $' + Number(c).toFixed(3) + '</span>').join(" ");
+        document.getElementById("cost-panel").innerHTML =
+          '<div class="ch-meta">Daily LLM/Compute Spend: <strong>$' + Number(costs.today_usd || 0).toFixed(3) + '</strong> / $' + Number(costs.daily_budget_usd || 5).toFixed(2) + ' (' + budgetPct + '%)</div>' +
+          '<div class="bar-track"><div class="bar-fill ' + (budgetPct > 85 ? "err" : (budgetPct > 60 ? "warn" : "ok")) + '" style="width:' + budgetPct + '%"></div></div>' +
+          '<div class="ch-meta" style="margin-top:12px;">YouTube API Daily Quota: <strong>' + (costs.quota_units_today || 0).toLocaleString() + '</strong> / ' + (costs.daily_quota_limit || 10000).toLocaleString() + ' (' + quotaPct + '%)</div>' +
+          '<div class="bar-track"><div class="bar-fill ' + (quotaPct > 85 ? "err" : (quotaPct > 60 ? "warn" : "")) + '" style="width:' + quotaPct + '%"></div></div>' +
+          '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">' + (svcHtml || '<span class="ch-meta">No spend entries recorded in cost_ledger.json.</span>') + '</div>';
+
+        // Alerts & Worker Health panel
+        const alerts = data.alerts || [];
+        const missed = wh.missed_schedules || [];
+        let alertsHtml = alerts.length ? alerts.map(a =>
+          '<div class="alert-item ' + esc(a.severity) + '">' +
+            '<div><strong>[' + esc(a.alert_type) + '] ' + esc(a.channel_id) + (a.video_id ? ' &middot; ' + esc(a.video_id) : '') + '</strong></div>' +
+            '<div>' + esc(a.message) + '</div>' +
+            '<div class="ch-meta" style="margin-top:3px;">Action: ' + esc(a.recommended_action) + '</div>' +
+          '</div>'
+        ).join("") : '<div class="pill ok">No open publication or worker alerts.</div>';
+
+        if (missed.length) {
+          alertsHtml += '<div class="sub-box" style="margin-top:10px;"><h3>Detected Missed Schedules (' + missed.length + ')</h3><ul class="clean">' +
+            missed.map(m => '<li>' + esc(m.channel_id) + ' ' + esc(m.format) + ' (' + esc(m.target_date) + ') — ' + esc(m.reason) + '</li>').join("") +
+            '</ul></div>';
+        }
+        document.getElementById("alerts-panel").innerHTML = alertsHtml;
+
+        // Jobs table
+        const recentJobs = (data.jobs && data.jobs.recent) || [];
+        document.getElementById("jobs-tbody").innerHTML = recentJobs.length ? recentJobs.map(j =>
+          '<tr>' +
+            '<td class="mono">' + esc(j.job_id) + '</td>' +
+            '<td>' + esc(j.channel_id) + ' / ' + esc(j.format) + '</td>' +
+            '<td class="mono">' + esc(j.target_date || "-") + '</td>' +
+            '<td>' + statusBadge(j.status) + '</td>' +
+            '<td>' + esc(j.attempts != null ? j.attempts : ((j.retry_count || 0) + 1)) + '</td>' +
+            '<td>' + esc(j.last_error || j.finished_at || j.completed_at || j.updated_at || "-") + '</td>' +
+          '</tr>'
+        ).join("") : '<tr><td colspan="6" class="empty">No scheduler jobs recorded yet.</td></tr>';
+      }
+
+      function renderUploads() {
+        const ups = (currentData && currentData.uploads && currentData.uploads.recent_all) || [];
+        const filtered = activeFilter === "all" ? ups : ups.filter(u => u.verification_status === activeFilter);
+        document.getElementById("uploads-tbody").innerHTML = filtered.length ? filtered.map(u =>
+          '<tr>' +
+            '<td><strong>' + esc(u.channel_id) + '</strong></td>' +
+            '<td>' + esc(String(u.format || "").toUpperCase()) + '</td>' +
+            '<td><div>' + esc(u.title) + '</div><div class="mono"><a href="' + esc(u.url) + '" target="_blank" rel="noopener">' + esc(u.video_id) + '</a> &middot; <a href="' + esc(u.studio_url) + '" target="_blank" rel="noopener">Studio</a></div></td>' +
+            '<td class="mono">' + esc(u.publish_at || u.published_at || "-") + '</td>' +
+            '<td>' + statusBadge(u.verification_status) + (u.verification_error ? '<div class="ch-meta">' + esc(u.verification_error) + '</div>' : '') + '</td>' +
+            '<td>' + esc(Number(u.views || 0).toLocaleString()) + ' views &middot; ' + esc(u.likes || 0) + ' likes</td>' +
+          '</tr>'
+        ).join("") : '<tr><td colspan="6" class="empty">No uploads matching this filter.</td></tr>';
+      }
+
+      document.getElementById("upload-filters").addEventListener("click", function (ev) {
+        const btn = ev.target.closest("button[data-filter]");
+        if (!btn) return;
+        activeFilter = btn.getAttribute("data-filter");
+        document.querySelectorAll("#upload-filters button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderUploads();
+      });
+
+      async function fetchLatest() {
+        for (const url of ["/api/status", "./status.json"]) {
+          try {
+            const resp = await fetch(url, { cache: "no-store" });
+            if (resp.ok) {
+              const fresh = await resp.json();
+              if (fresh && typeof fresh === "object" && fresh.channels) {
+                render(fresh);
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      document.getElementById("refresh-btn").addEventListener("click", fetchLatest);
+
+      try {
+        const embedded = JSON.parse(document.getElementById("dashboard-data").textContent || "{}");
+        if (embedded && embedded.channels) render(embedded);
+      } catch (_) {}
+      fetchLatest();
+      setInterval(fetchLatest, 30000);
+    })();
+  </script>
+</body>
+</html>

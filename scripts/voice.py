@@ -12,11 +12,25 @@ spoken in ONE pass, so the intonation flows naturally; then every cut inside a s
 to the nearest pause, else placed by length). "gap" (on a sentence's last line) = the pause after that sentence.
 Write numbers the way they're SAID. Then run words.py for the word timings.
 """
-import argparse, asyncio, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request
+import argparse, asyncio, hashlib, inspect, io, json, os, random, re, shutil, subprocess, sys, tempfile, urllib.request, wave
 from pathlib import Path
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
+
+try:
+    from scripts import asset_cache as _asset_cache  # type: ignore[no-redef]
+except ImportError:
+    try:
+        import asset_cache as _asset_cache  # type: ignore[no-redef]
+    except ImportError:
+        _voice_script_dir = str(Path(__file__).resolve().parent)
+        if _voice_script_dir not in sys.path:
+            sys.path.insert(0, _voice_script_dir)
+        try:
+            import asset_cache as _asset_cache  # type: ignore[no-redef]
+        except ImportError:
+            _asset_cache = None  # type: ignore[assignment]
 
 HOME = Path(os.environ.get('FACELESS_HOME', Path.home() / '.faceless-shorts'))
 KDIR = HOME / 'kokoro'
@@ -190,19 +204,34 @@ def _apply_question_inflection(x, rise_semitones=1.35):
     return np.concatenate([head, warped])
 
 
-def _polish_voice(x, presence_db=2.2):
-    """Studio crispness EQ: high-pass rumble cut (<85Hz), gentle presence shelf (~3.4kHz), smooth glue."""
+def _polish_voice(x, presence_db=2.2, cadence=None):
+    """Studio crispness EQ: high-pass rumble cut (<85Hz), calibrated presence shelf, smooth glue."""
     if len(x) < 100:
         return x
+    eff_presence = float(presence_db)
+    lowpass_hz = None
+    if cadence == 'gentle_warm':
+        eff_presence = 1.15
+        lowpass_hz = 6200.0
+    elif cadence == 'bright':
+        eff_presence = 2.9
+    elif cadence == 'brisk_breathy':
+        eff_presence = 2.65
+    elif cadence == 'dramatic':
+        eff_presence = 1.8
+
     bh, ah = signal.butter(2, 85.0 / (SR / 2.0), 'high')
     y = signal.lfilter(bh, ah, x.astype(np.float64))
     f0, Q = 3400.0, 1.1
-    A = 10.0 ** (presence_db / 40.0)
+    A = 10.0 ** (eff_presence / 40.0)
     w0 = 2.0 * np.pi * f0 / SR
     alpha = np.sin(w0) / (2.0 * Q)
     b0, b1, b2 = 1.0 + alpha * A, -2.0 * np.cos(w0), 1.0 - alpha * A
     a0, a1, a2 = 1.0 + alpha / A, -2.0 * np.cos(w0), 1.0 - alpha / A
     y = signal.lfilter([b0 / a0, b1 / a0, b2 / a0], [1.0, a1 / a0, a2 / a0], y)
+    if lowpass_hz is not None and lowpass_hz < SR / 2.0 - 200.0:
+        bl, al = signal.butter(2, lowpass_hz / (SR / 2.0), 'low')
+        y = signal.lfilter(bl, al, y)
     return np.tanh(y * 1.15) / 1.15
 
 
@@ -211,29 +240,192 @@ def _parse_pct(s, default=0):
     return int(m.group(1)) if m else default
 
 
-def _classify_vocal_expression(text, idx=0, total=10):
-    """Map narrative line to viral @Gneef / @therealkai37 ~180 WPM vocal delivery (emotion, rate_d, pitch_d, vol_d, pre_pause)."""
+CANONICAL_EMOTIONS = (
+    'hook', 'curious', 'happy', 'tense', 'scared', 'sad',
+    'determined', 'smug', 'twist', 'triumph', 'warm', 'neutral',
+)
+
+EMOTION_PROSODY_MAP = {
+    'hook':           {'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.0,  'cadence': 'bright'},
+    'curious':        {'rate_d': +1, 'pitch_d': +2, 'vol_d': +1, 'pre_pause': 0.04, 'cadence': 'bright'},
+    'happy':          {'rate_d': +3, 'pitch_d': +3, 'vol_d': +3, 'pre_pause': 0.02, 'cadence': 'bright'},
+    'tense':          {'rate_d': +5, 'pitch_d': +1, 'vol_d': +1, 'pre_pause': 0.04, 'cadence': 'brisk_breathy'},
+    'scared':         {'rate_d': +8, 'pitch_d': +4, 'vol_d': +3, 'pre_pause': 0.04, 'cadence': 'brisk_breathy'},
+    'sad':            {'rate_d': -8, 'pitch_d': -4, 'vol_d': -2, 'pre_pause': 0.10, 'cadence': 'gentle_warm'},
+    'determined':     {'rate_d': +3, 'pitch_d': -1, 'vol_d': +3, 'pre_pause': 0.03, 'cadence': 'steady'},
+    'smug':           {'rate_d': +2, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'cadence': 'dry'},
+    'twist':          {'rate_d': -6, 'pitch_d': -4, 'vol_d': +2, 'pre_pause': 0.14, 'cadence': 'dramatic'},
+    'triumph':        {'rate_d': +3, 'pitch_d': +4, 'vol_d': +4, 'pre_pause': 0.04, 'cadence': 'bright'},
+    'warm':           {'rate_d': -2, 'pitch_d': +2, 'vol_d': +1, 'pre_pause': 0.04, 'cadence': 'bright'},
+    'neutral':        {'rate_d': 0,  'pitch_d': 0,  'vol_d': 0,  'pre_pause': 0.0,  'cadence': 'neutral'},
+    # Legacy expression aliases preserved seamlessly
+    'panic':          {'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.04, 'cadence': 'brisk_breathy'},
+    'eerie_deadpan':  {'rate_d': -6, 'pitch_d': -5, 'vol_d': 0,  'pre_pause': 0.09, 'cadence': 'gentle_warm'},
+    'sarcastic_smug': {'rate_d': +2, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'cadence': 'dry'},
+    'win_hyped':      {'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'cadence': 'bright'},
+    'casual':         {'rate_d': +2, 'pitch_d': 0,  'vol_d': +1, 'pre_pause': 0.0,  'cadence': 'neutral'},
+}
+
+_SPEAKER_PITCH_SLOTS = (-2, -1, 1, 2)
+DIALOGUE_PRE_PAUSE_DEFAULT = 0.08
+DIALOGUE_PRE_PAUSE_MAX = 0.25
+
+
+def _speaker_slot_pref(speaker_key):
+    digest = hashlib.sha256(speaker_key.encode('utf-8')).digest()
+    return digest[0] % len(_SPEAKER_PITCH_SLOTS)
+
+
+def build_speaker_offsets(lines):
+    """Assign deterministic subtle +/-1..2Hz pitch offsets per distinct non-narrator speaker."""
+    offsets = {}
+    used = set()
+    for ln in lines or ():
+        if not isinstance(ln, dict):
+            continue
+        raw = str(ln.get('speaker') or '').strip()
+        key = raw.lower()
+        if not key or key == 'narrator' or key in offsets:
+            continue
+        pref = _speaker_slot_pref(key)
+        chosen = None
+        for step in range(len(_SPEAKER_PITCH_SLOTS)):
+            cand = _SPEAKER_PITCH_SLOTS[(pref + step) % len(_SPEAKER_PITCH_SLOTS)]
+            if cand not in used:
+                chosen = cand
+                used.add(cand)
+                break
+        if chosen is None:
+            chosen = _SPEAKER_PITCH_SLOTS[pref]
+        offsets[key] = chosen
+    return offsets
+
+
+def speaker_pitch_offset(speaker, speaker_offsets=None):
+    """Return subtle safe per-character pitch nuance (+/-1..2Hz) when speaker != narrator."""
+    key = str(speaker or '').strip().lower()
+    if not key or key == 'narrator':
+        return 0
+    if speaker_offsets and key in speaker_offsets:
+        return int(speaker_offsets[key])
+    return _SPEAKER_PITCH_SLOTS[_speaker_slot_pref(key)]
+
+
+def _regex_vocal_expression(text, idx=0, total=10):
+    """Fallback regex delivery classifier when script lines do not author an explicit emotion."""
     low = text.lower().strip()
     is_q = low.endswith('?')
     is_ex = low.endswith('!')
 
     if idx == 0 or re.search(r'\b(story (?:one|two|three|four|five|six|seven)|in this (?:town|world|city)|what if|rule one)\b', low):
-        return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q}
+        return {'expr': 'hook', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.0, 'q': is_q, 'cadence': 'bright'}
     if re.search(r'\b(wait|suddenly|boom|clang|zap|before she can|out of nowhere|turned|actually|plot twist)\b', low) or (
         total >= 6 and idx >= max(2, total - 3) and re.search(r'\b(then |inside |except |truth|realized|was me|all along|own name|whisper|knocks|stares)\b', low)
     ):
         if re.search(r'\b(scream|chase|bees|siren|alarm|flashes red|sparks|fire|dives|sprint|nine,\s*eight|three,\s*two|countdown|seconds left)\b', low):
-            return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.04, 'q': is_q}
-        return {'expr': 'twist', 'rate_d': -6, 'pitch_d': -4, 'vol_d': +2, 'pre_pause': 0.14, 'q': is_q}
+            return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.04, 'q': is_q, 'cadence': 'brisk_breathy'}
+        return {'expr': 'twist', 'rate_d': -6, 'pitch_d': -4, 'vol_d': +2, 'pre_pause': 0.14, 'q': is_q, 'cadence': 'dramatic'}
     if re.search(r'\b(chase|sprints?|racing|panic|scream|alarm|flashes red|angry|furious|stampede|sweat|sparks|fire|dives|nine,\s*eight|three,\s*two|step one|countdown|seconds left)\b', low):
-        return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.03, 'q': is_q}
+        return {'expr': 'panic', 'rate_d': +8, 'pitch_d': +4, 'vol_d': +5, 'pre_pause': 0.03, 'q': is_q, 'cadence': 'brisk_breathy'}
     if re.search(r'\b(hit zero|solid stone|freeze|frozen|midnight|shadow|clone|whisper|dark|trapped|locked|past due)\b', low):
-        return {'expr': 'eerie_deadpan', 'rate_d': -6, 'pitch_d': -5, 'vol_d': 0, 'pre_pause': 0.09, 'q': is_q}
+        return {'expr': 'eerie_deadpan', 'rate_d': -6, 'pitch_d': -5, 'vol_d': 0, 'pre_pause': 0.09, 'q': is_q, 'cadence': 'gentle_warm'}
     if re.search(r'\b(meanwhile|smartly|instead|pretend|billionaire|nobody|so )\b', low):
-        return {'expr': 'sarcastic_smug', 'rate_d': +2, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'q': is_q}
+        return {'expr': 'sarcastic_smug', 'rate_d': +2, 'pitch_d': -1, 'vol_d': +1, 'pre_pause': 0.05, 'q': is_q, 'cadence': 'dry'}
     if re.search(r'\b(hero|gold|emerald|buys the entire|escapes|comment|follow|subscribe|like|part two)\b', low) or is_ex:
-        return {'expr': 'win_hyped', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'q': is_q}
-    return {'expr': 'casual', 'rate_d': +2, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q}
+        return {'expr': 'win_hyped', 'rate_d': +2, 'pitch_d': +3, 'vol_d': +4, 'pre_pause': 0.04, 'q': is_q, 'cadence': 'bright'}
+    return {'expr': 'casual', 'rate_d': +2, 'pitch_d': +1 if is_q else 0, 'vol_d': +1, 'pre_pause': 0.0, 'q': is_q, 'cadence': 'neutral'}
+
+
+def _classify_vocal_expression(
+    text,
+    idx=0,
+    total=10,
+    emotion=None,
+    speaker=None,
+    prev_speaker=None,
+    speaker_offsets=None,
+):
+    """Map narrative/dialogue line to calibrated vocal delivery.
+
+    Authored ``emotion`` and ``speaker`` in script.json take precedence over
+    regex classification; regex guessing runs only when ``emotion`` is omitted.
+    """
+    is_q = str(text or '').lower().strip().endswith('?')
+    emo_key = str(emotion).strip().lower() if emotion is not None else ''
+    if emo_key in EMOTION_PROSODY_MAP:
+        spec = EMOTION_PROSODY_MAP[emo_key]
+        out = {
+            'expr': emo_key,
+            'rate_d': int(spec['rate_d']),
+            'pitch_d': int(spec['pitch_d']) + (1 if is_q and emo_key == 'neutral' else 0),
+            'vol_d': int(spec['vol_d']),
+            'pre_pause': float(spec['pre_pause']),
+            'q': is_q,
+            'cadence': spec['cadence'],
+            'source': 'script',
+        }
+    else:
+        out = _regex_vocal_expression(str(text or ''), idx=idx, total=total)
+        out['source'] = 'regex'
+
+    spk_name = str(speaker or 'narrator').strip() or 'narrator'
+    spk_low = spk_name.lower()
+    spk_pitch_d = speaker_pitch_offset(spk_low, speaker_offsets=speaker_offsets)
+    out['pitch_d'] = int(out['pitch_d']) + int(spk_pitch_d)
+
+    if idx == 0:
+        out['pre_pause'] = 0.0
+    else:
+        prev_low = str(prev_speaker or 'narrator').strip().lower() if prev_speaker is not None else None
+        is_dialogue_turn = (spk_low != 'narrator') or (prev_low is not None and prev_low != spk_low)
+        if is_dialogue_turn:
+            out['pre_pause'] = max(float(out['pre_pause']), DIALOGUE_PRE_PAUSE_DEFAULT)
+        out['pre_pause'] = round(max(0.0, min(DIALOGUE_PRE_PAUSE_MAX, float(out['pre_pause']))), 3)
+
+    out['emotion'] = out['expr']
+    out['speaker'] = spk_name
+    out['speaker_pitch_d'] = int(spk_pitch_d)
+    return out
+
+
+def resolve_line_expression(line, idx=0, total=10, prev_speaker=None, speaker_offsets=None):
+    """Extract authored emotion/speaker from a script.json line dict before falling back to regex."""
+    if not isinstance(line, dict):
+        return _classify_vocal_expression(str(line), idx=idx, total=total)
+    return _classify_vocal_expression(
+        line.get('text', ''),
+        idx=idx,
+        total=total,
+        emotion=line.get('emotion'),
+        speaker=line.get('speaker'),
+        prev_speaker=prev_speaker,
+        speaker_offsets=speaker_offsets,
+    )
+
+
+def _group_script_lines(script_lines):
+    """Group lines into whole sentences, breaking cleanly on forced breaks or speaker/emotion changes."""
+    groups, cur = [], []
+    total = len(script_lines)
+    for i, ln in enumerate(script_lines):
+        cur.append(i)
+        text = str(ln.get('text', '')).strip()
+        ends_sentence = bool(re.search(r'[.?!]["\')]*$', text))
+        forced_break = bool(ln.get('break'))
+        is_last = (i == total - 1)
+        boundary_change = False
+        if not is_last:
+            nxt = script_lines[i + 1]
+            cur_spk = str(ln.get('speaker') or '').strip().lower()
+            nxt_spk = str(nxt.get('speaker') or '').strip().lower()
+            cur_emo = str(ln.get('emotion') or '').strip().lower()
+            nxt_emo = str(nxt.get('emotion') or '').strip().lower()
+            if cur_spk != nxt_spk or cur_emo != nxt_emo:
+                boundary_change = True
+        if ends_sentence or forced_break or boundary_change or is_last:
+            groups.append(cur)
+            cur = []
+    return groups
 
 
 def _normalize_edge_prosody(voice, rate_pct, pitch_hz, vol_pct=None):
@@ -277,6 +469,37 @@ def _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, expr_cfg=None, 
     return {'rate': rate_str, 'pitch': pitch_str, 'volume': vol_str, 'speed': eff_speed}
 
 
+effective_line_prosody = _effective_line_prosody
+
+
+def _float_audio_to_wav_bytes(arr, sr=SR):
+    buf = io.BytesIO()
+    pcm = (np.clip(np.asarray(arr, dtype=np.float64), -1.0, 1.0) * 32767.0).astype(np.int16)
+    with wave.open(buf, 'wb') as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(int(sr))
+        wf.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+def _wav_bytes_to_float_audio(data):
+    if not data or len(data) <= 44:
+        return None
+    try:
+        with wave.open(io.BytesIO(data), 'rb') as wf:
+            if wf.getsampwidth() != 2 or wf.getnframes() <= 0:
+                return None
+            nch = wf.getnchannels()
+            frames = wf.readframes(wf.getnframes())
+    except (wave.Error, EOFError, OSError):
+        return None
+    arr = np.frombuffer(frames, dtype=np.int16).astype(np.float64) / 32768.0
+    if nch > 1:
+        arr = arr.reshape(-1, nch).mean(axis=1)
+    return arr if len(arr) > 0 else None
+
+
 def _clean_edge_text(text):
     """Sanitize characters (em-dashes/curly quotes) that occasionally cause Bing Edge NoAudioReceived."""
     cleaned = str(text).replace("—", ", ").replace("–", ", ")
@@ -285,7 +508,7 @@ def _clean_edge_text(text):
     return cleaned
 
 
-async def _synthesize_edge_async(text, voice, speed=1.0, rate=None, pitch=None, volume=None, is_question=False, sem=None):
+async def _synthesize_edge_async(text, voice, speed=1.0, rate=None, pitch=None, volume=None, is_question=False, sem=None, cadence=None):
     import edge_tts
 
     r_pct = _parse_pct(rate, int(round((speed - 1.0) * 100))) if rate is not None else int(round((speed - 1.0) * 100))
@@ -347,7 +570,7 @@ async def _synthesize_edge_async(text, voice, speed=1.0, rate=None, pitch=None, 
         arr = trim(arr.astype(np.float64) / 32768.0)
         if is_question:
             arr = _apply_question_inflection(arr, rise_semitones=1.35)
-        return _polish_voice(arr)
+        return _polish_voice(arr, cadence=cadence)
     finally:
         if os.path.exists(mp3_path): os.unlink(mp3_path)
         if os.path.exists(wav_path): os.unlink(wav_path)
@@ -367,29 +590,98 @@ def synthesize_edge(text, voice, speed=1.0, rate=None, pitch=None, volume=None, 
         return _polish_voice(raw)
 
 
-async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, speed, kokoro_voice='am_puck+am_adam', max_concurrency=4):
+async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, speed, kokoro_voice='am_puck+am_adam', max_concurrency=4, cache=None, stats=None):
     """Synthesize all sentence groups concurrently with a single consistent Edge voice (or clean full-track Kokoro offline fallback)."""
     sem = asyncio.Semaphore(max_concurrency)
+    cache_keys = {}
+    ordered = [None] * len(jobs)
+    miss_jobs = []
+    cache_hits = 0
+    cached_chars = 0
+    already_stripped = set()
 
-    async def _run_job(idx, text, expr_cfg):
+    for idx, text, expr_cfg in jobs:
+        e = expr_cfg or {}
+        eff = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)
+        emo = str(e.get('emotion') or e.get('expr') or 'neutral').strip().lower() or 'neutral'
+        ckey = None
+        if cache is not None and _asset_cache is not None and getattr(cache, 'enabled', True):
+            ckey = _asset_cache.tts_segment_key(
+                voice=voice,
+                rate=eff['rate'],
+                pitch=eff['pitch'],
+                text=text,
+                emotion=emo,
+            )
+            cache_keys[idx] = (ckey, eff, emo)
+            cached_bytes = cache.get_bytes(_asset_cache.CATEGORY_TTS_SEGMENTS, ckey)
+            if cached_bytes is not None:
+                arr = _wav_bytes_to_float_audio(cached_bytes)
+                if arr is not None:
+                    ordered[idx] = arr
+                    cache_hits += 1
+                    cached_chars += len(text)
+                    already_stripped.add(idx)
+                    continue
+        miss_jobs.append((idx, text, expr_cfg, eff, ckey, emo))
+
+    if stats is not None:
+        stats['cache_hits'] = int(stats.get('cache_hits', 0)) + cache_hits
+        stats['cached_chars'] = int(stats.get('cached_chars', 0)) + cached_chars
+        stats['already_stripped'] = already_stripped
+
+    if not miss_jobs:
+        return ordered
+
+    sig_params = inspect.signature(_synthesize_edge_async).parameters
+    accepts_cadence = 'cadence' in sig_params or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig_params.values()
+    )
+
+    async def _run_job(idx, text, expr_cfg, eff):
         e = expr_cfg or {}
         # Per-line prosody: base +/- expressive deltas, pitch clamped to the
         # documented safe max (+22 Hz), rate clamped sane, speed consistent.
-        eff = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)
         try:
-            arr = await _synthesize_edge_async(text, voice=voice, speed=eff['speed'], rate=eff['rate'], pitch=eff['pitch'], volume=eff['volume'], is_question=bool(e.get('q')), sem=sem)
+            kwargs = {
+                'voice': voice,
+                'speed': eff['speed'],
+                'rate': eff['rate'],
+                'pitch': eff['pitch'],
+                'volume': eff['volume'],
+                'is_question': bool(e.get('q')),
+                'sem': sem,
+            }
+            if accepts_cadence and e.get('cadence'):
+                kwargs['cadence'] = e.get('cadence')
+            arr = await _synthesize_edge_async(text, **kwargs)
             return idx, arr, None
         except Exception as err:
             return idx, None, err
 
-    results = await asyncio.gather(*(_run_job(idx, txt, cfg) for idx, txt, cfg in jobs))
-    ordered = [None] * len(jobs)
+    results = await asyncio.gather(*(_run_job(idx, txt, cfg, eff) for idx, txt, cfg, eff, _, _ in miss_jobs))
+    miss_by_idx = {idx: (txt, cfg, eff, ckey, emo) for idx, txt, cfg, eff, ckey, emo in miss_jobs}
     failed = []
     for idx, arr, err in results:
         if arr is not None:
             ordered[idx] = arr
+            if cache is not None and _asset_cache is not None and getattr(cache, 'enabled', True):
+                txt, cfg, eff, ckey, emo = miss_by_idx[idx]
+                if ckey:
+                    clean_arr = _strip_dead_air_array(arr)
+                    ordered[idx] = clean_arr
+                    already_stripped.add(idx)
+                    cache.put_bytes(
+                        _asset_cache.CATEGORY_TTS_SEGMENTS,
+                        ckey,
+                        _float_audio_to_wav_bytes(clean_arr),
+                        ext='.wav',
+                        metadata={'voice': voice, 'emotion': emo, 'chars': len(txt), 'already_trimmed': True},
+                        overwrite=True,
+                    )
         else:
-            failed.append((idx, jobs[idx][1], jobs[idx][2], err))
+            txt, cfg, eff, ckey, emo = miss_by_idx[idx]
+            failed.append((idx, txt, cfg, err))
 
     # Retry isolated failures one by one after a brief cooldown so we NEVER switch speakers mid-video
     if failed and len(failed) < len(jobs):
@@ -400,16 +692,18 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
             e = cfg or {}
             sp = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)['speed']
             try:
-                arr = await _synthesize_edge_async(
-                    _clean_edge_text(txt),
-                    voice=voice,
-                    speed=sp,
-                    rate=f"{max(-10, min(20, base_rate_pct)):+d}%",
-                    pitch="+1Hz" if base_pitch_hz >= 0 else "-1Hz",
-                    volume=None,
-                    is_question=bool(e.get('q')),
-                    sem=None,
-                )
+                retry_kwargs = {
+                    'voice': voice,
+                    'speed': sp,
+                    'rate': f"{max(-10, min(20, base_rate_pct)):+d}%",
+                    'pitch': '+1Hz' if base_pitch_hz >= 0 else '-1Hz',
+                    'volume': None,
+                    'is_question': bool(e.get('q')),
+                    'sem': None,
+                }
+                if accepts_cadence and e.get('cadence'):
+                    retry_kwargs['cadence'] = e.get('cadence')
+                arr = await _synthesize_edge_async(_clean_edge_text(txt), **retry_kwargs)
                 ordered[idx] = arr
             except Exception as err2:
                 still_failed.append((idx, txt, cfg, err2))
@@ -429,7 +723,7 @@ async def _synthesize_edge_batch(jobs, voice, base_rate_pct, base_pitch_hz, spee
             raw = trim(np.asarray(k.create(txt, voice=vec, speed=sp, lang=k_lang)[0], dtype=np.float64))
             if e.get('q'):
                 raw = _apply_question_inflection(raw)
-            ordered[idx] = _polish_voice(raw)
+            ordered[idx] = _polish_voice(raw, cadence=e.get('cadence'))
 
     return ordered
 
@@ -575,6 +869,7 @@ def main():
     ap.add_argument('project', nargs='?'); ap.add_argument('--list', action='store_true'); ap.add_argument('--download', action='store_true')
     ap.add_argument('--voice'); ap.add_argument('--speed', type=float)
     ap.add_argument('--rate'); ap.add_argument('--pitch')
+    ap.add_argument('--no-cache', action='store_true', help='Disable reusable TTS segment caching for this run')
     a = ap.parse_args()
     if a.list:
         for k, v in GOOD.items(): print(f'{k:12s} {v}')
@@ -612,46 +907,145 @@ def main():
 
     base_rate_pct = _parse_pct(rate, int(round((speed - 1.0) * 100)))
     base_pitch_hz = _parse_pct(pitch, 0)
-    expressive = S.get('voice_expressions', style == 'block-story' or not style)
+    explicit_voice_expr = S.get('voice_expressions')
+    expressive = (style == 'block-story' or not style) if explicit_voice_expr is None else bool(explicit_voice_expr)
     is_edge = ('neural' in voice.lower() or voice.startswith('en-'))
 
-    # group the lines into whole sentences (a line ending in . ? ! closes one; "break": true forces a close)
-    groups, cur = [], []
-    for i, ln in enumerate(S['lines']):
-        cur.append(i)
-        if re.search(r'[.?!]["\')]*$', ln['text'].strip()) or ln.get('break') or i == len(S['lines']) - 1: groups.append(cur); cur = []
+    script_lines = S['lines']
+    groups = _group_script_lines(script_lines)
+    total_lines = len(script_lines)
+    speaker_offsets = build_speaker_offsets(script_lines)
+    group_texts = [' '.join(script_lines[i]['text'] for i in g) for g in groups]
 
-    total_lines = len(S['lines'])
-    group_texts = [' '.join(S['lines'][i]['text'] for i in g) for g in groups]
-    group_exprs = [
-        _classify_vocal_expression(group_texts[idx], idx=g[0], total=total_lines)
-        if expressive else {'expr': 'neutral', 'rate_d': 0, 'pitch_d': 0, 'vol_d': 0, 'pre_pause': 0.0, 'q': group_texts[idx].strip().endswith('?')}
-        for idx, g in enumerate(groups)
-    ]
+    group_exprs = []
+    prev_speaker = None
+    for idx, g in enumerate(groups):
+        first_ln = script_lines[g[0]]
+        grp_txt = group_texts[idx]
+        authored_emotion = first_ln.get('emotion')
+        authored_speaker = first_ln.get('speaker')
+        if explicit_voice_expr is False:
+            cfg = {
+                'expr': 'neutral',
+                'emotion': 'neutral',
+                'speaker': str(authored_speaker or 'narrator').strip() or 'narrator',
+                'speaker_pitch_d': 0,
+                'rate_d': 0,
+                'pitch_d': 0,
+                'vol_d': 0,
+                'pre_pause': 0.0,
+                'q': grp_txt.strip().endswith('?'),
+                'cadence': 'neutral',
+                'source': 'disabled',
+            }
+        elif authored_emotion is not None or authored_speaker is not None or expressive:
+            cfg = _classify_vocal_expression(
+                grp_txt,
+                idx=g[0],
+                total=total_lines,
+                emotion=authored_emotion,
+                speaker=authored_speaker,
+                prev_speaker=prev_speaker,
+                speaker_offsets=speaker_offsets,
+            )
+        else:
+            cfg = {
+                'expr': 'neutral',
+                'emotion': 'neutral',
+                'speaker': 'narrator',
+                'speaker_pitch_d': 0,
+                'rate_d': 0,
+                'pitch_d': 0,
+                'vol_d': 0,
+                'pre_pause': 0.0,
+                'q': grp_txt.strip().endswith('?'),
+                'cadence': 'neutral',
+                'source': 'flat',
+            }
+        group_exprs.append(cfg)
+        prev_speaker = cfg.get('speaker', 'narrator')
+
+    use_cache = (
+        not a.no_cache
+        and bool(S.get('use_cache', True))
+        and _asset_cache is not None
+        and _asset_cache.is_cache_enabled()
+    )
+    cache = _asset_cache.AssetCache() if use_cache else None
+    batch_stats = {'cache_hits': 0, 'cached_chars': 0, 'already_stripped': set()}
 
     if is_edge:
         batch_jobs = [(idx, group_texts[idx], group_exprs[idx]) for idx in range(len(groups))]
-        group_audio = asyncio.run(_synthesize_edge_batch(batch_jobs, voice, base_rate_pct, base_pitch_hz, speed, kokoro_voice=kokoro_fb, max_concurrency=4))
+        group_audio = asyncio.run(
+            _synthesize_edge_batch(
+                batch_jobs,
+                voice,
+                base_rate_pct,
+                base_pitch_hz,
+                speed,
+                kokoro_voice=kokoro_fb,
+                max_concurrency=4,
+                cache=cache,
+                stats=batch_stats,
+            )
+        )
     else:
-        k = _get_kokoro()
-        vec = _load_kokoro_voice_vec(voice)
+        k = None
+        vec = None
         lang = 'en-gb' if voice.startswith('b') else 'en-us'
         group_audio = []
         for idx, grp_text in enumerate(group_texts):
             e = group_exprs[idx]
-            sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
-            raw = trim(np.asarray(k.create(grp_text, voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))
-            if e.get('q'):
-                raw = _apply_question_inflection(raw)
-            group_audio.append(_polish_voice(raw))
+            eff = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)
+            emo = str(e.get('emotion') or e.get('expr') or 'neutral').strip().lower() or 'neutral'
+            ckey = None
+            arr = None
+            if cache is not None and _asset_cache is not None:
+                ckey = _asset_cache.tts_segment_key(
+                    voice=voice,
+                    rate=eff['rate'],
+                    pitch=eff['pitch'],
+                    text=grp_text,
+                    emotion=emo,
+                )
+                cached_bytes = cache.get_bytes(_asset_cache.CATEGORY_TTS_SEGMENTS, ckey)
+                if cached_bytes is not None:
+                    arr = _wav_bytes_to_float_audio(cached_bytes)
+                    if arr is not None:
+                        batch_stats['cache_hits'] += 1
+                        batch_stats['cached_chars'] += len(grp_text)
+                        batch_stats['already_stripped'].add(idx)
+            if arr is None:
+                if k is None:
+                    k = _get_kokoro()
+                    vec = _load_kokoro_voice_vec(voice)
+                sp = eff['speed']
+                raw = trim(np.asarray(k.create(grp_text, voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))
+                if e.get('q'):
+                    raw = _apply_question_inflection(raw)
+                arr = _strip_dead_air_array(_polish_voice(raw, cadence=e.get('cadence')))
+                batch_stats['already_stripped'].add(idx)
+                if cache is not None and _asset_cache is not None and ckey:
+                    cache.put_bytes(
+                        _asset_cache.CATEGORY_TTS_SEGMENTS,
+                        ckey,
+                        _float_audio_to_wav_bytes(arr),
+                        ext='.wav',
+                        metadata={'voice': voice, 'emotion': emo, 'chars': len(grp_text), 'already_trimmed': True},
+                        overwrite=True,
+                    )
+            group_audio.append(arr)
 
     # Strip dead air from each sentence-group BEFORE any line timing is
-    # measured, so data/lines.json stays exact on the trimmed audio. The
-    # lead/gap/outro/pre_pause silences are inserted during assembly below
-    # (after this strip), so their semantics are preserved exactly.
-    group_audio = [_strip_dead_air_array(x) for x in group_audio]
+    # measured, so data/lines.json stays exact on the trimmed audio. Segments
+    # loaded from cache or already stripped prior to caching are skipped.
+    already_stripped = batch_stats.get('already_stripped') or set()
+    group_audio = [
+        (x if (idx in already_stripped or x is None) else _strip_dead_air_array(x))
+        for idx, x in enumerate(group_audio)
+    ]
 
-    out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(S['lines'])
+    out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(script_lines)
     for idx, g in enumerate(groups):
         expr_cfg = group_exprs[idx]
         if expr_cfg['pre_pause'] > 0 and g[0] > 0:
@@ -662,11 +1056,14 @@ def main():
         cuts = [0.0]
         if len(g) > 1:                                    # find each cut inside the sentence
             if is_edge:
-                lens = np.array([max(1.0, float(len(S['lines'][i]['text'].split()))) for i in g], dtype=float)
+                lens = np.array([max(1.0, float(len(script_lines[i]['text'].split()))) for i in g], dtype=float)
             else:
                 e = expr_cfg
-                sp = max(0.85, min(1.32, float(speed) * (1.0 + int(e.get('rate_d', 0)) / 100.0)))
-                lens = np.array([len(trim(np.asarray(k.create(S['lines'][i]['text'], voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))) for i in g], dtype=float)
+                sp = _effective_line_prosody(voice, base_rate_pct, base_pitch_hz, e, speed)['speed']
+                if k is None:
+                    k = _get_kokoro()
+                    vec = _load_kokoro_voice_vec(voice)
+                lens = np.array([len(trim(np.asarray(k.create(script_lines[i]['text'], voice=vec, speed=sp, lang=lang)[0], dtype=np.float64))) for i in g], dtype=float)
             pauses = silences(x)
             for c in np.cumsum(lens)[:-1] / lens.sum() * len(x) / SR:
                 near = [p for p in pauses if abs((p[0] + p[1]) / 2 - c) < 0.4]
@@ -675,9 +1072,17 @@ def main():
         n = len(x) / SR
         for j, i in enumerate(g):
             a = 0.0 if j == 0 else cuts[j][1]; b = n if j == len(g) - 1 else cuts[j + 1][0]
-            lines[i] = {'i': i, 'text': S['lines'][i]['text'], 'start': round(t + a, 3), 'end': round(t + b, 3), 'expr': expr_cfg['expr']}
-            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] {S["lines"][i]["text"]}', flush=True)
-        gap = np.zeros(int(float(S['lines'][g[-1]].get('gap', S.get('gap', 0.3))) * SR))
+            lines[i] = {
+                'i': i,
+                'text': script_lines[i]['text'],
+                'start': round(t + a, 3),
+                'end': round(t + b, 3),
+                'expr': expr_cfg['expr'],
+                'emotion': expr_cfg.get('emotion', expr_cfg['expr']),
+                'speaker': expr_cfg.get('speaker', 'narrator'),
+            }
+            print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] {script_lines[i]["text"]}', flush=True)
+        gap = np.zeros(int(float(script_lines[g[-1]].get('gap', S.get('gap', 0.3))) * SR))
         out += [x, gap]; t += (len(x) + len(gap)) / SR
     outro = np.zeros(int(float(S.get('outro', 0.9)) * SR)); out.append(outro)
     y = np.concatenate(out); y = y / (np.abs(y).max() + 1e-9) * 0.9
@@ -687,7 +1092,27 @@ def main():
     rate_desc = rate or f"{int(round((speed - 1.0) * 100)):+d}%"
     pitch_desc = pitch or "+0Hz"
     (P / 'data/lines.json').write_text(json.dumps({'duration': round(dur, 3), 'voice': voice, 'speed': speed, 'rate': rate_desc, 'pitch': pitch_desc, 'lines': lines}, indent=1))
-    print(f'data/narration.wav ({dur:.2f} s, {voice} rate={rate_desc} pitch={pitch_desc}) + data/lines.json. Next: words.py')
+
+    total_chars = sum(len(txt) for txt in group_texts)
+    cache_hits = min(len(groups), int(batch_stats.get('cache_hits', 0)))
+    cached_chars = min(total_chars, int(batch_stats.get('cached_chars', 0)))
+    uncached_chars = max(0, total_chars - cached_chars)
+    cost_per_1m = float(os.environ.get('FACELESS_TTS_COST_PER_1M_CHARS', '0') or 0.0)
+    estimated_tts_usd = round((uncached_chars / 1_000_000.0) * cost_per_1m, 6)
+    telemetry = {
+        'tts_chars': total_chars,
+        'tts_segments': len(groups),
+        'cache_hits': cache_hits,
+        'cache_misses': max(0, len(groups) - cache_hits),
+        'cached_chars': cached_chars,
+        'uncached_chars': uncached_chars,
+        'estimated_tts_usd': estimated_tts_usd,
+        'voice': voice,
+        'engine': 'edge-tts' if is_edge else 'kokoro',
+        'duration_s': round(dur, 3),
+    }
+    (P / 'data/tts_telemetry.json').write_text(json.dumps(telemetry, indent=2), encoding='utf-8')
+    print(f'data/narration.wav ({dur:.2f} s, {voice} rate={rate_desc} pitch={pitch_desc}) + data/lines.json + data/tts_telemetry.json. Next: words.py')
 
 
 if __name__ == '__main__':

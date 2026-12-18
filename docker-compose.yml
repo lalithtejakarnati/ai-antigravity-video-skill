@@ -1,0 +1,37 @@
+services:
+  scheduler-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yt-automation-worker
+    restart: unless-stopped
+    shm_size: "2gb"
+    ports:
+      - "${PORT:-8787}:8787"
+    environment:
+      PORT: "${PORT:-8787}"
+      HOST: "0.0.0.0"
+      HEADLESS: "1"
+      WORKER_TIMEZONE: "${WORKER_TIMEZONE:-Asia/Kolkata}"
+      WORKER_LOOKBACK_HOURS: "${WORKER_LOOKBACK_HOURS:-24}"
+      WORKER_POLL_SECONDS: "${WORKER_POLL_SECONDS:-300}"
+      SCHEDULER_PRIVACY: "${SCHEDULER_PRIVACY:-private}"
+      FACELESS_HOME: "/data/faceless-home"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
+    volumes:
+      - ./history:/app/history
+      - ./topics:/app/topics
+      - ./dashboard:/app/dashboard
+      - ./tokens:/app/tokens
+      - ./client_secrets.json:/app/client_secrets.json:ro
+      - faceless_home:/data/faceless-home
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8787/api/health || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 25s
+
+volumes:
+  faceless_home:

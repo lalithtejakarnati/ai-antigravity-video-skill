@@ -4,13 +4,13 @@
     {
       "style_id": "block-story",
       "style_name": "Block Story",
-      "description": "3D Roblox-style block-world storytelling scenes, expressive character animation, atmospheric lighting, and dynamic pop captions.",
+      "description": "Remotion + Three.js 3D block-world storytelling scenes with expressive R6 character acting, word-synced lip-sync, daylight & twilight environments, and responsive pop captions.",
       "rendering_template": "styles/block-story/example",
       "supported_formats": ["short", "long"],
       "channel_compatibility": ["backpage", "promptlogic"],
       "active": true,
       "config": {
-        "engine": "canvas2d",
+        "engine": "remotion-three",
         "primary_palette": ["#1E2024", "#E5A93C", "#2A2E35", "#F4EBD9", "#B83A4B"],
         "default_aspects": ["9:16", "16:9"]
       }

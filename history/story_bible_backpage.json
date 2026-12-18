@@ -1,0 +1,424 @@
+{
+  "channel_id": "backpage",
+  "channel_name": "The Back Page",
+  "series_number": 1,
+  "series_id": "backpage_s1_the_clockmaker_s_ledger",
+  "series_title": "The Clockmaker's Ledger",
+  "tone_profile": {
+    "aesthetic": "warm mystery amber and twilight slate",
+    "palette": [
+      "#1E2024",
+      "#2A2E35",
+      "#E5A93C",
+      "#F4EBD9",
+      "#B83A4B",
+      "#4A90E2"
+    ],
+    "pacing": "intimate suspense with dry humor and genuine heart",
+    "emotional_focus": "loyalty tested against unspoken town laws"
+  },
+  "audience_rating": {
+    "self_declared_made_for_kids": false,
+    "content_tier": "family_safe"
+  },
+  "world_rules": [
+    "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+    "Townspeople rely on warm lantern light, chalk maps, and cedar-wood archivist vaults with natural amber warmth.",
+    "Each rule in Cedar Creek was originally enacted to protect someone, even when later generations forgot why."
+  ],
+  "characters": [
+    {
+      "id": "leo",
+      "name": "Leo Vance",
+      "role": "protagonist",
+      "appearance": {
+        "skin": "warm tan",
+        "hair": "messy dark brown",
+        "shirt": "terracotta canvas jacket over cream tee",
+        "pants": "dark slate chinos",
+        "accent": "brass lapel pin",
+        "prop": "cracked brass pocket compass"
+      },
+      "personality": "Restlessly curious, quick with dry sarcasm under stress, fiercely protective of friends once committed.",
+      "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger."
+    },
+    {
+      "id": "maya",
+      "name": "Maya Chen",
+      "role": "co_lead",
+      "appearance": {
+        "skin": "light olive",
+        "hair": "curly chestnut bob",
+        "shirt": "warm amber knit sweater",
+        "pants": "deep navy utility trousers",
+        "accent": "woven crimson wrist cord",
+        "prop": "chalk notebook and storm lantern"
+      },
+      "personality": "Sharp pattern-finder, skeptical of easy excuses, secretly terrified of losing people she relies on.",
+      "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives."
+    },
+    {
+      "id": "owen",
+      "name": "Owen Brooks",
+      "role": "ally",
+      "appearance": {
+        "skin": "fair freckled",
+        "hair": "sandy tousled hair",
+        "shirt": "sage cotton hoodie",
+        "pants": "charcoal denim jeans",
+        "accent": "canvas satchel strap",
+        "prop": "vintage mechanical stopwatch"
+      },
+      "personality": "Anxious over-preparer whose timing instincts and unexpected humor save the crew when plans fracture.",
+      "motivation": "Prove he can stand his ground under pressure instead of retreating behind rulebooks."
+    },
+    {
+      "id": "marta",
+      "name": "Old Marta Mercer",
+      "role": "mentor",
+      "appearance": {
+        "skin": "weathered ivory",
+        "hair": "silver braided bun",
+        "shirt": "warm plum wool coat over cream blouse",
+        "pants": "charcoal tailored skirt-trousers",
+        "accent": "round brass spectacles",
+        "prop": "ring of stamped archive keys"
+      },
+      "personality": "Guarded, dryly witty keeper of town history who speaks in half-truths until forced to trust the kids.",
+      "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth."
+    },
+    {
+      "id": "caleb",
+      "name": "Councilman Caleb Thorne",
+      "role": "antagonist_complex",
+      "appearance": {
+        "skin": "medium bronze",
+        "hair": "neat charcoal cropped hair",
+        "shirt": "slate waistcoat over crisp white oxford",
+        "pants": "pressed obsidian slacks",
+        "accent": "amber cufflinks",
+        "prop": "iron-bound town ordinance ledger"
+      },
+      "personality": "Controlled, persuasive civic leader convinced strict order is the only barrier against chaos.",
+      "motivation": "Enforce the town's hidden rules at any cost so the buried mistake in his own youth never surfaces."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "leo",
+      "to": "maya",
+      "relation": "trusted partners",
+      "dynamic": "Bantering investigators whose unspoken loyalty cracks whenever Maya hides risks to protect Leo."
+    },
+    {
+      "from": "leo",
+      "to": "owen",
+      "relation": "childhood friends",
+      "dynamic": "Leo pushes Owen into danger; Owen keeps Leo grounded with exact timing and dry reality checks."
+    },
+    {
+      "from": "maya",
+      "to": "marta",
+      "relation": "wary apprentice",
+      "dynamic": "Maya suspects Marta knows where her brother vanished, shifting from distrust to bittersweet respect."
+    },
+    {
+      "from": "marta",
+      "to": "caleb",
+      "relation": "former allies",
+      "dynamic": "Bound by an old civic cover-up; Marta protects people while Caleb protects the system."
+    }
+  ],
+  "episode_summaries": [
+    {
+      "episode": 1,
+      "title": "The Golden Thread on Cedar Street",
+      "act_role": "Episode 1: World & Characters",
+      "summary": "Leo Vance and Maya Chen discover the core rule shaping The Clockmaker's Ledger and make a risky promise.",
+      "key_events": [
+        "Leo Vance confronts the episode 1 threshold in The Clockmaker's Ledger.",
+        "Leo Vance and Maya Chen discover the core rule shaping The Clockmaker's Ledger and make a risky promise."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "hook",
+          "curious",
+          "happy",
+          "tense",
+          "determined"
+        ],
+        "opening": "hook",
+        "turning_point": "happy",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "owen",
+        "maya"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 2,
+      "title": "Three Unopened Envelopes in Room Nine",
+      "act_role": "Episode 2: Escalating Complications",
+      "summary": "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town.",
+      "key_events": [
+        "Leo Vance confronts the episode 2 threshold in The Clockmaker's Ledger.",
+        "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "curious",
+          "tense",
+          "smug",
+          "scared",
+          "determined"
+        ],
+        "opening": "curious",
+        "turning_point": "smug",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 3,
+      "title": "Why Marta Hid the Brass Key",
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "summary": "A buried secret from Old Marta Mercer splits trust between allies and forces hidden motives into the open.",
+      "key_events": [
+        "Leo Vance confronts the episode 3 threshold in The Clockmaker's Ledger.",
+        "A buried secret from Old Marta Mercer splits trust between allies and forces hidden motives into the open."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "sad",
+          "curious",
+          "twist",
+          "determined"
+        ],
+        "opening": "tense",
+        "turning_point": "curious",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 4,
+      "title": "Midnight Strike at the Amber Plaza",
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "summary": "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety.",
+      "key_events": [
+        "Leo Vance confronts the episode 4 threshold in The Clockmaker's Ledger.",
+        "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "scared",
+          "sad",
+          "determined",
+          "twist"
+        ],
+        "opening": "tense",
+        "turning_point": "sad",
+        "closing": "twist"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 5,
+      "title": "Before the Last Lantern Burns Out",
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "summary": "The truth behind The Clockmaker's Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
+      "key_events": [
+        "Leo Vance confronts the episode 5 threshold in The Clockmaker's Ledger.",
+        "The truth behind The Clockmaker's Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "twist",
+          "triumph",
+          "warm",
+          "happy"
+        ],
+        "opening": "tense",
+        "turning_point": "triumph",
+        "closing": "happy"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    }
+  ],
+  "unresolved_plot_points": [
+    "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
+    "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
+    "How Maya's missing older brother's compass ended up inside Marta's archive"
+  ],
+  "resolved_plot_points": [],
+  "timeline": [
+    {
+      "episode": 1,
+      "title": "The Golden Thread on Cedar Street",
+      "act_role": "Episode 1: World & Characters",
+      "status": "planned",
+      "events": [
+        "Leo Vance and Maya Chen discover the core rule shaping The Clockmaker's Ledger and make a risky promise."
+      ],
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen"
+      ]
+    },
+    {
+      "episode": 2,
+      "title": "Three Unopened Envelopes in Room Nine",
+      "act_role": "Episode 2: Escalating Complications",
+      "status": "planned",
+      "events": [
+        "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town."
+      ],
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen"
+      ]
+    },
+    {
+      "episode": 3,
+      "title": "Why Marta Hid the Brass Key",
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "status": "planned",
+      "events": [
+        "A buried secret from Old Marta Mercer splits trust between allies and forces hidden motives into the open."
+      ],
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen"
+      ]
+    },
+    {
+      "episode": 4,
+      "title": "Midnight Strike at the Amber Plaza",
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "status": "planned",
+      "events": [
+        "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety."
+      ],
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen"
+      ]
+    },
+    {
+      "episode": 5,
+      "title": "Before the Last Lantern Burns Out",
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "status": "planned",
+      "events": [
+        "The truth behind The Clockmaker's Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
+      ],
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen"
+      ]
+    }
+  ],
+  "shorts_spin_offs": [
+    {
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_1",
+      "title": "Leo's Midnight Locker Detour",
+      "topic": "In this town, dropping a borrowed key after dusk locks your favorite locker until sunrise",
+      "hook": "In this town, dropped keys freeze lockers shut.",
+      "featured_characters": [
+        "leo",
+        "maya"
+      ],
+      "setting": "classroom_warm",
+      "standalone_premise": "Self-contained 50s incident: Leo Vance drops Maya Chen's key in Room Nine and has thirty seconds before the dusk bell seals the corridor.",
+      "parent_episode": 1,
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+      "prompt_hint": "No prior series lore required; introduce Leo Vance and Maya Chen visually in one second and land a sharp twist."
+    },
+    {
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_2",
+      "title": "The Backward Stopwatch on Bus Twelve",
+      "topic": "In this town, a ticking stopwatch on the morning bus rewinds every spoken excuse by ten seconds",
+      "hook": "In this town, excuses rewind the bus clock.",
+      "featured_characters": [
+        "owen",
+        "leo"
+      ],
+      "setting": "bus_interior",
+      "standalone_premise": "Self-contained 50s mystery: Owen Brooks tries talking his way out of homework on Bus Twelve and accidentally rewinds the whole aisle.",
+      "parent_episode": 2,
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+      "prompt_hint": "Keep it playful, visual, and completely self-contained for first-time Shorts viewers."
+    },
+    {
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_3",
+      "title": "One Chalk Line Across Twilight Plaza",
+      "topic": "In this town, nobody may cross a yellow chalk line while holding a secret",
+      "hook": "In this town, chalk lines trap hidden secrets.",
+      "featured_characters": [
+        "maya",
+        "leo"
+      ],
+      "setting": "twilight_plaza",
+      "standalone_premise": "Self-contained 50s twist: Maya Chen draws a chalk barrier across the plaza to catch a prankster, only to trap herself with an honest surprise.",
+      "parent_episode": 3,
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+      "prompt_hint": "Amber lantern twilight palette with clean natural shadows and instant emotional payoff."
+    }
+  ]
+}

@@ -46,5 +46,8 @@ review/
 *.wav
 *.part
 *.log
+history/*.db*
+history/.*.lock
+remotion-bundle-cache/
 # assets/sfx/*.mp3 are committed on purpose: CI cannot download them
 # (YouTube bot-check on runner IPs), so the viral mix ships in-repo.

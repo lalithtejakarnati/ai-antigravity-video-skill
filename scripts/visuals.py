@@ -2164,13 +2164,22 @@ import { L, T } from './core/timing.js';
 import { camera3D } from './core/engine3d.js';
 import { BlockAvatar, createCompanions, buildAllWorlds, makeSignTexture } from './core/blockworld.js';
 
-export function buildShots(E) {
+export function buildShots(E, script = null) {
   const S = [];
   const CUES = [];
   const add = (o) => (S.push(o), o);
   const cue = (t, type, o = {}) => CUES.push({ t: +t.toFixed(3), type, ...o });
   const cut = (i) => (i === 0 ? 0 : L(i) - 0.06);
   const blink = (t) => ((t % 3.1) < 0.11 ? 1 : 0);
+  const getWordTalk = (t, lineIdx) => {
+    const ws = T.words || [];
+    let w = ws.find((x) => x.line === lineIdx && t >= x.s - 0.012 && t <= x.e + 0.012);
+    if (!w) w = ws.find((x) => t >= x.s - 0.012 && t <= x.e + 0.012);
+    if (!w) return 0;
+    const dur = Math.max(0.05, w.e - w.s);
+    const p = clamp((t - w.s) / dur, 0, 1);
+    return Math.sin(p * Math.PI) * (0.55 + 0.45 * Math.abs(Math.sin(p * 2 * Math.PI)));
+  };
 
   const isWide = W > H;
   const isBP = __IS_BP__;
@@ -2193,18 +2202,18 @@ export function buildShots(E) {
   // Full native 16:9 widescreen world on Long-Form, 9:16 vertical on Shorts
   const cam = camera3D(isWide ? 44 : 50, W / H);
 
-  // Pre-cache clean diegetic world signs
+  // Pre-cache clean diegetic world signs (daylight clean cards for PromptLogic, warm mystery for BackPage)
   const signs = {
     no_run: makeSignTexture(['NO', 'RUNNING', '!EMERGENCIES', '!ONLY']),
-    lies: makeSignTexture(['EVERY LIE', '!GLOWS BLUE'], { bg: '#0F172A', border: '#38BDF8', fg: '#FFFFFF', accent: '#38BDF8' }),
+    lies: makeSignTexture(['EVERY LIE', '!REVEALED'], { bg: '#FFFFFF', border: '#2563EB', fg: '#1E293B', accent: '#F59E0B' }),
     sound: makeSignTexture(['40 dB MAX', '!SILENT TOWN'], { bg: '#FEF2F2', border: '#EF4444', fg: '#111827', accent: '#EF4444' }),
     room9: makeSignTexture(['ROOM 9', '!EMPTY BY 3:00'], { bg: '#14532D', border: '#854D0E', fg: '#F8FAFC', accent: '#FACC15' }),
     past_due: makeSignTexture(['PAST DUE', '!MIDNIGHT RULE'], { bg: '#450A0A', border: '#EF4444', fg: '#FFFFFF', accent: '#FACC15' }),
-    blink_cash: makeSignTexture(['+$100 / BLINK', '!PRICES SCALE'], { bg: '#091124', border: '#38BDF8', fg: '#FFFFFF', accent: '#10B981' }),
-    hours_buy: makeSignTexture(['BUY HOURS', '!TIME = CASH'], { bg: '#091124', border: '#34D399', fg: '#FFFFFF', accent: '#FACC15' }),
-    lie_cost: makeSignTexture(['1 LIE = -$1,000', '!SYSTEM ACTIVE'], { bg: '#111827', border: '#EF4444', fg: '#FFFFFF', accent: '#FF4D5A' }),
-    iq_day: makeSignTexture(['24H TIMER', '!INFINITE IQ'], { bg: '#0B1120', border: '#FACC15', fg: '#FFFFFF', accent: '#FACC15' }),
-    lab_alert: makeSignTexture(['SECURITY', '!ALERT LEVEL 5'], { bg: '#111827', border: '#EF4444', fg: '#38BDF8', accent: '#EF4444' }),
+    blink_cash: makeSignTexture(['+$100 / BLINK', '!PRICES SCALE'], { bg: '#FFFFFF', border: '#2563EB', fg: '#1E293B', accent: '#10B981' }),
+    hours_buy: makeSignTexture(['BUY HOURS', '!TIME = CASH'], { bg: '#FFFFFF', border: '#10B981', fg: '#1E293B', accent: '#F59E0B' }),
+    lie_cost: makeSignTexture(['1 LIE = -$1,000', '!SYSTEM ACTIVE'], { bg: '#FEF2F2', border: '#EF4444', fg: '#1E293B', accent: '#EF4444' }),
+    iq_day: makeSignTexture(['24H TIMER', '!INFINITE IQ'], { bg: '#FEFCE8', border: '#F59E0B', fg: '#1E293B', accent: '#D97706' }),
+    lab_alert: makeSignTexture(['SECURITY', '!ALERT LEVEL 5'], { bg: '#1E293B', border: '#EF4444', fg: '#F8FAFC', accent: '#F59E0B' }),
   };
 
   const drawOverlayParticles = (t, R, count = 24, col = 'rgba(255,255,255,0.28)') => {
@@ -2245,30 +2254,43 @@ export function buildShots(E) {
     return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
   }
 
-  function analyzeLine(lineTxt, i, total, theme, relIdx, relTotal) {
+  function analyzeLine(lineTxt, i, total, theme, relIdx, relTotal, lineMeta = null) {
     const t = lineTxt.toLowerCase();
-    // 1. Pick coherent world scene
-    let worldKey = isBP ? 'town' : 'cyber_city';
+    const metaEmotion = String((lineMeta && (lineMeta.emotion || lineMeta.expr)) || '').toLowerCase();
+    const metaSetting = String((lineMeta && lineMeta.setting) || '').toLowerCase();
+    const metaSpeaker = String((lineMeta && lineMeta.speaker) || '').toLowerCase();
+
+    // 1. Pick coherent world scene (PromptLogic uses bright colorful daylight lab_studio/town — never dark neon!)
+    let worldKey = isBP ? 'town' : 'lab_studio';
     const isOutdoorMotion = /\b(traffic|sidewalk|street|road|zipline|zip-lines|wagon|wheelbarrow|dogs|fan|blink|billboard|pizza|bench)\b/.test(t);
     const isClassroom = /\b(classroom|chalkboard|homework|locker|algebra|blackboard|room nine|student desks|back row)\b/.test(t)
       || (/\b(school|teacher|exam|quiz)\b/.test(t) && !isOutdoorMotion && theme !== 'steps' && theme !== 'blink');
-    if (/\b(grandma)\b/.test(t) && /\b(zip|wire|wires|pulley)\b/.test(t)) {
+    if (metaSetting === 'classroom_warm') {
+      worldKey = 'classroom';
+    } else if (metaSetting === 'twilight_plaza') {
+      worldKey = isBP ? 'night_town' : 'town';
+    } else if (metaSetting === 'lab_studio') {
+      worldKey = 'lab_studio';
+    } else if (metaSetting === 'daylight_town' || metaSetting === 'park_path' || metaSetting === 'home_living' || metaSetting === 'bus_interior') {
+      worldKey = 'town';
+    } else if (/\b(grandma)\b/.test(t) && /\b(zip|wire|wires|pulley)\b/.test(t)) {
       worldKey = 'town';
     } else if (isClassroom) {
       worldKey = 'classroom';
-    } else if (/\b(midnight|two am|three am|knock|moon|clone|porch|past due|bedroom|asleep)\b/.test(t) || theme === 'sleep') {
+    } else if ((/\b(midnight|two am|three am|knock|moon|clone|porch|past due|bedroom|asleep)\b/.test(t) || theme === 'sleep') && isBP) {
       worldKey = 'night_town';
     } else if (/\b(hospital|server|vault|security|backup|database|admin|blackout|wires|beacon)\b/.test(t) && isBP) {
       worldKey = 'facility';
-    } else if (/\b(float|gravity|mirror|portal|clouds|hourglass|dream|void|unravel|string|strings|puppet)\b/.test(t)) {
+    } else if (/\b(float|gravity|mirror|portal|clouds|hourglass|dream|void|unravel|string|strings|puppet)\b/.test(t) && isBP) {
       worldKey = 'sky_void';
     } else if (!isBP || /\b(blink|dollar|price|hud|billionaire|code|ai|chip|script|laptop|delete|xp|kiosk|hours)\b/.test(t)) {
-      worldKey = 'cyber_city';
+      worldKey = 'lab_studio';
     }
 
     // 2. Pick main hero preset
     let heroKey = isBP ? 'leo' : 'kai_sim';
-    if (/\b(grandma)\b/.test(t)) heroKey = 'grandma';
+    if (metaSpeaker && metaSpeaker !== 'narrator') heroKey = metaSpeaker;
+    else if (/\b(grandma)\b/.test(t)) heroKey = 'grandma';
     else if (/\b(maya|elena|clara|zoe|kira)\b/.test(t)) heroKey = /\b(zoe|kira)\b/.test(t) ? 'zoe' : 'maya';
     else if (/\b(sam|liam|noa|evan)\b/.test(t)) heroKey = 'sam';
     else if (/\b(owen|todd|mailman|pogo)\b/.test(t)) heroKey = 'owen';
@@ -2284,7 +2306,7 @@ export function buildShots(E) {
     let companion = '';
     if (/\b(dog|puppy|retriever|shiba|dogs)\b/.test(t)) companion = 'dog';
     else if (/\b(bee|bees|swarm)\b/.test(t)) companion = 'bees';
-    else if (/\b(drone|ai|chip|server|robot|firewall|scanner)\b/.test(t) || (worldKey === 'cyber_city' && i % 3 === 1 && theme !== 'blink')) companion = 'drone';
+    else if (/\b(drone|ai|chip|server|robot|firewall|scanner)\b/.test(t) || (worldKey === 'lab_studio' && i % 3 === 1 && theme !== 'blink')) companion = 'drone';
 
     const skyStrings = /\b(string|strings|puppet|marionette|unravel|threads|control)\b/.test(t) || worldKey === 'sky_void';
 
@@ -2314,7 +2336,27 @@ export function buildShots(E) {
     }
     else if (i % 3 === 1) { anim = 'walk'; mood = 'curious'; }
 
-    if (/\b(cry|crying|tear|terrified)\b/.test(t)) mood = 'crying';
+    const emotionToMood = {
+      hook: 'curious',
+      curious: 'curious',
+      happy: 'happy',
+      tense: 'determined',
+      scared: 'scared',
+      sad: 'sad',
+      determined: 'determined',
+      smug: 'smug',
+      twist: 'shock',
+      triumph: 'happy',
+      warm: 'happy',
+      neutral: 'neutral',
+      panic: 'scared',
+      win_hyped: 'happy',
+      sarcastic_smug: 'smug',
+      eerie_deadpan: 'deadpan',
+    };
+    if (emotionToMood[metaEmotion]) {
+      mood = emotionToMood[metaEmotion];
+    } else if (/\b(cry|crying|tear|terrified)\b/.test(t)) mood = 'crying';
     else if (isHeart && !isDanger && !isStone) mood = 'heart_eyes';
     else if (/\b(smugly|smirk|smirking)\b/.test(t)) mood = 'smug';
     else if (/\b(grin|laugh|smile|happy|celebrates)\b/.test(t) && !isDanger) mood = 'happy';
@@ -2374,7 +2416,7 @@ export function buildShots(E) {
       hudColor = isDanger ? '#FF4D5A' : '#34D399';
     }
 
-    const lieGlow = (theme === 'lies' || /\b(lie|lies)\b/.test(t)) && /\b(glow|skin|cheek|suit|sleeve|face|sprinkler|blue|cyan)\b/.test(t);
+    const lieGlow = false;
 
     // 6. Held Prop
     let prop = '';
@@ -2449,21 +2491,6 @@ export function buildShots(E) {
     startAt: cut(startLine),
   }));
 
-  const microMoodSnap = (baseMood, subIdx) => {
-    if (subIdx === 0) return baseMood;
-    const alt = {
-      curious: ['shock', 'smug', 'happy'],
-      happy: ['heart_eyes', 'smug', 'happy'],
-      heart_eyes: ['happy', 'smug'],
-      determined: ['angry', 'scared'],
-      deadpan: ['smug', 'curious'],
-      shock: ['scared', 'shock'],
-      angry: ['scared', 'angry'],
-    };
-    const pool = alt[baseMood] || [baseMood];
-    return pool[subIdx % pool.length];
-  };
-
   let storyChapter = 0;
   let shotIdx = 0;
   for (let i = 0; i < total; i++) {
@@ -2480,7 +2507,15 @@ export function buildShots(E) {
     const chEnd = chapterStarts[storyChapter + 1] || total;
     const chText = T.lines.slice(chStart, chEnd).map((x) => (x && x.text) || '').join(' ');
     const theme = detectChapterTheme(chText);
-    const baseDir = analyzeLine(lineTxt, i, total, theme, i - chStart, Math.max(1, chEnd - chStart));
+    const baseDir = analyzeLine(
+      lineTxt,
+      i,
+      total,
+      theme,
+      i - chStart,
+      Math.max(1, chEnd - chStart),
+      (script && script.lines && script.lines[i]) || T.lines[i] || null
+    );
     const chapterInfo = chapterMeta[storyChapter] || { num: 1, title: 'STORY #1', startAt: 0 };
 
     // Snap micro-beats cleanly every ~2.0-2.8s when a line runs longer than 2.9s
@@ -2492,7 +2527,7 @@ export function buildShots(E) {
       const myShotIdx = shotIdx++;
       const dir = {
         ...baseDir,
-        mood: microMoodSnap(baseDir.mood, subIdx),
+        mood: baseDir.mood,
         closeup: baseDir.closeup || (subCount > 1 && subIdx === subCount - 1),
       };
       const id = `S${String(myShotIdx + 1).padStart(2, '0')}`;
@@ -2577,12 +2612,12 @@ export function buildShots(E) {
             lt,
             mood: dir.mood,
             blink: blink(t),
-            talk: Math.max(0, Math.sin(t * 15)),
+            talk: getWordTalk(t, i),
             chestText: dir.chestText,
             chestDanger: dir.chestDanger,
             hudText: dir.hudText,
             hudColor: dir.hudColor,
-            lieGlow: dir.lieGlow,
+            lieGlow: false,
             stone: dir.stone,
             prop: dir.prop,
           });
@@ -2607,8 +2642,8 @@ export function buildShots(E) {
                 lt,
                 mood: dir.buddyKey === 'shadow' ? 'angry' : (dir.alarm ? 'shock' : (dir.isWin ? 'happy' : 'deadpan')),
                 blink: blink(t + 1.3),
-                talk: dir.buddyKey === 'principal' ? 0.8 : 0,
-                lieGlow: dir.buddyKey === 'principal' && /\b(suit|sleeve|glow)\b/.test(lineTxt),
+                talk: dir.buddyKey === 'principal' ? getWordTalk(t, i) * 0.6 : 0,
+                lieGlow: false,
               });
             }
           }
@@ -2704,9 +2739,9 @@ export function buildShots(E) {
           const zoomScale = lt < 0.12 ? (1.0 + 0.09 * (1 - whipEase)) : 1.0;
           blit({ slideX, zoomScale });
 
-          // Crisp 2D atmospheric finish inside active story frame (Zero raw text on artwork!)
-          if (dir.worldKey === 'night_town' || dir.worldKey === 'cyber_city') {
-            drawOverlayParticles(t, R, 24, dir.worldKey === 'cyber_city' ? 'rgba(56, 189, 248, 0.42)' : 'rgba(165, 180, 252, 0.35)');
+          // Crisp 2D atmospheric finish inside active story frame (Zero neon, zero raw text on artwork!)
+          if (dir.worldKey === 'night_town') {
+            drawOverlayParticles(t, R, 18, 'rgba(244, 235, 217, 0.25)');
           } else if (dir.confetti) {
             ctx.save();
             ctx.beginPath();

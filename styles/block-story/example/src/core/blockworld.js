@@ -97,29 +97,24 @@ const WTEX = {
     g.fillStyle = c2; g.fillRect(0, 0, half, half); g.fillRect(half, half, half, half);
   }, rep),
 
-  cyberGrid: (accent = '#38BDF8') => makeCanvasTex('cyber_grid_' + accent, 256, 256, (g, w, h) => {
-    g.fillStyle = '#090D18';
-    g.fillRect(0, 0, w, h);
-    g.strokeStyle = accent + '55';
-    g.lineWidth = 4;
-    g.strokeRect(2, 2, w - 4, h - 4);
-    g.strokeStyle = accent + '22';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(w / 2, 0); g.lineTo(w / 2, h);
-    g.moveTo(0, h / 2); g.lineTo(w, h / 2);
-    g.stroke();
-  }, [22, 22]),
+  studioFloor: (c1 = '#EFF6FF', c2 = '#CBD5E1') => makeCanvasTex(`studio_floor_${c1}_${c2}`, 128, 128, (g, w, h) => {
+    const half = w / 2;
+    g.fillStyle = c1; g.fillRect(0, 0, w, h);
+    g.fillStyle = c2; g.fillRect(0, 0, half, half); g.fillRect(half, half, half, half);
+  }, [16, 16]),
 
-  skylineFacade: (glow = '#38BDF8', seed = 1) => makeCanvasTex(`sky_${glow}_${seed}`, 128, 256, (g, w, h) => {
-    g.fillStyle = '#111827';
+  studioWallArt: () => makeCanvasTex('studio_wall_art', 512, 256, (g, w, h) => {
+    g.fillStyle = '#FFFFFF';
     g.fillRect(0, 0, w, h);
-    for (let r = 0; r < 14; r++) {
-      for (let c = 0; c < 5; c++) {
-        const lit = rnd(seed * 41 + r * 7 + c) > 0.35;
-        g.fillStyle = lit ? (rnd(r + c) > 0.78 ? '#FFD43B' : glow) : '#1E293B';
-        g.fillRect(10 + c * 22, 12 + r * 17, 14, 10);
-      }
+    g.strokeStyle = '#CBD5E1';
+    g.lineWidth = 10;
+    g.strokeRect(8, 8, w - 16, h - 16);
+    const cols = ['#2563EB', '#10B981', '#F59E0B'];
+    for (let i = 0; i < 3; i++) {
+      g.fillStyle = cols[i];
+      g.beginPath(); g.roundRect(44 + i * 150, 56 + (i % 2) * 32, 116, 104, 16); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.45)';
+      g.fillRect(60 + i * 150, 80 + (i % 2) * 32, 84, 12);
     }
   }, [1, 1]),
 };
@@ -506,8 +501,17 @@ export class BlockAvatar {
     tool.visible = false; this.handPropAnchor.add(tool); this.props.tool = tool;
   }
 
-  drawFace(mood = 'neutral', blink = 0, talk = 0, lieGlow = false) {
-    const key = `${mood}|${blink > 0.5 ? 1 : 0}|${talk > 0.35 ? 1 : 0}|${lieGlow ? 1 : 0}`;
+  drawFace(mood = 'neutral', blink = 0, talk = 0, _lieGlow = false) {
+    const moodMap = {
+      hook: 'curious',
+      tense: 'determined',
+      triumph: 'happy',
+      warm: 'happy',
+      twist: 'shock',
+    };
+    const effMood = moodMap[mood] || mood;
+    const talkQ = talk <= 0.08 ? 0 : Math.round(Math.min(1, talk) * 3) / 3;
+    const key = `${effMood}|${blink > 0.5 ? 1 : 0}|${talkQ}`;
     if (key === this._faceKey) return;
     this._faceKey = key;
 
@@ -518,7 +522,7 @@ export class BlockAvatar {
 
     if (this.c.isShadow) {
       // Glowing eerie eyes for Shadow twin
-      g.fillStyle = mood === 'angry' || mood === 'scared' ? '#EF4444' : '#F8FAFC';
+      g.fillStyle = effMood === 'angry' || effMood === 'scared' ? '#EF4444' : '#F8FAFC';
       g.beginPath(); g.ellipse(82, 106, 18, 24, 0, 0, 7); g.fill();
       g.beginPath(); g.ellipse(174, 106, 18, 24, 0, 0, 7); g.fill();
       g.restore();
@@ -526,25 +530,16 @@ export class BlockAvatar {
       return;
     }
 
-    if (lieGlow) {
-      // Neon glowing cyan lie aura
-      const grd = g.createRadialGradient(128, 128, 20, 128, 128, 128);
-      grd.addColorStop(0, 'rgba(34, 211, 238, 0.78)');
-      grd.addColorStop(1, 'rgba(14, 165, 233, 0.25)');
-      g.fillStyle = grd;
-      g.fillRect(0, 0, 256, 256);
-    }
-
-    // Rosy cheeks (@Gneef happy / heart_eyes / smug / curious)
-    if (mood === 'happy' || mood === 'heart_eyes' || mood === 'smug' || mood === 'curious') {
-      g.fillStyle = (mood === 'happy' || mood === 'heart_eyes') ? 'rgba(244, 114, 182, 0.62)' : 'rgba(244, 114, 182, 0.32)';
+    // Rosy cheeks (happy / heart_eyes / smug / curious)
+    if (effMood === 'happy' || effMood === 'heart_eyes' || effMood === 'smug' || effMood === 'curious') {
+      g.fillStyle = (effMood === 'happy' || effMood === 'heart_eyes') ? 'rgba(244, 114, 182, 0.52)' : 'rgba(244, 114, 182, 0.28)';
       g.beginPath(); g.ellipse(46, 146, 22, 13, 0, 0, 7); g.fill();
       g.beginPath(); g.ellipse(210, 146, 22, 13, 0, 0, 7); g.fill();
     }
 
-    // Anime gloom / panic vertical stripes + cyan sweat droplet
-    if (mood === 'scared' || mood === 'shock') {
-      if (mood === 'scared') {
+    // Anime gloom / panic vertical stripes + soft sweat droplet
+    if (effMood === 'scared' || effMood === 'shock') {
+      if (effMood === 'scared') {
         g.fillStyle = 'rgba(59, 130, 246, 0.35)';
         for (let sx = 44; sx <= 204; sx += 16) g.fillRect(sx, 14, 6, 44);
       }
@@ -563,7 +558,7 @@ export class BlockAvatar {
     }
 
     // Cartoon red anger vein on temple
-    if (mood === 'angry') {
+    if (effMood === 'angry') {
       g.strokeStyle = '#EF4444';
       g.lineWidth = 7;
       g.lineCap = 'round';
@@ -574,7 +569,7 @@ export class BlockAvatar {
     }
 
     // Waterfall tears for crying
-    if (mood === 'crying' || mood === 'sad') {
+    if (effMood === 'crying' || effMood === 'sad') {
       g.fillStyle = '#38BDF8';
       g.fillRect(62, 120, 32, 98);
       g.fillRect(162, 120, 32, 98);
@@ -583,9 +578,9 @@ export class BlockAvatar {
       g.fillRect(170, 126, 10, 82);
     }
 
-    // Eyes (Razor-sharp @Gneef black-ink decals)
+    // Eyes (Razor-sharp black-ink decals)
     const exL = 82, exR = 174, ey = 104;
-    const isIntense = mood === 'shock' || mood === 'scared' || mood === 'crying' || mood === 'angry' || mood === 'dizzy' || mood === 'heart_eyes';
+    const isIntense = effMood === 'shock' || effMood === 'scared' || effMood === 'crying' || effMood === 'angry' || effMood === 'dizzy' || effMood === 'heart_eyes';
     const drawLashes = (ex, isRight) => {
       if (!this.c.lashes) return;
       g.strokeStyle = '#090D16';
@@ -598,8 +593,8 @@ export class BlockAvatar {
       g.stroke();
     };
 
-    if (mood === 'happy') {
-      // @Gneef signature crisp black-ink ^ ^ happy arched eyes!
+    if (effMood === 'happy') {
+      // Crisp black-ink ^ ^ happy arched eyes
       g.strokeStyle = '#090D16';
       g.lineWidth = 11.5;
       g.lineCap = 'round';
@@ -611,7 +606,7 @@ export class BlockAvatar {
         g.stroke();
         drawLashes(ex, idx === 1);
       }
-    } else if (mood === 'heart_eyes') {
+    } else if (effMood === 'heart_eyes') {
       // Glossy crimson-pink hearts with crisp black-ink outline
       for (const ex of [exL, exR]) {
         g.save();
@@ -637,7 +632,7 @@ export class BlockAvatar {
       g.lineCap = 'round';
       g.beginPath(); g.moveTo(exL - 22, ey + 2); g.quadraticCurveTo(exL, ey - 8, exL + 22, ey + 2); g.stroke();
       g.beginPath(); g.moveTo(exR - 22, ey + 2); g.quadraticCurveTo(exR, ey - 8, exR + 22, ey + 2); g.stroke();
-    } else if (mood === 'dizzy') {
+    } else if (effMood === 'dizzy') {
       g.strokeStyle = '#090D16';
       g.lineWidth = 11;
       g.lineCap = 'round';
@@ -647,7 +642,7 @@ export class BlockAvatar {
         g.moveTo(ex + 20, ey - 20); g.lineTo(ex - 20, ey + 20);
         g.stroke();
       }
-    } else if (mood === 'deadpan') {
+    } else if (effMood === 'deadpan') {
       for (const [idx, ex] of [exL, exR].entries()) {
         g.fillStyle = '#FFFFFF';
         g.strokeStyle = '#090D16';
@@ -663,20 +658,20 @@ export class BlockAvatar {
         g.beginPath(); g.moveTo(ex - 26, ey + 2); g.lineTo(ex + 26, ey + 2); g.stroke();
         drawLashes(ex, idx === 1);
       }
-    } else if (mood === 'shock' || mood === 'scared' || mood === 'crying') {
+    } else if (effMood === 'shock' || effMood === 'scared' || effMood === 'crying') {
       for (const [idx, ex] of [exL, exR].entries()) {
         g.fillStyle = '#FFFFFF';
         g.strokeStyle = '#090D16';
         g.lineWidth = 8.5;
         g.beginPath(); g.ellipse(ex, ey, 28, 35, 0, 0, 7); g.fill(); g.stroke();
-        const pupilR = mood === 'shock' ? 8.5 : (mood === 'scared' ? 9.5 : 13);
+        const pupilR = effMood === 'shock' ? 8.5 : (effMood === 'scared' ? 9.5 : 13);
         g.fillStyle = '#090D16';
-        g.beginPath(); g.arc(ex, ey + (mood === 'crying' ? 6 : 1), pupilR, 0, 7); g.fill();
+        g.beginPath(); g.arc(ex, ey + (effMood === 'crying' ? 6 : 1), pupilR, 0, 7); g.fill();
         g.fillStyle = '#FFFFFF';
         g.beginPath(); g.arc(ex - 4, ey - 6, 4.5, 0, 7); g.fill();
         drawLashes(ex, idx === 1);
       }
-    } else if (mood === 'smug' || mood === 'curious') {
+    } else if (effMood === 'smug' || effMood === 'curious') {
       [exL, exR].forEach((ex, idx) => {
         const isSquint = idx === 1;
         g.fillStyle = '#090D16';
@@ -684,13 +679,13 @@ export class BlockAvatar {
         g.ellipse(ex, ey + (isSquint ? 4 : 0), isSquint ? 20 : 21, isSquint ? 14 : 28, 0, 0, 7);
         g.fill();
         g.fillStyle = '#FFFFFF';
-        g.beginPath(); g.arc(ex + (mood === 'smug' ? 4 : -5), ey - (isSquint ? 1 : 8), isSquint ? 5 : 8, 0, 7); g.fill();
+        g.beginPath(); g.arc(ex + (effMood === 'smug' ? 4 : -5), ey - (isSquint ? 1 : 8), isSquint ? 5 : 8, 0, 7); g.fill();
         g.beginPath(); g.arc(ex + 6, ey + 9, 3.5, 0, 7); g.fill();
         drawLashes(ex, idx === 1);
       });
     } else {
       [exL, exR].forEach((ex, idx) => {
-        if (mood === 'angry') {
+        if (effMood === 'angry') {
           g.fillStyle = '#FFFFFF';
           g.strokeStyle = '#090D16';
           g.lineWidth = 8;
@@ -714,51 +709,54 @@ export class BlockAvatar {
     g.strokeStyle = '#090D16';
     g.lineWidth = 10.5;
     g.lineCap = 'round';
-    if (mood === 'angry' || mood === 'determined') {
+    if (effMood === 'angry' || effMood === 'determined') {
       g.lineWidth = 12;
       g.beginPath(); g.moveTo(exL - 28, ey - 40); g.lineTo(exL + 26, ey - 14); g.stroke();
       g.beginPath(); g.moveTo(exR + 28, ey - 40); g.lineTo(exR - 26, ey - 14); g.stroke();
-    } else if (mood === 'shock' || mood === 'scared' || mood === 'crying') {
+    } else if (effMood === 'shock' || effMood === 'scared' || effMood === 'crying') {
       g.beginPath(); g.moveTo(exL - 24, ey - 44); g.quadraticCurveTo(exL, ey - 58, exL + 22, ey - 48); g.stroke();
       g.beginPath(); g.moveTo(exR + 24, ey - 44); g.quadraticCurveTo(exR, ey - 58, exR - 22, ey - 48); g.stroke();
-    } else if (mood === 'smug' || mood === 'curious') {
+    } else if (effMood === 'smug' || effMood === 'curious') {
       g.beginPath(); g.moveTo(exL - 22, ey - 38); g.quadraticCurveTo(exL, ey - 50, exL + 20, ey - 36); g.stroke();
       g.beginPath(); g.moveTo(exR - 20, ey - 24); g.lineTo(exR + 22, ey - 28); g.stroke();
-    } else if (mood === 'happy' || mood === 'heart_eyes') {
+    } else if (effMood === 'happy' || effMood === 'heart_eyes') {
       g.lineWidth = 8.5;
       g.beginPath(); g.moveTo(exL - 20, ey - 36); g.quadraticCurveTo(exL, ey - 48, exL + 20, ey - 36); g.stroke();
       g.beginPath(); g.moveTo(exR - 20, ey - 36); g.quadraticCurveTo(exR, ey - 48, exR + 20, ey - 36); g.stroke();
     }
 
-    // Hyper-Expressive Black-Ink Mouths (@Gneef beaming :D / red-filled shock / furrowed scowl / deadpan)
+    // Expressive Black-Ink Mouths + Word-Window Lip-Sync
     const my = 172;
     g.strokeStyle = '#090D16';
     g.lineWidth = 9.5;
     g.lineJoin = 'round';
     g.lineCap = 'round';
-    if (mood === 'shock') {
-      // Iconic @Gneef red-filled open shock mouth with sharp black-ink outline
-      g.fillStyle = '#DC2626';
-      g.beginPath(); g.ellipse(128, my + 8, 27, 34 + talk * 5, 0, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = '#FB7185';
-      g.beginPath(); g.ellipse(128, my + 24, 16, 11, 0, 0, 7); g.fill();
-    } else if (mood === 'scared') {
+    if (talkQ > 0.08) {
       g.fillStyle = '#991B1B';
-      g.beginPath(); g.roundRect(88, my - 10, 80, 42 + talk * 6, 18); g.fill(); g.stroke();
+      g.beginPath(); g.ellipse(128, my + 4, 20 + talkQ * 10, 10 + talkQ * 16, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#FB7185';
+      g.beginPath(); g.ellipse(128, my + 12, 12, 6, 0, 0, 7); g.fill();
+    } else if (effMood === 'shock') {
+      g.fillStyle = '#DC2626';
+      g.beginPath(); g.ellipse(128, my + 8, 25, 30, 0, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = '#FB7185';
+      g.beginPath(); g.ellipse(128, my + 22, 15, 10, 0, 0, 7); g.fill();
+    } else if (effMood === 'scared') {
+      g.fillStyle = '#991B1B';
+      g.beginPath(); g.roundRect(88, my - 10, 80, 38, 18); g.fill(); g.stroke();
       g.fillStyle = '#FFFFFF';
       g.fillRect(96, my - 6, 64, 10);
-      g.fillRect(96, my + 18, 64, 10);
-    } else if (mood === 'crying') {
+      g.fillRect(96, my + 16, 64, 10);
+    } else if (effMood === 'crying') {
       g.fillStyle = '#991B1B';
       g.beginPath(); g.ellipse(128, my + 14, 28, 20, 0, Math.PI, Math.PI * 2); g.closePath(); g.fill(); g.stroke();
-    } else if (mood === 'dizzy') {
+    } else if (effMood === 'dizzy') {
       g.beginPath();
       g.moveTo(96, my + 6); g.quadraticCurveTo(112, my - 10, 128, my + 6);
       g.quadraticCurveTo(144, my + 22, 160, my + 6); g.stroke();
       g.fillStyle = '#FB7185';
       g.beginPath(); g.arc(140, my + 16, 12, 0, Math.PI); g.fill(); g.stroke();
-    } else if (mood === 'angry') {
-      // Furrowed clenched scowl
+    } else if (effMood === 'angry') {
       g.fillStyle = '#FFFFFF';
       g.beginPath();
       g.moveTo(92, my + 18);
@@ -768,8 +766,7 @@ export class BlockAvatar {
       g.closePath();
       g.fill();
       g.stroke();
-    } else if (mood === 'happy' || mood === 'heart_eyes') {
-      // @Gneef signature beaming :D mouth with white top teeth & pink tongue
+    } else if (effMood === 'happy' || effMood === 'heart_eyes') {
       g.fillStyle = '#991B1B';
       g.beginPath(); g.arc(128, my - 8, 40, 0, Math.PI); g.closePath(); g.fill();
       g.fillStyle = '#FFFFFF';
@@ -778,15 +775,10 @@ export class BlockAvatar {
       g.beginPath(); g.ellipse(128, my + 18, 21, 12, 0, 0, 7); g.fill();
       g.lineWidth = 9;
       g.beginPath(); g.arc(128, my - 8, 40, 0, Math.PI); g.closePath(); g.stroke();
-    } else if (mood === 'smug') {
+    } else if (effMood === 'smug') {
       g.beginPath(); g.moveTo(100, my + 8); g.quadraticCurveTo(134, my + 18, 158, my - 6); g.stroke();
-    } else if (mood === 'deadpan' || mood === 'determined') {
+    } else if (effMood === 'deadpan' || effMood === 'determined') {
       g.beginPath(); g.moveTo(98, my + 8); g.lineTo(158, my + 6); g.stroke();
-    } else if (talk > 0.35) {
-      g.fillStyle = '#991B1B';
-      g.beginPath(); g.ellipse(128, my + 4, 22, 16, 0, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = '#FB7185';
-      g.beginPath(); g.ellipse(128, my + 13, 12, 7, 0, 0, 7); g.fill();
     } else {
       g.beginPath(); g.moveTo(104, my + 4); g.quadraticCurveTo(128, my + 18, 152, my + 4); g.stroke();
     }
@@ -882,8 +874,8 @@ export class BlockAvatar {
     this.stoneBlockL.visible = !!stone;
     this.stoneBlockR.visible = !!stone;
 
-    // Keep shirt/hair/skin vibrant even when frosted stone blocks encase lower legs!
-    this.skinMat.color.set(lieGlow ? '#67E8F9' : this.c.skin);
+    // Keep shirt/hair/skin consistent and non-neon
+    this.skinMat.color.set(this.c.skin);
     this.shirtMat.color.set('#FFFFFF');
     this.pantsMat.color.set('#FFFFFF');
 
@@ -1027,22 +1019,22 @@ export function createCompanions() {
     tail.rotation.z = Math.sin(t * 14) * 0.35;
   };
 
-  // Hovering Neon AI Drone
+  // Friendly Daylight Studio Helper Drone (non-neon)
   const drone = new THREE.Group();
-  addCyl(0.40, 0.40, 0.28, stdMat({ color: '#1E293B', metalness: 0.6, roughness: 0.25 }), 0, 0, 0, drone, 16);
-  const ringMat = new THREE.MeshBasicMaterial({ color: '#38BDF8', toneMapped: false });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.04, 8, 24), ringMat);
+  addCyl(0.38, 0.38, 0.26, stdMat({ color: '#334155', metalness: 0.4, roughness: 0.35 }), 0, 0, 0, drone, 16);
+  const ringMat = stdMat({ color: '#2563EB', roughness: 0.4 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.04, 8, 24), ringMat);
   ring.rotation.x = Math.PI / 2;
   drone.add(ring);
-  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), new THREE.MeshBasicMaterial({ color: '#38BDF8', toneMapped: false }));
-  eye.position.set(0, 0, 0.36);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 8), stdMat({ color: '#10B981', roughness: 0.3 }));
+  eye.position.set(0, 0, 0.34);
   drone.add(eye);
   drone.update = (t, alert = false) => {
-    const col = alert ? '#EF4444' : '#38BDF8';
+    const col = alert ? '#F59E0B' : '#2563EB';
     ringMat.color.set(col);
-    eye.material.color.set(col);
-    drone.position.y = 2.5 + Math.sin(t * 4) * 0.22;
-    drone.rotation.y = Math.sin(t * 1.8) * 0.4;
+    eye.material.color.set(alert ? '#EF4444' : '#10B981');
+    drone.position.y = 2.4 + Math.sin(t * 3.5) * 0.18;
+    drone.rotation.y = Math.sin(t * 1.6) * 0.35;
   };
 
   // Buzzing Bees Swarm
@@ -1107,17 +1099,16 @@ export function createCompanions() {
   return { dog, drone, bees, bench, sky_strings, buildBench };
 }
 
-// ---------- Crisp Volumetric Sunlight & Shadow Beams ----------
-function addShadowBeams(scene, { color = '#FFFBEB', opacity = 0.09, count = 4, spreadX = 8, startY = 8.5, z = -3.0, rotZ = -0.44 } = {}) {
+// ---------- Soft Natural Sunlight Shafts (Zero Neon / No Additive Glow) ----------
+function addShadowBeams(scene, { color = '#FFFBEB', opacity = 0.045, count = 4, spreadX = 8, startY = 8.5, z = -3.0, rotZ = -0.44 } = {}) {
   const g = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({
     color,
     transparent: true,
-    opacity,
+    opacity: Math.min(0.06, opacity),
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false,
+    blending: THREE.NormalBlending,
   });
   for (let i = 0; i < count; i++) {
     const w = 1.4 + (i % 2) * 0.8;
@@ -1344,38 +1335,50 @@ export function buildAllWorlds() {
     };
   }
 
-  // 4. NEON CYBER SIMULATION CITY ('PromptLogic $100 Blink / AI / Lies')
+  // 4. COLORFUL DAYLIGHT STUDIO & TECH LAB (PromptLogic Colorful Daylight Rule - Zero Neon)
   {
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#070B19', 0.025);
-    scene.add(makeSkySphere('#040711', '#1E1B4B', '#090D16'));
-    const lights = lightRig3D(scene, { key: '#E0F2FE', keyI: 2.2, keyPos: [8, 14, 10], rimCol: '#38BDF8', rimI: 1.4, sky: '#38BDF8', ground: '#0F172A', hemiI: 1.05 });
+    scene.background = new THREE.Color('#EFF6FF');
+    scene.fog = new THREE.Fog('#DBEAFE', 28, 92);
+    scene.add(makeSkySphere('#2563EB', '#93C5FD', '#EFF6FF'));
+    const lights = lightRig3D(scene, { key: '#FFFFFF', keyI: 2.65, keyPos: [6, 14, 10], rimCol: '#93C5FD', rimI: 0.75, sky: '#EFF6FF', ground: '#94A3B8', hemiI: 1.25 });
 
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), stdMat({ map: WTEX.cyberGrid('#38BDF8'), roughness: 0.3, metalness: 0.35 }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), stdMat({ map: WTEX.studioFloor('#EFF6FF', '#CBD5E1'), roughness: 0.45 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
-    const glows = ['#38BDF8', '#A855F7', '#10B981', '#F59E0B'];
-    for (let i = 0; i < 6; i++) {
-      const h = 10 + (i % 3) * 5;
-      addBox(4.5, h, 4.5, stdMat({ map: WTEX.skylineFacade(glows[i % 4], i + 1) }), -8.5, h / 2, -i * 7 - 2, scene);
-      addBox(4.5, h + 2, 4.5, stdMat({ map: WTEX.skylineFacade(glows[(i + 1) % 4], i + 9) }), 8.5, (h + 2) / 2, -i * 7 - 4, scene);
-    }
+    // Colorful crisp daylight tech studio architecture & whiteboard
+    addBox(24, 7.5, 0.3, stdMat({ color: '#FFFFFF' }), 0, 3.75, -8.5, scene);
+    addBox(24, 0.45, 0.35, stdMat({ color: '#2563EB' }), 0, 0.25, -8.35, scene);
+    addBox(5.6, 2.8, 0.16, stdMat({ color: '#CBD5E1' }), 0, 3.5, -8.25, scene);
+    addBox(5.2, 2.5, 0.18, new THREE.MeshBasicMaterial({ map: WTEX.studioWallArt(), toneMapped: false }), 0, 3.5, -8.18, scene);
 
-    // Floating Neon Holographic Billboards (centered behind skyline, readable inside 9:16 & 16:9!)
-    const holoMat = new THREE.MeshBasicMaterial({ map: makeSignTexture(['+$100 / BLINK', '!PRICES SCALE'], { bg: '#091124', border: '#38BDF8', fg: '#FFFFFF', accent: '#10B981' }), toneMapped: false });
-    const holoBoard = addBox(3.1, 1.5, 0.14, holoMat, 0, 3.05, -6.4, scene);
+    // Workbench & friendly plants
+    addBox(3.8, 0.16, 1.3, stdMat({ color: '#D97706' }), 0, 0.96, -5.0, scene);
+    addBox(1.25, 0.8, 0.08, stdMat({ color: '#1E293B' }), -0.75, 1.55, -5.2, scene);
+    addBox(1.1, 0.66, 0.1, stdMat({ color: '#2563EB' }), -0.75, 1.55, -5.18, scene);
+    addBox(1.25, 0.8, 0.08, stdMat({ color: '#1E293B' }), 0.75, 1.55, -5.2, scene);
+    addBox(1.1, 0.66, 0.1, stdMat({ color: '#10B981' }), 0.75, 1.55, -5.18, scene);
+    [-4.8, 4.8].forEach((px) => {
+      addCyl(0.42, 0.34, 0.7, stdMat({ color: '#F59E0B' }), px, 0.35, -6.2, scene, 10);
+      addBox(0.88, 0.88, 0.88, stdMat({ color: '#10B981' }), px, 1.05, -6.2, scene);
+    });
 
-    const alarmLight = new THREE.PointLight('#EF4444', 0, 22, 1.5);
+    const studioSignMat = new THREE.MeshBasicMaterial({ map: makeSignTexture(['+$100 / BLINK', '!PRICES SCALE'], { bg: '#FFFFFF', border: '#2563EB', fg: '#1E293B', accent: '#10B981' }), toneMapped: false });
+    const studioBoard = addBox(2.9, 1.45, 0.14, studioSignMat, 0, 3.05, -6.4, scene);
+
+    const alarmLight = new THREE.PointLight('#F59E0B', 0, 18, 1.5);
     alarmLight.position.set(0, 4.5, 2);
     scene.add(alarmLight);
 
-    worlds.cyber_city = {
-      scene, lights, signFaceMat: holoMat, signGroup: holoBoard, holoBoard, alarmLight,
+    const labWorld = {
+      scene, lights, signFaceMat: studioSignMat, signGroup: studioBoard, holoBoard: studioBoard, alarmLight,
       anim(t, opts = {}) {
-        holoBoard.position.y = 3.05 + Math.sin(t * 2.5) * 0.12;
-        alarmLight.intensity = opts.alarm ? (0.5 + 0.5 * Math.sin(t * 14)) * 20 : 0;
+        studioBoard.position.y = 3.05 + Math.sin(t * 2.2) * 0.08;
+        alarmLight.intensity = opts.alarm ? (0.5 + 0.5 * Math.sin(t * 10)) * 8 : 0;
       },
     };
+    worlds.lab_studio = labWorld;
+    worlds.cyber_city = labWorld;
   }
 
   // 5. HOSPITAL / CONTAINMENT LAB CORRIDOR

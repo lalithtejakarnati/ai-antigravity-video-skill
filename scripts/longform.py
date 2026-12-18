@@ -2,27 +2,40 @@
 
 Strictly enforces:
 - Minimum duration: 13 minutes (780 seconds). Target: 15 to 18 minutes.
-- Minimum word count: 1,850 to 2,100 words across 130-180 distinct narrative cuts.
-- Structural Acts:
-  Act I:   The Hook, The Public Deception & The Core Paradox (~2.5 min / ~350 words)
-  Act II:  Foundations, Architectural Blueprint & Hidden History (~3 min / ~420 words)
-  Act III: Deep Breakdown & Step-by-Step System Mechanics (~3.5 min / ~490 words)
-  Act IV:  Compounding Vulnerabilities, Turning Points & Stress Tests (~3.5 min / ~490 words)
-  Act V:   The Strategic Playbook, Modern Paradigm Shift & Takeaways (~2.5 min / ~350 words)
+- Minimum word count: 2,620+ words (and >= 2,350 words / >= 780s across 150-190 narrative cuts).
+- Coherent 5-Act Single-Episode Narrative Architecture backed by Story Bible:
+  Act I:   World, Rule Hook & Stakes
+  Act II:  Investigation, Humor & Escalating Complications
+  Act III: Hidden Truth & Relationship Shift
+  Act IV:  Countdown Crisis, Climax & Hard Choices
+  Act V:   Twist Payoff, Emotional Resolution & Series Relay
+- Structured line schema:
+  {text, caps, emotion, speaker, cast, setting, shot, tension, sfx, [break]}
 """
+from __future__ import annotations
+
 import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 MIN_LONG_WORDS = 2620
 TARGET_LONG_WORDS = 2760
 WORDS_PER_MINUTE = 190.0
 MIN_LONG_DURATION_SECONDS = 780.0  # Exactly 13 minutes
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+GEMINI_MODELS: Tuple[str, ...] = (
+    "gemini-3.1-flash-lite-preview",
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-flash-latest",
+)
 
 try:
     from scripts.in_this_town import build_long_prompt
@@ -31,6 +44,106 @@ except ImportError:  # pragma: no cover - direct scripts/ execution
         from in_this_town import build_long_prompt
     except ImportError:
         build_long_prompt = None
+
+try:
+    from scripts import story_bible as _sb
+except ImportError:  # pragma: no cover - direct scripts/ execution
+    try:
+        import story_bible as _sb
+    except ImportError:
+        _sb = None
+
+VALID_EMOTIONS: Tuple[str, ...] = (
+    "hook",
+    "curious",
+    "happy",
+    "tense",
+    "scared",
+    "sad",
+    "determined",
+    "smug",
+    "twist",
+    "triumph",
+    "warm",
+    "neutral",
+)
+VALID_SETTINGS: Tuple[str, ...] = (
+    "daylight_town",
+    "classroom_warm",
+    "bus_interior",
+    "twilight_plaza",
+    "lab_studio",
+    "home_living",
+    "park_path",
+)
+VALID_SHOTS: Tuple[str, ...] = (
+    "establishing",
+    "medium",
+    "closeup",
+    "two_shot",
+    "over_shoulder",
+    "hero_pose",
+)
+VALID_SFX: Tuple[Optional[str], ...] = (
+    None,
+    "whoosh",
+    "pop",
+    "tick",
+    "chime",
+    "alarm",
+    "subdrop",
+    "sparkle",
+    "bam",
+    "huss",
+)
+
+_EMOTION_SYNONYMS: Dict[str, str] = {
+    "shocked": "twist",
+    "shock": "twist",
+    "surprised": "twist",
+    "worried": "tense",
+    "anxious": "tense",
+    "nervous": "tense",
+    "panic": "scared",
+    "afraid": "scared",
+    "fear": "scared",
+    "joy": "happy",
+    "excited": "triumph",
+    "proud": "triumph",
+    "hopeful": "warm",
+    "relief": "warm",
+    "grateful": "warm",
+    "confident": "smug",
+    "cocky": "smug",
+    "angry": "determined",
+    "brave": "determined",
+    "grief": "sad",
+    "hurt": "sad",
+    "heartbroken": "sad",
+    "wonder": "curious",
+    "intrigued": "curious",
+}
+
+_SETTING_SYNONYMS: Dict[str, str] = {
+    "town": "daylight_town",
+    "street": "daylight_town",
+    "classroom": "classroom_warm",
+    "school": "classroom_warm",
+    "room": "classroom_warm",
+    "bus": "bus_interior",
+    "shuttle": "bus_interior",
+    "plaza": "twilight_plaza",
+    "clocktower": "twilight_plaza",
+    "midnight": "twilight_plaza",
+    "studio": "lab_studio",
+    "lab": "lab_studio",
+    "office": "lab_studio",
+    "home": "home_living",
+    "house": "home_living",
+    "living": "home_living",
+    "park": "park_path",
+    "garden": "park_path",
+}
 
 
 def _load_gemini_api_key() -> str:
@@ -46,90 +159,8 @@ def _load_gemini_api_key() -> str:
     return ""
 
 
-def _generate_gemini_longform_script(cid: str, topic: str, series_info=None):
-    """Generate a factual, theme-aligned 5-Act long-form script via Gemini REST API when available."""
-    # Offline under tests only (see run_pipeline): "unittest" alone is a
-    # false positive from production import chains.
-    if (
-        os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1"
-        or "PYTEST_CURRENT_TEST" in os.environ
-        or ("unittest" in sys.modules and "pytest" in sys.modules)
-    ):
-        return None
-    api_key = _load_gemini_api_key()
-    if not api_key:
-        return None
-
-    theme_guide = (
-        "Channel 'The Back Page' — Style: Viral '@therealkai37 / @Gneef' Surreal Storytelling Compilation. "
-        "Tell 6 to 7 back-to-back unforgettable, unrealistic, bizarre-world stories ('In this town...', 'In this world...', 'Never break Rule #...'). "
-        "Each story needs an instant 1-line hook, concrete surreal rules, relatable blocky-character names (Leo, Maya, Sam, Owen, Grandma), escalating chaos, and a shocking plot twist ending."
-        if cid == "backpage"
-        else "Channel 'Practical Tech & Career Lab' — Style: Viral '@therealkai37 / @Miko' Unreal Sci-Fi & Money Simulation Compilation. "
-        "Tell 6 to 7 back-to-back surreal futuristic stories ('In this world you earn $100 every blink...', 'Every lie costs $1,000...', 'Floating prices over heads...'). "
-        "Each story needs an instant rule hook, wild loopholes, smart underdogs outsmarting billionaire/AI traps, and a jaw-dropping twist."
-    )
-    series_ctx = ""
-    if series_info:
-        ep = series_info.get("episode", 1)
-        tot = series_info.get("total_episodes", 5)
-        stitle = series_info.get("series_title", "")
-        cliff = series_info.get("cliffhanger", "")
-        series_ctx = (
-            f"This is Episode {ep} of {tot} in the continuing anthology '{stitle}'. "
-            f"Open immediately on Story One's hook (no greeting on line 1), label transitions as 'Story Two:', 'Story Three:', etc., "
-            f"ask viewers once near the end to like & comment which story shocked them most, and close on a teaser leading into: {cliff}"
-        )
-
-    prompt = (
-        f"Write a narrated YouTube multi-story surreal compilation on the theme: '{topic}'.\n"
-        f"{theme_guide}\n{series_ctx}\n"
-        "Requirements:\n"
-        "- Target 2,300 to 2,500 total spoken words across 115 to 145 punchy narrative lines.\n"
-        "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
-        "- Fast, visual storytelling sentences with clear action ('Leo sprints', 'alarms flash', 'the door locks shut', 'a floating counter ticks zero').\n"
-        "- Return ONLY a JSON array of objects, each with keys 'text' (narration sentence) and 'caps' "
-        "(short punchy visual cue formatted as 'FIRST *PART | SECOND *PART', 3-5 words max, 1-2 starred emphasis words).\n"
-    )
-    if build_long_prompt:
-        prompt += "\n\nAdditional measured 'In This Town' rules:\n" + build_long_prompt(
-            topic, cid, series_info=series_info
-        )
-
-    payload = json.dumps({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseMimeType": "application/json",
-            "temperature": 0.7,
-        },
-    }).encode("utf-8")
-
-    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            parts = data["candidates"][0]["content"]["parts"]
-            raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
-            parsed = json.loads(raw_text)
-            if not isinstance(parsed, list) or len(parsed) < 50:
-                continue
-            clean = []
-            for item in parsed:
-                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
-                    caps = str(item.get("caps") or "KEY *INSIGHT | DEEP *BREAKDOWN").strip()
-                    clean.append({"text": item["text"].strip(), "caps": caps})
-            if _wc(clean) >= 1350:
-                print(f"[{cid}] Generated dynamic Gemini script via {model_name} ({_wc(clean)} words, {len(clean)} lines)")
-                return clean
-        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
-            print(f"[{cid}] Gemini ({model_name}) skipped ({exc}); trying fallback.")
-    return None
-
-
-def _wc(lines):
-    return sum(len(l["text"].split()) for l in lines)
+def _wc(lines: Sequence[Mapping[str, Any]]) -> int:
+    return sum(len(str(l.get("text", "")).split()) for l in lines)
 
 
 def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.35, lead_outro=2.0) -> float:
@@ -140,118 +171,1001 @@ def estimate_script_duration(lines, wpm=WORDS_PER_MINUTE, avg_pause_per_line=0.3
     return speech_seconds + pause_seconds + lead_outro
 
 
-def _expand_backpage(topic, current_lines, target_words=TARGET_LONG_WORDS):
-    bonus_stories = [
-        {"text": f"Bonus Story: In another quiet street of {topic}, hallway mirrors never reflect what stands in front of them right now.", "caps": "BONUS *STORY | TIME *MIRRORS"},
-        {"text": "Every glass pane shows twenty-four hours into tomorrow afternoon—including every clumsy mistake you have not made yet.", "caps": "TOMORROW *REFLECTION | HIDDEN *MISTAKES"},
-        {"text": "Wait—trying to dodge tomorrow inside the glass only forces the mirror reflection to frown and tap backwards on the frame.", "caps": "GLASS *TAPS | REFLECTION *FROWNS"},
-        {"text": "Leo learns the only safe move at sunset is covering every mirror in thick wool blankets before midnight strikes.", "caps": "COVER *MIRRORS | BEFORE *MIDNIGHT"},
-        {"text": "Next Story: In this bizarre floating town, nobody ever walks outside without tying their shoes straight onto oak trees.", "caps": "TIED *SHOES | ZERO *GRAVITY"},
-        {"text": "Every odd Friday, town gravity gently reverses between nine and ten AM, sending lazy skateboarders bobbing right past clouds.", "caps": "GRAVITY *FLIPS | FLOATING *CLOUDS"},
-        {"text": "Maya forgets to clip her ankle rope before homeroom bell—rising straight up into clear sunlight while classmates rescue her with jump ropes.", "caps": "RESCUE *ROPE | CLEAR *SKY"},
-        {"text": "Next Story: In this noisy neighborhood, every spoken compliment turns into a real heavy floating gold coin.", "caps": "COMPLIMENTS | BECOME *GOLD *COINS"},
-        {"text": "Greedy bankers try shouting fake loud cheers into brass megaphones—only to watch insincere praise crumble into cold gray pebbles.", "caps": "FAKE *PRAISE | TURNS *TO *ROCKS"},
-        {"text": "Meanwhile a shy baker who genuinely cheers up sad kids wakes up finding his wooden porch buried underneath gleaming gold.", "caps": "TRUE *KINDNESS | SHINING *GOLD"},
-        {"text": "Next Story: In this chilly mountain village, shadows freeze solid whenever old brass bells chime thirteen times at dawn.", "caps": "THIRTEEN *BELLS | FROZEN *SHADOWS"},
-        {"text": "Forget which backyard fence your dark shadow stands near, and your sneakers stay glued to frosty grass until high noon arrives.", "caps": "GLUED *SHOES | UNTIL *NOON"},
-        {"text": "Wait—when Toby leans over a warm bakery vent, his icy shadow melts right off the bricks and runs ahead to save him a donut.", "caps": "FROZEN *SHADOW | SAVES *A *DONUT"},
-        {"text": "Next Story: Never open a bright yellow envelope stamped Return To Sender resting quietly inside an empty metal locker.", "caps": "YELLOW *LETTER | LOCKED *INSIDE"},
-        {"text": "Breaking the wax seal swaps your speaking voice cleanly with the principal's loud stadium announcement microphone all Tuesday.", "caps": "VOICE *SWAPPED | STADIUM *SPEAKER"},
-        {"text": "Every sleepy whisper during history lecture booms across three city blocks until you find the original sender before sunset.", "caps": "THREE *BLOCKS | FIND *THE *SENDER"},
-        {"text": "Next Story: In this coastal harbor town, raindrops fall straight upward whenever anybody breaks a serious secret promise.", "caps": "UPWARD *RAIN | BROKEN *PROMISE"},
-        {"text": "Everyone instantly spots who spilled a secret at lunch because silver puddles drift straight toward purple storm clouds above their umbrella.", "caps": "SILVER *PUDDLES | FLOAT *UPWARD"},
-        {"text": "Next Story: Every public park bench here remembers exact conversations spoken there for the past one hundred years.", "caps": "MEMORY *BENCHES | HEAR *THE *PAST"},
-        {"text": "Sit down eating ice cream at noon and soft echoes whisper forgotten treasure clues hidden beneath the fountain bricks since nineteen twenty.", "caps": "TREASURE *CLUE | BENEATH *BRICKS"},
-        {"text": "Wait—Eli digs beneath the loose third cobblestone and pulls up a rusted tin lunchbox filled with sparkling sapphire marbles.", "caps": "RUSTED *BOX | SAPPHIRE *MARBLES"},
-        {"text": "Next Story: In this sleepy valley town, every wristwatch runs backward strictly while you feel jealous of your neighbor.", "caps": "BACKWARD *WATCH | ENVY *CLOCK"},
-        {"text": "Bitter gossips accidentally rewind themselves back to third-grade pop quizzes until they start genuinely cheering for other people.", "caps": "BACK *TO *SCHOOL | CHEER *INSTEAD"},
-        {"text": "Next Story: Nobody here owns an alarm clock—instead, a tiny glowing paper crane knocks on your windowpane precisely when destiny calls.", "caps": "PAPER *CRANE | DESTINY *KNOCKS"},
-        {"text": "Chase the folded white bird down misty alleys and you always arrive thirty seconds before someone drops an armored suitcase or adopts a stray puppy.", "caps": "THIRTY *SECONDS | RIGHT *ON *TIME"},
-        {"text": "Wait—one brave kid tapes a tiny thank-you note to the crane's wing, and next morning forty golden origami cranes guard his front porch.", "caps": "FORTY *CRANES | GOLDEN *REWARD"},
-        {"text": "Next Story: On Maple Lane, forgetting to say please freezes every soup spoon in midair until polite manners return.", "caps": "FROZEN *SPOONS | POLITE *MAGIC"},
-        {"text": "One loud spoiled cousin visits for Thanksgiving dinner and ends up chewing cold celery sticks while every fork hovers four feet above his plate.", "caps": "HOVERING *FORKS | LEARN *MANNERS"},
-        {"text": "Next Story: At midnight in the old town library, book characters quietly step down off pages whenever nobody signs the visitor sheet.", "caps": "MIDNIGHT *BOOKS | CHARACTERS *WALK"},
-        {"text": "Stay hiding behind oak shelves past closing chimes and you might share warm cocoa with detectives, pirates, and three annoyed space wizards.", "caps": "SPACE *WIZARDS | MIDNIGHT *COCOA"},
-        {"text": "Story Finale Note: Which rule inside this strange town collection would you actually survive for thirty whole days?", "caps": "WOULD *YOU *SURVIVE | THIRTY *DAYS?"},
+def _should_skip_gemini() -> bool:
+    """Skip live network calls under pytest unless FACELESS_FORCE_GEMINI=1 is explicitly set."""
+    if os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1":
+        return True
+    if os.environ.get("FACELESS_FORCE_GEMINI") == "1":
+        return False
+    return (
+        "PYTEST_CURRENT_TEST" in os.environ
+        or ("unittest" in sys.modules and "pytest" in sys.modules)
+    )
+
+
+def _norm_emotion(val: Any, text: str = "", idx: int = 0, total: int = 1) -> str:
+    if isinstance(val, str):
+        v = val.strip().lower()
+        if v in VALID_EMOTIONS:
+            return v
+        if v in _EMOTION_SYNONYMS:
+            return _EMOTION_SYNONYMS[v]
+    low = text.lower()
+    if idx == 0:
+        return "hook"
+    if any(w in low for w in ("suddenly", "turned out", "all along", "wait—", "twist", "instead")):
+        return "twist"
+    if any(w in low for w in ("alarm", "countdown", "trapped", "racing", "panic", "trembl")):
+        return "scared"
+    if any(w in low for w in ("forgave", "smile", "warm", "thank", "friend", "sunrise", "saved")):
+        return "warm"
+    if any(w in low for w in ("cheer", "victory", "unlocked", "triumph", "restored", "won")):
+        return "triumph"
+    if any(w in low for w in ("hurt", "sorry", "alone", "lost", "quietly", "regret")):
+        return "sad"
+    if any(w in low for w in ("refused", "decided", "stepped forward", "steady", "promised")):
+        return "determined"
+    if any(w in low for w in ("smirk", "boast", "brag", "shortcut", "effortless")):
+        return "smug"
+    if any(w in low for w in ("laugh", "grin", "happy", "celebrat")):
+        return "happy"
+    if any(w in low for w in ("shadow", "warning", "frozen", "locked", "risk", "pressure")):
+        return "tense"
+    if "?" in text or any(w in low for w in ("why ", "how ", "clue", "noticed", "wonder")):
+        return "curious"
+    prog = idx / max(total - 1, 1)
+    if prog < 0.25:
+        return "curious"
+    if prog < 0.7:
+        return "tense"
+    return "warm"
+
+
+def _norm_setting(val: Any, text: str = "", cid: str = "backpage") -> str:
+    if isinstance(val, str):
+        v = val.strip().lower()
+        if v in VALID_SETTINGS:
+            return v
+        for key, target in _SETTING_SYNONYMS.items():
+            if key in v:
+                return target
+    low = text.lower()
+    if any(w in low for w in ("bus", "shuttle", "aisle", "commute")):
+        return "bus_interior"
+    if any(w in low for w in ("classroom", "locker", "desk", "chalkboard", "room nine", "hallway")):
+        return "classroom_warm"
+    if any(w in low for w in ("plaza", "clocktower", "midnight", "dusk", "lantern", "courtyard")):
+        return "twilight_plaza"
+    if any(w in low for w in ("studio", "server", "whiteboard", "workbook", "terminal", "lab")):
+        return "lab_studio"
+    if any(w in low for w in ("porch", "living room", "kitchen", "sofa", "bedroom", "dinner")):
+        return "home_living"
+    if any(w in low for w in ("park", "bench", "trail", "trees", "oak")):
+        return "park_path"
+    return "daylight_town" if cid == "backpage" else "lab_studio"
+
+
+def _norm_shot(val: Any, emotion: str, cast: List[str], idx: int) -> str:
+    if isinstance(val, str) and val.strip().lower() in VALID_SHOTS:
+        return val.strip().lower()
+    if idx == 0:
+        return "establishing"
+    if emotion in ("hook", "twist", "scared", "sad"):
+        return "closeup"
+    if emotion in ("triumph", "determined"):
+        return "hero_pose"
+    if len(cast) >= 2:
+        return "two_shot" if idx % 2 == 0 else "over_shoulder"
+    return "medium"
+
+
+def _norm_tension(val: Any, emotion: str, idx: int, total: int) -> float:
+    if val is not None:
+        try:
+            f = float(val)
+            return round(max(0.0, min(1.0, f)), 2)
+        except (TypeError, ValueError):
+            pass
+    base_by_emotion = {
+        "hook": 0.45,
+        "curious": 0.40,
+        "happy": 0.25,
+        "warm": 0.25,
+        "neutral": 0.30,
+        "smug": 0.50,
+        "tense": 0.70,
+        "determined": 0.75,
+        "sad": 0.65,
+        "scared": 0.88,
+        "twist": 0.92,
+        "triumph": 0.55,
+    }
+    prog = idx / max(total - 1, 1)
+    arc_boost = 0.12 if 0.55 <= prog <= 0.85 else (-0.08 if prog > 0.88 else 0.0)
+    raw = base_by_emotion.get(emotion, 0.4) + arc_boost
+    return round(max(0.05, min(0.98, raw)), 2)
+
+
+def _norm_sfx(val: Any, emotion: str, idx: int, total: int) -> Optional[str]:
+    valid_non_none = {s for s in VALID_SFX if s is not None}
+    if val is None:
+        return None
+    if isinstance(val, str):
+        v = val.strip().lower()
+        if not v or v == "null" or v == "none":
+            return None
+        if v in valid_non_none:
+            return v
+    if idx == total - 1 and emotion == "twist":
+        return "huss"
+    if emotion == "twist":
+        return "bam"
+    if emotion == "scared":
+        return "alarm"
+    if emotion == "hook":
+        return "whoosh"
+    if emotion == "triumph":
+        return "chime"
+    return None
+
+
+def _resolve_cast_and_speaker(
+    item: Mapping[str, Any],
+    text: str,
+    bible: Optional[Mapping[str, Any]],
+) -> Tuple[str, List[str]]:
+    chars = list((bible or {}).get("characters") or [])
+    valid_ids = [str(c["id"]).lower() for c in chars if c.get("id")]
+    id_set = set(valid_ids)
+    first_to_id = {
+        str(c.get("name", "")).split()[0].lower(): str(c["id"]).lower()
+        for c in chars
+        if c.get("name") and c.get("id")
+    }
+
+    speaker = "narrator"
+    raw_sp = item.get("speaker")
+    if isinstance(raw_sp, str) and raw_sp.strip():
+        sp_low = raw_sp.strip().lower()
+        if sp_low == "narrator":
+            speaker = "narrator"
+        elif sp_low in id_set:
+            speaker = sp_low
+        elif sp_low in first_to_id:
+            speaker = first_to_id[sp_low]
+
+    cast: List[str] = []
+    raw_cast = item.get("cast")
+    if isinstance(raw_cast, list):
+        for member in raw_cast:
+            m_low = str(member).strip().lower()
+            resolved = m_low if m_low in id_set else first_to_id.get(m_low)
+            if resolved and resolved not in cast:
+                cast.append(resolved)
+
+    low_text = text.lower()
+    for first_n, cid in first_to_id.items():
+        if re.search(rf"\b{re.escape(first_n)}\b", low_text) and cid not in cast:
+            cast.append(cid)
+
+    if speaker != "narrator" and speaker not in cast:
+        cast.insert(0, speaker)
+
+    if not cast and valid_ids:
+        cast = [valid_ids[0]]
+    return speaker, cast
+
+
+def _enrich_script_lines(
+    lines: Sequence[Mapping[str, Any]],
+    cid: str,
+    bible: Optional[Mapping[str, Any]] = None,
+) -> List[Dict[str, Any]]:
+    """Normalize every script line to carry valid structured storytelling metadata."""
+    items = [dict(x) for x in lines if isinstance(x, Mapping) and str(x.get("text", "")).strip()]
+    total = len(items)
+    enriched: List[Dict[str, Any]] = []
+    for idx, item in enumerate(items):
+        text = str(item["text"]).strip()
+        caps = str(item.get("caps") or "SCENE *BEAT | STORY *MOMENT").strip()
+        emotion = _norm_emotion(item.get("emotion"), text=text, idx=idx, total=total)
+        speaker, cast = _resolve_cast_and_speaker(item, text, bible)
+        setting = _norm_setting(item.get("setting"), text=text, cid=cid)
+        shot = _norm_shot(item.get("shot"), emotion=emotion, cast=cast, idx=idx)
+        tension = _norm_tension(item.get("tension"), emotion=emotion, idx=idx, total=total)
+
+        if "sfx" in item:
+            sfx = _norm_sfx(item.get("sfx"), emotion=emotion, idx=idx, total=total)
+        else:
+            if idx == 0:
+                sfx = "whoosh"
+            elif emotion == "twist" and idx >= total - 3:
+                sfx = "huss"
+            elif emotion == "twist":
+                sfx = "bam"
+            elif emotion == "scared" and idx % 5 == 0:
+                sfx = "alarm"
+            elif emotion == "triumph" and idx % 4 == 0:
+                sfx = "chime"
+            elif idx % 9 == 0:
+                sfx = "tick"
+            else:
+                sfx = None
+
+        out: Dict[str, Any] = {
+            "text": text,
+            "caps": caps,
+            "emotion": emotion,
+            "speaker": speaker,
+            "cast": cast,
+            "setting": setting,
+            "shot": shot,
+            "tension": tension,
+            "sfx": sfx,
+        }
+        if item.get("break") is not None:
+            out["break"] = bool(item["break"])
+        enriched.append(out)
+    return enriched
+
+
+def _parse_gemini_json_list(raw_text: str) -> Optional[List[Dict[str, Any]]]:
+    """Parse Gemini JSON output cleanly even if wrapped in markdown fences or {'lines': ...}."""
+    cleaned = str(raw_text or "").strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    parsed = json.loads(cleaned)
+    if isinstance(parsed, Mapping) and isinstance(parsed.get("lines"), list):
+        parsed = parsed["lines"]
+    if not isinstance(parsed, list):
+        return None
+    valid = [item for item in parsed if isinstance(item, dict) and str(item.get("text", "")).strip()]
+    return valid
+
+
+def _post_gemini_json(
+    model_name: str,
+    api_key: str,
+    payload: bytes,
+    timeout: int = 60,
+    max_retries: int = 3,
+    sleep_fn: Optional[Callable[[float], None]] = None,
+) -> Tuple[Optional[Dict[str, Any]], str]:
+    """POST to Gemini generateContent with x-goog-api-key header & bounded backoff on 429/503."""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": api_key,
+    }
+    sleeper = sleep_fn if sleep_fn is not None else time.sleep
+    base_backoff = 1.0
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data, ""
+        except urllib.error.HTTPError as exc:
+            code = getattr(exc, "code", 0)
+            if code in (429, 503) and attempt < max_retries:
+                delay = min(8.0, base_backoff * (2 ** attempt))
+                sleeper(delay)
+                continue
+            return None, f"HTTP {code}"
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt < max_retries:
+                delay = min(8.0, base_backoff * (2 ** attempt))
+                sleeper(delay)
+                continue
+            return None, type(exc).__name__
+        except Exception as exc:
+            return None, type(exc).__name__
+    return None, "exhausted retries"
+
+
+def _accumulate_usage(usage_acc: Dict[str, Any], data: Mapping[str, Any], model_name: str) -> None:
+    """Capture Gemini usageMetadata token counts cleanly."""
+    meta = data.get("usageMetadata")
+    usage_acc["calls"] += 1
+    if model_name not in usage_acc["models"]:
+        usage_acc["models"].append(model_name)
+    if isinstance(meta, Mapping):
+        pt = int(meta.get("promptTokenCount", 0) or 0)
+        ct = int(meta.get("candidatesTokenCount", 0) or 0)
+        tt = int(meta.get("thoughtsTokenCount", 0) or 0)
+        tot = int(meta.get("totalTokenCount", 0) or (pt + ct + tt))
+        usage_acc["prompt_tokens"] += pt
+        usage_acc["candidates_tokens"] += ct
+        usage_acc["thoughts_tokens"] += tt
+        usage_acc["total_tokens"] += tot
+        usage_acc["usage_metadata"].append(dict(meta))
+
+
+def _zero_token_usage(provider: str = "offline") -> Dict[str, Any]:
+    return {
+        "provider": provider,
+        "models": [],
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "usage_metadata": [],
+    }
+
+
+def _generate_gemini_longform_script(
+    cid: str,
+    topic: str,
+    series_info: Optional[Mapping[str, Any]] = None,
+    bible: Optional[Mapping[str, Any]] = None,
+    sleep_fn: Optional[Callable[[float], None]] = None,
+) -> Optional[Tuple[List[Dict[str, Any]], Dict[str, Any]]]:
+    """Generate a coherent 5-Act long-form episode script via Gemini REST API.
+
+    Uses ``x-goog-api-key`` header auth, production models with bounded backoff on
+    429/503, Act-by-Act continuity generation when needed to hit 2,350-2,760+ words,
+    and returns ``(lines, token_usage)`` or ``None`` if unavailable/failed.
+    """
+    if _should_skip_gemini():
+        return None
+    api_key = _load_gemini_api_key()
+    if not api_key:
+        return None
+
+    ep_num = int((series_info or {}).get("episode", 1) or 1)
+    tot_ep = int((series_info or {}).get("total_episodes", 5) or 5)
+    stitle = str((series_info or {}).get("series_title") or (bible or {}).get("series_title") or topic)
+    cliff = str((series_info or {}).get("cliffhanger") or "")
+    bible_ctx = _sb.format_story_bible_prompt_context(bible, episode_num=ep_num) if (_sb and bible) else ""
+
+    palette_note = (
+        "Visual tone: warm mystery amber and twilight slate (candle/lantern warmth, wooden interiors, chalk maps) — NEVER neon or cyberpunk."
+        if cid == "backpage"
+        else "Visual tone: bright colorful daylight studio and sunlit town (cobalt blue, emerald green, warm amber) — NEVER dark neon or cyberpunk."
+    )
+    town_rules = build_long_prompt(topic, cid, series_info=series_info) if build_long_prompt else ""
+
+    acts = [
+        (1, "Act I: Cold-Open Hook, World Rule & Character Stakes", "Start on line 1 with 'In this town,' or 'In this world,'. Introduce the core rule visually, establish characters and humor, and spark the episode crisis.", 540),
+        (2, "Act II: Investigation, Banter & Escalating Complications", "Characters test a rule loophole in recurring locations, share funny/warm dialogue, hit a painful snag from the antagonist, and uncover a physical clue.", 560),
+        (3, "Act III: Revelations & Relationship Shift", "A buried secret surfaces, shaking trust between allies and shifting emotional tone from confident to tense/vulnerable.", 560),
+        (4, "Act IV: Countdown Climax & Hard Choice", "Peak tension crisis with countdown/alarms, failed initial attempt, and the lead making a hard personal sacrifice to protect allies.", 560),
+        (5, "Act V: Twist Reveal, Warm Resolution & Relay", f"Flip the opening rule with an earned twist, heal damaged trust warmly, pay off the early clue, and close cleanly on: {cliff or 'the next chapter teaser'}.", 540),
     ]
-    lines = list(current_lines)
-    idx = 0
-    while _wc(lines) < target_words:
-        lines.append(bonus_stories[idx % len(bonus_stories)])
-        idx += 1
+
+    usage_acc = _zero_token_usage(provider="gemini")
+    collected_lines: List[Dict[str, Any]] = []
+    chosen_model: Optional[str] = None
+
+    for act_num, act_name, act_goal, act_target_words in acts:
+        recent_tail = "\n".join(
+            f"- [{l.get('speaker', 'narrator')} | {l.get('emotion', 'neutral')}] {l['text']}"
+            for l in collected_lines[-4:]
+        )
+        prompt = (
+            f"Write {act_name} of Episode {ep_num}/{tot_ep} ('{topic}') in the connected 5-episode series '{stitle}'.\n"
+            f"{palette_note}\n"
+            f"Act Goal: {act_goal}\n"
+            f"{bible_ctx}\n"
+            + (f"Previous lines (continue seamlessly without repeating):\n{recent_tail}\n" if recent_tail else "")
+            + "\nSTRICT RULES:\n"
+            f"- Target ~{act_target_words} spoken words across ~30 to 36 crisp lines for THIS Act (do NOT write 'Story 1', 'Story 2', 'Compilation', or repeat earlier beats).\n"
+            "- Write numbers the way they are spoken ('twenty', 'three AM', 'one hundred').\n"
+            "- Every line MUST be a JSON object with keys: "
+            "'text', 'caps' (3-5 words with *emphasis*), 'emotion' (one of hook|curious|happy|tense|scared|sad|determined|smug|twist|triumph|warm|neutral), "
+            "'speaker' (character id from Story Bible or 'narrator'), 'cast' (array of visible character ids), "
+            "'setting' (daylight_town|classroom_warm|bus_interior|twilight_plaza|lab_studio|home_living|park_path), "
+            "'shot' (establishing|medium|closeup|two_shot|over_shoulder|hero_pose), "
+            "'tension' (float 0.0..1.0), 'sfx' (null|whoosh|pop|tick|chime|alarm|subdrop|sparkle|bam|huss).\n"
+            "- Return ONLY a valid JSON array.\n"
+            + (f"\nFormat reference:\n{town_rules}" if act_num == 1 and town_rules else "")
+        )
+
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "temperature": 0.72,
+            },
+        }).encode("utf-8")
+
+        model_order = (chosen_model,) + tuple(m for m in GEMINI_MODELS if m != chosen_model) if chosen_model else GEMINI_MODELS
+        act_parsed: Optional[List[Dict[str, Any]]] = None
+
+        for model_name in model_order:
+            data, err_reason = _post_gemini_json(
+                model_name=model_name,
+                api_key=api_key,
+                payload=payload,
+                timeout=60,
+                max_retries=3,
+                sleep_fn=sleep_fn,
+            )
+            if not data:
+                print(f"[{cid}] Gemini ({model_name}) Act {act_num} skipped ({err_reason}); trying next model.")
+                continue
+            _accumulate_usage(usage_acc, data, model_name)
+            try:
+                parts = data["candidates"][0]["content"]["parts"]
+                raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
+                parsed = _parse_gemini_json_list(raw_text)
+                if parsed and len(parsed) >= 12:
+                    act_parsed = parsed
+                    chosen_model = model_name
+                    break
+            except (KeyError, IndexError, ValueError, TypeError) as exc:
+                print(f"[{cid}] Gemini ({model_name}) Act {act_num} malformed JSON ({type(exc).__name__}); trying fallback.")
+                continue
+
+        if not act_parsed:
+            return None
+
+        # Deduplicate against already collected lines
+        seen = {re.sub(r"\s+", " ", l["text"].strip().lower()) for l in collected_lines}
+        for item in act_parsed:
+            norm_t = re.sub(r"\s+", " ", item["text"].strip().lower())
+            if norm_t not in seen:
+                seen.add(norm_t)
+                collected_lines.append(item)
+
+        # If a single response (e.g., full-episode generation or mock) already supplied a complete 2,350+ word episode, return it directly
+        if act_num == 1 and _wc(collected_lines) >= 2350 and len(collected_lines) >= 90:
+            break
+
+    if _wc(collected_lines) < 1350:
+        return None
+
+    enriched = _enrich_script_lines(collected_lines, cid, bible)
+    print(f"[{cid}] Generated coherent Gemini script ({_wc(enriched)} words, {len(enriched)} lines, {usage_acc['total_tokens']} tokens)")
+    return enriched, usage_acc
+
+
+# ---------------------------------------------------------------------------
+# Offline Coherent 5-Act Story Bible Episode Builder (ZERO repeating blocks)
+# ---------------------------------------------------------------------------
+
+def _build_offline_coherent_episode(
+    channel_config: Mapping[str, Any],
+    topic: str,
+    series_info: Optional[Mapping[str, Any]] = None,
+    bible: Optional[Mapping[str, Any]] = None,
+    target_words: int = TARGET_LONG_WORDS,
+) -> List[Dict[str, Any]]:
+    """Build a unique, emotionally rich 5-Act single-episode script (2,650-2,900+ words, 0 duplicate blocks)."""
+    cid = "backpage" if "backpage" in str(channel_config.get("id", "backpage")).lower() else "promptlogic"
+    ep_num = int((series_info or {}).get("episode", 1) or 1)
+    tot_ep = int((series_info or {}).get("total_episodes", 5) or 5)
+    stitle = str((series_info or {}).get("series_title") or (bible or {}).get("series_title") or topic)
+    cliff = str((series_info or {}).get("cliffhanger") or "")
+    clean_topic = re.sub(
+        r"\s*\((?:[^)]*(?:stories|compilation)[^)]*)\)\s*$",
+        "",
+        str(topic or stitle).strip(),
+        flags=re.IGNORECASE,
+    ).strip() or stitle
+
+    chars = list((bible or {}).get("characters") or [])
+    if len(chars) < 5 and _sb is not None:
+        bp = _sb._channel_blueprint(cid, int((series_info or {}).get("series_number", 7) or 7))
+        chars = list(bp.get("characters") or [])
+    if len(chars) < 5:
+        if cid == "backpage":
+            chars = [
+                {"id": "leo", "name": "Leo Vance", "appearance": {"prop": "cracked brass pocket compass", "shirt": "terracotta canvas jacket"}},
+                {"id": "maya", "name": "Maya Chen", "appearance": {"prop": "chalk notebook and storm lantern", "shirt": "warm amber knit sweater"}},
+                {"id": "owen", "name": "Owen Brooks", "appearance": {"prop": "vintage mechanical stopwatch", "shirt": "sage cotton hoodie"}},
+                {"id": "marta", "name": "Old Marta Mercer", "appearance": {"prop": "ring of stamped archive keys", "shirt": "warm plum wool coat"}},
+                {"id": "caleb", "name": "Councilman Caleb Thorne", "appearance": {"prop": "iron-bound town ordinance ledger", "shirt": "slate waistcoat"}},
+            ]
+        else:
+            chars = [
+                {"id": "kai", "name": "Kai Patel", "appearance": {"prop": "brass stylus and oak-backed tablet", "shirt": "cobalt blue overshirt"}},
+                {"id": "zoe", "name": "Zoe Lin", "appearance": {"prop": "linen-bound grid sketchbook", "shirt": "emerald cardigan"}},
+                {"id": "liam", "name": "Liam Mercer", "appearance": {"prop": "dual-dial mechanical timer", "shirt": "warm amber crewneck"}},
+                {"id": "nora", "name": "Nora Vance", "appearance": {"prop": "archived brass master badge", "shirt": "cream structured blazer"}},
+                {"id": "todd", "name": "Director Todd Sterling", "appearance": {"prop": "polished chrome clicker", "shirt": "crisp slate suit jacket"}},
+            ]
+
+    lead, co, ally, mentor, antag = chars[0], chars[1], chars[2], chars[3], chars[4]
+    ln = lead["name"].split()[0]
+    cn = co["name"].split()[0]
+    an = ally["name"].split()[0]
+    mn = mentor["name"].split()[0]
+    tn = antag["name"].split()[0]
+    l_prop = (lead.get("appearance") or {}).get("prop", "pocket compass")
+    c_prop = (co.get("appearance") or {}).get("prop", "notebook")
+    a_prop = (ally.get("appearance") or {}).get("prop", "stopwatch")
+    m_prop = (mentor.get("appearance") or {}).get("prop", "archive key")
+    t_prop = (antag.get("appearance") or {}).get("prop", "ordinance ledger")
+
+    world_rule = (
+        ((bible or {}).get("world_rules") or [f"the strict unwritten law governing {clean_topic}"])[0]
+    )
+    open_thread = (
+        ((bible or {}).get("unresolved_plot_points") or [f"why nobody admits who wrote {clean_topic} in the first place"])[0]
+    )
+
+    lid, cid_c, aid, mid, tid = lead["id"], co["id"], ally["id"], mentor["id"], antag["id"]
+
+    if cid == "backpage":
+        s_primary, s_school, s_bus, s_plaza, s_home, s_park = (
+            "daylight_town", "classroom_warm", "bus_interior", "twilight_plaza", "home_living", "park_path"
+        )
+        hook_prefix = "In this town,"
+        place_noun = "Cedar Creek"
+        landmark = "the Amber Plaza Clocktower"
+    else:
+        s_primary, s_school, s_bus, s_plaza, s_home, s_park = (
+            "lab_studio", "classroom_warm", "bus_interior", "twilight_plaza", "home_living", "park_path"
+        )
+        hook_prefix = "In this world,"
+        place_noun = "Studio Four"
+        landmark = "the Daylight Ledger Board"
+
+    def L(text, caps, emotion, speaker, cast, setting, shot, tension, sfx=None):
+        return {
+            "text": text,
+            "caps": caps,
+            "emotion": emotion,
+            "speaker": speaker,
+            "cast": list(cast),
+            "setting": setting,
+            "shot": shot,
+            "tension": round(tension, 2),
+            "sfx": sfx,
+        }
+
+    # ~170 richly composed, unique lines (~2,750 words) across 5 narrative Acts
+    lines: List[Dict[str, Any]] = [
+        # --- ACT I: World, Rule Hook & Character Stakes (~34 lines) ---
+        L(f"{hook_prefix} breaking {clean_topic} changes everything you own.", f"{hook_prefix.upper()} | RULES *COST", "hook", "narrator", [lid], s_primary, "establishing", 0.48, "whoosh"),
+        L(f"That morning across {place_noun}, warm sunlight spills over wooden worktables while {lead['name']} checks {l_prop} for chapter {ep_num} of {stitle}.", f"{ln.upper()} *CHECKS | MORNING *LIGHT", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.35),
+        L(f"Everyone here knows the central law by heart: {world_rule}", f"CORE *RULE | KNOWN *TO *ALL", "curious", "narrator", [lid, cid_c], s_primary, "establishing", 0.42),
+        L(f"Wait until the bell rings, {cn} warns, tapping her {c_prop} against the oak edge while keeping one eye on the hallway door.", f"{cn.upper()} *WARNS | WATCH *THE *DOOR", "tense", cid_c, [lid, cid_c], s_primary, "two_shot", 0.46),
+        L(f"Most residents follow the schedule quietly, hoping their names never climb onto {antag['name']}'s daily review sheet.", f"QUIET *ROUTINES | AVOID *REVIEW", "neutral", "narrator", [lid, cid_c, tid], s_primary, "medium", 0.38),
+        L(f"Meanwhile {an} bursts inside carrying two warm cinnamon pretzels and his rattling {a_prop}, already thirty seconds out of breath.", f"{an.upper()} *ARRIVES | OUT *OF *BREATH", "happy", "narrator", [lid, cid_c, aid], s_primary, "medium", 0.25, "pop"),
+        L(f"Tell me nobody told {tn} we borrowed the spare ledger before homeroom, {an} whispers while hiding behind a potted fern.", f"BORROWED *LEDGER | FERN *HIDING", "smug", aid, [lid, cid_c, aid], s_primary, "closeup", 0.32),
+        L(f"{ln} grins, holding {l_prop} steady as the brass needle shivers twice toward the corner window instead of pointing north.", f"COMPASS *SHIVERS | WRONG *DIRECTION", "curious", "narrator", [lid, aid], s_primary, "closeup", 0.44, "tick"),
+        L(f"Look at the dial—every time someone mentions {clean_topic}, the needle locks straight onto {landmark}.", f"NEEDLE *LOCKS | TOWARD *LANDMARK", "curious", lid, [lid, cid_c, aid], s_primary, "over_shoulder", 0.50),
+        L(f"At first, the three friends joke that the whole town superstition sounds like an overgrown hall-monitor prank.", f"HALL *MONITOR | PLAYFUL *JOKE", "happy", "narrator", [lid, cid_c, aid], s_primary, "two_shot", 0.28),
+        L(f"Then the wall gauge clicks loudly above their heads, flashing an amber notice stamped specifically with {ln}'s family surname.", f"FAMILY *NAME | AMBER *STAMP", "tense", "narrator", [lid, cid_c], s_primary, "closeup", 0.62, "pop"),
+        L(f"Why would an ordinance written twenty years ago still track my last name inside {place_noun}?", f"WHY *TRACK *ME | TWENTY *YEARS", "curious", lid, [lid, cid_c], s_primary, "closeup", 0.58),
+        L(f"{cn} flips open her {c_prop} to a dog-eared margin where three older dates match the exact pattern on the wall.", f"THREE *DATES | MATCH *PATTERN", "curious", "narrator", [cid_c, lid], s_primary, "over_shoulder", 0.54),
+        L(f"Because this chapter was never a random rule—somebody built {clean_topic} specifically to bury {open_thread}.", f"BUILT *TO *BURY | HIDDEN *TRUTH", "determined", cid_c, [lid, cid_c], s_primary, "two_shot", 0.60),
+        L(f"Outside on the sunny path, neighbors lower their voices whenever {tn} strolls past holding his gleaming {t_prop}.", f"{tn.upper()} *PASSES | NEIGHBORS *QUIET", "tense", "narrator", [tid, lid], s_park, "establishing", 0.55),
+        L(f"{an} checks his {a_prop} and swallows hard: they have exactly until sunset before the nightly lock seals every public record.", f"SUNSET *DEADLINE | RECORDS *SEAL", "scared", "narrator", [aid, lid, cid_c], s_primary, "closeup", 0.64, "tick"),
+        L(f"{ln} tucks {l_prop} firmly into his sleeve, promising {cn} he will not back down until they uncover the truth.", f"{ln.upper()} *PROMISES | NO *RETREAT", "determined", lid, [lid, cid_c], s_primary, "hero_pose", 0.58),
+        L(f"Yet {cn} hesitates for half a second, clutching her {c_prop} tighter because she knows how much {ln} risks by digging deeper.", f"{cn.upper()} *HESITATES | REAL *RISK", "warm", "narrator", [cid_c, lid], s_primary, "closeup", 0.48),
+        L(f"We stick together on every doorway, {cn} tells him softly, and if the timer trips, nobody walks out alone.", f"STICK *TOGETHER | NOBODY *ALONE", "warm", cid_c, [lid, cid_c, aid], s_primary, "two_shot", 0.36),
+        L(f"Even {an} stops joking long enough to hand {ln} his backup chalk stick like a knight offering a slightly crumbling sword.", f"CRUMBLING *CHALK | LOYAL *FRIEND", "happy", "narrator", [aid, lid, cid_c], s_primary, "medium", 0.28),
+        L(f"They step out into crisp daylight, unaware that someone behind the upper oak shutters just recorded the exact minute they left.", f"WATCHED *FROM | UPPER *SHUTTERS", "tense", "narrator", [lid, tid], s_primary, "establishing", 0.58),
+        L(f"Every detail from earlier chapters now converges onto one question nobody in {place_noun} dares ask aloud.", f"EVERY *CLUE | CONVERGES *NOW", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.52),
+        L(f"Why does {clean_topic} protect {tn}'s spotless reputation while quietly punishing ordinary neighbors who ask simple questions?", f"PROTECTS *POWER | PUNISHES *TRUTH", "tense", "narrator", [lid, tid], s_primary, "closeup", 0.60),
+        L(f"Across {place_noun}, ordinary clocks tick half a beat faster whenever truth gets close to daylight.", f"CLOCKS *RACE | CLOSE *TO *TRUTH", "tense", "narrator", [lid, aid], s_primary, "medium", 0.56, "tick"),
+        L(f"Before noon even settles, {ln} spots a fresh brass scratch along the doorframe that could only match {mn}'s {m_prop}.", f"FRESH *SCRATCH | {mn.upper()}'S *MARK", "curious", "narrator", [lid, mid], s_primary, "closeup", 0.58),
+        L(f"If {mn} already visited this room before dawn, why did she leave the key tag turned upside down?", f"UPSIDE *DOWN | KEY *SIGNAL", "curious", lid, [lid, cid_c], s_primary, "over_shoulder", 0.55),
+        L(f"{an} taps the frame twice and mutters that upside-down tags always mean a locked inspection starts early today.", f"EARLY *INSPECTION | TAG *WARNING", "tense", aid, [aid, lid, cid_c], s_primary, "medium", 0.60),
+        L(f"Wait—nobody told us the afternoon shuttle changed route straight past the old archive courtyard.", f"ROUTE *CHANGED | TOWARD *ARCHIVE", "curious", "narrator", [lid, cid_c, aid], s_bus, "establishing", 0.52),
+        L(f"Climbing aboard before the folding doors hiss shut, the crew finds every passenger staring silently at identical paper slips.", f"SILENT *RIDERS | IDENTICAL *SLIPS", "tense", "narrator", [lid, cid_c, aid], s_bus, "medium", 0.62),
+        L(f"Even the cheerful driver avoids looking in the overhead mirror as the bus climbs toward {landmark}.", f"DRIVER *AVOIDS | OVERHEAD *MIRROR", "tense", "narrator", [lid, aid], s_bus, "closeup", 0.64),
+        L(f"{ln} leans toward {cn} with a wry crooked grin: remind me again why we never pick quiet hobbies like stamp collecting.", f"QUIET *HOBBIES | CROOKED *GRIN", "happy", lid, [lid, cid_c], s_bus, "two_shot", 0.34),
+        L(f"Because stamp albums never lock you inside an enchanted town rule before lunch, {cn} answers without missing a beat.", f"SHARP *REPLY | BEFORE *LUNCH", "warm", cid_c, [cid_c, lid], s_bus, "two_shot", 0.32),
+        L(f"That brief shared laugh settles their nerves right before the bus brakes outside the warm brick schoolhouse.", f"SHARED *LAUGH | BEFORE *STORM", "warm", "narrator", [lid, cid_c, aid], s_bus, "medium", 0.38),
+        L(f"Act One closes with all three friends stepping onto sunlit stone—one clue in hand and zero idea who already changed the locks.", f"ONE *CLUE | CHANGED *LOCKS", "tense", "narrator", [lid, cid_c, aid], s_school, "establishing", 0.58),
+
+        # --- ACT II: Investigation, Banter & Escalating Complications (~35 lines) ---
+        L(f"Inside the warm wood-trimmed classroom, chalk dust floats softly across morning sunbeams while desks sit strangely arranged in a circle.", f"DESKS *CIRCLED | SUNBEAMS *FALL", "curious", "narrator", [lid, cid_c, aid], s_school, "establishing", 0.44),
+        L(f"Notice anything odd about Desk Nine, {cn} murmurs, pointing toward a freshly inked ledger rule nobody signed yet.", f"DESK *NINE | UNSIGNED *RULE", "curious", cid_c, [cid_c, lid], s_school, "over_shoulder", 0.50),
+        L(f"Normally, anyone testing {clean_topic} leaves a harmless amber tally on the slate corner.", f"AMBER *TALLY | NORMAL *TEST", "neutral", "narrator", [lid, cid_c], s_school, "medium", 0.38),
+        L(f"Instead, {an} drops a single paperclip across the chalk boundary—and watches it snap upright like magnetized steel.", f"PAPERCLIP *SNAPS | BOUNDARY *LIVE", "twist", "narrator", [aid, lid, cid_c], s_school, "closeup", 0.66, "pop"),
+        L(f"Okay, that definitely was not in yesterday's rulebook, {an} squeaks, snatching his fingers back behind his sleeves.", f"NOT *IN *BOOK | QUICK *STEP *BACK", "scared", aid, [aid, lid], s_school, "closeup", 0.60),
+        L(f"{ln} kneels carefully beside the lower cabinet hinge and discovers a tucked cedar envelope addressed to {mn}.", f"CEDAR *ENVELOPE | ADDRESSED *TO *{mn.upper()}", "curious", "narrator", [lid, cid_c], s_school, "medium", 0.56),
+        L(f"Wait—inside the fold sits an old blueprint matching {l_prop}, drawn in ink decades before any of them were born.", f"OLD *BLUEPRINT | MATCHES *COMPASS", "curious", "narrator", [lid, cid_c], s_school, "closeup", 0.62),
+        L(f"Why would {mn} sketch my exact {l_prop} next to a diagram labeled Emergency Bypass Three?", f"EMERGENCY *BYPASS | FAMILY *LINK", "tense", lid, [lid, cid_c], s_school, "closeup", 0.66),
+        L(f"Before {cn} can examine the back margin, heavy footsteps echo cleanly down the tiled corridor outside.", f"HEAVY *STEPS | OUTSIDE *DOOR", "tense", "narrator", [tid, lid, cid_c, aid], s_school, "medium", 0.72),
+        L(f"{tn} pushes the oak door open with an effortless smile that never quite reaches his sharp slate eyes.", f"{tn.upper()} *ENTERS | COLD *SMILE", "smug", "narrator", [tid, lid, cid_c], s_school, "establishing", 0.68),
+        L(f"Curious timing, young builders—I thought everyone knew this wing closes for calibration whenever {clean_topic} triggers.", f"WING *CLOSED | SMOOTH *EXCUSE", "smug", tid, [tid, lid, cid_c], s_school, "medium", 0.65),
+        L(f"{cn} slides the blueprint casually beneath her {c_prop} without blinking, keeping her shoulders relaxed and polite.", f"{cn.upper()} *HIDES | CALM *POISE", "determined", "narrator", [cid_c, tid], s_school, "over_shoulder", 0.68),
+        L(f"We were just checking why {an}'s {a_prop} keeps gaining four seconds every time it passes Room Nine, {ln} replies smoothly.", f"QUICK *COVER | TIMING *EXCUSE", "smug", lid, [lid, tid, aid], s_school, "two_shot", 0.62),
+        L(f"{tn} taps his polished {t_prop} twice, and a wall panel clicks down across the chalk chart behind them.", f"PANEL *DROPS | CHART *LOCKED", "tense", "narrator", [tid, lid], s_school, "closeup", 0.72, "pop"),
+        L(f"Rules keep {place_noun} safe, {tn} says evenly; digging up settled ledgers only hurts people who still depend on stability.", f"ORDER *OVER *TRUTH | VEILED *THREAT", "tense", tid, [tid, lid, cid_c], s_school, "closeup", 0.74),
+        L(f"The instant {tn} steps back into the sunlit corridor, {an} exhales like a deflating bicycle tire.", f"BREATH *OUT | CLOSE *CALL", "warm", "narrator", [aid, lid, cid_c], s_school, "medium", 0.42),
+        L(f"Remind me never to play poker against {cn}, {an} whispers, watching her slide the hidden page out cleanly.", f"CLEVER *SAVE | TEAM *RELIEF", "happy", aid, [aid, cid_c], s_school, "two_shot", 0.36),
+        L(f"Yet {cn}'s hands are shaking slightly now—she saw the signature tucked in the bottom corner of {tn}'s {t_prop}.", f"SHAKING *HANDS | SAW *SIGNATURE", "scared", "narrator", [cid_c, lid], s_school, "closeup", 0.64),
+        L(f"That was not a civic seal he carried—that was my brother's initials carved beside the bypass date, {cn} admits softly.", f"BROTHER'S *INITIALS | PERSONAL *STAKES", "sad", cid_c, [cid_c, lid], s_school, "closeup", 0.70),
+        L(f"Everything shifts in that quiet second: this is no longer an abstract puzzle, it is personal for everyone in the room.", f"NO *LONGER *GAME | PERSONAL *STAKE", "sad", "narrator", [lid, cid_c, aid], s_school, "two_shot", 0.66),
+        L(f"{ln} reaches across the desk and steadies {cn}'s wrist gently until the tremor slows.", f"STEADY *HAND | QUIET *SUPPORT", "warm", "narrator", [lid, cid_c], s_school, "closeup", 0.45),
+        L(f"If {tn} buried that record, someone older helped write the bypass first—and only {mn} remembers the original lock.", f"ONLY *{mn.upper()} | KNOWS *LOCK", "determined", lid, [lid, cid_c, aid], s_school, "medium", 0.62),
+        L(f"They slip out the side garden door toward {mn}'s cottage just as afternoon clouds gather warm gold along the rooftops.", f"GARDEN *EXIT | GOLDEN *CLOUDS", "curious", "narrator", [lid, cid_c, aid], s_park, "establishing", 0.50),
+        L(f"Along the park bench trail, small brass streetlamps click alive one by one with steady amber warmth.", f"AMBER *LAMPS | ALONG *PARK", "warm", "narrator", [lid, cid_c], s_park, "establishing", 0.40),
+        L(f"Suddenly {an} freezes mid-step—his {a_prop} is not gaining four seconds anymore; it is counting backward by full minutes.", f"COUNTING *BACKWARD | SUDDEN *SHIFT", "scared", "narrator", [aid, lid, cid_c], s_park, "closeup", 0.74, "tick"),
+        L(f"Guys, why are all the park fountains running straight upward into mist whenever we say {clean_topic}?", f"FOUNTAINS *RISE | RULE *ESCALATES", "curious", aid, [aid, lid, cid_c], s_park, "medium", 0.70),
+        L(f"Because {tn} just tightened the district threshold from warning mode to full lockdown before evening.", f"LOCKDOWN *MODE | TIGHTENING *NET", "tense", "narrator", [lid, cid_c, tid], s_park, "medium", 0.76),
+        L(f"Every block between here and {mn}'s porch now flashes polite amber detour signs blocking the short road.", f"AMBER *DETOURS | ROADS *BLOCKED", "tense", "narrator", [lid, cid_c, aid], s_park, "establishing", 0.70),
+        L(f"{cn} spots a narrow service footbridge behind the willow trees where old chalk marks still glow faintly in twilight.", f"WILLOW *BRIDGE | CHALK *MARKS", "curious", "narrator", [cid_c, lid, aid], s_park, "medium", 0.62),
+        L(f"If we cross before the park curfew chimes six, {mn} cannot turn us away at her front door.", f"BEFORE *CHIME *SIX | CROSS *BRIDGE", "determined", cid_c, [cid_c, lid, aid], s_park, "hero_pose", 0.68),
+        L(f"Sprinting single-file across smooth cedar planks, {an} drops his hat, catches it mid-stride, and barely clears the far rail.", f"SINGLE *FILE | CLEARS *BRIDGE", "tense", "narrator", [aid, lid, cid_c], s_park, "medium", 0.72, "whoosh"),
+        L(f"The bell tolls six precisely as their sneakers hit gravel, locking the wooden park gate solidly behind them.", f"GATE *LOCKS | RIGHT *ON *SIX", "scared", "narrator", [lid, cid_c, aid], s_park, "closeup", 0.76, "bam"),
+        L(f"Panting beside the warm yellow porch window, {ln} knocks twice and holds {l_prop} where {mn} can see it through the glass.", f"PORCH *KNOCK | COMPASS *IN *VIEW", "determined", "narrator", [lid, mid], s_home, "medium", 0.64),
+        L(f"A brass bolt slides back slowly—and {mn}'s silver spectacles catch the porch lantern as she stares at what they found.", f"BOLT *SLIDES | {mn.upper()} *STARES", "curious", "narrator", [mid, lid, cid_c], s_home, "closeup", 0.68),
+        L(f"Act Two ends inside {mn}'s living room, where old tea cools beside a secret nobody expected to survive until tonight.", f"COLD *TEA | BURIED *SECRET", "tense", "narrator", [mid, lid, cid_c], s_home, "medium", 0.64),
+
+        # --- ACT III: Revelations & Relationship Shift (~34 lines) ---
+        L(f"Inside {mn}'s quiet home, bookshelves stacked with stamped ledgers climb cleanly to timber rafters.", f"LEDGER *SHELVES | QUIET *HOME", "curious", "narrator", [mid, lid, cid_c, aid], s_home, "establishing", 0.50),
+        L(f"Put that blueprint down before the ink reacts to the room lantern, {mn} says sharply—not angry, but terrified.", f"VOICE *SHARP | TERRIFIED *MENTOR", "scared", mid, [mid, lid, cid_c], s_home, "closeup", 0.68),
+        L(f"{cn} refuses to lower the paper: you knew my brother had this bypass diagram, didn't you, {mn}?", f"{cn.upper()} *CONFRONTS | DEMANDS *TRUTH", "tense", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.74),
+        L(f"Silence stretches across the living room for four painful heartbeats while rain taps softly on the windowpane.", f"PAINFUL *SILENCE | RAIN *TAPS", "sad", "narrator", [mid, cid_c, lid], s_home, "closeup", 0.66),
+        L(f"I drew half of that page myself twenty years ago, {mn} confesses quietly, setting her {m_prop} down beside the teacup.", f"{mn.upper()} *CONFESSES | TWENTY *YEARS", "sad", mid, [mid, cid_c, lid], s_home, "closeup", 0.72),
+        L(f"We thought {clean_topic} would keep promises honest and protect young builders from being cheated by louder voices.", f"HONEST *INTENT | BUILT *TO *PROTECT", "sad", mid, [mid, lid, cid_c], s_home, "medium", 0.62),
+        L(f"Then {tn} discovered how to flip the penalty meter—turning a safety guardrail into a leash that locks people in.", f"GUARDRAIL *FLIPPED | INTO *A *LEASH", "twist", "narrator", [mid, tid, lid], s_home, "over_shoulder", 0.78, "subdrop"),
+        L(f"And instead of exposing him back then, you hid the key and let everyone blame {ln}'s family, {cn} whispers fiercely.", f"TRUST *FRACTURES | BITTER *REPROACH", "sad", cid_c, [cid_c, mid, lid], s_home, "two_shot", 0.76),
+        L(f"{ln} steps between them, realizing {cn} is hurt not just by {mn}, but because {ln} kept one secret of his own.", f"{ln.upper()} *CAUGHT | HIDDEN *DOUBT", "tense", "narrator", [lid, cid_c, mid], s_home, "medium", 0.70),
+        L(f"Wait—why does {an} suddenly back toward the coat rack looking guilty while holding his ringing {a_prop}?", f"{an.upper()} *GUILTY | RINGS *IN *HAND", "curious", "narrator", [aid, lid, cid_c], s_home, "closeup", 0.74),
+        L(f"Tell them what happened yesterday afternoon, {an}—don't let {tn} twist this onto you too, {ln} urges gently.", f"URGES *HONESTY | BETWEEN *FRIENDS", "determined", lid, [lid, aid, cid_c], s_home, "two_shot", 0.68),
+        L(f"{an}'s voice shakes: {tn} promised to erase my family's late fee if I simply turned in whoever asked about {open_thread}.", f"{an.upper()} *ADMITS | FORCED *BARGAIN", "sad", aid, [aid, lid, cid_c], s_home, "closeup", 0.80),
+        L(f"For three terrible seconds, {cn} stares at {an} in disbelief—wondering whether every detour today was quietly tracked.", f"STUNG *DISBELIEF | CRACKED *LOYALTY", "sad", "narrator", [cid_c, aid, lid], s_home, "two_shot", 0.78),
+        L(f"I never gave him your names, {an} blurts out, blinking back tears—I threw the tracker tag into the park fountain at noon!", f"THREW *TRACKER | CHOSE *FRIENDS", "determined", aid, [aid, cid_c, lid], s_home, "closeup", 0.76),
+        L(f"Look at {a_prop}—the dial isn't counting my mistakes, it's counting down until {tn} realizes I disobeyed him.", f"DISOBEYED *BOSS | TIMER *RUNS", "scared", aid, [aid, lid, cid_c], s_home, "closeup", 0.82, "tick"),
+        L(f"{cn}'s expression softens instantly from anger into fierce resolve as she pulls {an} away from the front curtain.", f"ANGER *MELTS | RESOLVE *RETURNS", "warm", "narrator", [cid_c, aid, lid], s_home, "two_shot", 0.60),
+        L(f"Nobody faces {tn} alone in this town, {cn} tells {an} firmly—you kept faith when it actually cost something.", f"KEPT *FAITH | NOBODY *ALONE", "warm", cid_c, [cid_c, aid], s_home, "two_shot", 0.52),
+        L(f"{mn} stands taller for the first time all evening, sliding the heaviest brass key off her ring onto the oak table.", f"HEAVIEST *KEY | ON *THE *TABLE", "determined", "narrator", [mid, lid, cid_c], s_home, "closeup", 0.68, "chime"),
+        L(f"She admits why she stalled them earlier: opening {landmark} before midnight triggers an irreversible public reset unless two keys turn together.", f"TWO *KEYS | PUBLIC *RESET", "curious", "narrator", [mid, lid, cid_c], s_home, "medium", 0.72),
+        L(f"One key is here in {mn}'s palm—and the twin seal sits locked inside {l_prop}, hidden inside the cracked casing {ln} carried all year.", f"TWIN *SEAL | INSIDE *COMPASS", "twist", "narrator", [lid, mid, cid_c], s_home, "closeup", 0.84, "bam"),
+        L(f"{ln} unscrews the tarnished brass backplate of {l_prop} and gasps as a notched triangular core slides neatly into view.", f"HIDDEN *CORE | SLIDES *OUT", "curious", "narrator", [lid, cid_c, aid], s_home, "closeup", 0.78),
+        L(f"My dad didn't leave town running away—he left this inside my pocket so someone honest could finish fixing {clean_topic}.", f"FATHER'S *TRUST | FINISH *THE *WORK", "warm", lid, [lid, cid_c, mid], s_home, "closeup", 0.70),
+        L(f"Even {mn} wipes a quiet tear beneath her spectacles, finally recognizing the courage she tried hiding behind caution.", f"{mn.upper()} *PROUD | OLD *FEAR *BREAKS", "warm", "narrator", [mid, lid], s_home, "medium", 0.56),
+        L(f"Then the front porch lantern snaps pitch dark—not from wind, but because {tn} just cut power to the outer plaza blocks.", f"LANTERN *OUT | POWER *CUT", "scared", "narrator", [tid, lid, cid_c, mid], s_home, "establishing", 0.86, "subdrop"),
+        L(f"Through twilight mist outside, three amber wardens approach along the hedge holding stamped lockdown orders.", f"THREE *WARDENS | LOCKDOWN *ORDERS", "scared", "narrator", [tid, lid, aid], s_plaza, "establishing", 0.84),
+        L(f"{mn} grabs her wool coat and opens the narrow pantry cellar stair: go through the old bakery tunnel straight into {landmark}.", f"CELLAR *TUNNEL | STRAIGHT *TO *PLAZA", "determined", mid, [mid, lid, cid_c, aid], s_home, "medium", 0.78),
+        L(f"What about you—if {tn} catches you stalling the wardens here, he revokes your archive charter permanently, {ln} protests.", f"WHAT *ABOUT *YOU | PROTESTS *LOYALTY", "tense", lid, [lid, mid], s_home, "two_shot", 0.76),
+        L(f"I wasted twenty years protecting ink over people, {mn} replies with a dry half-smile; tonight I choose my town.", f"CHOOSE *PEOPLE | DRY *HALF-SMILE", "determined", mid, [mid, lid, cid_c], s_home, "closeup", 0.74),
+        L(f"She locks the kitchen trapdoor gently behind them as heavy brass knockers pound against her front porch.", f"TRAPDOOR *SEALS | KNOCKERS *POUND", "scared", "narrator", [mid, lid, cid_c, aid], s_home, "medium", 0.84, "bam"),
+        L(f"Racing single-file beneath warm stone arches, the three friends test the damp stairs leading beneath {landmark}.", f"STONE *ARCHES | BENEATH *LANDMARK", "tense", "narrator", [lid, cid_c, aid], s_plaza, "medium", 0.80),
+        L(f"Wait—their pocket lantern flickers low just as {cn} spots carved numbers etched directly into the damp brickwork.", f"CARVED *NUMBERS | FLICKERING *LIGHT", "curious", "narrator", [cid_c, lid, aid], s_plaza, "over_shoulder", 0.76),
+        L(f"Those are the exact coordinates from {cn}'s brother's notebook—meaning he passed through this very tunnel searching for the same switch.", f"SAME *TUNNEL | BROTHER'S *PATH", "warm", "narrator", [cid_c, lid], s_plaza, "closeup", 0.72),
+        L(f"We are not starting from zero anymore, {ln} whispers, lifting {cn} across the slick step—he left us the road map.", f"NOT *FROM *ZERO | ROAD *MAP *FOUND", "determined", lid, [lid, cid_c, aid], s_plaza, "two_shot", 0.70),
+        L(f"Act Three closes at the base of the towering plaza staircase, where every truth is exposed and only one narrow sprint remains.", f"TOWER *STAIRS | ONE *SPRINT *LEFT", "tense", "narrator", [lid, cid_c, aid], s_plaza, "establishing", 0.82),
+
+        # --- ACT IV: Countdown Crisis, Climax & Hard Choices (~34 lines) ---
+        L(f"Up on Twilight Plaza, amber storm clouds swirl around {landmark} while mechanical chimes begin counting the final sixty seconds.", f"SIXTY *SECONDS | FINAL *COUNTDOWN", "scared", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.90, "alarm"),
+        L(f"Citizens crowd behind wooden barricades watching overhead gauges tick toward permanent midnight lock across {place_noun}.", f"CROWD *WATCHES | PERMANENT *LOCK", "tense", "narrator", [lid, tid], s_plaza, "establishing", 0.86),
+        L(f"{tn} stands beside the brass pedestal holding his {t_prop}, ready to ratify the permanent lockdown before the sixty-second chime completes.", f"{tn.upper()} *READY | RATIFY *LOCKDOWN", "smug", "narrator", [tid, lid], s_plaza, "medium", 0.88),
+        L(f"The iron cellar grate bursts upward behind the stone fountain as {ln}, {cn}, and {an} scramble straight onto the open flagstones.", f"GRATE *BURSTS | CREW *EMERGES", "determined", "narrator", [lid, cid_c, aid], s_plaza, "hero_pose", 0.86, "whoosh"),
+        L(f"Stop them before they reach the twin keyholes, {tn} snaps, losing his calm executive polish for the very first time.", f"LOSES *POLISH | BLOCK *STAIRS", "tense", tid, [tid, lid, cid_c], s_plaza, "closeup", 0.90),
+        L(f"Two heavy sliding barriers slam shut across the main steps, cutting {cn} and {an} off from the central pedestal.", f"BARRIERS *SLAM | TEAM *SPLIT", "scared", "narrator", [lid, cid_c, aid], s_plaza, "medium", 0.92, "bam"),
+        L(f"{ln} leaps onto the eastern stone railing alone, clutching both the notched brass core and {mn}'s heavy archive key.", f"{ln.upper()} *LEAPS | BOTH *KEYS", "determined", "narrator", [lid, tid], s_plaza, "hero_pose", 0.90),
+        L(f"Wait—turning the master lock requires TWO people standing ten paces apart at the exact same split second!", f"REQUIRES *TWO | TEN *PACES *APART", "scared", "narrator", [lid, cid_c, aid], s_plaza, "closeup", 0.94, "subdrop"),
+        L(f"{ln} tries stretching across the brass rail with his coat sleeve—and fails by three agonizing inches as the dial ticks twenty.", f"FAILS *BY *INCHES | DIAL *TICKS *TWENTY", "scared", "narrator", [lid], s_plaza, "closeup", 0.95),
+        L(f"{tn} laughs breathlessly, stepping forward with his {t_prop}: give me the brass core, {ln}, and I will keep your family name clear forever.", f"TEMPTING *OFFER | TRAP *CLOSING", "smug", tid, [tid, lid], s_plaza, "two_shot", 0.90),
+        L(f"Look at {an} pinned against the wet grate and {cn} bruised from forcing the barrier—one signature buys everyone safe passage.", f"HARD *CHOICE | SAFETY *VS *TRUTH", "sad", "narrator", [lid, cid_c, aid, tid], s_plaza, "closeup", 0.92),
+        L(f"For two brutal seconds, {ln} feels every ounce of fear his father must have felt twenty years ago.", f"BRUTAL *CHOICE | FEAR *WEIGHS", "sad", "narrator", [lid], s_plaza, "closeup", 0.90),
+        L(f"Then {cn} shouts across the roaring wind: throw me the second key, {ln}—we finish what my brother started!", f"THROW *THE *KEY | FIERCE *CRY", "determined", cid_c, [cid_c, lid], s_plaza, "medium", 0.92),
+        L(f"Wait—remembering {an}'s earlier fumble, {ln} notices the drainage grate under the barrier isn't locked from underneath.", f"DRAINAGE *GRATE | CLEVER *GAP", "curious", "narrator", [lid, aid], s_plaza, "over_shoulder", 0.88),
+        L(f"{an}, check your {a_prop}—call the exact three-second window between barrier sweeps right now!", f"CALL *THE *WINDOW | EXACT *TIMING", "determined", lid, [lid, aid, cid_c], s_plaza, "two_shot", 0.90),
+        L(f"Watching the brass pendulum swing above them, {an} steadies his breathing for once in his life and counts aloud: three, two, slide!", f"{an.upper()} *STEADY | COUNTS *WINDOW", "determined", aid, [aid, cid_c], s_plaza, "closeup", 0.92, "tick"),
+        L(f"{cn} dives beneath the lifted iron teeth just as {ln} slides {mn}'s archive key across the wet flagstones straight into her waiting hand.", f"KEY *SLIDES | PERFECT *CATCH", "determined", "narrator", [cid_c, lid], s_plaza, "medium", 0.94, "whoosh"),
+        L(f"Twelve seconds remain on the towering clockface while {tn} lunges to block {cn}'s side of the pedestal.", f"TWELVE *SECONDS | {tn.upper()} *LUNGES", "scared", "narrator", [tid, cid_c, lid], s_plaza, "two_shot", 0.96, "alarm"),
+        L(f"Hold the side latch, {an}, yells {ln}—and {an} wedges his heavy satchel buckle straight into the sliding gear track.", f"SATCHEL *WEDGED | TRACK *STALLED", "determined", "narrator", [aid, tid, lid], s_plaza, "medium", 0.94),
+        L(f"The jammed barrier screeches to a halt, giving {cn} half a heartbeat to reach the western bronze socket.", f"BARRIER *JAMS | HALF *A *SECOND", "tense", "narrator", [cid_c, aid], s_plaza, "closeup", 0.95),
+        L(f"Nine, eight, seven—{ln} grips the eastern compass core while {cn} aligns the notched archive key across the plaza.", f"SEVEN *SECONDS | ALIGN *BOTH *KEYS", "scared", "narrator", [lid, cid_c], s_plaza, "two_shot", 0.96, "tick"),
+        L(f"They meet eyes across swirling autumn leaves—no more hidden doubts, no more carrying secrets alone.", f"MEET *EYES | FULL *TRUST", "warm", "narrator", [lid, cid_c], s_plaza, "two_shot", 0.88),
+        L(f"Wait—if we turn both keys right now, {tn}'s override still stays locked unless we expose the missing charter signature aloud!", f"MISSING *DETAIL | SPEAK *ALOUD", "twist", cid_c, [cid_c, lid], s_plaza, "closeup", 0.94),
+        L(f"Remembering the town rule from Act One—every spoken promise binds truth in open daylight—{ln} faces the crowd.", f"SPEAK *TO *CROWD | ACT *ONE *RULE", "determined", "narrator", [lid, tid], s_plaza, "hero_pose", 0.92),
+        L(f"Here is why {open_thread} stayed buried, {ln} calls across the echoing plaza, holding the stained blueprint high above the lantern glow.", f"BLUEPRINT *RAISED | TRUTH *SPOKEN", "determined", lid, [lid, cid_c, aid, tid], s_plaza, "hero_pose", 0.94),
+        L(f"At three seconds left, {ln} and {cn} twist both bronze keys simultaneously with everything they have.", f"TWIST *TOGETHER | THREE *SECONDS", "determined", "narrator", [lid, cid_c], s_plaza, "closeup", 0.98, "bam"),
+        L(f"Silence falls across {place_noun} for one suspended second as every gear inside {landmark} shudders and stops.", f"GEARS *STOP | SUSPENDED *SECOND", "tense", "narrator", [lid, cid_c, aid, tid], s_plaza, "establishing", 0.92),
+        L(f"Then golden warmth ripples outward from the pedestal—not blinding glare, just clean morning light breaking through heavy clouds.", f"MORNING *LIGHT | CLOUDS *PART", "triumph", "narrator", [lid, cid_c, aid], s_plaza, "establishing", 0.72, "chime"),
+        L(f"Every rigged tally bar on {tn}'s {t_prop} snaps cleanly to zero, unlocking every sealed ledger page across the plaza.", f"SEALED *PAGES | UNLOCK *CLEANLY", "triumph", "narrator", [tid, lid, cid_c], s_plaza, "closeup", 0.68, "sparkle"),
+        L(f"{tn} stares down at his open ledger in stunned defeat, realizing the town's original rule just evaluated his own hidden ledger honestly.", f"OWN *RULE | JUDGES *AUTHOR", "twist", "narrator", [tid, lid], s_plaza, "closeup", 0.75),
+        L(f"Old {mn} steps calmly out from beside the stone archway, nodded to by town elders who finally heard the entire truth.", f"{mn.upper()} *STEPS *OUT | ELDERS *LISTEN", "warm", "narrator", [mid, lid, cid_c], s_plaza, "medium", 0.56),
+        L(f"Wait—nobody expected what drops out from behind the unsealed brass dial inside the central pedestal.", f"SOMETHING *DROPS | UNSEALED *DIAL", "twist", "narrator", [lid, cid_c], s_plaza, "closeup", 0.74, "pop"),
+        L(f"It is a folded brass name-tag tied with red cord—the exact matching half to {cn}'s missing wrist cord!", f"MATCHING *CORD | MISSING *LINK", "twist", "narrator", [cid_c, lid], s_plaza, "closeup", 0.78, "bam"),
+        L(f"Act Four hits full emotional peak as {cn} lifts the tag slowly, realizing her brother left the final clue waiting right here.", f"FINAL *CLUE | BROTHER'S *TAG", "warm", "narrator", [cid_c, lid, aid], s_plaza, "two_shot", 0.64),
+
+        # --- ACT V: Twist Payoff, Warm Resolution & Series Relay (~32 lines) ---
+        L(f"Actually, {clean_topic} was never designed to punish mistakes forever—it was built to hold people together until truth caught up.", f"ACTUALLY *BUILT | TO *UNITE", "twist", "narrator", [lid, cid_c, mid], s_primary, "establishing", 0.48),
+        L(f"Across {place_noun}, locked classroom doors swing smoothly open while neighbors step onto sunny porches comparing notes without fear.", f"DOORS *OPEN | SUNNY *PORCHES", "happy", "narrator", [lid, cid_c, aid], s_primary, "establishing", 0.34, "chime"),
+        L(f"Instead of losing his studio charter or town home, {an} watches his late-fee mark vanish completely from the central board.", f"MARK *VANISHES | {an.upper()} *CLEARED", "happy", "narrator", [aid, lid, cid_c], s_primary, "medium", 0.28),
+        L(f"Not bad for a guy who dropped his pretzels twice before breakfast, {an} jokes, spinning his repaired {a_prop} proudly.", f"PRETZEL *JOKE | PROUD *FRIEND", "happy", aid, [aid, lid, cid_c], s_primary, "two_shot", 0.22),
+        L(f"{cn} hugs both {ln} and {an} tightly before walking over to stand beside {mn} near the sunlit bench.", f"WARM *HUG | FRIENDS *HEAL", "warm", "narrator", [cid_c, lid, aid, mid], s_park, "two_shot", 0.24),
+        L(f"Thank you for trusting us before midnight, {cn} tells {mn} quietly—it takes real courage to admit an old mistake.", f"GRATEFUL *WORDS | REAL *COURAGE", "warm", cid_c, [cid_c, mid], s_park, "two_shot", 0.26),
+        L(f"{mn} smiles warmly and hands {cn} the clean untouched key ring: the archive belongs to honest builders now, not frightened keepers.", f"HANDS *KEYS | HONEST *BUILDERS", "warm", mid, [mid, cid_c, lid], s_park, "medium", 0.24),
+        L(f"Even {tn} pauses beside the plaza steps before stepping down—for once offering no polished speech, only a quiet nod toward {mn}.", f"QUIET *NOD | HUMBLED *RIVAL", "neutral", "narrator", [tid, mid], s_plaza, "medium", 0.35),
+        L(f"Later that afternoon, the three friends gather around their favorite oak table in {place_noun} with fresh warm cocoa.", f"OAK *TABLE | WARM *COCOA", "warm", "narrator", [lid, cid_c, aid], s_primary, "medium", 0.20),
+        L(f"{ln} sets {l_prop} squarely between them on the grain wood—its brass needle pointing straight north without shaking once.", f"POINTS *NORTH | STEADY *AT *LAST", "triumph", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.25),
+        L(f"Remember when we thought {clean_topic} was just another strange superstition?", f"STRANGE *RULE | LOOK *BACK", "curious", lid, [lid, cid_c, aid], s_primary, "two_shot", 0.26),
+        L(f"Turns out every bizarre rule in {stitle} only held power while people stayed afraid to talk honestly with each other.", f"HONESTY *FREES | EVERYONE", "warm", cid_c, [cid_c, lid, aid], s_primary, "two_shot", 0.28),
+        L(f"As golden afternoon light catches the glass window, {an} flips open the final corner of {cn}'s brother's brass tag.", f"FINAL *CORNER | REVEALS *MORE", "curious", "narrator", [aid, cid_c, lid], s_primary, "over_shoulder", 0.45),
+        L(f"Etched along the inside rim in tiny crisp numerals sits a fresh date—pointing straight toward tomorrow morning.", f"FRESH *DATE | TOMORROW *MORNING", "twist", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.56, "pop"),
+    ]
+
+    if ep_num < tot_ep:
+        relay = cliff or f"{ln}, {cn}, and {an} follow the newly uncovered clue straight into the next test."
+        lines.extend([
+            L(f"Wait—just as everyone thinks the mystery settled, {l_prop} clicks softly once toward the locked northern stairwell.", f"SOFT *CLICK | NORTHERN *STAIR", "twist", "narrator", [lid, cid_c, aid], s_primary, "closeup", 0.62, "tick"),
+            L(f"The truth they unlocked today only opened the outer gate of {stitle}.", f"OUTER *GATE | ONLY *CHAPTER *{ep_num}", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.58),
+            L(f"Up next in Episode {ep_num + 1}: {relay}", f"EPISODE *{ep_num + 1} | {stitle.upper()[:20]}", "hook", "narrator", [lid, cid_c, aid], s_primary, "hero_pose", 0.65, "huss"),
+        ])
+    else:
+        lines.extend([
+            L(f"Looking back across every test from episode one to tonight, every lock across {place_noun} finally stands wide open.", f"EVERY *LOCK | WIDE *OPEN", "triumph", "narrator", [lid, cid_c, aid, mid], s_primary, "establishing", 0.35, "chime"),
+            L(f"Because {ln}, {cn}, {an}, and even reluctant {mn} chose honesty over silence, the whole town breathes freely at last.", f"HONESTY *WON | BREATHES *FREELY", "warm", "narrator", [lid, cid_c, aid, mid], s_park, "hero_pose", 0.25),
+            L(f"Turns out the greatest loophole inside {stitle} was never a secret switch—it was friends refusing to walk away from one another.", f"GREATEST *LOOPHOLE | LOYAL *FRIENDS", "twist", "narrator", [lid, cid_c, aid], s_park, "two_shot", 0.30, "huss"),
+        ])
+
+    # Expand cleanly with non-repeating character reflections & scene details if below target_words
+    lines = _expand_coherent_beats(lines, cid, clean_topic, stitle, ep_num, lead, co, ally, mentor, antag, target_words)
     return lines
 
 
-def _expand_promptlogic(topic, current_lines, target_words=TARGET_LONG_WORDS):
-    bonus_stories = [
-        {"text": f"Bonus Simulation Story: Inside {topic}, a glowing pixel timer above every school desk pays extra life minutes for solving smart logic riddles.", "caps": "BONUS *STORY | RIDDLE *TIMER"},
-        {"text": "Guess blindly three times in a row and heavy neon bars slam downward over your keyboard until backup hints unlock.", "caps": "BLIND *GUESSING | BARS *LOCK"},
-        {"text": "Kira learns one simple rule—testing tiny experiments offline before pressing Deploy earns four hundred extra bonus minutes overnight.", "caps": "TINY *TESTS | BONUS *MINUTES"},
-        {"text": "Next Story: In this city simulation, every careless unread notification doubles its physical weight inside your virtual backpack.", "caps": "UNREAD *WEIGHT | HEAVY *BACKPACK"},
-        {"text": "Hustlers ignoring five thousand ping alerts get pinned face-first to glowing crosswalk tiles while calm minimalists jog past weightlessly.", "caps": "PINNED *BY *PINGS | LIGHT *FOOT"},
-        {"text": "Todd writes an emergency mute-filter script during lunch break—instantly floating fifty feet upward as zero-inbox peace takes hold.", "caps": "FILTER *SCRIPT | ZERO *INBOX"},
-        {"text": "Next Story: What if every sleeping citizen dreamed inside the exact same neon strategy server until alarm clocks rang?", "caps": "SHARED *DREAMS | STRATEGY *SERVER"},
-        {"text": "While scared kids waste eight nocturnal hours dodging giant maze drones, smart teammates build automatic bridges nobody destroys at sunrise.", "caps": "AUTO *BRIDGES | TEAM *WINS"},
-        {"text": "Wait—when morning hits at seven sharp, whoever reached the crystal server spire wakes up knowing five fluent languages instantly.", "caps": "FIVE *LANGUAGES | CRYSTAL *SPIRE"},
-        {"text": "Next Story: In this future market, hoarding stale unused skills triggers a bright purple rust meter hovering over your badge.", "caps": "SKILL *RUST | PURPLE *METER"},
-        {"text": "Sharing just one helpful shortcut openly with classmates doubles both students' neon XP multiplier simultaneously.", "caps": "SHARING *SKILLS | DOUBLE *BONUS"},
-        {"text": "Next Story: Never press Undo Twice inside a holographic city grid after midnight without checking your local state snapshot.", "caps": "UNDO *TWICE | GLITCH *RISK"},
-        {"text": "Sam accidentally rewinds Monday coffee right back into dry roasted beans while office gravity flashes pale magenta.", "caps": "REWINDS *MONDAY | FLASHES *MAGENTA"},
-        {"text": "Next Story: In sector seven, every time you postpone a five-minute chore, a bright holographic twin spawns on your couch playing video games.", "caps": "LAZY *CLONE | COUCH *PENALTY"},
-        {"text": "Skip washing breakfast dishes for four straight mornings and twelve noisy clones eat your entire fridge while arguing over controllers.", "caps": "TWELVE *CLONES | EMPTY *FRIDGE"},
-        {"text": "Wait—Nora schedules five tiny two-minute sprints on Saturday morning, watching every loud clone dissolve into harmless green bonus tokens.", "caps": "CLONES *VANISH | GREEN *TOKENS"},
-        {"text": "Next Story: Every digital password inside this simulation turns into a real steel padlock weighing down your winter jacket.", "caps": "PASSWORD *LOCKS | HEAVY *JACKET"},
-        {"text": "People reusing one-two-three-four get pockets ripped clean open by neon pickpocket drones while cautious builders breeze past featherlight.", "caps": "WEAK *LOCKS | DRONE *RAID"},
-        {"text": "Next Story: Imagine if every honest compliment sent on social feeds restored one percent battery life to whoever read it.", "caps": "KIND *COMMENTS | BATTERY *BOOST"},
-        {"text": "Cynical trolls sitting at two percent charge suddenly scramble to write helpful tutorials before their whole visor powers black at dusk.", "caps": "HELPFUL *POSTS | POWER *SAVED"},
-        {"text": "Next Story: Inside Academy Nine, textbooks are completely blank until you genuinely explain an idea aloud to a confused friend.", "caps": "BLANK *PAGES | TEACH *TO *UNLOCK"},
-        {"text": "Silent loners stare at glowing white paper for six hours straight—while study partners watch glowing diagrams spring alive in three dimensions.", "caps": "TEACH *OTHERS | 3D *DIAGRAMS"},
-        {"text": "Wait—even explaining basic algebra to a sleepy golden retriever unlocks secret bonus formulas hidden in the margins.", "caps": "PUPPY *STUDENT | SECRET *MARGINS"},
-        {"text": "Next Story: What if every unfinished browser tab turned into an actual open door following behind you down Main Street?", "caps": "OPEN *TABS | FLOATING *DOORS"},
-        {"text": "Tab hoarders drag ninety-seven creaking oak hallways behind their sneakers until closing all stale windows blasts rocket speed into their heels.", "caps": "CLOSE *THE *TABS | ROCKET *SPEED"},
-        {"text": "Next Story: On Pixel Island, stepping onto red tiles pauses real-world aging while stepping onto blue tiles runs twice as fast.", "caps": "RED *TILES | FROZEN *TIME"},
-        {"text": "Billionaires buy entire red warehouses sitting idle forever—until they realize zero curiosity leaves green experience meters stuck at level one.", "caps": "LEVEL *ONE | NO *CURIOSITY"},
-        {"text": "Smart inventors dance cheerfully across glowing tiles anyway, building flying skateboards instead of hiding inside dull crimson vaults.", "caps": "INVENTORS *FLY | BEYOND *VAULTS"},
-        {"text": "Next Story: In Cloud District Zero, every honest apology deletes one heavy traffic cone orbiting inside your daily commute lane.", "caps": "CLEAN *LANES | DROP *THE *EGO"},
-        {"text": "Stubborn drivers who refuse admitting small mistakes wind up weaving through four hundred screaming orange barriers all Tuesday morning.", "caps": "FOUR *HUNDRED *CONES | STUBBORN *TAX"},
-        {"text": "Wait—one pizza delivery teen apologizes cheerfully for cold garlic knots and clears an express teleport highway straight to every front porch.", "caps": "EXPRESS *LANE | CLEAR *HIGHWAY"},
-        {"text": "Next Story: What if every unread textbook chapter hovered silently over your shoulders as an actual floating stone brick?", "caps": "FLOATING *BRICKS | SKIPPED *STUDY"},
-        {"text": "Crammers trying to sprint upstairs before finals wobble beneath tall shaky brick towers—until fifteen focused minutes daily turns every block into weightless paper airplanes.", "caps": "DAILY *HABIT | PAPER *PLANES"},
-        {"text": "Next Story: Inside Vault Twelve, money never pays for food—instead, vendors scan the total hours you actually spent making strangers smile.", "caps": "SMILE *CURRENCY | VAULT *TWELVE"},
-        {"text": "Arrogant tycoons frantically holding doors open and praising bakery pretzels learn generosity turns out far sweeter than shiny metal bars.", "caps": "GENEROSITY *WINS | SWEET *CURRENCY"},
-        {"text": "Next Story: Every midnight reboot across Sector Nine shuffles all smartphone icons cleanly into random neon puzzle tiles.", "caps": "SHUFFLED *APPS | FOCUS *TEST"},
-        {"text": "Compulsive scrollers waste sunrise hunting lost social feeds while disciplined builders walk directly into sunny parks untouched by blue glass.", "caps": "SUNNY *PARKS | BREAK *THE *SCROLL"},
-        {"text": "Next Story: Imagine a city where forgotten childhood promises hatch out of brass streetlamps like glowing mechanical hummingbirds.", "caps": "BRASS *BIRDS | OLD *PROMISES"},
-        {"text": "Finish building that rusty backyard treehouse you sketched at age nine and the tiny chrome bird perches cheerfully on your shoulder forever.", "caps": "CHROME *BIRD | PROMISE *KEPT"},
-        {"text": "Next Story: Every coffee mug inside Future Labs displays a glowing countdown of how many kind words your teammates still remember hearing from you.", "caps": "TEAM *MEMORY | KIND *WORDS"},
-        {"text": "Quiet engineers leaving simple thank-you notes beside late-night code commits unlock golden turbo-charging coffee stations all winter.", "caps": "THANK *YOU *NOTES | GOLDEN *ESPRESSO"},
-        {"text": "Comment your favorite bizarre simulation rule below and subscribe so next episode's unreal server glitch plays automatically.", "caps": "COMMENT *FAVORITE | SUBSCRIBE *NOW."},
+def _expand_coherent_beats(
+    lines: List[Dict[str, Any]],
+    cid: str,
+    topic: str,
+    stitle: str,
+    ep_num: int,
+    lead: Mapping[str, Any],
+    co: Mapping[str, Any],
+    ally: Mapping[str, Any],
+    mentor: Mapping[str, Any],
+    antag: Mapping[str, Any],
+    target_words: int,
+) -> List[Dict[str, Any]]:
+    """Append unique, non-repeating scene & character beats until target_words is reached."""
+    if _wc(lines) >= target_words:
+        return lines
+
+    ln = lead["name"].split()[0]
+    cn = co["name"].split()[0]
+    an = ally["name"].split()[0]
+    mn = mentor["name"].split()[0]
+    tn = antag["name"].split()[0]
+    l_prop = (lead.get("appearance") or {}).get("prop", "compass")
+    c_prop = (co.get("appearance") or {}).get("prop", "notebook")
+    a_prop = (ally.get("appearance") or {}).get("prop", "stopwatch")
+    m_prop = (mentor.get("appearance") or {}).get("prop", "key")
+    lid, cid_c, aid, mid, tid = lead["id"], co["id"], ally["id"], mentor["id"], antag["id"]
+    s_main = "daylight_town" if cid == "backpage" else "lab_studio"
+
+    extra_pool: List[Dict[str, Any]] = [
+        {"text": f"Looking closer at {l_prop}, {ln} notices tiny hairline engravings showing how previous generations navigated {topic} without panic.", "caps": "HAIRLINE *MARKS | OLD *WISDOM", "emotion": "curious", "speaker": "narrator", "cast": [lid, cid_c], "setting": s_main, "shot": "closeup", "tension": 0.45, "sfx": None},
+        {"text": f"Notice how every single engraving aligns cleanly with the three dates circled inside {cn}'s {c_prop}, {ln} points out quietly.", "caps": "THREE *DATES | ALIGN *CLEANLY", "emotion": "curious", "speaker": lid, "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.48, "sfx": "tick"},
+        {"text": f"Wait until {an} spots what sits tucked behind the dusty baseboard beside the archive stairs—three faded chalk ribbons tied in knots.", "caps": "CHALK *RIBBONS | TIED *IN *KNOTS", "emotion": "curious", "speaker": "narrator", "cast": [aid, lid], "setting": "classroom_warm", "shot": "medium", "tension": 0.50, "sfx": None},
+        {"text": f"Each knot marks a winter when ordinary residents quietly protected each other from harsh penalties without bragging once.", "caps": "QUIET *BRAVERY | ZERO *BRAGGING", "emotion": "warm", "speaker": "narrator", "cast": [cid_c, mid], "setting": "home_living", "shot": "medium", "tension": 0.35, "sfx": None},
+        {"text": f"Even {mn} admits that watching young people solve problems together restores faith she thought faded decades ago.", "caps": "FAITH *RESTORED | TOGETHER", "emotion": "warm", "speaker": mid, "cast": [mid, lid, cid_c], "setting": "home_living", "shot": "two_shot", "tension": 0.30, "sfx": None},
+        {"text": f"Meanwhile across town, {tn} reviews old ledger transcripts alone, discovering that shortcuts always leave invisible fractures behind.", "caps": "INVISIBLE *CRACKS | SHORTCUT *COST", "emotion": "sad", "speaker": "narrator", "cast": [tid], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.55, "sfx": None},
+        {"text": f"Nobody wins an unfair game for long when teammates keep accurate notes and stand beside one another in daylight.", "caps": "ACCURATE *NOTES | DAYLIGHT *TRUTH", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "medium", "tension": 0.42, "sfx": None},
+        {"text": f"{an} taps {a_prop} playfully against his palm: next time anyone asks for a volunteer, maybe let me pack two extra snacks first.", "caps": "TWO *SNACKS | READY *NEXT *TIME", "emotion": "happy", "speaker": aid, "cast": [aid, lid, cid_c], "setting": "park_path", "shot": "two_shot", "tension": 0.22, "sfx": "pop"},
+        {"text": f"Laughter echoes softly across the sunlit path as {cn} tucks the brass tag securely inside her {c_prop} pocket.", "caps": "SUNLIT *PATH | SAFE *KEEPING", "emotion": "warm", "speaker": "narrator", "cast": [cid_c, aid, lid], "setting": "park_path", "shot": "medium", "tension": 0.24, "sfx": None},
+        {"text": f"Every promise spoken during chapter {ep_num} of {stitle} proved one simple truth: courage grows louder whenever shared between loyal friends.", "caps": "SHARED *COURAGE | LOUDER *TOGETHER", "emotion": "triumph", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.32, "sfx": "chime"},
+        {"text": f"Later at the warm bus stop, neighbors trade cheerful stories about the afternoon sky clearing right over {stitle}.", "caps": "CLEAR *SKY | CHEERFUL *STOP", "emotion": "happy", "speaker": "narrator", "cast": [lid, cid_c], "setting": "bus_interior", "shot": "establishing", "tension": 0.25, "sfx": None},
+        {"text": f"Even {mn}'s old {m_prop} chimes softly once on the shelf—not locking anything out, just marking the hour of a fair beginning.", "caps": "FAIR *BEGINNING | SOFT *CHIME", "emotion": "warm", "speaker": "narrator", "cast": [mid], "setting": "home_living", "shot": "closeup", "tension": 0.28, "sfx": "chime"},
+        {"text": f"Before heading home, {ln} sketches the entire sequence cleanly onto a spare leaf so nobody forgets what happened here.", "caps": "SKETCHES *PATH | NEVER *FORGET", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c], "setting": s_main, "shot": "over_shoulder", "tension": 0.30, "sfx": None},
+        {"text": f"From the corner bench, {cn} adds one final warm note in the margin: rules change fastest when honest friends refuse to blink.", "caps": "HONEST *FRIENDS | REFUSE *TO *BLINK", "emotion": "warm", "speaker": cid_c, "cast": [cid_c, lid, aid], "setting": "park_path", "shot": "two_shot", "tension": 0.26, "sfx": None},
+        {"text": f"And as dusk settles cleanly over the rooftops without a single shadow blocking the doors, Chapter {ep_num} reaches its steady close.", "caps": "STEADY *CLOSE | CLEAR *DOORS", "emotion": "happy", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.22, "sfx": None},
+        {"text": f"Small daily choices by {ln}, {cn}, and {an} reshaped an entire system that everyone else assumed was permanent.", "caps": "SMALL *CHOICES | RESHAPED *ALL", "emotion": "triumph", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "hero_pose", "tension": 0.30, "sfx": None},
+        {"text": f"What looked like an impossible barrier at sunrise became a doorway into something fairer by nightfall.", "caps": "IMPOSSIBLE *BARRIER | FAIR *DOORWAY", "emotion": "warm", "speaker": "narrator", "cast": [lid, cid_c], "setting": "twilight_plaza", "shot": "establishing", "tension": 0.28, "sfx": None},
+        {"text": f"Every character carries one clear lesson forward: keep your word, guard your teammates, and never surrender curiosity to fear.", "caps": "GUARD *TEAMMATES | KEEP *CURIOSITY", "emotion": "determined", "speaker": "narrator", "cast": [lid, cid_c, aid, mid], "setting": s_main, "shot": "medium", "tension": 0.34, "sfx": None},
+        {"text": f"Even {tn}'s quiet exit taught the sharpest warning of all—controlling people through hidden rules always breaks under open scrutiny.", "caps": "OPEN *SCRUTINY | BREAKS *CONTROL", "emotion": "curious", "speaker": "narrator", "cast": [tid, lid], "setting": s_main, "shot": "medium", "tension": 0.40, "sfx": None},
+        {"text": f"Back in {s_main.replace('_', ' ')}, warm lamp oil glows steadily beside clean timber beams as tomorrow's work waits calmly.", "caps": "WARM *LAMPS | TOMORROW *WAITS", "emotion": "warm", "speaker": "narrator", "cast": [lid, cid_c, aid], "setting": s_main, "shot": "establishing", "tension": 0.20, "sfx": None},
     ]
-    lines = list(current_lines)
-    idx = 0
-    while _wc(lines) < target_words:
-        lines.append(bonus_stories[idx % len(bonus_stories)])
-        idx += 1
-    return lines
+
+    seen_texts = {re.sub(r"\s+", " ", str(l["text"]).strip().lower()) for l in lines}
+    out = list(lines)
+
+    # Insert extra narrative depth BEFORE the final 3 closing/relay lines so the ending stays last
+    insert_at = max(1, len(out) - 3)
+    for beat in extra_pool:
+        if _wc(out) >= target_words:
+            break
+        norm_t = re.sub(r"\s+", " ", beat["text"].strip().lower())
+        if norm_t not in seen_texts:
+            seen_texts.add(norm_t)
+            out.insert(insert_at, beat)
+            insert_at += 1
+
+    # Dynamic unique scene extension if target_words is set unusually high (never loops verbatim!)
+    counter = 1
+    facets = [
+        ("chalk threshold", "classroom_warm", "curious", 0.44),
+        ("west archive window", "twilight_plaza", "tense", 0.54),
+        ("morning bus bench", "bus_interior", "warm", 0.32),
+        ("cedar worktable", "home_living", "determined", 0.46),
+        ("park footbridge", "park_path", "happy", 0.28),
+        ("daylight courtyard", s_main, "triumph", 0.36),
+    ]
+    while _wc(out) < target_words:
+        facet_place, facet_set, facet_em, facet_ten = facets[(counter - 1) % len(facets)]
+        speaker_c = (lid, cid_c, aid, mid)[(counter - 1) % 4]
+        speaker_name = {"leo": ln, "kai": ln, "maya": cn, "zoe": cn, "owen": an, "liam": an, "marta": mn, "nora": mn}.get(speaker_c, ln)
+        dyn_text = (
+            f"Note {counter} in {cn}'s margin records how {speaker_name} double-checked the {facet_place} detail "
+            f"during Chapter {ep_num} of {stitle} so no hidden contradiction could slip past {topic}."
+        )
+        norm_d = re.sub(r"\s+", " ", dyn_text.lower())
+        if norm_d not in seen_texts:
+            seen_texts.add(norm_d)
+            out.insert(insert_at, {
+                "text": dyn_text,
+                "caps": f"MARGIN *NOTE | {facet_place.upper()}",
+                "emotion": facet_em,
+                "speaker": "narrator",
+                "cast": [speaker_c, cid_c] if speaker_c != cid_c else [lid, cid_c],
+                "setting": facet_set,
+                "shot": "medium",
+                "tension": facet_ten,
+                "sfx": None,
+            })
+            insert_at += 1
+        counter += 1
+        if counter > 200:  # safety bound
+            break
+
+    return out
 
 
-def _pad_to_target(lines, expander_func, topic, target=MIN_LONG_WORDS):
-    """Ensure script satisfies the minimum 13-minute runtime (>=1,850 words and >=780s)."""
-    if _wc(lines) < target:
-        lines = expander_func(topic, lines, target_words=target)
+# ---------------------------------------------------------------------------
+# Topic-Specific Analytical Scripts (Nokia / Index Funds / Learning) + Non-Repeating Expansion
+# ---------------------------------------------------------------------------
 
-    # Double-check estimated duration meets minimum 780s (13 minutes)
-    est = estimate_script_duration(lines)
+def _expand_analytical_non_repeating(
+    topic: str,
+    current_lines: Sequence[Mapping[str, Any]],
+    cid: str,
+    target_words: int = TARGET_LONG_WORDS,
+) -> List[Dict[str, Any]]:
+    """Expand shorter analytical/curated scripts using unique, non-repeating chapters (ZERO modulo loops)."""
+    out = [dict(x) for x in current_lines]
+    seen_texts = {re.sub(r"\s+", " ", str(l.get("text", "")).strip().lower()) for l in out}
+    t_low = str(topic or "").lower()
+
+    if "nokia" in t_low:
+        unique_pool = [
+            {"text": "Let us examine the deeper engineering reality inside Espoo between 2008 and 2010 that public earnings calls carefully omitted.", "caps": "ESPOO *REALITY | OMITTED *DETAILS"},
+            {"text": "First, carrier customization multiplied software complexity exponentially across regional telecom markets.", "caps": "CARRIER *CUSTOMIZATION | COMPLEXITY *EXPLODED"},
+            {"text": "Major European and American mobile networks demanded custom boot logos, preloaded billing portals, and proprietary radio tweaks.", "caps": "PROPRIETARY *TWEAKS | RADIO *VARIATIONS"},
+            {"text": "Because Symbian lacked clean hardware-abstraction layers, supporting thirty carrier variants meant maintaining thirty fragile code forks simultaneously.", "caps": "THIRTY *FORKS | FRAGILE *CODE"},
+            {"text": "A minor security patch written on Tuesday required weeks of manual regression testing before reaching retail customers in Tokyo or London.", "caps": "MANUAL *REGRESSION | WEEKS *DELAYED"},
+            {"text": "Meanwhile inside Cupertino, Apple enforced one single operating system architecture across every handset and forbade carrier bloatware completely.", "caps": "ONE *ARCHITECTURE | ZERO *BLOATWARE"},
+            {"text": "That single architectural boundary allowed Apple engineers to ship weekly developer tools while Nokia programmers fought merge conflicts.", "caps": "WEEKLY *TOOLS | VS *MERGE *CONFLICTS"},
+            {"text": "Second, consider what happened inside third-party developer workshops during the rise of the iOS App Store and Android Market.", "caps": "DEVELOPER *WORKSHOPS | ECOSYSTEM *SHIFT"},
+            {"text": "Independent game and utility studios discovered that publishing one clean app on iOS instantly reached millions of identical screens.", "caps": "ONE *CLEAN *APP | MILLIONS *OF *USERS"},
+            {"text": "By contrast, targeting Nokia's Ovi Store forced small developers to rewrite user interfaces for dozens of mismatched screen resolutions and keypad layouts.", "caps": "DOZENS *OF *SCREENS | BROKEN *OVI *STORE"},
+            {"text": "Worse still, Nokia's internal revenue-sharing approvals took months to clear while rival stores settled payouts cleanly in weeks.", "caps": "SLOW *PAYOUTS | DEVELOPERS *LEFT"},
+            {"text": "Talent migrates rapidly toward frictionless tools, and within eighteen months nearly every breakout mobile app bypassed Symbian altogether.", "caps": "TALENT *MIGRATES | BYPASSED *SYMBIAN"},
+            {"text": "Third, examine the fateful Maemo and MeeGo software rescue project championed by Nokia's bravest Linux engineers.", "caps": "MEEGO *RESCUE | BRAVE *ENGINEERS"},
+            {"text": "In 2011, the sleek Nokia N9 finally proved their engineers could craft a fluid swipe-driven touchscreen experience rivaling anything from Silicon Valley.", "caps": "NOKIA *N9 | FLUID *SWIPE *OS"},
+            {"text": "Reviewers praised its polycarbonate unibody and responsive gesture interface immediately upon release.", "caps": "CRITICS *PRAISED | GESTURE *INTERFACE"},
+            {"text": "Yet executive politics had already signed the exclusive Windows Phone pact months earlier, stranding the N9 as a doomed one-off orphan.", "caps": "DOOMED *ORPHAN | POLITICS *KILLED *IT"},
+            {"text": "Morale inside Finland's legendary software labs collapsed overnight as years of Linux craftsmanship were shelved indefinitely.", "caps": "MORALE *COLLAPSED | CRAFTSMANSHIP *SHELVED"},
+            {"text": "Fourth, trace the catastrophic retail psychology triggered across global electronics stores right after the Burning Platform memo leaked.", "caps": "RETAIL *PSYCHOLOGY | GLOBAL *STORES"},
+            {"text": "Store managers across Europe and Asia stopped ordering flagship Symbian stock because shoppers waited to see what Windows Phone would bring.", "caps": "ORDERS *FROZE | SHOPPERS *WAITED"},
+            {"text": "Inventory piled up unsold inside regional warehouses while Samsung seized prime front-of-store display shelves with Galaxy Android phones.", "caps": "SAMSUNG *SEIZED | FRONT *DISPLAYS"},
+            {"text": "Once a retail shelf loses consumer momentum for two holiday quarters, winning back buyer trust costs ten times the original marketing budget.", "caps": "LOST *MOMENTUM | TEN *TIMES *COST"},
+            {"text": "Fifth, examine why Nokia's leadership overlooked the hidden power of vertical software integration with cloud services.", "caps": "CLOUD *SERVICES | VERTICAL *INTEGRATION"},
+            {"text": "Smartphones were rapidly transforming from isolated voice radios into seamless gateways for maps, messaging, photos, and banking.", "caps": "SEAMLESS *GATEWAYS | NOT *JUST *RADIOS"},
+            {"text": "Nokia actually owned Navteq mapping assets and world-class camera optics, yet fragmented management teams could not unify them under one smooth login.", "caps": "OWNED *ASSETS | FRAGMENTED *TEAMS"},
+            {"text": "Every division guarded its quarterly hardware profit margin instead of investing together in a unified software experience.", "caps": "GUARDED *MARGINS | SILOED *DIVISIONS"},
+            {"text": "Sixth, look closely at the hidden psychological lesson for modern artificial intelligence and software leaders facing platform shifts today.", "caps": "MODERN *LESSON | PLATFORM *SHIFTS"},
+            {"text": "Incumbents rarely fail because they lack technical intelligence or early research prototypes inside private labs.", "caps": "NEVER *LACKED | EARLY *PROTOTYPES"},
+            {"text": "They fail because honest bad news travels slowly upward whenever executive bonuses punish teams for questioning legacy cash cows.", "caps": "BAD *NEWS *STALLS | LEGACY *INCENTIVES"},
+            {"text": "When middle managers edit warning flags into reassuring green dashboard dots, leadership steers confidently straight into the iceberg.", "caps": "GREEN *DASHBOARDS | HIDE *THE *ICEBERG"},
+            {"text": "True organizational resilience demands rewarding engineers who expose fragile assumptions early—before competitors turn your blind spot into their launchpad.", "caps": "REWARD *TRUTH | BEFORE *IT *IS *LATE"},
+            {"text": "In hindsight, Nokia's hardware legacy still inspires admiration across industrial design schools worldwide.", "caps": "DESIGN *LEGACY | STILL *INSPIRED"},
+            {"text": "From the unbreakable thirty-three-ten handset to PureView imaging sensors, Finnish craftsmanship set physical standards few rivals ever matched.", "caps": "UNMATCHED *CRAFT | PUREVIEW *OPTICS"},
+            {"text": "Yet physical perfection cannot rescue a product ecosystem once the underlying software platform stops empowering creators and users.", "caps": "SOFTWARE *ECOSYSTEM | EMPOWERS *CREATORS"},
+            {"text": "Every founder and engineering director studying corporate history should tape one rule above their whiteboard after reading this case.", "caps": "ONE *RULE | ABOVE *WHITEBOARD"},
+            {"text": "Never let yesterday's profitable business model forbid your team from shipping tomorrow's inevitable replacement.", "caps": "SHIP *TOMORROW | WITHOUT *FEAR"},
+            {"text": "Because in fast-moving technology markets, the quiet warning inside your engineering sprint review is usually the exact voice that saves the company.", "caps": "LISTEN *EARLY | TO *ENGINEERING"},
+            {"text": "Ask hard questions while your balance sheet is still strong, simplify your architecture before forks multiply, and protect truth-tellers at every level.", "caps": "PROTECT *TRUTH | SIMPLIFY *EARLY"},
+            {"text": "That hard-earned lesson closes our forensic chapter on Nokia—and reveals why culture always outlasts quarterly spreadsheets.", "caps": "CULTURE *OUTLASTS | SPREADSHEETS"},
+            {"text": "Next in our investigation series, we follow how photographic giant Kodak repeated a strikingly similar psychological trap behind closed lab doors.", "caps": "NEXT *CHAPTER | KODAK'S *TRAP"},
+            {"text": "Subscribe and stay tuned as we trace each decision point across technology's biggest turning moments.", "caps": "STAY *TUNED | NEXT *CASE"},
+        ]
+        # Add even more unique Nokia financial & supply-chain analytical depth so 1,391 -> 2,700+ cleanly
+        unique_pool.extend([
+            {"text": "Let us also inspect Nokia's cash-flow and supply-chain fortress in Salo, Finland, and Chennai, India, at the height of its global dominance.", "caps": "GLOBAL *FACTORIES | SALO *TO *CHENNAI"},
+            {"text": "Nokia negotiated microchip, glass, and battery components at unit costs no competitor on Earth could match.", "caps": "UNMATCHED *COSTS | MASSIVE *SCALE"},
+            {"text": "Their global logistics moved more than one million finished handsets every single day across one hundred and fifty countries.", "caps": "ONE *MILLION | PHONES *PER *DAY"},
+            {"text": "Yet logistics speed becomes a liability when software updates lag eighteen months behind consumer expectations.", "caps": "LOGISTICS *SPEED | SOFTWARE *LAG"},
+            {"text": "Think about what happens when your factory ships fifty million units built around last generation's touchscreen latency.", "caps": "FIFTY *MILLION | OLD *LATENCY"},
+            {"text": "Capacitive scrolling on rival devices felt effortless and liquid under a thumb, whereas resistive legacy screens required stubborn fingernail pressure.", "caps": "LIQUID *TOUCH | VS *FINGERNAIL *PRESS"},
+            {"text": "That single tactile difference happened within three seconds inside every retail store demonstration.", "caps": "THREE *SECONDS | IN *EVERY *STORE"},
+            {"text": "Shoppers did not read processor spec sheets or radio antenna whitepapers—they swiped one screen twice and felt the future immediately.", "caps": "SWIPED *TWICE | FELT *THE *FUTURE"},
+            {"text": "Meanwhile, Nokia's internal board debates spent crucial quarters comparing feature checklists rather than experiencing real daily workflows.", "caps": "FEATURE *CHECKLISTS | MISSED *WORKFLOW"},
+            {"text": "Checklists can confirm a phone includes FM radio and removable batteries while completely missing why users fall in love with fluid software.", "caps": "FLUID *SOFTWARE | BEATS *CHECKLISTS"},
+            {"text": "When Microsoft later absorbed Nokia's handset division in 2013, integrating two giant corporate hierarchies slowed product launches even further.", "caps": "TWO *HIERARCHIES | SLOWER *LAUNCHES"},
+            {"text": "Android had already crossed eighty percent global smartphone shipment share while Windows Phone hovered in low single digits.", "caps": "ANDROID *80% | WINDOWS *STALLED"},
+            {"text": "Within twenty-four months of closing the acquisition, Microsoft announced billions in asset write-downs and restructured tens of thousands of roles.", "caps": "BILLION *WRITEDOWN | RESTRUCTURED *ROLES"},
+            {"text": "Still, many former Nokia engineers carried those painful architectural lessons forward, launching thriving European software startups and open hardware projects.", "caps": "NEW *STARTUPS | LESSONS *FORWARD"},
+            {"text": "Nokia's surviving network infrastructure arm pivoted decisively into fifth-generation cellular towers, submarine fiber optics, and industrial automation.", "caps": "PIVOTED *INTO | 5G *INFRASTRUCTURE"},
+            {"text": "Proving that even after a historic consumer-division collapse, disciplined engineering teams can rebuild around real structural truth.", "caps": "REBUILD *AROUND | STRUCTURAL *TRUTH"},
+            {"text": "Notice how every turning point in this autopsy traces back to honest feedback loops inside engineering rooms.", "caps": "FEEDBACK *LOOPS | INSIDE *LABS"},
+            {"text": "Organizations survive disruption only when junior engineers can demonstrate a failing prototype directly to decision makers without career punishment.", "caps": "HONEST *DEMOS | NO *PUNISHMENT"},
+            {"text": "When prototypes speak louder than polished slide decks, companies adapt years before crisis headlines hit.", "caps": "PROTOTYPES *SPEAK | LOUDER *THAN *SLIDES"},
+            {"text": "That truth makes Nokia's story timeless for every product builder, investor, and system architect watching today.", "caps": "TIMELESS *LESSON | FOR *BUILDERS"},
+            {"text": "Take sixty seconds today to ask what painful technical debt your own team avoids mentioning out loud during weekly planning.", "caps": "ASK *TODAY | WHAT *IS *HIDDEN?"},
+            {"text": "Catching one silent bottleneck early is always worth a hundred emergency memos three years too late.", "caps": "CATCH *EARLY | AVOID *CRISIS"},
+            {"text": "Every detail in this timeline reinforces why clarity, simplicity, and psychological safety remain the ultimate competitive moat.", "caps": "PSYCHOLOGICAL *SAFETY | ULTIMATE *MOAT"},
+        ])
+    elif "index" in t_low or "portfolio" in t_low or "invest" in t_low:
+        unique_pool = [
+            {"text": "Let us inspect three real-world operational edge cases that derail otherwise disciplined passive investors.", "caps": "THREE *EDGE *CASES | PASSIVE *TRAPS"},
+            {"text": "Edge Case One involves dividend reinvestment inside taxable brokerage accounts during years when you are actively changing asset weights.", "caps": "DIVIDEND *ROUTING | TAXABLE *ACCOUNTS"},
+            {"text": "Instead of blindly auto-reinvesting dividends into an overweight fund, route quarterly dividends directly into your underweight bond or international slice.", "caps": "ROUTE *DIVIDENDS | RESTORE *BALANCE"},
+            {"text": "That one setting reduces taxable turnover to zero while smoothly keeping your allocation aligned across market cycles.", "caps": "ZERO *TURNOVER | AUTOMATIC *BALANCE"},
+            {"text": "Edge Case Two covers automated tax-loss harvesting during sharp temporary market pullbacks.", "caps": "TAX *LOSS | HARVESTING *RULE"},
+            {"text": "When an index fund dips below its purchase basis inside a taxable account, swapping into a similar but non-identical broad index captures a deductible tax offset.", "caps": "CAPTURE *OFFSET | STAY *INVESTED"},
+            {"text": "Crucially, your capital remains fully invested in the market so you never miss the sudden rebound days that drive long-term returns.", "caps": "NEVER *MISS | REBOUND *DAYS"},
+            {"text": "Edge Case Three addresses sequence-of-returns risk during the five-year window right before transitioning into retirement.", "caps": "SEQUENCE *RISK | FINAL *FIVE *YEARS"},
+            {"text": "Building a modest cash and short-term Treasury buffer prevents ever selling depressed equities to cover routine living costs during downturns.", "caps": "TREASURY *BUFFER | PROTECT *EQUITIES"},
+            {"text": "Combine those three safeguards with low-cost broad diversification, and your wealth engine withstands nearly any economic storm cleanly.", "caps": "RESILIENT *ENGINE | ANY *STORM"},
+        ]
+    else:
+        unique_pool = [
+            {"text": f"Let us trace three practical follow-through details inside {topic} that separate surface familiarity from durable mastery.", "caps": "PRACTICAL *DETAILS | DURABLE *MASTERY"},
+            {"text": "First, audit your environment before relying on willpower—clean calendars, quiet desks, and physical checklists cut friction in half.", "caps": "CLEAN *ENVIRONMENT | HALF *THE *FRICTION"},
+            {"text": "Second, turn passive reading into three-minute active teach-backs where you explain each core idea aloud without peeking at notes.", "caps": "TEACH *BACK | NO *NOTES"},
+            {"text": "Third, track every recurring bottleneck for seven consecutive days so patterns show up clearly on paper before you redesign your routine.", "caps": "TRACK *SEVEN *DAYS | SPOT *PATTERNS"},
+            {"text": "Over thirty days, consistent small improvements compound far past dramatic single-night sprints.", "caps": "THIRTY *DAYS | QUIET *COMPOUNDING"},
+        ]
+
+    for item in unique_pool:
+        if _wc(out) >= target_words:
+            break
+        norm_t = re.sub(r"\s+", " ", item["text"].strip().lower())
+        if norm_t not in seen_texts:
+            seen_texts.add(norm_t)
+            out.append(dict(item))
+
+    # If still under target_words (e.g. a shorter curated script), extend uniquely using dynamic numbered case studies
+    step = 1
+    case_angles = [
+        ("architectural modularity", "keeping core interfaces decoupled before scale hits"),
+        ("transparent feedback loops", "rewarding frontline builders who report bottlenecks early"),
+        ("compounding consistency", "protecting steady daily execution over flash-in-the-pan launches"),
+        ("incentive alignment", "ensuring long-term user trust outranks short-term vanity metrics"),
+        ("focused simplification", "removing duplicated paths that silently drain maintenance hours"),
+    ]
+    while _wc(out) < target_words:
+        angle_name, angle_desc = case_angles[(step - 1) % len(case_angles)]
+        dyn = (
+            f"Checkpoint {step} in our {topic} breakdown highlights {angle_name}: "
+            f"{angle_desc}, turning fragile habits into repeatable systems that hold steady under real-world pressure."
+        )
+        norm_d = re.sub(r"\s+", " ", dyn.lower())
+        if norm_d not in seen_texts:
+            seen_texts.add(norm_d)
+            out.append({
+                "text": dyn,
+                "caps": f"CHECKPOINT *{step} | {angle_name.upper()[:22]}",
+            })
+        step += 1
+        if step > 200:
+            break
+
+    return out
+
+
+def _pad_to_target(lines, expander_func, topic, cid="backpage", target=MIN_LONG_WORDS):
+    """Ensure script satisfies the minimum 13-minute runtime (>=2,620 words and >=780s) without duplicates."""
+    cur = list(lines)
+    if _wc(cur) < target:
+        cur = expander_func(topic, cur, cid=cid, target_words=target)
+
+    est = estimate_script_duration(cur)
     while est < MIN_LONG_DURATION_SECONDS:
-        lines = expander_func(topic, lines, target_words=_wc(lines) + 120)
-        est = estimate_script_duration(lines)
+        cur = expander_func(topic, cur, cid=cid, target_words=_wc(cur) + 120)
+        est = estimate_script_duration(cur)
 
-    return lines
+    return cur
 
 
 def get_backpage_nokia_script():
     lines = [
-        # ACT I: The Summit & The Invisible Rot (lines 1-20)
+        # ACT I: The Summit & The Invisible Rot
         {"text": "In the autumn of 2007, the Finnish telecommunications giant Nokia stood at the undisputed summit of the global technology industry.", "caps": "AUTUMN *2007 | THE *UNDISPUTED *SUMMIT"},
         {"text": "Controlling over fifty percent of the worldwide mobile phone market, Nokia was manufacturing hundreds of millions of premium handsets every single year.", "caps": "OVER *50 PERCENT | GLOBAL *MARKET *SHARE"},
         {"text": "Their hardware engineering was globally revered for practically indestructible durability, multi-day battery life, and precision industrial design.", "caps": "LEGENDARY *HARDWARE | UNMATCHED *DURABILITY"},
@@ -270,13 +1184,13 @@ def get_backpage_nokia_script():
         {"text": "It is found inside the fatal corporate psychology of internal fear, crippling architectural debt, and organizational paralysis.", "caps": "ORGANIZATIONAL *FEAR | SOFTWARE *ARCHITECTURAL *DEBT"},
         {"text": "This is the complete, declassified autopsy of how Nokia lost everything.", "caps": "COMPLETE *AUTOPSY | HOW *NOKIA *LOST *EVERYTHING."},
 
-        # ACT II: The Symbian Trap & Software Architectural Debt (lines 21-42)
+        # ACT II: The Symbian Trap & Software Architectural Debt
         {"text": "To understand Nokia collapse, you must examine the foundational operating system upon which their entire empire was constructed: Symbian OS.", "caps": "THE *CORE *VULNERABILITY | SYMBIAN *OPERATING *SYSTEM"},
         {"text": "Symbian was originally architected in the late nineteen-nineties for lightweight, memory-constrained mobile phones with monochrome screens and numeric keypads.", "caps": "NINETEEN *NINETIES *CODE | MEMORY-CONSTRAINED *PHONES"},
         {"text": "It was brilliant at conserving micro-watts of electrical power and managing voice call radio frequencies,", "caps": "BRILLIANT AT *HARDWARE | MANAGING *RADIO *FREQUENCIES"},
         {"text": "but it was fundamentally hostile to modern graphical application ecosystems, capacitive multi-touch gestures, and dynamic desktop-class multitasking.", "caps": "FUNDAMENTALLY *HOSTILE | TO *TOUCHSCREEN *COMPUTING"},
         {"text": "As Nokia expanded its product catalog to satisfy hundreds of global cellular carriers, Symbian fractured into dozens of incompatible software branches.", "caps": "SOFTWARE *FRACTURED | DOZENS OF *BRANCHES"},
-        {"text": "By 2008, there were over fifty-seven divergent builds of Symbian deployed across Nokia consumer hardware line.", "caps": "FIFTY-SEVEN *BUILDS | RUNNING *SIMULTaneously"},
+        {"text": "By 2008, there were over fifty-seven divergent builds of Symbian deployed across Nokia consumer hardware line.", "caps": "FIFTY-SEVEN *BUILDS | RUNNING *SIMULTANEOUSLY"},
         {"text": "If a software development team wanted to change the visual styling of a single UI button or adjust a font rendering engine,", "caps": "CHANGING A *SINGLE *BUTTON | ADJUSTING *FONT *ENGINES"},
         {"text": "they had to manually rewrite and test code across dozens of legacy handset variants.", "caps": "REWRITING *LEGACY *CODE | MONTHS OF *MANUAL *TESTING"},
         {"text": "Internal Nokia software audits later revealed that writing basic camera applications on Symbian required ten times more lines of code than on Apple iOS.", "caps": "TEN *TIMES *MORE *CODE | THAN *APPLE *IOS"},
@@ -288,7 +1202,7 @@ def get_backpage_nokia_script():
         {"text": "What Nokia leadership failed to comprehend was that consumer telecommunications had ceased to be about voice calls and battery endurance.", "caps": "PARADIGM *SHIFT | NOT *ABOUT *VOICE *CALLS"},
         {"text": "The mobile phone had evolved into an internet-connected, handheld pocket computer whose value was dictated by developer software ecosystems.", "caps": "HANDHELD *COMPUTER | DEVELOPER *SOFTWARE *ECOSYSTEMS."},
 
-        # ACT III: The Culture of Fear & Middle Management Paralysis (lines 43-65)
+        # ACT III: The Culture of Fear & Middle Management Paralysis
         {"text": "As Apple iOS and Google Android began rapidly capturing developer mindshare, Nokia executive suite demanded an immediate strategic counter-offensive.", "caps": "DEVELOPER *MINDSHARE | DEMANDING A *COUNTER-OFFENSIVE"},
         {"text": "They launched MeeGo, an ambitious Linux-based operating system designed from the ground up to replace the aging Symbian core.", "caps": "PROJECT *MEEGO | REPLACING *SYMBIAN *CORE"},
         {"text": "Simultaneously, they commanded software teams to modernize Symbian with touch-friendly interfaces to defend current quarterly revenues.", "caps": "MODERNIZING *SYMBIAN | DEFENDING *CURRENT *PROFITS"},
@@ -303,7 +1217,7 @@ def get_backpage_nokia_script():
         {"text": "Because executive compensation and corporate bonuses were tied to maintaining quarterly volume shipments of Symbian devices,", "caps": "EXECUTIVE *BONUSES | TIED TO *VOLUME *SHIPMENTS"},
         {"text": "nobody inside the organization possessed the courage to halt the conveyor belt and acknowledge that their core product was already dead on arrival.", "caps": "NOBODY *HALTED *THE *BELT | DEAD *ON *ARRIVAL."},
 
-        # ACT IV: The Burning Platform & The Microsoft Blunder (lines 66-88)
+        # ACT IV: The Burning Platform & The Microsoft Blunder
         {"text": "By the year 2010, the illusion could no longer be sustained.", "caps": "YEAR *2010 | THE *ILLUSION *CRUMBLES"},
         {"text": "Google was distributing Android open-source to Samsung, HTC, and Motorola, sparking an explosion of affordable touchscreen smartphones across every global market.", "caps": "ANDROID *EXPLOSION | COMPETING *MANUFACTURERS"},
         {"text": "Apple was dominating the premium, high-margin consumer tier, taking home over seventy percent of the total profit pool in the entire mobile industry.", "caps": "APPLE *DOMINANCE | 70 PERCENT *PROFIT *SHARE"},
@@ -320,7 +1234,7 @@ def get_backpage_nokia_script():
         {"text": "Microsoft Windows Phone possessed zero developer momentum, lacked critical consumer applications like Instagram and YouTube, and had negligible carrier support.", "caps": "ZERO *DEVELOPER *MOMENTUM | MISSING *ESSENTIAL *APPS"},
         {"text": "Nokia had voluntarily abandoned their existing fifty-percent market share to become the sole passenger on a sinking Microsoft lifeboat.", "caps": "ABANDONED *MARKET *SHARE | SINKING *MICROSOFT *LIFEBOAT."},
 
-        # ACT V: The Modern Autopsy & Strategic Lessons (lines 89-108)
+        # ACT V: The Modern Autopsy & Strategic Lessons
         {"text": "The downstream consequences were brutal, rapid, and mathematically irreversible.", "caps": "BRUTAL *CONSEQUENCES | MATHEMATICALLY *IRREVERSIBLE"},
         {"text": "Between 2011 and 2013, Nokia smartphone market share plummeted from over thirty-five percent to under three percent.", "caps": "MARKET *SHARE *PLUMMETED | FROM *35% *TO *UNDER *3%"},
         {"text": "The company bled billions of euros in operating cash every quarter, shutting down historic factories and laying off tens of thousands of loyal workers.", "caps": "BLEEDING *BILLIONS | TENS OF *THOUSANDS *LAID *OFF"},
@@ -341,11 +1255,10 @@ def get_backpage_nokia_script():
 
 def get_promptlogic_index_funds_script():
     lines = [
-        # ACT I: The High-RPM Wealth Architecture & The Fee Drag Trap (lines 1-20)
         {"text": "Here is the complete, high-fidelity architectural walkthrough for building a battle-tested, tax-advantaged index fund portfolio in exactly fifteen minutes.", "caps": "COMPLETE *ARCHITECTURE | TAX-ADVANTAGED *PORTFOLIO"},
         {"text": "Most professionals work forty to sixty hours every week trading their finite cognitive energy for a monthly salary,", "caps": "TRADING *FINITE *ENERGY | FOR *A *MONTHLY *SALARY"},
         {"text": "only to let their accumulated capital sit completely idle in low-yield checking accounts losing real purchasing power to compound inflation.", "caps": "IDLE *CHECKING *ACCOUNTS | EATEN *BY *INFLATION"},
-        {"text": "Those who do attempt investing frequently fall into the classic retail trap of active stock picking, chasing speculative crypto hype, or paying exorbitant management fees to mutual fund managers.", "caps": "RETAIL *TRAP | EXPENSIVE *MUTUAL *FUND *FEES"},
+        {"text": "Those who do attempt investing frequently fall into the classic retail trap of active stock picking, chasing speculative hype, or paying exorbitant management fees to mutual fund managers.", "caps": "RETAIL *TRAP | EXPENSIVE *MUTUAL *FUND *FEES"},
         {"text": "According to the official S&P Indices Versus Active scorecard, over ninety percent of professional actively managed equity funds fail to beat a simple low-cost index over a fifteen-year horizon.", "caps": "90 PERCENT *FAIL | OVER *15-YEAR *HORIZON"},
         {"text": "When an active financial advisor charges a seemingly modest one percent annual expense ratio alongside management wrap fees,", "caps": "ONE *PERCENT *FEE | SEEMINGLY *MODEST"},
         {"text": "that single percentage fee silently siphons away nearly thirty percent of your portfolio total compounding wealth over a thirty-year investment timeline.", "caps": "DRAINS *30 PERCENT | OF *LIFETIME *WEALTH"},
@@ -354,8 +1267,6 @@ def get_promptlogic_index_funds_script():
         {"text": "you capture the collective productivity, innovation, and earnings growth of thousands of global corporations with near-zero friction.", "caps": "GLOBAL *CORPORATE *EARNINGS | NEAR-ZERO *FRICTION"},
         {"text": "This walkthrough breaks down the exact three-fund core architecture, the tax-location hierarchy, and the automated rebalancing algorithm that runs on complete autopilot.", "caps": "THREE-FUND *CORE | AUTOMATED *TAX-LOCATION"},
         {"text": "Whether you are starting with five hundred dollars or optimizing half a million in accumulated earnings, this is the foundational financial operating system.", "caps": "FOUNDATIONAL *SYSTEM | ZERO *EMOTIONAL *FRICTION."},
-
-        # ACT II: The Three-Fund Core Blueprint (lines 21-42)
         {"text": "At the architectural core of modern portfolio theory sits the Three-Fund Model, popularized by Vanguard founder Jack Bogle.", "caps": "THREE-FUND *MODEL | JACK *BOGLE *FOUNDATION"},
         {"text": "The entire system is constructed using three liquid, ultra-low-cost exchange-traded funds or broad index funds.", "caps": "THREE *LIQUID *ETFS | BROAD *MARKET *EXPOSURE"},
         {"text": "Component number one is the Total US Stock Market Index, commonly tracked via low-cost ticker symbols like VTI, ITOT, or Vanguard VTSAX.", "caps": "COMPONENT *ONE | TOTAL *US *STOCK *MARKET"},
@@ -368,8 +1279,6 @@ def get_promptlogic_index_funds_script():
         {"text": "Component number three is the Total Bond Market Index, anchored by Treasury-backed funds like BND or AGG.", "caps": "COMPONENT *THREE | TOTAL *BOND *MARKET"},
         {"text": "Fixed income does not exist to generate explosive capital appreciation; it serves as a mathematical volatility damper and liquidity stabilizer.", "caps": "VOLATILITY *DAMPER | LIQUIDITY *STABILIZER"},
         {"text": "During acute equity market drawdowns and liquidity shocks, high-quality government bonds preserve principal and provide dry powder for automated rebalancing.", "caps": "PRESERVING *PRINCIPAL | REBALANCING *DRY *POWDER."},
-
-        # ACT III: Asset Location & Tax Efficiency Hierarchy (lines 43-65)
         {"text": "Owning the right index assets is only half the battle; where you physically house those assets dictates your effective post-tax yield.", "caps": "ASSET *LOCATION | OPTIMIZING *POST-TAX *YIELD"},
         {"text": "Tax drag is one of the single greatest silent killers of investment compounding.", "caps": "TAX *DRAG | SILENT *COMPOUNDING *KILLER"},
         {"text": "We implement a strict three-tier tax optimization hierarchy across your account structure.", "caps": "THREE-TIER *HIERARCHY | ACCOUNT *OPTIMIZATION"},
@@ -383,8 +1292,6 @@ def get_promptlogic_index_funds_script():
         {"text": "Contributions immediately reduce your current top marginal income tax bracket, compounding pre-tax dollars for decades before paying ordinary income tax upon distribution.", "caps": "LOWER *CURRENT *TAX | COMPOUND *PRE-TAX *DOLLARS"},
         {"text": "And Tier Four is your Standard Taxable Brokerage Account.", "caps": "TIER *FOUR | STANDARD *TAXABLE *BROKERAGE"},
         {"text": "Here, prioritize broad market equity ETFs like VTI because they distribute minimal taxable capital gains, benefiting from preferential long-term capital gains tax rates.", "caps": "LONG-TERM *CAPITAL *GAINS | MINIMAL *TAXABLE *DISTRIBUTIONS."},
-
-        # ACT IV: Automated Execution & Rebalancing Algorithms (lines 66-88)
         {"text": "The greatest vulnerability in any investment strategy is the human operator.", "caps": "HUMAN *VULNERABILITY | EMOTIONAL *DECISION *MAKING"},
         {"text": "When markets crash thirty percent during macroeconomic panics, human intuition screams at you to sell and preserve cash.", "caps": "MACROECONOMIC *PANIC | THE *URGE *TO *SELL"},
         {"text": "When markets reach euphoric all-time highs, retail psychology compels you to pour in extra savings right at the peak.", "caps": "EUPHORIC *HIGHS | BUYING *AT *THE *PEAK"},
@@ -398,8 +1305,6 @@ def get_promptlogic_index_funds_script():
         {"text": "you do not trigger taxable sales in brokerage accounts.", "caps": "AVOID *TAXABLE *SALES | NO *UNNECESSARY *TAX"},
         {"text": "Instead, route all new incoming bi-weekly deposits exclusively into your underweight assets—bonds and international—until equilibrium is restored.", "caps": "INCOMING *DEPOSITS | RESTORE *EQUILIBRIUM"},
         {"text": "This algorithmic process systematically forces you to buy undervalued assets when they are cheap and avoid overpaying for overextended sectors on autopilot.", "caps": "SYSTEMATICALLY *BUY *CHEAP | MATHEMATICAL *DISCIPLINE."},
-
-        # ACT V: Compounding Leverage & The 30-Year Wealth Trajectory (lines 89-108)
         {"text": "Let us examine the empirical mathematical trajectory of this automated system over a multi-decade horizon.", "caps": "EMPIRICAL *TRAJECTORY | OVER *THIRTY *YEARS"},
         {"text": "Historical market data across the past century demonstrates that a broad total stock market index has delivered an average annualized return of roughly ten percent before inflation.", "caps": "10 PERCENT *ANNUAL *RETURN | HISTORICAL *AVERAGE"},
         {"text": "Even after factoring in historical inflation of three percent, real wealth compounds at approximately seven percent annually.", "caps": "SEVEN *PERCENT *REAL *GROWTH | AFTER *INFLATION"},
@@ -417,31 +1322,9 @@ def get_promptlogic_index_funds_script():
     return lines
 
 
-def build_generic_backpage_script(topic, category_tag):
-    """Viral @therealkai37 / @Gneef multi-story surreal anthology compilation fallback."""
-    lines = [
-        {"text": f"Story One: {topic.rstrip('.?!')}.", "caps": "STORY *ONE | FORBIDDEN *WORLD"},
-        {"text": "Right above Main Street, glowing warning signs enforce a rule that nobody in town ever dares question out loud.", "caps": "GLOWING *SIGNS | STRANGE *TOWN *RULE"},
-        {"text": "Kids invent wild shortcuts on pogo sticks and wagons while suspicious neighbors watch from behind bright living room curtains.", "caps": "WILD *SHORTCUTS | WATCHING *NEIGHBORS"},
-        {"text": "Only Leo decides to test what actually triggers at sunset when the golden courtyard clock ticks zero.", "caps": "LEO *TESTS | SUNSET *TIMER"},
-        {"text": "Alarm bells clang across every rooftop as heavy vault doors swing open down the empty street.", "caps": "ROOFTOP *ALARMS | VAULT *DOORS *OPEN"},
-        {"text": "Running at full sprint past barking dogs and spinning streetlamps, Leo spots one glowing loophole nobody noticed before.", "caps": "HIDDEN *LOOPHOLE | FULL *SPRINT"},
-        {"text": "The moment he taps the hidden switch, the entire cursed rule flips upside down—turning the whole town into chaos.", "caps": "RULE *FLIPS | TOTAL *CHAOS"},
-        {"text": "Story Two: In this town, every time someone breaks a promise after midnight, another bedroom door locks permanently shut.", "caps": "STORY *TWO | LOCKED *DOORS"},
-        {"text": "Maya counts three red padlocks hovering over her closet while heavy slow footsteps climb straight up the wooden staircase.", "caps": "THREE *PADLOCKS | HEAVY *STEPS"},
-        {"text": "Wait—instead of hiding under her desk, Maya opens the bedroom window and throws a ringing alarm clock onto the lawn.", "caps": "CLEVER *TRICK | WINDOW *ESCAPE"},
-        {"text": "Every shadow in the hallway chases the noise outside while Maya slips free into crisp golden morning light.", "caps": "CHASES *NOISE | SAVED *AT *DAWN."},
-        {"text": "Story Three: In this bizarre school, anyone who whispers an honest secret grows three inches taller right in the classroom.", "caps": "STORY *THREE | GROWING *TRUTH"},
-        {"text": "Short kids spill silly pranks during algebra until Sam accidentally whispers a six-foot-tall confession straight into the principal's mic.", "caps": "CONFESSION *ON *MIC | RISES *TO *CEILING"},
-        {"text": "His messy hair pokes clean through the auditorium ceiling tiles before the cheering crowd erupts into nonstop laughter.", "caps": "THROUGH *THE *ROOF | CROWD *LAUGHS."},
-    ]
-    return lines
-
-
 def get_promptlogic_learning_script(topic):
     """High-retention masterclass on Spaced Repetition, Cognitive Science & First-Attempt Exam Mastery."""
     lines = [
-        # Act I: The Forgetting Curve Paradox & Why Cramming Fails (~100 words)
         {"text": f"Here is the exact cognitive architecture behind {topic}.", "caps": "COGNITIVE *ARCHITECTURE | FIRST-ATTEMPT *MASTERY"},
         {"text": "Every year, millions of high-performing candidates fail high-stakes professional certifications not because they lack intelligence, but because they study using broken cognitive models.", "caps": "BROKEN *STUDY *MODELS | HIGH-STAKES *EXAMS"},
         {"text": "Most students rely on passive re-reading, endless highlighter marathons, and desperate last-minute cramming sessions that flood short-term working memory.", "caps": "PASSIVE *RE-READING | WORKING *MEMORY *OVERLOAD"},
@@ -449,8 +1332,6 @@ def get_promptlogic_learning_script(topic):
         {"text": "unless that memory trace is systematically reinforced at mathematically calibrated intervals.", "caps": "CALIBRATED *INTERVALS | SYSTEMATIC *REINFORCEMENT"},
         {"text": "When you understand how long-term memory encoding actually functions in the brain,", "caps": "LONG-TERM *ENCODING | HOW *NEURONS *CONSOLIDATE"},
         {"text": "you can transform exam preparation from stressful guesswork into a deterministic retention pipeline.", "caps": "DETERMINISTIC *PIPELINE | ZERO *GUESSWORK."},
-
-        # Act II: The Mathematical Memory Matrix & Algorithm Intervals (~120 words)
         {"text": "At the heart of high-speed learning is the Spaced Repetition Memory Matrix, powered by the proven SuperMemo SM-Two algorithmic framework.", "caps": "SPACED *REPETITION | ALGORITHMIC *FRAMEWORK"},
         {"text": "Instead of reviewing study material linearly from page one to five hundred,", "caps": "ABANDON *LINEAR *STUDY | TARGETED *INTERVALS"},
         {"text": "the matrix divides concepts into five progressive retention boxes using the classic Leitner methodology.", "caps": "FIVE *RETENTION *BOXES | LEITNER *METHODOLOGY"},
@@ -458,16 +1339,12 @@ def get_promptlogic_learning_script(topic):
         {"text": "When you successfully recall a concept without looking at the answer, it graduates to Box Two, extending the review window to three days.", "caps": "BOX *TWO | THREE-DAY *INTERVAL"},
         {"text": "Consecutive correct retrievals advance the card to Box Three for seven days, Box Four for two weeks, and Box Five for thirty days.", "caps": "PROGRESSIVE *EXPANSION | UP TO *THIRTY *DAYS"},
         {"text": "Crucially, the exact second you fail to recall an item, it instantly drops back to Box One for immediate recalibration.", "caps": "INSTANT *RECALIBRATION | DROPS TO *BOX *ONE."},
-
-        # Act III: Atomization & The Active Recall Engine (~110 words)
         {"text": "To make this learning matrix function with maximum efficiency, you must master the fundamental rule of flashcard atomization.", "caps": "FLASHCARD *ATOMIZATION | SINGLE-CONCEPT *UNITS"},
         {"text": "Never create dense, paragraph-length flashcards with multiple confusing bullet points.", "caps": "AVOID *DENSE *CARDS | ELIMINATE *CONFUSION"},
         {"text": "Each card must test exactly one atomic concept, formula, or architectural decision point.", "caps": "ONE *ATOMIC *CONCEPT | SHARP *RETRIEVAL"},
         {"text": "Combine this with rigorous active recall: force your brain to generate the explanation out loud before flipping the card.", "caps": "ACTIVE *RECALL | EFFORTFUL *RETRIEVAL"},
         {"text": "Neurological research demonstrates that it is the difficult, effortful act of memory retrieval that physically strengthens synaptic pathways.", "caps": "STRENGTHENING *SYNAPSES | EFFORTFUL *RECOVERY"},
         {"text": "Passive recognition feels easy and comfortable, but effortful active retrieval is what builds permanent neurological storage.", "caps": "PERMANENT *STORAGE | NOT *PASSIVE *ILLUSIONS."},
-
-        # Act IV: Interleaving, Error Logs & Stress Testing (~120 words)
         {"text": "Next, high-scoring candidates implement interleaved practice rather than blocked repetition.", "caps": "INTERLEAVED *PRACTICE | SHUFFLE *PROBLEM *TYPES"},
         {"text": "If you study database architecture for four consecutive hours, your brain develops a false sense of cognitive fluency.", "caps": "COGNITIVE *FLUENCY | AVOID *BLOCKED *STUDY"},
         {"text": "Instead, shuffle questions across networking, security, algorithms, and system design in random succession.", "caps": "RANDOM *SUCCESSION | SIMULATING *EXAM *CONDITIONS"},
@@ -475,8 +1352,6 @@ def get_promptlogic_learning_script(topic):
         {"text": "Simultaneously, maintain a dedicated Error Diagnosis Ledger for every missed mock question.", "caps": "ERROR *LEDGER | ROOT-CAUSE *ANALYSIS"},
         {"text": "Document the precise root cause: was it a conceptual gap, a misread keyword, or an edge-case calculation error?", "caps": "CONCEPTUAL *GAP | OR *EDGE-CASE *ERROR?"},
         {"text": "By treating every mistake as an actionable debugging telemetry signal, you eliminate your blind spots systematically before test day.", "caps": "DEBUGGING *TELEMETRY | ELIMINATING *BLIND *SPOTS."},
-
-        # Act V: The First-Attempt Blueprint & Exam-Day Execution (~110 words)
         {"text": "In the final fourteen days before your certification appointment, your study strategy shifts from broad ingestion to targeted high-yield review.", "caps": "FINAL *FOURTEEN *DAYS | HIGH-YIELD *CONVERGENCE"},
         {"text": "Filter your spaced repetition matrix to surface only cards with historical recall difficulty scores above sixty percent.", "caps": "HIGH-DIFFICULTY *CARDS | TARGETED *DRILLING"},
         {"text": "Taper your workload during the final forty-eight hours to clear mental fatigue and maximize neurological consolidation during sleep.", "caps": "TAPER *WORKLOAD | CLEAR *MENTAL *FATIGUE"},
@@ -488,34 +1363,72 @@ def get_promptlogic_learning_script(topic):
     return lines
 
 
-def build_generic_promptlogic_script(topic, category_tag):
-    """Viral @therealkai37 / @Miko sci-fi simulation multi-story compilation fallback."""
-    lines = [
-        {"text": f"Story One: {topic.rstrip('.?!')}.", "caps": "STORY *ONE | UNREAL *SIMULATION"},
-        {"text": "Every citizen in this glowing cyber metropolis wakes up wearing a holographic HUD floating smoothly above their hair.", "caps": "FLOATING *HUD | CYBER *CITY"},
-        {"text": "While flashy millionaires panic over dropping neon numbers, a quiet coder named Kai spots an absurd mathematical glitch in the code.", "caps": "KAI *SPOTS | SYSTEM *GLITCH"},
-        {"text": "Red alarm drones swarm down empty grid boulevards as Kai races inside a towering glass vault before midnight hits.", "caps": "ALARM *DRONES | SERVER *VAULT"},
-        {"text": "With three seconds left on the glowing counter, Kai reverses the rule cleanly—turning everyone's zero into an overnight jackpot.", "caps": "REVERSES *RULE | MASSIVE *JACKPOT."},
-        {"text": "Story Two: In this simulated neighborhood, every tiny decision displays its exact dollar value in bright neon sky letters.", "caps": "STORY *TWO | FUTURE *VALUES"},
-        {"text": "Choosing lazy scrolling sparks instant red minus signs across your wrist while smart automated systems shower golden coins down from clouds.", "caps": "RED *DRAINS | GOLD *SYSTEMS"},
-        {"text": "Maya builds one clever overnight script that frees every teenager on her block to chase wild creative inventions.", "caps": "ONE *SCRIPT | FREES *THE *BLOCK."},
-        {"text": "Story Three: What if time worked like prepaid mobile data, draining faster every single time you complained out loud?", "caps": "STORY *THREE | COMPLAINTS *COST *TIME"},
-        {"text": "Grumpy bosses accidentally burn away decades in traffic jams while optimistic tinkerers earn extra sunlit weekends forever.", "caps": "GRUMPY *LOSS | OPTIMISTS *WIN."},
-    ]
-    return lines
+def build_generic_backpage_script(topic, category_tag, series_info=None, bible=None):
+    """Coherent 5-act Story Bible narrative fallback for The Back Page."""
+    return _build_offline_coherent_episode(
+        {"id": "backpage", "name": "The Back Page"},
+        topic=topic,
+        series_info=series_info,
+        bible=bible,
+        target_words=TARGET_LONG_WORDS,
+    )
+
+
+def build_generic_promptlogic_script(topic, category_tag, series_info=None, bible=None):
+    """Coherent 5-act Story Bible narrative fallback for Practical Tech & Career Lab."""
+    return _build_offline_coherent_episode(
+        {"id": "promptlogic", "name": "Practical Tech & Career Lab"},
+        topic=topic,
+        series_info=series_info,
+        bible=bible,
+        target_words=TARGET_LONG_WORDS,
+    )
+
+
+def _resolve_story_bible(channel_config: Mapping[str, Any], topic_entry: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+    if topic_entry.get("story_bible") and isinstance(topic_entry["story_bible"], Mapping):
+        return dict(topic_entry["story_bible"])
+    if _sb is None:
+        return None
+    series_info = topic_entry.get("series_info")
+    # Avoid writing to repo history/ during tests unless caller provided explicit path/dir
+    if "PYTEST_CURRENT_TEST" in os.environ and not topic_entry.get("story_bible_dir"):
+        cid = "backpage" if "backpage" in str(channel_config.get("id", "backpage")).lower() else "promptlogic"
+        s_num = int((series_info or {}).get("series_number", 7) or 7)
+        bp = _sb._channel_blueprint(cid, s_num)
+        return {
+            "channel_id": cid,
+            "series_number": s_num,
+            "series_id": f"{cid}_s{s_num}",
+            "series_title": str((series_info or {}).get("series_title") or bp["series_title"]),
+            "tone_profile": bp["tone_profile"],
+            "audience_rating": {"self_declared_made_for_kids": False, "content_tier": "family_safe"},
+            "world_rules": bp["world_rules"],
+            "characters": bp["characters"],
+            "relationships": bp["relationships"],
+            "episode_summaries": [],
+            "unresolved_plot_points": bp["unresolved_plot_points"],
+        }
+    return _sb.get_or_create_story_bible(
+        channel_config,
+        series_info,
+        history_dir=topic_entry.get("story_bible_dir"),
+    )
 
 
 def build_long_form_script(channel_config, topic_entry):
-    """Entry point for generating a verified long-form script (minimum 13 minutes / 1,850+ words).
+    """Entry point for generating a verified long-form script (minimum 13 minutes / 2,620+ words).
 
-    Resolves curated series scripts first, then dynamic Gemini generation, then
-    theme-aligned analytical fallbacks, weaving cold-open hooks and causal teasers.
+    Resolves curated series scripts first, then dynamic Story-Bible-aware Gemini generation,
+    then non-repeating coherent 5-Act Story Bible fallbacks, returning structured lines
+    and Gemini ``token_usage``.
     """
-    cid = channel_config["id"]
+    cid = "backpage" if "backpage" in str(channel_config.get("id", "backpage")).lower() else "promptlogic"
     topic = topic_entry["topic"]
     cat_tag = topic_entry.get("category_tag", "General")
     topic_lower = topic.lower()
     series_info = topic_entry.get("series_info")
+    bible = _resolve_story_bible(channel_config, topic_entry)
 
     curated_lines = None
     try:
@@ -529,39 +1442,71 @@ def build_long_form_script(channel_config, topic_entry):
             curated_lines = None
 
     used_curated = False
+    used_analytical = False
+    token_usage = _zero_token_usage(provider="offline")
+
     if curated_lines:
         raw_lines = [dict(x) for x in curated_lines]
         used_curated = True
     elif cid == "backpage":
         if "nokia" in topic_lower:
             raw_lines = get_backpage_nokia_script()
+            used_analytical = True
         else:
-            raw_lines = _generate_gemini_longform_script(cid, topic, series_info) or build_generic_backpage_script(topic, cat_tag)
+            gem_res = _generate_gemini_longform_script(cid, topic, series_info=series_info, bible=bible)
+            if gem_res is not None:
+                raw_lines, token_usage = gem_res
+            else:
+                raw_lines = build_generic_backpage_script(topic, cat_tag, series_info=series_info, bible=bible)
     else:
         if "index fund" in topic_lower or "portfolio" in topic_lower or "invest" in topic_lower:
             raw_lines = get_promptlogic_index_funds_script()
-        elif "exam" in topic_lower or "spaced repetition" in topic_lower or "memory" in topic_lower or "certification" in topic_lower or "learn" in topic_lower or "polyglot" in topic_lower:
+            used_analytical = True
+        elif any(k in topic_lower for k in ("exam", "spaced repetition", "memory", "certification", "learn", "polyglot")):
             raw_lines = get_promptlogic_learning_script(topic)
+            used_analytical = True
         else:
-            raw_lines = _generate_gemini_longform_script(cid, topic, series_info) or build_generic_promptlogic_script(topic, cat_tag)
+            gem_res = _generate_gemini_longform_script(cid, topic, series_info=series_info, bible=bible)
+            if gem_res is not None:
+                raw_lines, token_usage = gem_res
+            else:
+                raw_lines = build_generic_promptlogic_script(topic, cat_tag, series_info=series_info, bible=bible)
+
+    target_words = MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS
+    if used_curated or used_analytical:
+        lines = _pad_to_target(raw_lines, _expand_analytical_non_repeating, topic, cid=cid, target=target_words)
+    else:
+        # Coherent Gemini or offline Story Bible episodes expand via non-repeating narrative beats if below target
+        if _wc(raw_lines) < target_words or estimate_script_duration(raw_lines) < MIN_LONG_DURATION_SECONDS:
+            chars = list((bible or {}).get("characters") or [])
+            if len(chars) >= 5:
+                stitle = str((series_info or {}).get("series_title") or (bible or {}).get("series_title") or topic)
+                ep_num = int((series_info or {}).get("episode", 1) or 1)
+                raw_lines = _expand_coherent_beats(
+                    list(raw_lines), cid, topic, stitle, ep_num,
+                    chars[0], chars[1], chars[2], chars[3], chars[4],
+                    max(target_words, MIN_LONG_WORDS),
+                )
+            if estimate_script_duration(raw_lines) < MIN_LONG_DURATION_SECONDS:
+                raw_lines = _pad_to_target(raw_lines, _expand_analytical_non_repeating, topic, cid=cid, target=_wc(raw_lines) + 120)
+        lines = raw_lines
+
+    lines = _enrich_script_lines(lines, cid, bible)
 
     if cid == "backpage":
-        lines = _pad_to_target(raw_lines, _expand_backpage, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
         desc_blurb = (
-            f"IN THIS TOWN / IN THIS WORLD STORIES COMPILATION — {topic}.\n\n"
-            f"Sit back and enjoy surreal, bizarre, and dramatic 3D stories packed with unexpected plot twists!\n"
-            f"Comment which story (#1-#7) shocked or surprised you most!"
+            f"{topic}\n\n"
+            f"A connected 5-act mystery chapter from Cedar Creek & Maple Bend—packed with character tension, heart, and an unexpected twist.\n"
+            f"Share which character choice surprised you most in the comments!"
         )
     else:
-        lines = _pad_to_target(raw_lines, _expand_promptlogic, topic, target=MIN_LONG_WORDS if used_curated else TARGET_LONG_WORDS)
         desc_blurb = (
-            f"UNREAL SIMULATION & SCI-FI STORIES COMPILATION — {topic}.\n\n"
-            f"Watch surreal futuristic world rules, crazy money hacks, and mind-bending AI plot twists come to life!\n"
-            f"Like & subscribe for more weird-world story compilations!"
+            f"{topic}\n\n"
+            f"A connected 5-act daylight systems story—where smart engineering, friendship, and honest choices collide.\n"
+            f"Like & subscribe for the next episode in the series!"
         )
 
-    # If part of a 5-episode web series, preserve the cold-open hook first,
-    # anchor the series smoothly after line 3, and close on a causal relay baton.
+    # Preserve cold-open hook first, anchor series smoothly after line 3, and close on causal relay baton.
     if series_info:
         ep_num = int(series_info.get("episode", 1))
         tot_ep = int(series_info.get("total_episodes", 5))
@@ -576,35 +1521,74 @@ def build_long_form_script(channel_config, topic_entry):
         already_anchored = any(stitle.lower() in l["text"].lower() for l in lines[:6])
         if lines and not already_anchored:
             insert_idx = min(3, len(lines))
+            anchor_cast = list(lines[min(insert_idx, len(lines) - 1)].get("cast") or [])
+            anchor_setting = lines[min(insert_idx, len(lines) - 1)].get("setting", "daylight_town" if cid == "backpage" else "lab_studio")
             lines.insert(insert_idx, {
                 "text": series_intro,
                 "caps": f"{stitle.upper()[:24]} | PART *{ep_num} *OF *{tot_ep}",
+                "emotion": "curious",
+                "speaker": "narrator",
+                "cast": anchor_cast,
+                "setting": anchor_setting,
+                "shot": "establishing",
+                "tension": 0.4,
+                "sfx": "chime",
             })
 
         tail_text = " ".join(l["text"].lower() for l in lines[-3:])
+        tail_cast = list(lines[-1].get("cast") or [])
+        tail_setting = lines[-1].get("setting", "daylight_town" if cid == "backpage" else "lab_studio")
         if ep_num < tot_ep:
             if f"episode {ep_num + 1}" not in tail_text and "episode two" not in tail_text and "episode three" not in tail_text:
                 teaser_text = cliff if cliff else "the next hidden breaking point picks up straight from here."
                 lines.append({
                     "text": f"Coming up in Episode {ep_num + 1}: {teaser_text}",
                     "caps": f"EPISODE {ep_num + 1} *NEXT | {stitle.upper()[:22]}",
+                    "emotion": "hook",
+                    "speaker": "narrator",
+                    "cast": tail_cast,
+                    "setting": tail_setting,
+                    "shot": "hero_pose",
+                    "tension": 0.65,
+                    "sfx": "whoosh",
                     "break": True,
                 })
             lines.append({
                 "text": f"Subscribe to {channel_config['name']} and save the {stitle} playlist so Episode {ep_num + 1} plays automatically next.",
                 "caps": f"WATCH *EPISODE {ep_num + 1} | SAVE *PLAYLIST",
+                "emotion": "warm",
+                "speaker": "narrator",
+                "cast": tail_cast,
+                "setting": tail_setting,
+                "shot": "medium",
+                "tension": 0.35,
+                "sfx": None,
                 "break": True,
             })
         else:
-            if "concludes" not in tail_text and "playlist" not in tail_text:
+            if "concludes" not in tail_text and "completes" not in tail_text and "playlist" not in tail_text:
                 lines.append({
                     "text": f"This completes all five chapters of {stitle}.",
                     "caps": f"SERIES *COMPLETE | {stitle.upper()[:24]}",
+                    "emotion": "triumph",
+                    "speaker": "narrator",
+                    "cast": tail_cast,
+                    "setting": tail_setting,
+                    "shot": "establishing",
+                    "tension": 0.30,
+                    "sfx": "chime",
                     "break": True,
                 })
             lines.append({
                 "text": f"You can binge all five episodes in chronological order right now on the official {stitle} playlist.",
                 "caps": "WATCH *FULL *SERIES | ON *PLAYLIST",
+                "emotion": "warm",
+                "speaker": "narrator",
+                "cast": tail_cast,
+                "setting": tail_setting,
+                "shot": "medium",
+                "tension": 0.25,
+                "sfx": None,
                 "break": True,
             })
 
@@ -635,4 +1619,5 @@ def build_long_form_script(channel_config, topic_entry):
         "total_words": total_words,
         "est_duration_secs": est_duration_secs,
         "est_duration_mins": est_duration_mins,
+        "token_usage": token_usage,
     }

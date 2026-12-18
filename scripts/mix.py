@@ -21,10 +21,25 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Mapping, Optional, Sequence, Union
+from typing import Any, Mapping, Optional, Sequence, Union
+
+try:
+    from scripts import asset_cache as _asset_cache  # type: ignore[no-redef]
+except ImportError:
+    try:
+        import asset_cache as _asset_cache  # type: ignore[no-redef]
+    except ImportError:
+        _mix_script_dir = str(Path(__file__).resolve().parent)
+        if _mix_script_dir not in sys.path:
+            sys.path.insert(0, _mix_script_dir)
+        try:
+            import asset_cache as _asset_cache  # type: ignore[no-redef]
+        except ImportError:
+            _asset_cache = None  # type: ignore[assignment]
 
 try:
     import numpy as np
@@ -53,6 +68,53 @@ BAM_FILE = 'bam.mp3'
 HUSS_FILE = 'huss.mp3'
 SFX_FILES = (BGM_FILE, BAM_FILE, HUSS_FILE)
 FETCH_SFX_CMD = 'bash scripts/fetch_sfx.sh'
+
+MAX_BAMS_SHORT = 3
+MAX_BAMS_LONG = 8
+MIN_BAM_SPACING_SHORT = 2.0
+MIN_BAM_SPACING_LONG = 12.0
+MAX_HUSS_SHORT = 2
+MAX_HUSS_LONG = 4
+MIN_HUSS_SPACING_SHORT = 8.0
+MIN_HUSS_SPACING_LONG = 25.0
+LONG_FORM_THRESHOLD_S = 120.0
+
+_EMOTION_DEFAULT_TENSION: dict[str, float] = {
+    'hook': 0.55,
+    'curious': 0.45,
+    'happy': 0.30,
+    'warm': 0.25,
+    'sad': 0.40,
+    'smug': 0.45,
+    'determined': 0.60,
+    'tense': 0.72,
+    'scared': 0.88,
+    'panic': 0.88,
+    'twist': 0.92,
+    'triumph': 0.75,
+    'neutral': 0.25,
+    'eerie_deadpan': 0.65,
+    'sarcastic_smug': 0.45,
+    'win_hyped': 0.75,
+    'casual': 0.25,
+}
+
+_OUTRO_PROMO_RE = re.compile(
+    r'\b(?:'
+    r'subscribe(?:\s+for|\s+now|\s+so|\s+to)?|'
+    r'like\s*(?:&|and)\s*(?:subscribe|comment|follow)|'
+    r'comment\s+(?:below|your|which|how|what|honestly)|'
+    r'follow\s+(?:for|me|us|along)|'
+    r'hit\s+(?:the\s+)?bell|'
+    r'smash\s+(?:the\s+)?like|'
+    r'(?:for\s+more|daily)\s+(?:3d\s+)?(?:surreal\s+)?stories|'
+    r'watch\s+(?:today\'?s|the\s+full|next)|'
+    r'next\s+episode\'?s?|'
+    r'part\s+(?:two|2)\b|'
+    r'link\s+in\s+(?:bio|description)'
+    r')\b',
+    re.IGNORECASE,
+)
 
 PathLike = Union[str, Path]
 
@@ -155,18 +217,455 @@ def _explicit_times(data: object, *keys: str) -> list[float]:
     return []
 
 
+def is_outro_promo_line(text: object, emotion: object = '', index: int = 0, total: int = 1) -> bool:
+    """Return True when a line is an outro CTA/promo (never eligible for climax huss)."""
+    txt = str(text or '').strip()
+    if not txt:
+        return False
+    if _OUTRO_PROMO_RE.search(txt):
+        return True
+    # Also guard an explicit CTA tail if it explicitly asks viewers to engage in the final beat
+    if total >= 3 and index >= total - 1 and re.search(r'\b(like|comment|subscribe|follow)\b', txt, re.IGNORECASE):
+        if str(emotion or '').strip().lower() not in ('twist', 'scared', 'tense'):
+            return True
+    return False
+
+
+def _is_long_format(
+    duration: Optional[float],
+    cues_data: object = None,
+    script_data: object = None,
+) -> bool:
+    if duration is not None and duration >= LONG_FORM_THRESHOLD_S:
+        return True
+    for obj in (script_data, cues_data):
+        if not isinstance(obj, Mapping):
+            continue
+        fmt = str(obj.get('format') or obj.get('aspect') or '').strip().lower()
+        if fmt in ('long', 'long-form', 'longform', '16:9', 'widescreen', 'horizontal'):
+            return True
+    return False
+
+
+def _resolve_duration(
+    duration: Optional[float],
+    cues_data: object = None,
+    lines_data: object = None,
+    timeline: Sequence[Mapping[str, Any]] = (),
+    cues: Sequence[Mapping[str, Any]] = (),
+) -> float:
+    parsed = _num(duration)
+    if parsed is not None and parsed > 0:
+        return float(parsed)
+    for src in (cues_data, lines_data):
+        if isinstance(src, Mapping):
+            d = _num(src.get('duration'))
+            if d is not None and d > 0:
+                return float(d)
+    max_t = 0.0
+    if timeline:
+        max_t = max(max_t, max(float(item.get('end', 0.0)) for item in timeline))
+    if cues:
+        cue_ts = [t for t in (_cue_time(c) for c in cues) if t is not None]
+        if cue_ts:
+            max_t = max(max_t, max(cue_ts) + 0.5)
+    if max_t > 0:
+        return max_t + 0.9
+    return 50.0
+
+
+def _build_story_timeline(
+    cues_data: object = None,
+    lines_data: object = None,
+    script_data: object = None,
+    duration: Optional[float] = None,
+) -> list[dict[str, Any]]:
+    """Merge script.json (emotion/tension/sfx/speaker) with data/lines.json timings."""
+    raw_timings: list[Mapping[str, Any]] = []
+    if isinstance(lines_data, Mapping) and isinstance(lines_data.get('lines'), (list, tuple)):
+        raw_timings = [ln for ln in lines_data['lines'] if isinstance(ln, Mapping)]
+    elif isinstance(lines_data, (list, tuple)):
+        raw_timings = [ln for ln in lines_data if isinstance(ln, Mapping)]
+
+    raw_script_lines: list[Mapping[str, Any]] = []
+    if isinstance(script_data, Mapping) and isinstance(script_data.get('lines'), (list, tuple)):
+        raw_script_lines = [ln for ln in script_data['lines'] if isinstance(ln, Mapping)]
+
+    n = max(len(raw_timings), len(raw_script_lines))
+    if n == 0:
+        return []
+
+    est_dur = _num(duration)
+    if est_dur is None or est_dur <= 0:
+        for src in (cues_data, lines_data):
+            if isinstance(src, Mapping):
+                d = _num(src.get('duration'))
+                if d is not None and d > 0:
+                    est_dur = float(d)
+                    break
+    if est_dur is None or est_dur <= 0:
+        est_dur = max(10.0, n * 2.5)
+
+    timeline: list[dict[str, Any]] = []
+    cursor = 0.4
+    usable = max(1.0, float(est_dur) - 1.3)
+    slot = usable / max(1, n)
+
+    for idx in range(n):
+        t_entry = raw_timings[idx] if idx < len(raw_timings) else {}
+        s_entry = raw_script_lines[idx] if idx < len(raw_script_lines) else {}
+
+        st = _cue_time(t_entry)
+        en = _num(t_entry.get('end')) if isinstance(t_entry, Mapping) else None
+        if st is None:
+            st = round(cursor, 3)
+        if en is None or en <= st:
+            en = round(st + slot * 0.9, 3)
+        cursor = max(cursor, float(en) + 0.1)
+
+        text = str(s_entry.get('text') or t_entry.get('text') or '')
+        raw_emo = s_entry.get('emotion') or t_entry.get('emotion') or t_entry.get('expr') or 'neutral'
+        emotion = str(raw_emo).strip().lower() or 'neutral'
+
+        raw_tension = _num(s_entry.get('tension'))
+        if raw_tension is None:
+            raw_tension = _num(t_entry.get('tension'))
+        if raw_tension is None:
+            tension = _EMOTION_DEFAULT_TENSION.get(emotion, 0.30)
+        else:
+            tension = max(0.0, min(1.0, float(raw_tension)))
+
+        raw_sfx = s_entry.get('sfx')
+        sfx = str(raw_sfx).strip().lower() if isinstance(raw_sfx, str) and raw_sfx.strip() else None
+        speaker = str(s_entry.get('speaker') or t_entry.get('speaker') or 'narrator').strip() or 'narrator'
+
+        timeline.append({
+            'i': idx,
+            'start': round(float(st), 3),
+            'end': round(float(en), 3),
+            'text': text,
+            'emotion': emotion,
+            'tension': round(float(tension), 4),
+            'sfx': sfx,
+            'speaker': speaker,
+            'is_promo': is_outro_promo_line(text, emotion=emotion, index=idx, total=n),
+        })
+    return timeline
+
+
+def _line_for_time(t: float, timeline: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
+    best: Optional[Mapping[str, Any]] = None
+    best_dist = float('inf')
+    for ln in timeline:
+        st = float(ln['start'])
+        en = float(ln['end'])
+        if st - 0.15 <= t <= en + 0.25:
+            return ln
+        dist = min(abs(t - st), abs(t - en))
+        if dist < best_dist:
+            best_dist = dist
+            best = ln
+    return best if best_dist <= 1.2 else None
+
+
+def _is_in_promo_window(t: float, timeline: Sequence[Mapping[str, Any]]) -> bool:
+    for ln in timeline:
+        if not ln.get('is_promo'):
+            continue
+        if float(ln['start']) - 0.2 <= t <= float(ln['end']) + 1.5:
+            return True
+    return False
+
+
+def _budget_bam_candidates(
+    candidates: Sequence[Mapping[str, Any]],
+    *,
+    cap: int,
+    min_spacing: float,
+) -> list[float]:
+    """Select highest-priority bam hits respecting strict cap & minimum temporal spacing."""
+    if cap <= 0 or not candidates:
+        return []
+    ranked = sorted(candidates, key=lambda c: (-float(c['score']), float(c['t'])))
+    selected: list[float] = []
+    for cand in ranked:
+        t = float(cand['t'])
+        if all(abs(t - kept) >= min_spacing - 1e-6 for kept in selected):
+            selected.append(t)
+            if len(selected) >= cap:
+                break
+    return sorted(selected)
+
+
+def _build_tension_segments(
+    timeline: Sequence[Mapping[str, Any]],
+    duration: float,
+    max_segments: int = 12,
+) -> list[tuple[float, float, float]]:
+    """Quantize tension curve into compact (t0, t1, bgm_mult) spans for FFmpeg volume envelope."""
+    if not timeline or duration <= 0:
+        return []
+    spans: list[tuple[float, float, float]] = []
+    for ln in timeline:
+        st = max(0.0, float(ln['start']))
+        en = min(duration, max(st + 0.05, float(ln['end'])))
+        tens = float(ln.get('tension', 0.3))
+        emo = str(ln.get('emotion', 'neutral')).lower()
+        if emo in ('sad', 'warm'):
+            mult = 0.88 + 0.10 * tens
+        elif emo in ('twist', 'triumph', 'scared'):
+            mult = 1.04 + 0.18 * tens
+        else:
+            mult = 0.92 + 0.22 * tens
+        mult = round(max(0.85, min(1.25, mult)), 2)
+        if spans and abs(spans[-1][2] - mult) <= 0.04:
+            prev_st, _, prev_m = spans[-1]
+            spans[-1] = (prev_st, en, round((prev_m + mult) / 2.0, 2))
+        else:
+            spans.append((st, en, mult))
+
+    while len(spans) > max_segments:
+        # Merge adjacent pair with smallest multiplier delta
+        best_idx = min(range(len(spans) - 1), key=lambda i: abs(spans[i][2] - spans[i + 1][2]))
+        a_st, _, a_m = spans[best_idx]
+        _, b_en, b_m = spans[best_idx + 1]
+        spans[best_idx:best_idx + 2] = [(a_st, b_en, round((a_m + b_m) / 2.0, 2))]
+
+    return [(round(s, 3), round(e, 3), m) for s, e, m in spans if e > s and abs(m - 1.0) >= 0.03]
+
+
+def choreograph_viral_audio(
+    cues_data: object,
+    lines_data: object = None,
+    script_data: object = None,
+    *,
+    duration: Optional[float] = None,
+    max_bams_short: int = MAX_BAMS_SHORT,
+    max_bams_long: int = MAX_BAMS_LONG,
+    min_bam_spacing_short: float = MIN_BAM_SPACING_SHORT,
+    min_bam_spacing_long: float = MIN_BAM_SPACING_LONG,
+    max_huss_short: int = MAX_HUSS_SHORT,
+    max_huss_long: int = MAX_HUSS_LONG,
+) -> dict[str, Any]:
+    """Choreograph budgeted bam hits, accurate non-promo huss twists, subtle SFX hints, and tension bed.
+
+    Reads line emotions, tension curve (0.0..1.0), and sfx hints across
+    script.json + data/lines.json + data/cues.json.
+    """
+    cues: list[Mapping[str, Any]] = []
+    if isinstance(cues_data, Mapping):
+        raw_cues = cues_data.get('cues', [])
+        if isinstance(raw_cues, (list, tuple)):
+            cues = [c for c in raw_cues if isinstance(c, Mapping)]
+    elif isinstance(cues_data, (list, tuple)):
+        cues = [c for c in cues_data if isinstance(c, Mapping)]
+
+    timeline = _build_story_timeline(cues_data, lines_data, script_data, duration=duration)
+    dur = _resolve_duration(duration, cues_data, lines_data, timeline, cues=cues)
+    is_long = _is_long_format(dur, cues_data=cues_data, script_data=script_data)
+
+    # 1. Gather all candidate bam timestamps with priority scoring
+    bam_map: dict[float, dict[str, Any]] = {}
+
+    def _add_bam(t_val: float, base_score: float, reason: str) -> None:
+        t_rnd = round(float(t_val), 3)
+        if t_rnd < 0.0 or t_rnd >= dur - 0.1:
+            return
+        if timeline and _is_in_promo_window(t_rnd, timeline):
+            return
+        ln = _line_for_time(t_rnd, timeline) if timeline else None
+        score = float(base_score)
+        if ln is not None:
+            idx = int(ln['i'])
+            tens = float(ln.get('tension', 0.3))
+            prev_tens = float(timeline[idx - 1].get('tension', tens)) if idx > 0 else 0.25
+            jump = max(0.0, tens - prev_tens)
+            emo = str(ln.get('emotion', 'neutral')).lower()
+            score += jump * 6.0 + tens * 2.5
+            if emo == 'twist':
+                score += 4.0
+            elif emo in ('scared', 'triumph', 'hook'):
+                score += 2.0
+            # Local act climax bonus if tension peaks here vs immediate neighbors
+            nxt_tens = float(timeline[idx + 1].get('tension', 0.0)) if idx + 1 < len(timeline) else 0.0
+            if tens >= 0.65 and tens >= prev_tens and tens >= nxt_tens:
+                score += 2.5
+        if t_rnd <= 1.2:
+            score += 1.2
+        existing = bam_map.get(t_rnd)
+        if existing is None or score > existing['score']:
+            bam_map[t_rnd] = {'t': t_rnd, 'score': score, 'reason': reason}
+
+    for t in _explicit_times(cues_data, 'major_cuts', 'majorCuts', 'cuts'):
+        _add_bam(t, 5.0, 'explicit_major_cut')
+
+    for cue in cues:
+        t = _cue_time(cue)
+        if t is None:
+            continue
+        cue_type = str(cue.get('type', '')).lower()
+        gain_bonus = (_num(cue.get('gain')) or 0.9) * 0.5
+        if cue.get('major') or cue.get('is_major') or cue.get('major_cut') or cue.get('scene_cut'):
+            _add_bam(t, 3.5 + gain_bonus, 'flagged_cue')
+        elif 'cut' in cue_type:
+            _add_bam(t, 3.0 + gain_bonus, 'cut_cue')
+        elif cue_type in ('boom', 'vineboom', 'bam'):
+            _add_bam(t, 2.5 + gain_bonus, 'boom_cue')
+
+    for ln in timeline:
+        if ln.get('is_promo'):
+            continue
+        if ln.get('sfx') == 'bam':
+            _add_bam(float(ln['start']), 10.0, 'script_sfx_bam')
+        elif ln.get('emotion') == 'twist' and not bam_map:
+            _add_bam(float(ln['start']), 4.0, 'twist_line')
+
+    # Fallback when neither cues nor explicit bam tags supplied cuts, but timeline has story beats
+    if not bam_map and len(timeline) >= 3:
+        for idx, ln in enumerate(timeline):
+            if idx == 0 or ln.get('is_promo'):
+                continue
+            prev_t = float(timeline[idx - 1].get('tension', 0.25))
+            if float(ln.get('tension', 0.25)) - prev_t >= 0.30:
+                _add_bam(float(ln['start']), 3.0, 'tension_jump')
+        if not bam_map:
+            for ln in timeline[1:]:
+                if not ln.get('is_promo'):
+                    _add_bam(float(ln['start']), 1.0, 'line_boundary')
+
+    cap = int(max_bams_long if is_long else max_bams_short)
+    min_sp = float(min_bam_spacing_long if is_long else min_bam_spacing_short)
+    bam_times = _budget_bam_candidates(list(bam_map.values()), cap=cap, min_spacing=min_sp)
+
+    # 2. Accurate multi-twist huss placement (NEVER on outro promo lines!)
+    huss_candidates: list[dict[str, Any]] = []
+
+    def _add_huss_cand(t_val: float, tier_score: float, source: str) -> None:
+        t_rnd = round(float(t_val), 3)
+        if t_rnd < 0.0 or t_rnd >= dur - 0.05:
+            return
+        if timeline and _is_in_promo_window(t_rnd, timeline):
+            return
+        ln = _line_for_time(t_rnd, timeline) if timeline else None
+        tens = float(ln.get('tension', 0.6)) if ln is not None else 0.5
+        huss_candidates.append({'t': t_rnd, 'score': tier_score + tens, 'source': source})
+
+    for ln in timeline:
+        if ln.get('is_promo'):
+            continue
+        if ln.get('sfx') == 'huss':
+            _add_huss_cand(float(ln['start']), 100.0, 'script_sfx_huss')
+        elif ln.get('emotion') == 'twist':
+            _add_huss_cand(float(ln['start']), 80.0, 'script_emotion_twist')
+
+    for cue in cues:
+        t = _cue_time(cue)
+        if t is None:
+            continue
+        cue_type = str(cue.get('type', '')).lower()
+        if cue.get('twist') or cue.get('is_twist') or cue_type in ('twist', 'huss'):
+            _add_huss_cand(t, 60.0, 'cue_twist')
+
+    for t in _explicit_times(cues_data, 'twist_at', 'twist_time', 'twist'):
+        _add_huss_cand(t, 60.0, 'explicit_twist')
+
+    if isinstance(lines_data, Mapping) and isinstance(lines_data.get('lines'), (list, tuple)):
+        for ln in lines_data['lines']:
+            if not isinstance(ln, Mapping):
+                continue
+            lt = _cue_time(ln)
+            if lt is not None and lt > 2.0 and str(ln.get('expr', '')).lower() == 'twist':
+                _add_huss_cand(lt, 40.0, 'lines_expr_twist')
+
+    huss_cap = int(max_huss_long if is_long else max_huss_short)
+    huss_spacing = float(MIN_HUSS_SPACING_LONG if is_long else MIN_HUSS_SPACING_SHORT)
+    huss_times = _budget_bam_candidates(huss_candidates, cap=huss_cap, min_spacing=huss_spacing)
+
+    # Fallback when no explicit twist/huss was authored anywhere: pick peak non-promo climax
+    if not huss_times:
+        non_promo = [ln for ln in timeline if not ln.get('is_promo')]
+        if non_promo:
+            # Prefer a genuine climax line in the back half of the story (never promo)
+            back_half = [ln for ln in non_promo if float(ln['start']) >= dur * 0.4] or non_promo
+            peak_ln = max(back_half, key=lambda ln: (float(ln.get('tension', 0.0)), float(ln['start'])))
+            if float(peak_ln['start']) > 0.0 and float(peak_ln['start']) < dur:
+                huss_times = [round(float(peak_ln['start']), 3)]
+        elif bam_times and not timeline:
+            huss_times = [bam_times[-1]]
+
+    twist: Optional[float] = huss_times[-1] if huss_times else None
+
+    # 3. Merge subtle SFX cues from cues.json + script.json "sfx" hints
+    subtle_cues: list[dict[str, Any]] = []
+    for c in cues:
+        ctype = str(c.get('type', '')).lower()
+        if ctype in SUBTLE_VIRAL_SFX_LEVELS:
+            subtle_cues.append(dict(c))
+
+    for ln in timeline:
+        sfx_name = ln.get('sfx')
+        if not sfx_name or sfx_name in ('bam', 'huss'):
+            continue
+        if sfx_name not in SUBTLE_VIRAL_SFX_LEVELS:
+            continue
+        lt = float(ln['start'])
+        if lt < 0 or lt >= dur:
+            continue
+        already = any(
+            str(c.get('type', '')).lower() == sfx_name
+            and (_cue_time(c) is not None and abs(float(_cue_time(c)) - lt) < 0.45)  # type: ignore[arg-type]
+            for c in subtle_cues
+        )
+        if not already:
+            subtle_cues.append({'t': lt, 'type': sfx_name, 'gain': 0.9, 'source': 'script'})
+
+    subtle_cues.sort(key=lambda c: float(_cue_time(c) or 0.0))
+
+    tension_curve = [
+        {
+            't': float(ln['start']),
+            'end': float(ln['end']),
+            'tension': float(ln['tension']),
+            'emotion': ln['emotion'],
+            'speaker': ln['speaker'],
+        }
+        for ln in timeline
+    ]
+    tension_segments = _build_tension_segments(timeline, dur)
+    outro_promo_indices = [int(ln['i']) for ln in timeline if ln.get('is_promo')]
+
+    tensions = [float(ln['tension']) for ln in timeline]
+    return {
+        'bam_times': bam_times,
+        'huss_times': huss_times,
+        'twist': twist,
+        'subtle_cues': subtle_cues,
+        'tension_curve': tension_curve,
+        'tension_segments': tension_segments,
+        'is_long': is_long,
+        'duration': round(dur, 3),
+        'outro_promo_indices': outro_promo_indices,
+        'stats': {
+            'raw_bam_candidates': len(bam_map),
+            'selected_bams': len(bam_times),
+            'huss_count': len(huss_times),
+            'subtle_sfx_count': len(subtle_cues),
+            'avg_tension': round(sum(tensions) / len(tensions), 3) if tensions else 0.0,
+            'peak_tension': round(max(tensions), 3) if tensions else 0.0,
+        },
+    }
+
+
 def extract_major_cuts(
     cues_data: object,
     lines_data: object = None,
+    script_data: object = None,
 ) -> tuple[list[float], Optional[float]]:
     """Return (major_cut_times, twist_time) for the viral mix.
 
-    Cuts, in priority order: an explicit major_cuts/cuts list in cues.json;
-    cues flagged major/is_major/scene_cut/major_cut or typed *cut*; plus
-    boom / vineboom cues (impact/reveal beats) when present; otherwise
-    data/lines.json line starts (boundaries) excluding t=0. Twist: an explicit twist* field or
-    twist-flagged cue if present, else the last major cut, else None.
-    Times are sorted, de-duplicated and >= 0.
+    Preserves legacy behavior for small cue lists while enforcing strict bam
+    budgeting when candidates exceed the format cap (stopping 70-boom spam)
+    and preventing huss placement on outro promo lines.
     """
     cues: list = []
     if isinstance(cues_data, Mapping):
@@ -189,9 +688,9 @@ def extract_major_cuts(
             cuts.append(t)
         elif 'cut' in cue_type:
             cuts.append(t)
-        if cue_type in ('boom', 'vineboom'):
+        if cue_type in ('boom', 'vineboom', 'bam'):
             boom_times.append(t)
-        if cue.get('twist') or cue.get('is_twist') or cue_type == 'twist':
+        if cue.get('twist') or cue.get('is_twist') or cue_type in ('twist', 'huss'):
             twist_times.append(t)
 
     cuts.extend(boom_times)
@@ -202,21 +701,29 @@ def extract_major_cuts(
 
     major_cuts = sorted({t for t in cuts if t >= 0})
     explicit_twist = _explicit_times(cues_data, 'twist_at', 'twist_time', 'twist')
+    dur_hint = cues_data.get('duration') if isinstance(cues_data, Mapping) else None
+    is_long = _is_long_format(_num(dur_hint), cues_data=cues_data, script_data=script_data)
+    cap = MAX_BAMS_LONG if is_long else MAX_BAMS_SHORT
+
+    if script_data is not None or len(major_cuts) > cap or is_long:
+        choreo = choreograph_viral_audio(cues_data, lines_data=lines_data, script_data=script_data)
+        return choreo['bam_times'], choreo['twist']
+
     line_times: list[float] = []
     line_twists: list[float] = []
     if lines_data is not None:
         raw_lines = lines_data.get('lines', []) if isinstance(lines_data, Mapping) else lines_data
         if isinstance(raw_lines, (list, tuple)):
-            for ln in raw_lines:
-                if not isinstance(ln, Mapping):
-                    continue
+            raw_list = [ln for ln in raw_lines if isinstance(ln, Mapping)]
+            for idx, ln in enumerate(raw_list):
                 lt = _cue_time(ln)
                 if lt is not None and lt > 2.0:
+                    if is_outro_promo_line(ln.get('text', ''), emotion=ln.get('expr', ''), index=idx, total=len(raw_list)):
+                        continue
                     line_times.append(lt)
                     if str(ln.get('expr', '')).lower() in ('twist', 'panic'):
                         line_twists.append(lt)
 
-    # If cues only contained t=0 opening boom, add a couple mid/late scene-turn booms cleanly
     if line_times and not [t for t in major_cuts if t > 0.5] and len(line_times) >= 4:
         turn_indices = sorted({len(line_times) // 3, (2 * len(line_times)) // 3})
         for ti in turn_indices:
@@ -238,6 +745,20 @@ def extract_major_cuts(
     return major_cuts, twist
 
 
+def _format_tension_volume_expr(segments: Sequence[tuple[float, float, float]]) -> Optional[str]:
+    if not segments:
+        return None
+    terms = []
+    for st, en, mult in segments:
+        delta = round(float(mult) - 1.0, 3)
+        if abs(delta) < 0.02:
+            continue
+        terms.append(f'{delta:+.3f}*between(t,{st:.3f},{en:.3f})')
+    if not terms:
+        return None
+    return '1.0' + ''.join(terms)
+
+
 def build_viral_mix_command(
     narration: PathLike,
     bgm: PathLike,
@@ -248,28 +769,34 @@ def build_viral_mix_command(
     major_cuts: Sequence[float] = (),
     twist: Optional[float] = None,
     extra_audio: Optional[PathLike] = None,
+    *,
+    huss_times: Sequence[float] = (),
+    duck_bgm: bool = False,
+    bgm_volume: Optional[float] = None,
+    tension_segments: Sequence[tuple[float, float, float]] = (),
 ) -> list[str]:
     """Pure: argv for ONE ffmpeg viral mix (narration + looped BGM + stingers + optional dynamic SFX layer).
 
     BGM is stream_loop-ed and trimmed to ``duration`` at BGM_VOLUME under the
-    narration; bam is delayed (adelay) to each major cut at BAM_VOLUME; huss
-    is delayed to the twist at HUSS_VOLUME. Streams are normalised to stereo
-    48 kHz, mixed with amix normalize=0, then soft-limited with alimiter
-    (mirrors the synthesized path's tanh limiter + -1 dBFS peak).
-    Bam/huss inputs are omitted when they have no placement.
+    narration; when ``duck_bgm=True``, uses FFmpeg ``sidechaincompress`` keyed
+    by the narration stream (plus optional emotional tension envelope) so BGM
+    ducks cleanly under dense speech and swells in pauses/climax resolutions.
     """
     duration = float(duration)
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError(f'duration must be a positive number, got {duration!r}')
     cuts = sorted({float(t) for t in major_cuts if _num(t) is not None and 0 <= float(t) < duration})
-    twist_time: Optional[float] = None
-    if twist is not None:
+
+    huss_list: list[float] = []
+    if huss_times:
+        huss_list = sorted({float(t) for t in huss_times if _num(t) is not None and 0 <= float(t) < duration})
+    elif twist is not None:
         parsed = _num(twist)
         if parsed is not None and 0 <= parsed < duration:
-            twist_time = parsed
+            huss_list = [float(parsed)]
 
     has_bam = bam is not None and bool(cuts)
-    has_huss = huss is not None and twist_time is not None
+    has_huss = huss is not None and bool(huss_list)
     has_extra = extra_audio is not None
     next_idx = 2
     idx_bam = next_idx if has_bam else None
@@ -282,10 +809,22 @@ def build_viral_mix_command(
 
     dur_s = f'{duration:.3f}'
     norm = f'aresample={SR},aformat=channel_layouts=stereo'
-    filters: list[str] = [
-        f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[narr]',
-        f'[1:a]{norm},volume={_fmt_volume(BGM_VOLUME)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm]',
-    ]
+    bgm_vol = BGM_VOLUME if bgm_volume is None else float(bgm_volume)
+    tension_expr = _format_tension_volume_expr(tension_segments) if duck_bgm else None
+
+    filters: list[str] = []
+    if duck_bgm:
+        filters.append(f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS,asplit=2[narr][narr_sc]')
+        filters.append(f'[1:a]{norm},volume={_fmt_volume(bgm_vol)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm_pre]')
+        if tension_expr:
+            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=120:release=450:makeup=1[bgm_sc]')
+            filters.append(f"[bgm_sc]volume='{tension_expr}':eval=frame[bgm]")
+        else:
+            filters.append('[bgm_pre][narr_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=120:release=450:makeup=1[bgm]')
+    else:
+        filters.append(f'[0:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[narr]')
+        filters.append(f'[1:a]{norm},volume={_fmt_volume(bgm_vol)},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[bgm]')
+
     labels = ['narr', 'bgm']
     if has_bam:
         splits = ''.join(f'[bamraw{i}]' for i in range(len(cuts)))
@@ -298,12 +837,23 @@ def build_viral_mix_command(
             )
             labels.append(f'bam{i}')
     if has_huss:
-        delay_ms = int(round(float(twist_time) * 1000))  # type: ignore[arg-type]
-        filters.append(
-            f'[{idx_huss}:a]{norm},volume={_fmt_volume(HUSS_VOLUME)},adelay={delay_ms}|{delay_ms},'
-            f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[huss]'
-        )
-        labels.append('huss')
+        if len(huss_list) == 1:
+            delay_ms = int(round(float(huss_list[0]) * 1000))
+            filters.append(
+                f'[{idx_huss}:a]{norm},volume={_fmt_volume(HUSS_VOLUME)},adelay={delay_ms}|{delay_ms},'
+                f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[huss]'
+            )
+            labels.append('huss')
+        else:
+            hsplits = ''.join(f'[hussraw{i}]' for i in range(len(huss_list)))
+            filters.append(f'[{idx_huss}:a]{norm},asplit={len(huss_list)}{hsplits}')
+            for i, ht in enumerate(huss_list):
+                delay_ms = int(round(float(ht) * 1000))
+                filters.append(
+                    f'[hussraw{i}]volume={_fmt_volume(HUSS_VOLUME)},adelay={delay_ms}|{delay_ms},'
+                    f'apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[huss{i}]'
+                )
+                labels.append(f'huss{i}')
     if has_extra:
         filters.append(
             f'[{idx_extra}:a]{norm},apad,atrim=0:{dur_s},asetpts=PTS-STARTPTS[sfx]'
@@ -606,13 +1156,16 @@ def _dream_epiano_chord(t_arr, freqs):
     return out / max(1, len(freqs))
 
 
-def music_slow(dur=DUR, cid='backpage'):
+def music_slow(dur=DUR, cid='backpage', tension_curve=None):
     """Viral @therealkai37 / @Gneef / @DripDyl / @GreenBroRants surreal storytelling BGM bed:
     - backpage (@onthebackpage): 94 BPM F#maj7 Temporex-'Numbers'-inspired hazy detuned e-piano + nostalgic bell hook + cozy lo-fi indie groove.
     - promptlogic (@promptlogiclab): 100 BPM Gmaj/Em9 quirky dream-synth keys + marimba pluck arpeggio + warm bounce bass.
     """
+    global rng
+    if rng is None:
+        rng = np.random.default_rng(11)
     is_bp = 'backpage' in str(cid).lower()
-    total_samples = N
+    total_samples = N if N > 0 else max(1, int(float(dur) * SR) + SR // 10)
     x = np.zeros(total_samples)
 
     if is_bp:
@@ -775,6 +1328,22 @@ def music_slow(dur=DUR, cid='backpage'):
             if s_c > s_b:
                 x[s_b:s_c] *= np.linspace(0.05, 1.0, s_c - s_b)
 
+    # Smooth emotional tension swell envelope when story tension curve is supplied
+    if tension_curve:
+        pts_t = [0.0]
+        pts_v = [1.0]
+        for pt in tension_curve:
+            pt_t = float(pt.get('t', 0.0))
+            tens = max(0.0, min(1.0, float(pt.get('tension', 0.3))))
+            emo = str(pt.get('emotion', 'neutral')).lower()
+            gain_mult = 0.88 + 0.28 * tens if emo not in ('sad', 'warm') else 0.82 + 0.12 * tens
+            pts_t.append(max(pts_t[-1] + 0.001, pt_t))
+            pts_v.append(gain_mult)
+        pts_t.append(max(pts_t[-1] + 0.001, float(dur) + 0.2))
+        pts_v.append(pts_v[-1])
+        sample_t = np.arange(total_samples) / SR
+        x *= np.interp(sample_t, pts_t, pts_v)
+
     # Smooth micro-ramp at t=0 so hook lands cleanly, 1.8s fade-out at end
     fi = int(0.06 * SR)
     if total_samples > fi:
@@ -865,25 +1434,68 @@ def main() -> None:
     narration_path = P / 'data' / 'narration.wav'
     mus = script.get('music', 'slow')
 
+    lines_data: object = None
+    lines_path = P / 'data' / 'lines.json'
+    if lines_path.exists():
+        try:
+            lines_data = json.loads(lines_path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            lines_data = None
+
+    choreo = choreograph_viral_audio(cj, lines_data=lines_data, script_data=script, duration=DUR)
+
     # Viral path first: needs no numpy/scipy. Any failure falls through to the
     # exact synthesized mix below, so runs without downloads never break.
     if mus and mus != 'none':
         present, missing = find_sfx_assets(project_dir=P)
         try:
             has_narration = narration_path.is_file() and narration_path.stat().st_size > 0
+            narration_size = narration_path.stat().st_size if has_narration else 0
         except OSError:
             has_narration = False
+            narration_size = 0
         if not missing and has_narration:
-            lines_data: object = None
-            lines_path = P / 'data' / 'lines.json'
-            if lines_path.exists():
+            cache = None
+            mix_cache_key = None
+            use_cache = (
+                _asset_cache is not None
+                and _asset_cache.is_cache_enabled()
+                and narration_size > 44
+                and bool(script.get('use_cache', True))
+            )
+            if use_cache and _asset_cache is not None:
                 try:
-                    lines_data = json.loads(lines_path.read_text(encoding='utf-8'))
-                except (OSError, ValueError):
-                    lines_data = None
-            major_cuts, twist = extract_major_cuts(cj, lines_data)
+                    cache = _asset_cache.AssetCache()
+                    narr_hash = _asset_cache.hash_file(narration_path)
+                    cues_hash = _asset_cache.canonical_json_hash({
+                        'cues': cj,
+                        'choreo': {
+                            'bams': choreo['bam_times'],
+                            'huss': choreo['huss_times'],
+                            'subtle': choreo['subtle_cues'],
+                            'tension_segments': choreo['tension_segments'],
+                        },
+                    })
+                    mix_profile = {
+                        'mode': 'viral',
+                        'bgm_vol': BGM_VOLUME,
+                        'bam_vol': BAM_VOLUME,
+                        'huss_vol': HUSS_VOLUME,
+                        'duck_bgm': True,
+                    }
+                    mix_cache_key = _asset_cache.audio_mix_key(narr_hash, cues_hash, mix_profile=mix_profile)
+                    if cache.copy_to(_asset_cache.CATEGORY_AUDIO_MIXES, mix_cache_key, out_wav):
+                        print(f"data/mix.wav: {DUR:.2f} s · viral mix (audio_mixes cache hit)")
+                        return
+                except Exception:
+                    cache = None
+                    mix_cache_key = None
+
+            major_cuts = choreo['bam_times']
+            twist = choreo['twist']
+            huss_times = choreo['huss_times']
             sfx_layer = _synthesize_subtle_sfx_layer(
-                cj.get('cues', []), DUR, P / 'data' / '_viral_sfx_layer.wav'
+                choreo['subtle_cues'], DUR, P / 'data' / '_viral_sfx_layer.wav'
             )
             viral_cmd = build_viral_mix_command(
                 narration=narration_path,
@@ -894,21 +1506,56 @@ def main() -> None:
                 duration=DUR,
                 major_cuts=major_cuts,
                 twist=twist,
+                huss_times=huss_times,
                 extra_audio=sfx_layer,
+                duck_bgm=True,
+                tension_segments=choreo['tension_segments'],
             )
+            ran_ok = False
             try:
                 subprocess.run(viral_cmd, check=True)
-                print(
-                    f"data/mix.wav: {DUR:.2f} s · viral mix · BGM {BGM_FILE} @ {BGM_VOLUME:g} looped · "
-                    f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts · huss @ {_fmt_volume(HUSS_VOLUME)} "
-                    f"at twist {twist if twist is not None else 'n/a'}"
+                ran_ok = True
+            except subprocess.CalledProcessError:
+                # Safe fallback filter chain without sidechaincompress/tension eval
+                fallback_cmd = build_viral_mix_command(
+                    narration=narration_path,
+                    bgm=present[BGM_FILE],
+                    bam=present[BAM_FILE],
+                    huss=present[HUSS_FILE],
+                    output=out_wav,
+                    duration=DUR,
+                    major_cuts=major_cuts,
+                    twist=twist,
+                    huss_times=huss_times,
+                    extra_audio=sfx_layer,
+                    duck_bgm=False,
                 )
-                return
-            except (OSError, subprocess.CalledProcessError) as exc:
+                try:
+                    subprocess.run(fallback_cmd, check=True)
+                    ran_ok = True
+                except (OSError, subprocess.CalledProcessError) as exc:
+                    print(
+                        f"Warning: viral ffmpeg mix failed ({exc}); falling back to synthesized mix.",
+                        file=sys.stderr,
+                    )
+            except OSError as exc:
                 print(
                     f"Warning: viral ffmpeg mix failed ({exc}); falling back to synthesized mix.",
                     file=sys.stderr,
                 )
+
+            if ran_ok:
+                if cache is not None and mix_cache_key and out_wav.is_file() and out_wav.stat().st_size > 44:
+                    try:
+                        cache.put_file(_asset_cache.CATEGORY_AUDIO_MIXES, mix_cache_key, out_wav, ext='.wav', metadata={'duration': DUR})
+                    except Exception:
+                        pass
+                print(
+                    f"data/mix.wav: {DUR:.2f} s · viral mix · BGM {BGM_FILE} @ {BGM_VOLUME:g} looped (ducked) · "
+                    f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts · huss @ {_fmt_volume(HUSS_VOLUME)} "
+                    f"at twist(s) {huss_times if huss_times else 'n/a'}"
+                )
+                return
         else:
             reasons: list[str] = []
             if missing:
@@ -942,7 +1589,7 @@ def main() -> None:
     if mus and mus != 'none':
         cid = script.get('channel', 'backpage')
         if mus in ('slow', 'bed', 'ambient', 'tension'):
-            m = music_slow(dur=DUR, cid=cid)
+            m = music_slow(dur=DUR, cid=cid, tension_curve=choreo['tension_curve'])
         else:
             # Custom external audio file
             custom_file = P / mus
@@ -952,7 +1599,7 @@ def main() -> None:
                 m[:len(a)] = a.mean(1)
                 m /= (np.abs(m).max() + 1e-9)
             else:
-                m = music_slow(dur=DUR, cid=cid)
+                m = music_slow(dur=DUR, cid=cid, tension_curve=choreo['tension_curve'])
 
         # Music volume: -19.5 dBFS (catchy @Gneef/@therealkai37 surreal keys bed, ducked smoothly under voice)
         m = np.stack([m, m], 1) * db(-19.5 if voice is not None else -17.5)
@@ -965,8 +1612,14 @@ def main() -> None:
             m *= (1.0 - 0.52 * np.clip(lev * 3.5, 0.0, 1.0))[:, None]
         mix += m
 
-    # 3. Procedural Sound Effects
-    for c in cj.get('cues', []):
+    # 3. Procedural Sound Effects (budgeted + script hints merged)
+    synth_cues = list(choreo['subtle_cues'])
+    for bt in choreo['bam_times']:
+        synth_cues.append({'t': bt, 'type': 'boom', 'gain': 0.95})
+    for ht in choreo['huss_times']:
+        synth_cues.append({'t': ht, 'type': 'subdrop', 'gain': 1.0})
+
+    for c in synth_cues:
         fn = FX.get(c['type'])
         if not fn:
             continue
@@ -984,7 +1637,7 @@ def main() -> None:
     mix *= db(-1) / (np.abs(mix).max() + 1e-9)
 
     wavfile.write(out_wav, SR, (mix * 32767).astype(np.int16))
-    print(f"data/mix.wav: {DUR:.2f} s · voice: {'yes' if voice is not None else 'NO'} · music: {mus} (slow cinematic bed) · {len(cj.get('cues', []))} cues")
+    print(f"data/mix.wav: {DUR:.2f} s · voice: {'yes' if voice is not None else 'NO'} · music: {mus} (slow cinematic bed) · {len(synth_cues)} cues")
 
 
 if __name__ == '__main__':

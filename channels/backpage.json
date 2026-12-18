@@ -21,6 +21,9 @@
   "token_path": "tokens/token_backpage.json",
   "queue_path": "topics/backpage_queue.txt",
   "history_path": "history/backpage_published.json",
+  "self_declared_made_for_kids": false,
+  "story_universe": "In This Town: mysterious rule-bound neighborhoods and midnight survival thresholds told through rich 3D block-world storytelling.",
+  "audience": "Curiosity-driven viewers obsessed with surreal rule-world mysteries, survival twists, and atmospheric 'In This Town' 3D stories.",
   "target_audience": "Curiosity-driven viewers obsessed with 'Inside the Breaking Point': X-ray explainers on what happens when the human body, brain, or civilization hits its limit.",
   "allowed_categories": {
     "Category 4": "Human Body & Brain Breaking Points, What-If Science, Cognitive Glitches, Sensory Limits",

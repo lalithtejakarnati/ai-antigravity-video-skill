@@ -226,6 +226,7 @@ def build_short_prompt(
     topic: str,
     channel_id: str,
     clean_topic_name: str | None = None,
+    series_bible: Mapping[str, Any] | None = None,
 ) -> str:
     """Prompt an LLM for a 45-60s 'In This Town' Shorts/long-safe script.
 
@@ -235,12 +236,26 @@ def build_short_prompt(
     subject = (clean_topic_name or topic or "").strip()
     word_min = round(SHORT_MIN_SECONDS * WORDS_PER_SECOND)
     word_max = round(SHORT_MAX_SECONDS * WORDS_PER_SECOND)
+    bible_note = ""
+    if isinstance(series_bible, Mapping):
+        chars = [
+            f"{c.get('name')} ({c.get('id')})"
+            for c in (series_bible.get("characters") or [])
+            if isinstance(c, Mapping) and c.get("name")
+        ]
+        if chars:
+            bible_note = (
+                f"Story Bible Universe ('{series_bible.get('series_title', '')}'): "
+                f"keep standalone clarity for new viewers while featuring consistent characters: {', '.join(chars[:4])}. "
+                "Preserve clean visual palette (no neon/cyberpunk glow)."
+            )
     lines = [
         "Write a viral 'In This Town' narrated story script for a "
         f"{SHORT_MIN_SECONDS}-{SHORT_MAX_SECONDS}s short video "
         f"(about {word_min}-{word_max} spoken words at "
         f"{WORDS_PER_SECOND} words/s) about: {subject}.",
         _channel_framing(channel_id),
+        bible_note,
         _shared_rules_block(),
         _output_format_block(),
     ]
@@ -251,6 +266,7 @@ def build_long_prompt(
     topic: str,
     channel_id: str,
     series_info: Union[str, Mapping[str, Any], None] = None,
+    series_bible: Mapping[str, Any] | None = None,
 ) -> str:
     """Prompt an LLM for a 13-18min 'In This Town' long-form script.
 
@@ -261,6 +277,19 @@ def build_long_prompt(
     subject = str(topic or "").strip()
     word_min = round(LONG_MIN_SECONDS * WORDS_PER_SECOND)
     word_max = round(LONG_MAX_SECONDS * WORDS_PER_SECOND)
+    bible_note = ""
+    if isinstance(series_bible, Mapping):
+        chars = [
+            f"{c.get('name')} ({c.get('id')}, role={c.get('role', '')})"
+            for c in (series_bible.get("characters") or [])
+            if isinstance(c, Mapping) and c.get("name")
+        ]
+        if chars:
+            bible_note = (
+                f"Story Bible Continuity ('{series_bible.get('series_title', '')}'): "
+                f"consistent characters={', '.join(chars)}; "
+                "never use generic 'Story 1'/'Story 2'/'Compilation' labels; preserve rich emotional arcs and clean palette (no neon/cyberpunk)."
+            )
     lines = [
         "Write a viral 'In This Town' narrated long-form story script in 5 acts "
         f"for a {LONG_MIN_SECONDS // 60}-{LONG_MAX_SECONDS // 60} minute video "
@@ -268,6 +297,7 @@ def build_long_prompt(
         f"{WORDS_PER_SECOND} words/s; never shorten below "
         f"{LONG_MIN_SECONDS // 60} minutes) about: {subject}.",
         _channel_framing(channel_id),
+        bible_note,
         _shared_rules_block(),
         (
             "5-ACT STRUCTURE (escalate the rules across the acts):\n"
@@ -368,5 +398,203 @@ def validate_script(
             f"estimated total length {total_seconds:.0f}s is outside the "
             f"{low}-{high}s target for {'long-form' if is_long else 'short'}",
         ))
+
+    return findings
+
+
+_VALID_EMOTIONS = frozenset({
+    "hook", "curious", "happy", "tense", "scared", "sad",
+    "determined", "smug", "twist", "triumph", "warm", "neutral",
+})
+_VALID_SETTINGS = frozenset({
+    "daylight_town", "classroom_warm", "bus_interior", "twilight_plaza",
+    "lab_studio", "home_living", "park_path",
+})
+_VALID_SHOTS = frozenset({
+    "establishing", "medium", "closeup", "two_shot", "over_shoulder", "hero_pose",
+})
+_VALID_SFX = frozenset({
+    "whoosh", "pop", "tick", "chime", "alarm", "subdrop", "sparkle", "bam", "huss",
+})
+_TENSION_EMOTIONS = frozenset({"tense", "scared", "sad", "determined", "twist"})
+_WARM_RELEASE_EMOTIONS = frozenset({"happy", "triumph", "warm", "twist", "curious"})
+
+_GENERIC_ANTHOLOGY_RE = (
+    re.compile(r"\bstory\s+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b", re.IGNORECASE),
+    re.compile(r"\b(?:bonus|next)\s+story\s*:", re.IGNORECASE),
+    re.compile(r"\bcompilation\b", re.IGNORECASE),
+    re.compile(r"\(\s*\d+\s+(?:surreal\s+|town\s+|world\s+|unreal\s+)?stories[^)]*\)", re.IGNORECASE),
+)
+
+
+def validate_story_continuity_and_emotion(
+    lines: Sequence[Any],
+    series_bible: Mapping[str, Any] | None = None,
+    is_long: bool = False,
+) -> list[Finding]:
+    """Validate emotional variety, character consistency, non-repetition, and zero generic labels.
+
+    Pure and deterministic; returns ``(severity, message)`` findings compatible with
+    :func:`validate_script`.
+    """
+    findings: list[Finding] = []
+    script = list(lines) if lines else []
+    if not script:
+        return [(SEVERITY_ERROR, "script is empty: no lines to validate")]
+
+    texts: list[str] = []
+    emotions_seen: list[str] = []
+    tensions: list[float] = []
+
+    for idx, line in enumerate(script, start=1):
+        text = _line_field(line, "text").strip()
+        caps = _line_field(line, "caps").strip()
+        if not text:
+            findings.append((SEVERITY_ERROR, f"line {idx} has empty text"))
+            continue
+        texts.append(text)
+
+        blob = f"{text} {caps}"
+        for pat in _GENERIC_ANTHOLOGY_RE:
+            m = pat.search(blob)
+            if m:
+                findings.append((
+                    SEVERITY_ERROR,
+                    f"line {idx} contains generic anthology label '{m.group(0)}'",
+                ))
+                break
+
+        if isinstance(line, Mapping):
+            if "emotion" in line and line["emotion"] is not None:
+                em = str(line["emotion"]).strip().lower()
+                if em not in _VALID_EMOTIONS:
+                    findings.append((SEVERITY_ERROR, f"line {idx} has invalid emotion '{line['emotion']}'"))
+                else:
+                    emotions_seen.append(em)
+
+            if "setting" in line and line["setting"] is not None:
+                st = str(line["setting"]).strip()
+                if st not in _VALID_SETTINGS:
+                    findings.append((SEVERITY_ERROR, f"line {idx} has invalid setting '{line['setting']}'"))
+
+            if "shot" in line and line["shot"] is not None:
+                sh = str(line["shot"]).strip()
+                if sh not in _VALID_SHOTS:
+                    findings.append((SEVERITY_ERROR, f"line {idx} has invalid shot '{line['shot']}'"))
+
+            if "sfx" in line and line["sfx"] is not None:
+                sfx = str(line["sfx"]).strip()
+                if sfx and sfx not in _VALID_SFX:
+                    findings.append((SEVERITY_ERROR, f"line {idx} has invalid sfx '{line['sfx']}'"))
+
+            if "tension" in line and line["tension"] is not None:
+                try:
+                    t_val = float(line["tension"])
+                    if not (0.0 <= t_val <= 1.0):
+                        findings.append((SEVERITY_ERROR, f"line {idx} tension {t_val} outside 0.0..1.0"))
+                    else:
+                        tensions.append(t_val)
+                except (TypeError, ValueError):
+                    findings.append((SEVERITY_ERROR, f"line {idx} has non-numeric tension '{line['tension']}'"))
+
+            if "speaker" in line and line["speaker"] is not None:
+                if not str(line["speaker"]).strip():
+                    findings.append((SEVERITY_ERROR, f"line {idx} has empty speaker"))
+
+            if "cast" in line and line["cast"] is not None:
+                if not isinstance(line["cast"], list):
+                    findings.append((SEVERITY_ERROR, f"line {idx} 'cast' must be a list of character ids"))
+
+    # Non-repetition checks: no repeated multi-line blocks and no excessive duplicate lines
+    normed = [re.sub(r"\s+", " ", t.lower()) for t in texts]
+    if len(normed) >= 6:
+        seen_blocks: set[tuple[str, ...]] = set()
+        repeat_blocks = 0
+        window = 3
+        for i in range(len(normed) - window + 1):
+            blk = tuple(normed[i : i + window])
+            if blk in seen_blocks:
+                repeat_blocks += 1
+            else:
+                seen_blocks.add(blk)
+        if repeat_blocks > 0:
+            findings.append((
+                SEVERITY_ERROR,
+                f"script contains {repeat_blocks} verbatim repeated 3-line block(s)",
+            ))
+
+        unique_ratio = len(set(normed)) / len(normed)
+        min_ratio = 0.88 if is_long else 0.82
+        if unique_ratio < min_ratio:
+            findings.append((
+                SEVERITY_ERROR,
+                f"excessive line repetition: only {unique_ratio:.0%} unique lines",
+            ))
+
+    # Emotional variety & tension movement
+    if emotions_seen:
+        distinct = set(emotions_seen)
+        non_neutral = distinct - {"neutral"}
+        min_distinct = 3 if len(script) >= 6 else 2
+        if len(non_neutral) < min_distinct:
+            findings.append((
+                SEVERITY_ERROR,
+                f"flat emotional variety: only {len(non_neutral)} non-neutral emotion(s) ({sorted(non_neutral)})",
+            ))
+        if len(script) >= 4 and not (distinct & _TENSION_EMOTIONS):
+            findings.append((
+                SEVERITY_ERROR,
+                "script lacks tension/conflict emotion movement",
+            ))
+        if len(script) >= 4 and not (distinct & _WARM_RELEASE_EMOTIONS):
+            findings.append((
+                SEVERITY_ERROR,
+                "script lacks warmth/curiosity/resolution emotion movement",
+            ))
+    elif len(texts) >= 5:
+        joined = " ".join(normed)
+        has_tension = any(
+            w in joined
+            for w in ("alarm", "afraid", "scared", "panic", "whisper", "risk", "freeze", "crisis", "trapped", "countdown", "tense", "locked")
+        )
+        has_release = any(
+            w in joined
+            for w in ("laugh", "smile", "warm", "forgave", "forgive", "trust", "helped", "saved", "relief", "thank", "friend", "truth", "sunrise")
+        )
+        if not has_tension or not has_release:
+            findings.append((
+                SEVERITY_ERROR,
+                "script lacks emotional variety across tension and resolution beats",
+            ))
+
+    if len(tensions) >= 4 and (max(tensions) - min(tensions)) < 0.2:
+        findings.append((
+            SEVERITY_ERROR,
+            f"flat tension curve ({min(tensions):.2f}..{max(tensions):.2f}); must escalate and release",
+        ))
+
+    # Story Bible character consistency & closed-event continuity
+    if series_bible is not None:
+        try:
+            from scripts import story_bible as _sb
+        except ImportError:  # pragma: no cover
+            try:
+                import story_bible as _sb
+            except ImportError:
+                _sb = None
+        if _sb is not None:
+            completed_eps = [
+                int(e.get("episode", 0))
+                for e in (series_bible.get("episode_summaries") or [])
+                if e.get("status") == "completed"
+            ]
+            ep_num = max(completed_eps) + 1 if completed_eps else 1
+            char_errs, char_warns = _sb._check_character_traits(series_bible, script, ep_num)
+            for msg in char_errs:
+                findings.append((SEVERITY_ERROR, msg))
+            for msg in char_warns:
+                findings.append((SEVERITY_WARNING, msg))
+            for msg in _sb._check_closed_event_contradictions(series_bible, texts, ep_num):
+                findings.append((SEVERITY_ERROR, msg))
 
     return findings

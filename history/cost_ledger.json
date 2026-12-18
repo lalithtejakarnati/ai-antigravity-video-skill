@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-18T01:52:10.496189+00:00",
+  "entries": [
+    {
+      "entry_id": "cost_72f3f4340085",
+      "timestamp": "2026-12-18T01:51:59.640907+00:00",
+      "channel_id": "backpage",
+      "series_id": "The Clockmaker's Ledger",
+      "episode": 0,
+      "format": "short",
+      "provider": "gemini",
+      "operation": "short_script",
+      "model": "gemini-2.5-flash-lite",
+      "input_tokens": 1108,
+      "output_tokens": 1529,
+      "tts_chars": 0,
+      "compute_minutes": 0.0,
+      "quota_units": 0,
+      "usd": 0.0007224,
+      "metadata": {}
+    },
+    {
+      "entry_id": "cost_fedf3084d681",
+      "timestamp": "2026-12-18T01:52:10.495976+00:00",
+      "channel_id": "backpage",
+      "series_id": "",
+      "episode": 0,
+      "format": "short",
+      "provider": "edge_tts",
+      "operation": "tts_synthesis",
+      "model": "en-US-ChristopherNeural",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 805,
+      "compute_minutes": 0.0,
+      "quota_units": 0,
+      "usd": 0.0,
+      "metadata": {}
+    }
+  ],
+  "summary": {
+    "utc_date": "2026-12-18",
+    "utc_month": "2026-12",
+    "total_usd": 0.000722,
+    "daily_usd": 0.000722,
+    "monthly_usd": 0.000722,
+    "total_quota": 0,
+    "daily_quota": 0,
+    "monthly_quota": 0,
+    "by_channel": {
+      "backpage": {
+        "total_usd": 0.000722,
+        "daily_usd": 0.000722,
+        "monthly_usd": 0.000722,
+        "daily_quota": 0,
+        "total_quota": 0,
+        "count": 2
+      }
+    },
+    "by_provider": {
+      "gemini": {
+        "total_usd": 0.000722,
+        "total_quota": 0,
+        "input_tokens": 1108,
+        "output_tokens": 1529,
+        "tts_chars": 0,
+        "count": 1
+      },
+      "edge_tts": {
+        "total_usd": 0.0,
+        "total_quota": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tts_chars": 805,
+        "count": 1
+      }
+    },
+    "by_format": {
+      "short": {
+        "total_usd": 0.000722,
+        "total_quota": 0,
+        "count": 2
+      }
+    },
+    "by_series": {
+      "The Clockmaker's Ledger": {
+        "total_usd": 0.000722,
+        "total_quota": 0,
+        "episodes": [],
+        "count": 1
+      }
+    }
+  }
+}

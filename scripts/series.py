@@ -72,7 +72,7 @@ def sync_series_leaderboard(channel_config: Dict[str, Any]) -> Dict[str, Any]:
     """Sync YouTube analytics for published long-form videos and generate a 6-style leaderboard."""
     cid = channel_config["id"]
     t_styles = get_channel_tournament_styles(cid)
-    history_file = Path(f"history/{cid}_published.json")
+    history_file = HISTORY_DIR / f"{cid}_published.json"
     items = []
     if history_file.exists():
         try:
@@ -350,6 +350,111 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                 ],
             },
         }
+
+        catalogs[7] = {
+            "series_title": "The Clockmaker's Ledger",
+            "category_tag": "Category 4",
+            "description": "A connected 5-episode mystery in Cedar Creek where every spoken promise binds a golden thread—and uncovering the truth threatens everyone Leo and Maya trust.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "act_role": "Episode 1: World & Characters",
+                    "title": "The Golden Thread on Cedar Street",
+                    "display_title": "Every Promise Binds Your Wrist in Gold",
+                    "focus_characters": ["leo", "maya", "owen", "marta"],
+                    "setting": "daylight_town",
+                    "cliffhanger": "Leo's wrist thread snaps toward Old Marta's locked archive—leading straight into three unopened envelopes waiting inside Room Nine.",
+                },
+                {
+                    "episode": 2,
+                    "act_role": "Episode 2: Escalating Complications",
+                    "title": "Three Unopened Envelopes in Room Nine",
+                    "display_title": "Three Locked Envelopes in Room Nine",
+                    "focus_characters": ["leo", "maya", "owen", "caleb"],
+                    "setting": "classroom_warm",
+                    "cliffhanger": "Councilman Caleb seals the hallway before Owen finishes copying the dates—leaving Maya clutching a key stamped with Marta's initials.",
+                },
+                {
+                    "episode": 3,
+                    "act_role": "Episode 3: Revelations & Relationship Shift",
+                    "title": "Why Marta Hid the Brass Key",
+                    "display_title": "The Secret Marta Hid Under Room Nine",
+                    "focus_characters": ["maya", "marta", "leo", "caleb"],
+                    "setting": "twilight_plaza",
+                    "cliffhanger": "Marta confesses why the Amber Plaza clock stopped twenty years ago, fracturing Maya's trust right as the evening bell begins counting down.",
+                },
+                {
+                    "episode": 4,
+                    "act_role": "Episode 4: Climax & Hard Choices",
+                    "title": "Midnight Strike at the Amber Plaza",
+                    "display_title": "Twelve Seconds Before the Plaza Freezes",
+                    "focus_characters": ["leo", "maya", "owen", "caleb", "marta"],
+                    "setting": "twilight_plaza",
+                    "cliffhanger": "With Caleb blocking the tower stairs, Leo must decide whether to trade his own family ledger to free Maya and Owen before midnight.",
+                },
+                {
+                    "episode": 5,
+                    "act_role": "Episode 5: Resolution & Aftermath",
+                    "title": "Before the Last Lantern Burns Out",
+                    "display_title": "How Cedar Creek Broke the Golden Thread",
+                    "focus_characters": ["leo", "maya", "owen", "marta", "caleb"],
+                    "setting": "daylight_town",
+                    "cliffhanger": "This concludes The Clockmaker's Ledger. Watch all five connected chapters in order on our official series playlist.",
+                },
+            ],
+        }
+        catalogs[8] = {
+            "series_title": "The Lantern Keepers of Maple Bend",
+            "category_tag": "Category 4",
+            "description": "A 5-part mystery following Leo, Maya, and Owen through foggy Maple Bend, where unlit dusk lanterns trade true memories until daylight honesty sets them free.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "act_role": "Episode 1: World & Characters",
+                    "title": "The Boy Who Walked Past Dusk",
+                    "display_title": "Never Walk Home Without a Lit Lantern",
+                    "focus_characters": ["leo", "maya", "owen"],
+                    "setting": "daylight_town",
+                    "cliffhanger": "Owen notices an empty third seat on Bus Twelve carrying a brass lantern nobody remembers packing.",
+                },
+                {
+                    "episode": 2,
+                    "act_role": "Episode 2: Escalating Complications",
+                    "title": "Chalk Lines Along Cedar Porch",
+                    "display_title": "Chalk Lines That Keep Secrets Outside",
+                    "focus_characters": ["maya", "owen", "marta", "leo"],
+                    "setting": "home_living",
+                    "cliffhanger": "Someone erases the chalk barrier outside Marta's porch overnight, pulling Leo's oldest memory into the mist.",
+                },
+                {
+                    "episode": 3,
+                    "act_role": "Episode 3: Revelations & Relationship Shift",
+                    "title": "The Archive of Borrowed Voices",
+                    "display_title": "The Hidden Vault of Borrowed Voices",
+                    "focus_characters": ["marta", "maya", "leo", "caleb"],
+                    "setting": "twilight_plaza",
+                    "cliffhanger": "Inside the cedar vault, Maya hears her missing brother's voice—proving Caleb altered the town ordinance ledger.",
+                },
+                {
+                    "episode": 4,
+                    "act_role": "Episode 4: Climax & Hard Choices",
+                    "title": "When the Fog Swallowed Bus Twelve",
+                    "display_title": "Trapped Inside Bus Twelve at Midnight",
+                    "focus_characters": ["leo", "maya", "owen", "caleb"],
+                    "setting": "bus_interior",
+                    "cliffhanger": "Only one lantern still burns aboard Bus Twelve, forcing Leo and Maya to speak the truth they kept hidden from each other.",
+                },
+                {
+                    "episode": 5,
+                    "act_role": "Episode 5: Resolution & Aftermath",
+                    "title": "Lanterns Lit at Sunrise",
+                    "display_title": "Every Memory Returned at Sunrise",
+                    "focus_characters": ["leo", "maya", "owen", "marta", "caleb"],
+                    "setting": "park_path",
+                    "cliffhanger": "This concludes The Lantern Keepers of Maple Bend. Watch all five chapters in order on our series playlist.",
+                },
+            ],
+        }
     else:  # promptlogic
         catalogs = {
             1: {
@@ -612,6 +717,110 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
                 },
             ],
         }
+        catalogs[7] = {
+            "series_title": "The Daylight Ledger",
+            "category_tag": "Category 1",
+            "description": "A 5-part connected sci-fi systems drama following builders Kai, Zoe, and Liam as honest craftsmanship collides with Director Todd's rigged daylight scoreboard.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "act_role": "Episode 1: World & Characters",
+                    "title": "The Zero-Error Morning at Studio Four",
+                    "display_title": "When Every Honest Hour Shows Overhead",
+                    "focus_characters": ["kai", "zoe", "liam"],
+                    "setting": "lab_studio",
+                    "cliffhanger": "Kai catches Liam's ledger badge ticking upward while nobody is at his desk—pointing straight toward Todd's locked server room.",
+                },
+                {
+                    "episode": 2,
+                    "act_role": "Episode 2: Escalating Complications",
+                    "title": "Why Todd Locked the Daylight Server",
+                    "display_title": "Todd Locked the Daylight Server at Noon",
+                    "focus_characters": ["kai", "zoe", "todd", "liam"],
+                    "setting": "lab_studio",
+                    "cliffhanger": "Todd freezes Studio Four's deployment permissions until tomorrow's audit, while Zoe spots Nora's erased signature in the source logs.",
+                },
+                {
+                    "episode": 3,
+                    "act_role": "Episode 3: Revelations & Relationship Shift",
+                    "title": "Nora's Unlisted Whiteboard Blueprint",
+                    "display_title": "The Blueprint Nora Hid From Director Todd",
+                    "focus_characters": ["zoe", "nora", "kai", "liam"],
+                    "setting": "classroom_warm",
+                    "cliffhanger": "Liam confesses why he accepted Todd's shortcut—splitting the team hours before the city-wide rollback triggers.",
+                },
+                {
+                    "episode": 4,
+                    "act_role": "Episode 4: Climax & Hard Choices",
+                    "title": "Sixty Seconds Before the Audit Rollback",
+                    "display_title": "Sixty Seconds Before Studio Four Wipes",
+                    "focus_characters": ["kai", "zoe", "liam", "nora", "todd"],
+                    "setting": "lab_studio",
+                    "cliffhanger": "With the board audit live, Kai must decide between exposing Liam's badge or sacrificing his own studio charter to protect the team.",
+                },
+                {
+                    "episode": 5,
+                    "act_role": "Episode 5: Resolution & Aftermath",
+                    "title": "Glass Doors Open at Noon",
+                    "display_title": "How Studio Four Rebuilt the Daylight Ledger",
+                    "focus_characters": ["kai", "zoe", "liam", "nora", "todd"],
+                    "setting": "daylight_town",
+                    "cliffhanger": "This concludes The Daylight Ledger. Watch all five connected episodes in order on our official playlist.",
+                },
+            ],
+        }
+        catalogs[8] = {
+            "series_title": "Gridline Academy",
+            "category_tag": "Category 1",
+            "description": "At sunlit Gridline Academy, teaching a classmate unlocks shared brass badges while selfish shortcuts lock the doors—testing Kai, Zoe, and Liam across five linked episodes.",
+            "episode_outline": [
+                {
+                    "episode": 1,
+                    "act_role": "Episode 1: World & Characters",
+                    "title": "The Unshared Equation on Desk Twelve",
+                    "display_title": "Teaching Someone Unlocks Every Locked Door",
+                    "focus_characters": ["kai", "zoe", "liam"],
+                    "setting": "classroom_warm",
+                    "cliffhanger": "Desk Twelve displays a formula nobody in class recognizes—signed with Nora's old mentor emblem.",
+                },
+                {
+                    "episode": 2,
+                    "act_role": "Episode 2: Escalating Complications",
+                    "title": "Detour Through the Daylight Bus",
+                    "display_title": "Locked Out on the Morning Commute",
+                    "focus_characters": ["kai", "liam", "zoe", "todd"],
+                    "setting": "bus_interior",
+                    "cliffhanger": "Todd's new solo-ranking update traps honest teammates behind locked courtyard gates on the ride to Studio Four.",
+                },
+                {
+                    "episode": 3,
+                    "act_role": "Episode 3: Revelations & Relationship Shift",
+                    "title": "When Zoe Caught the Hidden Drift",
+                    "display_title": "Zoe Uncovers the Hidden Ranking Bug",
+                    "focus_characters": ["zoe", "nora", "kai", "liam"],
+                    "setting": "park_path",
+                    "cliffhanger": "Zoe discovers Nora engineered the Academy gates to fail whenever fear replaces collaboration—right as Liam disappears with the prototype.",
+                },
+                {
+                    "episode": 4,
+                    "act_role": "Episode 4: Climax & Hard Choices",
+                    "title": "The Final Compile Before Sunset",
+                    "display_title": "One Shared Fix Before the Bell Rings",
+                    "focus_characters": ["kai", "zoe", "liam", "nora", "todd"],
+                    "setting": "lab_studio",
+                    "cliffhanger": "Kai and Liam reunite under pressure, forced to teach the entire hall in sixty seconds before the gates seal for good.",
+                },
+                {
+                    "episode": 5,
+                    "act_role": "Episode 5: Resolution & Aftermath",
+                    "title": "What Every Builder Left Behind",
+                    "display_title": "Why Gridline Academy Unlocked Forever",
+                    "focus_characters": ["kai", "zoe", "liam", "nora", "todd"],
+                    "setting": "daylight_town",
+                    "cliffhanger": "This concludes Gridline Academy. Watch all five chapters in order on our series playlist.",
+                },
+            ],
+        }
     if cid == "backpage":
         catalogs[4] = {
             "series_title": "In This Town: Forbidden World Rules",
@@ -651,58 +860,96 @@ def get_channel_series_catalog(channel_id: str, series_num: int, style: str) -> 
             ],
         }
 
-    # Endless procedural generator for series beyond pre-curated catalog
+    # Endless coherent 5-act arc generator for Series 9+ beyond pre-curated catalog
     default_cat = catalogs.get(series_num)
     if not default_cat:
+        arc_roles = [
+            "Episode 1: World & Characters",
+            "Episode 2: Escalating Complications",
+            "Episode 3: Revelations & Relationship Shift",
+            "Episode 4: Climax & Hard Choices",
+            "Episode 5: Resolution & Aftermath",
+        ]
         if cid == "backpage":
-            themes = [
-                "In This Town: Secret Midnight Laws",
-                "In This World: Unwritten Survival Rules",
-                "In This Town: Bizarre Curses & Loopholes",
-                "In This World: Impossible Daily Choices",
-            ]
-            ep_hooks = [
-                ("In This Town, Nobody Ages Past Eighteen Unless They Whisper", "Whispering Ages Everyone"),
-                ("Never Open The Red Mailbox Hanging Behind Old Streetlamp Nine", "Never Open Mailbox Nine"),
-                ("In This World, Rain Falls Upward Whenever Anyone Hides A Secret", "Rain Falls Upward For Secrets"),
-                ("In This Town, Your Pet Chooses Your Entire Future Career", "Pets Choose Your Career"),
-                ("In This World, Mirrors Show Who You Become Ten Years Later", "Mirrors Show Ten Years Ahead"),
+            coherent_arcs = [
+                {
+                    "title": "The Chalk Map of Willow Crossing",
+                    "desc": "A 5-part mystery where Leo, Maya, and Owen trace shifting chalk streets across Willow Crossing to stop Old Marta's forgotten pact from erasing the town.",
+                    "episodes": [
+                        ("The Street That Moves Before Dawn", "The Street That Moves Every Morning", "Leo and Maya mark a vanishing alley on Cedar Street—discovering Owen's stopwatch freezes whenever the street shifts."),
+                        ("Seven Chalk Marks on Oak Hall", "Why Nobody Crosses Oak Hall at Dusk", "Councilman Caleb orders every chalk map washed clean before inspection, trapping Maya's clues inside the town hall."),
+                        ("What Old Marta Left Inside Lockbox Four", "Marta's Hidden Lockbox Changes Everything", "Maya confronts Marta over an old photograph, shaking the crew's trust right as the evening bell tolls early."),
+                        ("When the Crossing Roads Locked Shut", "Trapped Between Shifting Roads at Midnight", "With all three exits sealed, Leo chooses to hand over his family compass so Owen and Maya can cross safely."),
+                        ("Where Every Chalk Road Leads Home", "How Willow Crossing Opened Its Roads", "At sunrise, the town's divided streets lock into one sunlit path as Marta and Caleb face the truth together."),
+                    ],
+                },
+                {
+                    "title": "The Quiet Charter of Pinewood",
+                    "desc": "A connected 5-episode drama following Leo, Maya, and Owen as whispered promises turn into solid brass keys across Pinewood.",
+                    "episodes": [
+                        ("The Key Forged From One Promise", "Every Honest Promise Forges a Brass Key", "Leo breaks a minor curfew and watches an unlabelled key appear on his desk—leading straight to Maya's locker."),
+                        ("Why Pinewood Froze Every Clock at Eight", "Why Every Clock Stopped at Eight", "Caleb confiscates spare keys across town while Owen realizes the stopped clocks are counting toward a hidden assembly."),
+                        ("The Truth Behind Caleb's First Charter", "The Secret Inside Caleb's Original Charter", "Marta reveals Caleb signed the curfew to hide a childhood mistake—forcing Maya and Leo to choose sides."),
+                        ("The Locked Bell Tower at Twilight", "Sixty Seconds Inside the Locked Bell Tower", "Alarms echo across Twilight Plaza as Owen races the countdown while Leo protects the last key."),
+                        ("The Morning Every Door Stayed Unlocked", "Why Pinewood Unlocked Every Door", "A selfless confession opens the bell tower cleanly, healing old scars and ending the silent curfew."),
+                    ],
+                },
             ]
             cat_tag = "Category 4"
+            settings = ["daylight_town", "classroom_warm", "twilight_plaza", "bus_interior", "park_path"]
+            cast_list = ["leo", "maya", "owen", "marta", "caleb"]
         else:
-            themes = [
-                "In This Simulation: Reality Patch Notes",
-                "In This World: Infinite Loophole Rules",
-                "In This City: Unreal AI Economy Rules",
-                "In This Simulation: Glitch Season Chronicles",
-            ]
-            ep_hooks = [
-                ("In This World, Every Step Charges Digital Electricity Overhead", "Steps Charge Electricity HUD"),
-                ("What If Every Honest Compliment Printed Ten Cash Dollars?", "Honest Compliments Print Cash"),
-                ("In This City, Notifications Weigh Five Pounds Inside Backpacks", "Notifications Weigh Five Pounds"),
-                ("In This World, Unfinished Projects Follow Behind As Neon Clones", "Unfinished Projects Spawn Clones"),
-                ("In This Simulation, Kindness Doubles Your Glowing Server Level", "Kindness Doubles Server Level"),
+            coherent_arcs = [
+                {
+                    "title": "The Shared Compiler",
+                    "desc": "A 5-part daylight sci-fi story where Kai, Zoe, and Liam debug a city-wide work ledger that rewards honest mentorship and locks out selfish shortcuts.",
+                    "episodes": [
+                        ("The First Shared Build in Studio Four", "Why Shared Code Doubles Everyone's Progress", "Kai and Zoe wire a transparent study compiler that boosts Liam's speed—catching Director Todd's watchful eye."),
+                        ("When Todd Froze the Morning Bus Pass", "Todd Blocks the Team's Studio Access", "Todd deploys a solo-credit patch that locks collaborators out of the morning shuttle and Studio Four."),
+                        ("Nora's Comment Inside Line Forty-Two", "The Secret Message Hidden in Line Forty-Two", "Zoe uncovers Nora's original design note just as Liam admits he tested Todd's shortcut under pressure."),
+                        ("Ninety Seconds Before the System Merge", "Ninety Seconds Before the Ledger Locks", "Every studio screen dims toward lockout while Kai risks his own prototype to restore Liam's clean branch."),
+                        ("Open Source at Sunrise", "How Studio Four Won Without Shortcuts", "With the full team reunited, honest mentorship unlocks the city ledger cleanly for every builder."),
+                    ],
+                },
+                {
+                    "title": "The Time-Bank Accord",
+                    "desc": "A 5-episode daylight adventure following Kai, Zoe, and Liam as saved hours trade like currency—until Todd's hidden fee threatens everyone's weekend.",
+                    "episodes": [
+                        ("The Minute Jar on Zoe's Workbench", "How Saved Minutes Became Real Currency", "Zoe and Kai discover their shared focus timer mints real daylight hours—and Liam accidentally spends an hour too far."),
+                        ("The Missing Hour on the Afternoon Bus", "Where Everyone's Missing Hour Went", "Commuters wake up short sixty minutes while Todd launches an express pass that drains junior builders dry."),
+                        ("Why Nora Walked Out of Vault Twelve", "Why Nora Abandoned the Time Bank", "Nora confronts Todd's metric obsession, forcing Kai to reconcile with Liam before the ledger tips."),
+                        ("Zero Minutes Left Before the Bell", "Racing the Clock at Zero Minutes Left", "Liam steps up under intense pressure, holding the manual bypass open while Kai rewrites the unfair fee rule."),
+                        ("Hours Returned to Every Bench", "How Every Saved Hour Returned at Noon", "The rigged fee dissolves in bright daylight, leaving Studio Four stronger and honest with one another."),
+                    ],
+                },
             ]
             cat_tag = "Category 1"
-        base_theme = themes[(series_num - 1) % len(themes)]
-        series_title = f"{base_theme} S{series_num}"
+            settings = ["lab_studio", "bus_interior", "classroom_warm", "twilight_plaza", "daylight_town"]
+            cast_list = ["kai", "zoe", "liam", "nora", "todd"]
+
+        arc = coherent_arcs[(series_num - 9) % len(coherent_arcs)]
+        cycle_idx = (series_num - 9) // len(coherent_arcs)
+        series_title = arc["title"] if cycle_idx == 0 else f"{arc['title']}: Chapter {cycle_idx + 1}"
         outlines = []
         for ep in range(1, 6):
-            raw_t, disp_t = ep_hooks[(ep + series_num) % len(ep_hooks)]
+            raw_t, disp_t, cliff = arc["episodes"][ep - 1]
             outlines.append({
                 "episode": ep,
-                "title": f"{raw_t} (6 Surreal Stories Compilation)",
-                "display_title": f"{disp_t} (6 Stories)",
+                "act_role": arc_roles[ep - 1],
+                "title": raw_t,
+                "display_title": disp_t,
+                "focus_characters": cast_list[:4] if ep < 4 else cast_list,
+                "setting": settings[ep - 1],
                 "cliffhanger": (
-                    f"Those six bizarre rules only scratched the surface—episode {ep + 1} flips the world upside down again."
+                    cliff
                     if ep < 5
-                    else f"This concludes {series_title}. Watch all five chapters in chronological order on our playlist."
+                    else f"{cliff} This concludes {series_title}. Watch all five connected episodes in chronological order on our playlist."
                 ),
             })
         default_cat = {
             "series_title": series_title,
             "category_tag": cat_tag,
-            "description": f"Multi-story 3D surreal compilation series: {series_title}.",
+            "description": arc["desc"],
             "episode_outline": outlines,
         }
     return default_cat
@@ -740,6 +987,68 @@ def _get_locked_winner_style(channel_id: str) -> Optional[str]:
         return "inside-out" if "backpage" in channel_id.lower() else ("primate-econ" if "promptlogic" in channel_id.lower() else None)
 
 
+def _story_bible_module():
+    try:
+        from scripts import story_bible
+        return story_bible
+    except ImportError:  # pragma: no cover - direct scripts/ execution
+        import story_bible
+        return story_bible
+
+
+def get_series_story_bible(
+    channel_config: Dict[str, Any] | str,
+    series_state: Optional[Dict[str, Any]] = None,
+    path: Optional[Path] = None,
+    history_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Load or initialize the Story Bible linked to the active series."""
+    sb = _story_bible_module()
+    cid = channel_config if isinstance(channel_config, str) else channel_config.get("id", "backpage")
+    state = series_state if series_state is not None else load_series_state(cid)
+    cfg = {"id": cid, "name": cid} if isinstance(channel_config, str) else channel_config
+    return sb.get_or_create_story_bible(
+        cfg,
+        state,
+        path=path,
+        history_dir=history_dir if history_dir is not None else HISTORY_DIR,
+    )
+
+
+def get_episode_story_context(
+    channel_config: Dict[str, Any] | str,
+    series_state: Optional[Dict[str, Any]] = None,
+    episode_num: Optional[int] = None,
+    path: Optional[Path] = None,
+    history_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Return integrated series + Story Bible context for script generation."""
+    cid = channel_config if isinstance(channel_config, str) else channel_config.get("id", "backpage")
+    state = series_state if series_state is not None else (load_series_state(cid) or {})
+    ep = int(episode_num or state.get("current_episode", 1) or 1)
+    bible = get_series_story_bible(channel_config, series_state=state, path=path, history_dir=history_dir)
+    outline = state.get("episode_outline") or []
+    ep_item = next((e for e in outline if int(e.get("episode", 0)) == ep), {})
+    ep_sum = next((s for s in bible.get("episode_summaries", []) if int(s.get("episode", 0)) == ep), {})
+    return {
+        "series_number": int(state.get("series_number", bible.get("series_number", 1))),
+        "series_id": bible.get("series_id"),
+        "series_title": bible.get("series_title") or state.get("series_title"),
+        "episode": ep,
+        "total_episodes": int(state.get("total_episodes", 5)),
+        "act_role": ep_item.get("act_role") or ep_sum.get("act_role") or "",
+        "episode_title": ep_item.get("title") or ep_sum.get("title") or "",
+        "display_title": ep_item.get("display_title") or ep_sum.get("title") or "",
+        "cliffhanger": ep_item.get("cliffhanger", ""),
+        "characters": bible.get("characters", []),
+        "relationships": bible.get("relationships", []),
+        "world_rules": bible.get("world_rules", []),
+        "unresolved_plot_points": bible.get("unresolved_plot_points", []),
+        "tone_profile": bible.get("tone_profile", {}),
+        "bible": bible,
+    }
+
+
 def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = False) -> Dict[str, Any]:
     """Retrieve existing active series state or initialize next series locked to channel winner."""
     cid = channel_config["id"]
@@ -751,9 +1060,17 @@ def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = F
         cur_ep = int(state.get("current_episode", 1))
         tot_ep = int(state.get("total_episodes", 5))
         if 1 <= cur_ep <= tot_ep:
+            changed = False
             if locked_winner and (state.get("series_style") != locked_winner or state.get("finalized_winner_style") != locked_winner):
                 state["series_style"] = locked_winner
                 state["finalized_winner_style"] = locked_winner
+                changed = True
+            # Sync Story Bible automatically for Series 7+ without altering legacy Series 1-6 state files
+            if int(state.get("series_number", 1)) >= 7 and not state.get("story_bible_id"):
+                bible = get_series_story_bible(channel_config, series_state=state, history_dir=HISTORY_DIR)
+                state["story_bible_id"] = bible.get("series_id")
+                changed = True
+            if changed:
                 save_series_state(cid, state)
             return state
 
@@ -801,11 +1118,18 @@ def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = F
         "finalized_winner_style": winner_style,
     }
 
+    # Initialize Story Bible for the new series
+    bible = get_series_story_bible(channel_config, series_state=new_state, history_dir=HISTORY_DIR)
+    new_state["story_bible_id"] = bible.get("series_id")
+
     save_series_state(cid, new_state)
     return new_state
 
 
-def advance_series_episode(channel_id: str) -> Dict[str, Any]:
+def advance_series_episode(
+    channel_id: str,
+    script_lines: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """Advance current_episode upon successful upload, or mark series completed on Ep 5."""
     state = load_series_state(channel_id)
     if not state:
@@ -814,6 +1138,37 @@ def advance_series_episode(channel_id: str) -> Dict[str, Any]:
     cur = int(state.get("current_episode", 1))
     tot = int(state.get("total_episodes", 5))
     style = state.get("series_style")
+    series_num = int(state.get("series_number", 1))
+
+    # Update persistent Story Bible when present or on Series 7+
+    sb = _story_bible_module()
+    existing_bible = sb.load_story_bible(channel_id, history_dir=HISTORY_DIR)
+    if existing_bible is not None or series_num >= 7:
+        bible = existing_bible or sb.get_or_create_story_bible(
+            {"id": channel_id, "name": channel_id},
+            state,
+            history_dir=HISTORY_DIR,
+        )
+        ep_item = next(
+            (e for e in state.get("episode_outline", []) if int(e.get("episode", 0)) == cur),
+            {},
+        )
+        ep_title = str(ep_item.get("display_title") or ep_item.get("title") or f"{state.get('series_title', 'Series')} Chapter {cur}")
+        if script_lines:
+            lines_to_record = script_lines
+        else:
+            cliff = str(ep_item.get("cliffhanger") or f"Completed chapter {cur} of {state.get('series_title')}.")
+            lines_to_record = [
+                {"text": f"In {state.get('series_title')}, {ep_title} unfolds with high stakes.", "emotion": "hook", "tension": 0.4},
+                {"text": cliff, "emotion": "twist" if cur < tot else "warm", "tension": 0.75},
+            ]
+        sb.record_episode_completion(
+            bible,
+            cur,
+            ep_title,
+            lines_to_record,
+            history_dir=HISTORY_DIR,
+        )
 
     if cur < tot:
         state["current_episode"] = cur + 1
@@ -866,8 +1221,12 @@ def stamp_thumbnail_badge(thumb_path: Path, ep_num: int, channel_id: str = "back
         pip_r = 7
         draw.ellipse([x0 + 24 - pip_r, y0 + badge_h // 2 - pip_r, x0 + 24 + pip_r, y0 + badge_h // 2 + pip_r], fill=accent_color)
 
-        # Text label: "EP 0X"
-        text = f"EP 0{ep_num}"
+        # Text label: "EP 01" .. "EP 09", "EP 10", etc.
+        text = f"EP {ep_num:02d}"
+        if len(text) > 5:
+            badge_w = max(badge_w, 220)
+            x0 = W - badge_w - 48
+            x1 = x0 + badge_w
         # Try loading default font or system sans-serif
         font = None
         for font_candidate in [
@@ -901,7 +1260,7 @@ def stamp_thumbnail_badge(thumb_path: Path, ep_num: int, channel_id: str = "back
         # Composite and save back
         out = Image.alpha_composite(im, overlay).convert("RGB")
         out.save(thumb_path, "JPEG", quality=95)
-        print(f"  ✓ Stamped EP 0{ep_num} badge on thumbnail: {thumb_path.name}")
+        print(f"  ✓ Stamped {text} badge on thumbnail: {thumb_path.name}")
         return True
     except Exception as e:
         print(f"  [Notice] Stamping thumbnail badge skipped: {e}")

@@ -50,15 +50,26 @@ export function buildCaptions(script) {
   caps = [];
   hiAccentColor = '#FFFFFF';
 
+  const nm = (w) => String(w).toLowerCase().replace(/[^a-z0-9']+/g, '');
+
   script.lines.forEach((ln, i) => {
-    const baseChunks = (ln.caps ? ln.caps.split('|') : autoWordChunks(ln.text)).map((s) => s.trim()).filter(Boolean);
+    const textWordsSet = new Set(
+      String(ln.text || '').split(/\s+/).map((w) => nm(w)).filter(Boolean)
+    );
+    const useExplicitCaps = (() => {
+      if (!ln.caps || /_/.test(ln.caps)) return false;
+      const capTokens = String(ln.caps).split(/[\s|]+/).map((w) => nm(w.replace(/\*/g, ''))).filter(Boolean);
+      if (!capTokens.length) return false;
+      const matched = capTokens.filter((w) => textWordsSet.has(w)).length;
+      return matched / capTokens.length >= 0.4;
+    })();
+    const baseChunks = (useExplicitCaps ? ln.caps.split('|') : autoWordChunks(ln.text)).map((s) => s.trim()).filter(Boolean);
     const chunks = tightenChunks(baseChunks);
     const ws = lineWords(i);
     if (!ws.length || !chunks.length) return;
     const isClimaxLine = /\b(zero|0|000,000|hit zero|nine,\s*eight|three,\s*two|one\s+step|step\s+one|seconds\s+left|countdown)\b/i.test(ln.text || '');
     const counts = chunks.map((c) => c.split(/\s+/).length);
     const N = counts.reduce((a, b) => a + b, 0) || 1;
-    const nm = (w) => String(w).toLowerCase().replace(/[^a-z0-9']+/g, '');
     const mapped = [];
     let acc = 0, from = 0;
     chunks.forEach((c, j) => {

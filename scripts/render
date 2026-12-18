@@ -1,5 +1,5 @@
 #!/bin/bash
-# Unified render script for videos: handles QA check, sound mixing, frame capture, and MP4 encoding.
+# Unified render script for videos: handles QA check, sound mixing, Remotion/Three.js rendering (with capture.mjs fallback), thumbnail stills, and MP4 encoding.
 # Supports 9:16 vertical (1080x1920, 40–50s) for Shorts (default) and 16:9 widescreen (1920x1080, minimum 10 to 15 min) for long-form.
 #
 # Usage:
@@ -11,13 +11,20 @@
 #   --16:9, --widescreen     Shorthand for 16:9 horizontal widescreen (1920x1080)
 #   --9:16, --vertical       Shorthand for 9:16 vertical (1080x1920)
 #   --draft                  Fast render (CRF 28, ultrafast preset)
-#   --check                  Run capture.mjs check before rendering
+#   --check                  Run check before rendering
 #   --skip-mix               Do not auto-generate data/mix.wav if missing
 #   --sheet [out.jpg]        Generate contact sheet instead of MP4
+#   --thumb [out.png|out.jpg] Render clean Remotion key-art thumbnail still
+#   --remotion               Force Remotion Three.js renderer
+#   --capture, --legacy      Force legacy capture.mjs renderer
+#   --fps <n>                Frame rate for Remotion (default: 24)
+#   --ep <n>                 Series episode number badge for thumbnail/metadata
+#   --thumb-title <text>     Optional title hook text for thumbnail still
 #   [start] [end]            Optional segment time range in seconds (e.g. 0 10)
 set -eu
 
-SKILL="$(cd "$(dirname "$0")/.." 2>/dev/null && pwd || echo "")"
+SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo "")"
+SKILL="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd || echo "")"
 PROJ="."
 OUT=""
 ASPECT=""
@@ -26,15 +33,23 @@ DO_CHECK=0
 SKIP_MIX=0
 DO_SHEET=0
 SHEET_OUT=""
+DO_THUMB=0
+THUMB_OUT=""
+FORCE_REMOTION=0
+FORCE_CAPTURE=0
+FPS_VAL=""
+EP_VAL=""
+THUMB_TITLE=""
 EXTRA_ARGS=()
 
 # Detect if first arg is a project directory
-if [ $# -gt 0 ] && [ -d "$1" ] && [ -f "$1/script.json" -o -f "$1/index.html" ]; then
+if [ $# -gt 0 ] && [ -d "$1" ] && { [ -f "$1/script.json" ] || [ -f "$1/index.html" ]; }; then
   PROJ="$1"
   shift
 fi
 
 cd "$PROJ"
+PROJ_ABS="$PWD"
 if [ ! -f "script.json" ] && [ ! -f "index.html" ]; then
   echo "Error: not in a valid video project directory (no script.json or index.html found)" >&2
   exit 1
@@ -70,6 +85,52 @@ while [ $# -gt 0 ]; do
       SKIP_MIX=1
       shift
       ;;
+    --remotion)
+      FORCE_REMOTION=1
+      shift
+      ;;
+    --capture|--legacy)
+      FORCE_CAPTURE=1
+      shift
+      ;;
+    --fps)
+      FPS_VAL="${2:?}"
+      shift 2
+      ;;
+    --fps=*)
+      FPS_VAL="${1#*=}"
+      shift
+      ;;
+    --ep)
+      EP_VAL="${2:?}"
+      shift 2
+      ;;
+    --ep=*)
+      EP_VAL="${1#*=}"
+      shift
+      ;;
+    --thumb-title)
+      THUMB_TITLE="${2:?}"
+      shift 2
+      ;;
+    --thumb-title=*)
+      THUMB_TITLE="${1#*=}"
+      shift
+      ;;
+    --thumb)
+      DO_THUMB=1
+      if [ $# -gt 1 ] && [[ "$2" != --* ]]; then
+        THUMB_OUT="$2"
+        shift 2
+      else
+        shift
+      fi
+      ;;
+    --thumb=*)
+      DO_THUMB=1
+      THUMB_OUT="${1#*=}"
+      shift
+      ;;
     --sheet)
       DO_SHEET=1
       if [ $# -gt 1 ] && [[ "$2" != --* ]]; then
@@ -82,6 +143,14 @@ while [ $# -gt 0 ]; do
       ;;
     *.mp4|*.mov)
       OUT="$1"
+      shift
+      ;;
+    *.png|*.jpg|*.jpeg)
+      if [ "$DO_THUMB" = 1 ] && [ -z "$THUMB_OUT" ]; then
+        THUMB_OUT="$1"
+      else
+        EXTRA_ARGS+=("$1")
+      fi
       shift
       ;;
     *)
@@ -99,7 +168,7 @@ if [ -z "$ASPECT" ]; then
       try {
         const s = JSON.parse(fs.readFileSync('script.json', 'utf8'));
         const a = (s.aspect || s.format || '').toLowerCase();
-        if (a === '16:9' || a === '16/9' || a === 'widescreen' || a === 'horizontal' || (s.width === 1920 && s.height === 1080)) {
+        if (a === '16:9' || a === '16/9' || a === 'widescreen' || a === 'horizontal' || a === 'long' || (s.width === 1920 && s.height === 1080)) {
           console.log('16:9');
         } else {
           console.log('9:16');
@@ -121,30 +190,115 @@ elif [ -n "$SKILL" ] && [ -f "$SKILL/scripts/capture.mjs" ]; then
   CAPTURE="$SKILL/scripts/capture.mjs"
 elif [ -f "../scripts/capture.mjs" ]; then
   CAPTURE="../scripts/capture.mjs"
-else
-  echo "Error: capture.mjs not found" >&2
+fi
+
+# Locate remotion/render.mjs
+REMOTION_RENDER=""
+for cand in \
+  "${REMOTION_RENDER_SCRIPT:-}" \
+  "${SKILL:+$SKILL/remotion/render.mjs}" \
+  "${FACELESS_SKILL_DIR:+$FACELESS_SKILL_DIR/remotion/render.mjs}" \
+  "$PROJ_ABS/remotion/render.mjs" \
+  "$PROJ_ABS/../remotion/render.mjs" \
+  "$PROJ_ABS/../../remotion/render.mjs" \
+  "$PROJ_ABS/../../../remotion/render.mjs"
+do
+  if [ -n "$cand" ] && [ -f "$cand" ]; then
+    REMOTION_DIR="$(cd "$(dirname "$cand")/.." && pwd)"
+    if [ -d "$REMOTION_DIR/node_modules/@remotion/renderer" ]; then
+      REMOTION_RENDER="$cand"
+      break
+    fi
+  fi
+done
+
+# Determine renderer engine (Remotion Three.js default for block-story unless FACELESS_USE_CAPTURE=1 or legacy canvas2d style)
+USE_REMOTION=0
+if [ "$DO_SHEET" = 1 ]; then
+  USE_REMOTION=0
+elif [ "$FORCE_CAPTURE" = 1 ] || [ "${FACELESS_USE_CAPTURE:-0}" = "1" ]; then
+  USE_REMOTION=0
+elif [ "$FORCE_REMOTION" = 1 ]; then
+  if [ -z "$REMOTION_RENDER" ]; then
+    echo "Error: --remotion requested but remotion/render.mjs or @remotion/renderer not found" >&2
+    exit 1
+  fi
+  USE_REMOTION=1
+elif [ -n "$REMOTION_RENDER" ] && [ -f "script.json" ]; then
+  STYLE_KIND=$(node -e "
+    import fs from 'node:fs';
+    try {
+      const s = JSON.parse(fs.readFileSync('script.json', 'utf8'));
+      const st = String(s.style || '').toLowerCase();
+      if (st === 'block-story') { console.log('remotion'); }
+      else if (!st && (s.story_bible || fs.existsSync('src/core/blockworld.js'))) { console.log('remotion'); }
+      else { console.log('capture'); }
+    } catch {
+      console.log('capture');
+    }
+  ")
+  if [ "$STYLE_KIND" = "remotion" ]; then
+    USE_REMOTION=1
+  fi
+elif [ "$DO_THUMB" = 1 ] && [ -n "$REMOTION_RENDER" ]; then
+  USE_REMOTION=1
+fi
+
+if [ "$USE_REMOTION" = 0 ] && [ -z "$CAPTURE" ]; then
+  echo "Error: neither remotion/render.mjs nor capture.mjs found" >&2
   exit 1
 fi
 
 ASPECT_FLAG="--aspect=$ASPECT"
+NAME=$(basename "$PWD")
+[ "$NAME" = "." ] && NAME="video"
 
 # Optional pre-render check
 if [ "$DO_CHECK" = 1 ]; then
   echo "==> Running check ($ASPECT)..."
-  node "$CAPTURE" check "$ASPECT_FLAG"
+  if [ "$USE_REMOTION" = 1 ]; then
+    REM_CHECK_ARGS=(--project "$PROJ_ABS" --mode=check "$ASPECT_FLAG")
+    [ -n "$FPS_VAL" ] && REM_CHECK_ARGS+=(--fps="$FPS_VAL")
+    node "$REMOTION_RENDER" "${REM_CHECK_ARGS[@]}"
+  else
+    node "$CAPTURE" check "$ASPECT_FLAG"
+  fi
 fi
 
-# Contact sheet mode
+# Contact sheet mode (capture.mjs)
 if [ "$DO_SHEET" = 1 ]; then
   echo "==> Generating contact sheet: $SHEET_OUT ($ASPECT)..."
   node "$CAPTURE" sheet "$SHEET_OUT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} "$ASPECT_FLAG"
   exit 0
 fi
 
+# Thumbnail still mode (Remotion)
+if [ "$DO_THUMB" = 1 ]; then
+  if [ -z "$REMOTION_RENDER" ]; then
+    echo "Error: --thumb requires remotion/render.mjs" >&2
+    exit 1
+  fi
+  if [ -z "$THUMB_OUT" ]; then
+    THUMB_OUT="renders/${NAME}_thumb.png"
+  fi
+  mkdir -p "$(dirname "$THUMB_OUT")"
+  REM_THUMB_ARGS=(--project "$PROJ_ABS" --mode=thumb "$ASPECT_FLAG" --out="$THUMB_OUT")
+  [ -n "$EP_VAL" ] && REM_THUMB_ARGS+=(--ep="$EP_VAL")
+  [ -n "$THUMB_TITLE" ] && REM_THUMB_ARGS+=(--thumb-title="$THUMB_TITLE")
+  echo "==> Rendering thumbnail $THUMB_OUT ($ASPECT)..."
+  node "$REMOTION_RENDER" "${REM_THUMB_ARGS[@]}"
+  if [ -f "$THUMB_OUT" ]; then
+    SIZE=$(ls -lh "$THUMB_OUT" | awk '{print $5}')
+    echo "==> Thumbnail complete: $THUMB_OUT ($SIZE, format $ASPECT)"
+    exit 0
+  else
+    echo "Error: Thumbnail output file not generated" >&2
+    exit 1
+  fi
+fi
+
 # Determine default output MP4 name if not given
 if [ -z "$OUT" ]; then
-  NAME=$(basename "$PWD")
-  [ "$NAME" = "." ] && NAME="video"
   if [ "$ASPECT" = "16:9" ]; then
     OUT="renders/${NAME}_16x9.mp4"
   else
@@ -154,15 +308,17 @@ fi
 
 mkdir -p "$(dirname "$OUT")"
 
-# Ensure cues.json exists or is refreshed when lines.json is newer
-if [ ! -f "data/cues.json" ] || [ -f "data/lines.json" -a "data/lines.json" -nt "data/cues.json" ]; then
-  echo "==> Generating sound cues (data/cues.json)..."
-  node "$CAPTURE" cues "$ASPECT_FLAG"
+# Ensure cues.json exists or is refreshed when lines.json is newer (if capture.mjs + index.html exist)
+if [ -n "$CAPTURE" ] && [ -f "index.html" ]; then
+  if [ ! -f "data/cues.json" ] || { [ -f "data/lines.json" ] && [ "data/lines.json" -nt "data/cues.json" ]; }; then
+    echo "==> Generating sound cues (data/cues.json)..."
+    node "$CAPTURE" cues "$ASPECT_FLAG"
+  fi
 fi
 
 # Ensure mix.wav exists and is refreshed when cues.json or narration.wav is newer
 if [ "$SKIP_MIX" = 0 ] && [ -f "tools/mix.py" ]; then
-  if [ ! -f "data/mix.wav" ] || [ -f "data/cues.json" -a "data/cues.json" -nt "data/mix.wav" ] || [ -f "data/narration.wav" -a "data/narration.wav" -nt "data/mix.wav" ]; then
+  if [ ! -f "data/mix.wav" ] || { [ -f "data/cues.json" ] && [ "data/cues.json" -nt "data/mix.wav" ]; } || { [ -f "data/narration.wav" ] && [ "data/narration.wav" -nt "data/mix.wav" ]; }; then
     echo "==> Generating audio mix (data/mix.wav)..."
     PY_BIN="python3"
     if [ -x "$HOME/.faceless-shorts/venv/bin/python" ]; then
@@ -176,12 +332,25 @@ if [ "$SKIP_MIX" = 0 ] && [ -f "tools/mix.py" ]; then
   fi
 fi
 
-# Render video
-RENDER_FLAGS=("$ASPECT_FLAG")
-[ "$DRAFT" = 1 ] && RENDER_FLAGS+=("--draft")
-
-echo "==> Rendering $OUT ($ASPECT $( [ "$ASPECT" = "16:9" ] && echo "1920x1080 widescreen" || echo "1080x1920 vertical" ))..."
-node "$CAPTURE" video "$OUT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} "${RENDER_FLAGS[@]}"
+if [ "$USE_REMOTION" = 1 ]; then
+  REM_ARGS=(--project "$PROJ_ABS" --mode=video "$ASPECT_FLAG" --out="$OUT")
+  [ "$DRAFT" = 1 ] && REM_ARGS+=(--draft)
+  [ -n "$FPS_VAL" ] && REM_ARGS+=(--fps="$FPS_VAL")
+  [ -n "$EP_VAL" ] && REM_ARGS+=(--ep="$EP_VAL")
+  if [ ${#EXTRA_ARGS[@]} -ge 1 ] && [[ "${EXTRA_ARGS[0]}" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+    REM_ARGS+=(--start="${EXTRA_ARGS[0]}")
+    if [ ${#EXTRA_ARGS[@]} -ge 2 ] && [[ "${EXTRA_ARGS[1]}" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
+      REM_ARGS+=(--end="${EXTRA_ARGS[1]}")
+    fi
+  fi
+  echo "==> Rendering $OUT with Remotion Three.js ($ASPECT $( [ "$ASPECT" = "16:9" ] && echo "1920x1080 widescreen" || echo "1080x1920 vertical" ))..."
+  node "$REMOTION_RENDER" "${REM_ARGS[@]}"
+else
+  RENDER_FLAGS=("$ASPECT_FLAG")
+  [ "$DRAFT" = 1 ] && RENDER_FLAGS+=("--draft")
+  echo "==> Rendering $OUT ($ASPECT $( [ "$ASPECT" = "16:9" ] && echo "1920x1080 widescreen" || echo "1080x1920 vertical" ))..."
+  node "$CAPTURE" video "$OUT" ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} "${RENDER_FLAGS[@]}"
+fi
 
 if [ -f "$OUT" ]; then
   SIZE=$(ls -lh "$OUT" | awk '{print $5}')

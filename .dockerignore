@@ -1,0 +1,36 @@
+.git
+.github
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+node_modules/
+npm-debug.log*
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets & credentials (mount at runtime, never bake into image)
+.env
+*.env
+client_secrets.json
+client_secrets*.json
+client_secret*.json
+channels/channels_config.json
+tokens/*.json
+*token*.json
+*.key
+*.pem
+
+# Ephemeral renders, media, logs, and tests
+renders/
+review/
+*.mp4
+*.mov
+*.wav
+*.part
+*.log
+launchd/
+blox-kit/
+tests/

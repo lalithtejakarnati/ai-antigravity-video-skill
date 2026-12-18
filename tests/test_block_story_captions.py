@@ -36,10 +36,10 @@ def _run_build_captions(duration: float, lines: list[dict], words: list[dict], s
 
 
 def test_build_captions_excess_chunks_and_single_word_lines():
-    """Tightened or oversized caps chunks must never index past ws.length or produce inverted timings."""
+    """Tightened or oversized spoken caps chunks must never index past ws.length or produce inverted timings."""
     lines = [
-        {"i": 0, "text": "Wait stop now", "start": 0.0, "end": 1.2},
-        {"i": 1, "text": "Zero", "start": 1.5, "end": 2.4},
+        {"i": 0, "text": "Wait stop right now please", "start": 0.0, "end": 1.2},
+        {"i": 1, "text": "Zero left", "start": 1.5, "end": 2.4},
         {"i": 2, "text": "No spoken tokens", "start": 2.4, "end": 2.6},
     ]
     words = [
@@ -49,18 +49,39 @@ def test_build_captions_excess_chunks_and_single_word_lines():
         {"w": "Zero", "line": 1, "s": 1.55, "e": 2.30},
     ]
     script_lines = [
-        {"text": "Wait stop now", "caps": "HEY BRO WAIT RIGHT HERE NOW PLEASE"},
-        {"text": "Zero", "caps": "ONE|TWO|THREE|FOUR"},
+        {"text": "Wait stop right now please", "caps": "WAIT|STOP|RIGHT|NOW|PLEASE"},
+        {"text": "Zero left", "caps": "*ZERO|LEFT"},
         {"text": "No spoken tokens", "caps": "SKIPPED|SAFELY"},
     ]
     caps = _run_build_captions(3.0, lines, words, script_lines)
 
-    assert len(caps) == 8
+    assert len(caps) == 7
     assert all(c["line"] in (0, 1) for c in caps)
     for idx, cap in enumerate(caps):
         assert cap["e"] > cap["s"], f"Caption {idx} has non-positive duration: {cap}"
         if idx > 0:
             assert cap["s"] > caps[idx - 1]["s"], f"Caption {idx} not monotonic: {caps[idx - 1]} -> {cap}"
+
+
+def test_build_captions_rejects_stage_direction_tags():
+    """Internal stage tags like BUS_INTERIOR or SHOCKED are sanitized back to spoken words."""
+    lines = [{"i": 0, "text": "The bus stops here.", "start": 0.0, "end": 1.4}]
+    words = [
+        {"w": "The", "line": 0, "s": 0.05, "e": 0.25},
+        {"w": "bus", "line": 0, "s": 0.26, "e": 0.60},
+        {"w": "stops", "line": 0, "s": 0.61, "e": 1.00},
+        {"w": "here.", "line": 0, "s": 1.01, "e": 1.35},
+    ]
+    caps = _run_build_captions(
+        1.6,
+        lines,
+        words,
+        [{"text": "The bus stops here.", "caps": "LEO | SHOCKED | BUS_INTERIOR"}],
+    )
+    rendered = " ".join(w["txt"] for c in caps for w in c["words"])
+    assert "BUS_INTERIOR" not in rendered
+    assert "SHOCKED" not in rendered
+    assert "bus" in rendered.lower()
 
 
 def test_build_captions_repeated_tail_word_does_not_strand_chunks():

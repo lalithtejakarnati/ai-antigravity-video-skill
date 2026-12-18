@@ -91,11 +91,9 @@ function draw(t) {
     await loadTiming();
     buildCaptions(script);
 
-    // Full 16:9 native WebGL world on Long-Form (1280x720 scaled crisply onto 1920x1080) & 1080x1920 on Shorts
-    const glW = isWide ? 1280 : W;
-    const glH = isWide ? 720 : H;
-    GL.width = Math.round(glW * RES);
-    GL.height = Math.round(glH * RES);
+    // Full native WebGL resolution (1920x1080 on 16:9 widescreen, 1080x1920 on 9:16 vertical)
+    GL.width = Math.round(W * RES);
+    GL.height = Math.round(H * RES);
     const E = makeEngine3D(GL, { w: GL.width, h: GL.height });
     const { shots, cues } = buildShots(E, script);
     shots.sort((a, b) => a.at - b.at);

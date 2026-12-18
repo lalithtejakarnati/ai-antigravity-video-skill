@@ -6,9 +6,26 @@
   "private": true,
   "scripts": {
     "render": "node scripts/capture.mjs",
-    "test": "node scripts/capture.mjs check"
+    "test": "node scripts/capture.mjs check",
+    "remotion:render": "node remotion/render.mjs",
+    "remotion:check": "node remotion/render.mjs --mode=check"
   },
   "dependencies": {
+    "@react-three/fiber": "8.17.10",
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@remotion/three": "4.0.550",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.550",
+    "three": "0.170.0",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.6",
+    "@types/three": "0.170.0",
+    "typescript": "5.7.2"
   }
 }

@@ -21,27 +21,32 @@
   "token_path": "tokens/token_promptlogic.json",
   "queue_path": "topics/promptlogic_queue.txt",
   "history_path": "history/promptlogic_published.json",
-  "target_audience": "High-RPM, growth-focused viewers building 'The Autopilot Machine': visual systems that replace manual work with AI automation and compound personal wealth.",
+  "self_declared_made_for_kids": false,
+  "story_universe": "In This Simulation: bright daylight tech cities, classrooms, and future economy worlds where clever underdogs outsmart surreal AI and money rules.",
+  "audience": "Tech-curious, career-minded, and personal-finance viewers who enjoy surreal 'In This Simulation' world rules, smart loopholes, and crisp 3D visual stories.",
+  "target_audience": "Tech-curious, career-minded, and personal-finance viewers who enjoy surreal 'In This Simulation' world rules, smart loopholes, and crisp 3D visual stories.",
   "allowed_categories": {
-    "Category 2": "Autopilot Personal Finance, Compounding Math, Tax Shields, Automated Wealth Systems",
-    "Category 1": "Practical AI Workflows, No-Code Time Savers, Self-Updating Sheets, Solo Income Systems"
+    "Category 1": "AI & Simulation Rules, Practical Tech Systems, Reality Glitches, Future Career Loopholes",
+    "Category 2": "Money Math Worlds, Floating Price Rules, Compounding Wealth, Autopilot Economy Stories"
   },
   "visual_style": {
-    "summary": "bright, colorful daylight whiteboard & studio scenes (#EFF6FF, #FFFFFF, #2563EB, #10B981, #F59E0B), expressive character animation, and clean workflow cards with zero static text",
+    "summary": "bright, colorful daylight studio, campus, and city scenes (#EFF6FF, #FFFFFF, #2563EB, #10B981, #F59E0B), expressive 3D character animation, and clean props with zero static text",
     "theme": "colorful-daylight",
     "colors": {
       "bg": "#EFF6FF",
       "surface": "#FFFFFF",
       "border": "#CBD5E1",
+      "sky": "#BAE6FD",
       "accent": "#2563EB",
       "mint": "#10B981",
-      "purple": "#8B5CF6",
-      "amber": "#F59E0B"
+      "emerald": "#059669",
+      "amber": "#F59E0B",
+      "slate": "#1E293B"
     },
     "rules": [
-      "Strict zero text on graphics (all node labels, parameters, and flows are conveyed through colorful whiteboard cards, icons, arrows, and synchronized voice captions).",
-      "Bright, colorful daylight aesthetic—no dark or neon glowy backgrounds.",
-      "High-contrast colorful flowchart shapes, clean outlines, and expressive character motion."
+      "Strict zero text on graphics (all story beats and mechanics are conveyed through expressive 3D props, clean visual metaphors, and synchronized voice captions).",
+      "Bright, colorful daylight palette (sky blues, emeralds, warm amber, crisp whites) — strictly no neon, cyberpunk, or excessive glow effects.",
+      "High-contrast clean lighting, readable silhouettes, and purposeful camera framing."
     ]
   },
   "default_style": "block-story",
@@ -64,14 +69,15 @@
   ],
   "tags": [
     "promptlogiclab",
+    "storytime",
+    "simulation",
+    "scifi",
     "aitools",
     "automation",
-    "nocode",
     "productivity",
     "career",
     "personalfinance",
     "coding",
-    "examprep",
     "shorts"
   ],
   "locked_style": "block-story",

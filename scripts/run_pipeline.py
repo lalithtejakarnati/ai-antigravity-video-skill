@@ -51,7 +51,7 @@ if str(ROOT) not in sys.path:
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-# Enhanced Style Registry, Experimentation, Quality Control, and Analytics Modules
+# Enhanced Style Registry, Experimentation, Quality Control, Storytelling, Cost, Job & Publishing Modules
 from scripts.style_registry import registry
 from scripts.experiment_engine import (
     select_shorts_style,
@@ -69,16 +69,84 @@ from scripts.analytics_collector import (
     parse_iso8601_duration,
 )
 try:
+    from scripts.story_bible import (
+        get_or_create_story_bible,
+        validate_continuity,
+        record_episode_completion,
+        derive_short_concept_from_bible,
+    )
+    from scripts.job_store import (
+        create_or_resume_job,
+        mark_stage_done,
+        mark_job_failed,
+    )
+    from scripts.cost_tracker import (
+        record_cost,
+        check_budget_available,
+        estimate_tts_cost_usd,
+        estimate_youtube_quota,
+    )
+    from scripts.upload_youtube import (
+        post_video_comment,
+        check_duplicate_upload,
+        record_upload_history,
+        resolve_channel as uy_resolve_channel,
+        resolve_made_for_kids,
+        write_secure_file,
+        is_headless_environment,
+    )
+    from scripts.publication_verifier import verify_due_publications
+    from scripts.build_dashboard import build_dashboard
+except ImportError:  # pragma: no cover - direct scripts/ execution
+    from story_bible import (
+        get_or_create_story_bible,
+        validate_continuity,
+        record_episode_completion,
+        derive_short_concept_from_bible,
+    )
+    from job_store import (
+        create_or_resume_job,
+        mark_stage_done,
+        mark_job_failed,
+    )
+    from cost_tracker import (
+        record_cost,
+        check_budget_available,
+        estimate_tts_cost_usd,
+        estimate_youtube_quota,
+    )
+    from upload_youtube import (
+        post_video_comment,
+        check_duplicate_upload,
+        record_upload_history,
+        resolve_channel as uy_resolve_channel,
+        resolve_made_for_kids,
+        write_secure_file,
+        is_headless_environment,
+    )
+    from publication_verifier import verify_due_publications
+    from build_dashboard import build_dashboard
+try:
     from scripts.voice import resolve_voice_config
 except ImportError:
     from voice import resolve_voice_config
 try:
-    from scripts.in_this_town import build_long_prompt, build_short_prompt, validate_script
+    from scripts.in_this_town import (
+        build_long_prompt,
+        build_short_prompt,
+        validate_script,
+        validate_story_continuity_and_emotion,
+    )
 except ImportError:
     try:
-        from in_this_town import build_long_prompt, build_short_prompt, validate_script
+        from in_this_town import (
+            build_long_prompt,
+            build_short_prompt,
+            validate_script,
+            validate_story_continuity_and_emotion,
+        )
     except ImportError:  # pragma: no cover - module ships with the repo
-        build_long_prompt = build_short_prompt = validate_script = None
+        build_long_prompt = build_short_prompt = validate_script = validate_story_continuity_and_emotion = None
 CHANNELS_DIR = ROOT / "channels"
 TOKENS_DIR = ROOT / "tokens"
 TOPICS_DIR = ROOT / "topics"
@@ -218,14 +286,19 @@ def get_channel_credentials(channel_config, force=False):
     token_file.parent.mkdir(parents=True, exist_ok=True)
 
     if not CLIENT_SECRETS_FILE.exists():
-        print(f"Error: client_secrets.json not found at {CLIENT_SECRETS_FILE}", file=sys.stderr)
-        sys.exit(1)
+        raise FileNotFoundError(f"client_secrets.json not found at {CLIENT_SECRETS_FILE}")
+
+    def _safe_rel(p: Path) -> str:
+        try:
+            return str(p.relative_to(ROOT))
+        except ValueError:
+            return str(p)
 
     creds = None
     if force:
         if token_file.exists():
             token_file.unlink()
-        print(f"[{channel_config['name']}] Force re-auth requested. Removed {token_file.relative_to(ROOT)}")
+        print(f"[{channel_config['name']}] Force re-auth requested. Removed {_safe_rel(token_file)}")
     elif token_file.exists():
         try:
             creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
@@ -238,16 +311,20 @@ def get_channel_credentials(channel_config, force=False):
             try:
                 creds.refresh(Request())
             except Exception as e:
-                print(f"Refresh failed ({e}). Re-authenticating...", file=sys.stderr)
+                print(f"Refresh failed ({e}).", file=sys.stderr)
                 creds = None
 
         if not creds:
+            if is_headless_environment():
+                raise RuntimeError(
+                    f"Headless environment cannot launch interactive OAuth for {channel_config['name']}; "
+                    f"provision a valid refresh_token at {token_file}."
+                )
             print(f"[{channel_config['name']}] Launching OAuth flow using {CLIENT_SECRETS_FILE.name}...")
             creds = run_oauth_flow(CLIENT_SECRETS_FILE, SCOPES)
 
-        with open(token_file, "w", encoding="utf-8") as f:
-            f.write(creds.to_json())
-        print(f"Saved OAuth token to {token_file.relative_to(ROOT)}")
+        write_secure_file(token_file, creds.to_json(), mode=0o600)
+        print(f"Saved OAuth token cleanly (0600) to {_safe_rel(token_file)}")
 
     return creds
 
@@ -261,16 +338,16 @@ def get_youtube_service(channel_config, force=False):
 
 
 def verify_channel_auth(channel_config, force_auth=False):
-    """Verify that credentials connect to the correct Brand Channel."""
+    """Verify fail-closed that credentials connect to the exact configured Brand Channel."""
     from googleapiclient.errors import HttpError
 
     print(f"[{channel_config['name']}] Verifying YouTube authentication...")
-    yt = get_youtube_service(channel_config, force=force_auth)
     try:
+        yt = get_youtube_service(channel_config, force=force_auth)
         res = yt.channels().list(mine=True, part="snippet,statistics").execute()
         items = res.get("items", [])
         if not items:
-            print(f"Warning: Authenticated, but no channel found for this token.", file=sys.stderr)
+            print("Warning: Authenticated, but no channel found for this token.", file=sys.stderr)
             return None
         info = items[0]
         title = info["snippet"]["title"]
@@ -278,13 +355,21 @@ def verify_channel_auth(channel_config, force_auth=False):
         custom_url = info["snippet"].get("customUrl", "")
         print(f"  ✓ Connected: {title} (ID: {cid}, Handle: {custom_url})")
 
-        # Validation check: verify channel matches expected handle/name
+        expected_cid = str(channel_config.get("channel_id") or "").strip()
+        if expected_cid and cid != expected_cid:
+            print(
+                f"ERROR: Authenticated channel ID '{cid}' ({title}) does NOT match "
+                f"configured channel_id '{expected_cid}' for {channel_config['name']}. Aborting fail-closed.",
+                file=sys.stderr,
+            )
+            return None
+
         expected_handle = channel_config.get("handle", "").lower()
         if expected_handle and custom_url and expected_handle != custom_url.lower():
-            print(f"  [Notice] Connected channel '{title}' ({custom_url}) differs from target config ({expected_handle})")
+            print(f"  [Notice] Connected handle {custom_url} differs from configured handle ({expected_handle})")
 
         return {"title": title, "id": cid, "custom_url": custom_url}
-    except HttpError as e:
+    except (HttpError, Exception) as e:
         print(f"YouTube API Error during auth check: {e}", file=sys.stderr)
         return None
 
@@ -363,8 +448,6 @@ def sync_analytics(channel_config):
                 print(f"  #{rank}: {item.get('title')} ({item.get('views', 0):,} views, {item.get('likes', 0):,} likes)")
         return top_3
     except Exception as e:
-        print(f"Warning: Failed to sync analytics: {e}")
-        return []
         print(f"Warning: Failed to sync analytics: {e}")
         return []
 
@@ -762,27 +845,54 @@ def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
                 "contents": [{"parts": [{"text": g_prompt}]}],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
             }).encode("utf-8")
-            for m_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest"):
-                try:
-                    u = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent?key={api_key}"
-                    req = urllib.request.Request(u, data=g_payload, headers={"Content-Type": "application/json"}, method="POST")
-                    with urllib.request.urlopen(req, timeout=20) as resp:
-                        raw_d = json.loads(resp.read().decode("utf-8"))
-                    txt = next(p["text"] for p in raw_d["candidates"][0]["content"]["parts"] if p.get("text"))
-                    titles = json.loads(txt)
-                    if isinstance(titles, list):
-                        for t in titles:
-                            if not isinstance(t, str) or len(t.strip()) < 8:
-                                continue
-                            tt = re.sub(r"\s*#shorts\b", "", t.strip(), flags=re.IGNORECASE)
-                            if not any(p in tt.lower() or tt.lower() in p for p in posted if len(p) > 5):
-                                added.append(f"[SHORT] {cat_prefix}: {tt}")
-                                posted.append(tt.lower())
-                                if len(existing) + len(added) >= target_count:
-                                    break
+            for m_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"):
+                u = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
+                req = urllib.request.Request(
+                    u,
+                    data=g_payload,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                    method="POST",
+                )
+                for attempt in range(2):
+                    try:
+                        with urllib.request.urlopen(req, timeout=25) as resp:
+                            raw_d = json.loads(resp.read().decode("utf-8"))
+                        usage = raw_d.get("usageMetadata") or {}
+                        if usage:
+                            try:
+                                record_cost(
+                                    channel_id=cid,
+                                    provider="gemini",
+                                    fmt="short",
+                                    operation="topic_refill",
+                                    model=m_name,
+                                    input_tokens=int(usage.get("promptTokenCount", 0) or 0),
+                                    output_tokens=int(usage.get("candidatesTokenCount", 0) or 0),
+                                )
+                            except Exception:
+                                pass
+                        txt = next(p["text"] for p in raw_d["candidates"][0]["content"]["parts"] if p.get("text"))
+                        titles = json.loads(txt)
+                        if isinstance(titles, list):
+                            for t in titles:
+                                if not isinstance(t, str) or len(t.strip()) < 8:
+                                    continue
+                                tt = re.sub(r"\s*#shorts\b", "", t.strip(), flags=re.IGNORECASE)
+                                if not any(p in tt.lower() or tt.lower() in p for p in posted if len(p) > 5):
+                                    added.append(f"[SHORT] {cat_prefix}: {tt}")
+                                    posted.append(tt.lower())
+                                    if len(existing) + len(added) >= target_count:
+                                        break
+                            break
+                    except urllib.error.HTTPError as he:
+                        if he.code in (429, 503) and attempt == 0:
+                            time.sleep(2.0)
+                            continue
                         break
-                except Exception:
-                    continue
+                    except Exception:
+                        break
+                if added:
+                    break
 
     if added:
         new_queue = existing + added
@@ -900,10 +1010,42 @@ def invent_topic_with_gemini(channel_config, requested_format="auto", top_perfor
     history = load_history(channel_config)
     published_topics = [h.get("topic", "") for h in history] + load_posted_topics(cid)
 
-    fmt = "short" if requested_format == "short" else ("long" if requested_format == "long" else "short")
-    categories_desc = "\n".join([f"- {k}: {v}" for k, v in channel_config.get("allowed_categories", {}).items()])
+    # Pull top-performing analytics keywords to prioritize winning audience hooks
+    top_hints = []
+    for item in (top_performers or [])[:3]:
+        if isinstance(item, dict) and item.get("title"):
+            top_hints.append(str(item["title"]))
+    insights_file = HISTORY_DIR / f"analytics_insights_{cid}.json"
+    if insights_file.exists():
+        try:
+            ins = json.loads(insights_file.read_text(encoding="utf-8"))
+            for row in (ins.get("top_videos") or [])[:2]:
+                if isinstance(row, dict) and row.get("title"):
+                    top_hints.append(str(row["title"]))
+        except Exception:
+            pass
 
-    # Seed variations tailored to @therealkai37 / @Gneef surreal storytelling style
+    fmt = "short" if requested_format == "short" else ("long" if requested_format == "long" else "short")
+
+    # Prefer Story Bible derived universe Short concept when available
+    if fmt == "short":
+        try:
+            spin_off = derive_short_concept_from_bible(channel_config)
+            spin_topic = str(spin_off.get("topic") or "").strip()
+            if spin_topic and spin_topic.lower() not in [p.lower() for p in published_topics]:
+                cat_tag = "Category 4" if cid == "backpage" else "Category 2"
+                return {
+                    "raw": f"[SHORT] {cat_tag}: {spin_topic}",
+                    "topic": spin_topic,
+                    "category_tag": cat_tag,
+                    "format": "short",
+                    "aspect": "9:16",
+                    "bible_spin_off": spin_off,
+                }
+        except Exception:
+            pass
+
+    # Seed variations tailored to surreal storytelling universes
     seeds = {
         "backpage": [
             ("Category 4", "In This Town You Get 1,000,000 Steps"),
@@ -1171,10 +1313,14 @@ def _trim_short_lines_to_target(lines: list, max_words: int = 135) -> list:
     return trimmed
 
 
-def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, longform_ctx: dict):
-    """Generate a topic-faithful 45-55s YouTube Short script via Gemini REST API."""
-    # Offline under tests only: "unittest" alone is loaded by production
-    # import chains too (that false positive disabled Gemini everywhere).
+def _generate_gemini_short_script(
+    cid: str,
+    topic: str,
+    clean_topic_name: str,
+    longform_ctx: dict,
+    bible: Optional[dict] = None,
+):
+    """Generate a topic-faithful 45-55s emotional YouTube Short script via Gemini REST API."""
     if (
         os.environ.get("FACELESS_OFFLINE_SCRIPTS") == "1"
         or "PYTEST_CURRENT_TEST" in os.environ
@@ -1185,37 +1331,60 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
     if not api_key:
         return None
 
-    series_title = longform_ctx.get("series_title", "In This Town: Forbidden World Rules" if cid == "backpage" else "In This Simulation: Unreal World Rules")
+    series_title = (bible or {}).get("series_title") or longform_ctx.get(
+        "series_title",
+        "In This Town: Forbidden World Rules" if cid == "backpage" else "In This Simulation: Unreal World Rules",
+    )
+    cast_names = [c.get("name", "") for c in (bible or {}).get("characters", []) if c.get("name")]
+    cast_hint = f"Recurring series cast available: {', '.join(cast_names[:4])}. " if cast_names else ""
+    rules_hint = ""
+    if bible and bible.get("world_rules"):
+        rules_hint = "World rule context (for universe continuity while remaining self-contained): " + "; ".join(
+            str(r) for r in bible["world_rules"][:2]
+        ) + ". "
+
     if cid == "backpage":
         channel_guide = (
-            "Channel: The Back Page (@onthebackpage). Style: Viral '@therealkai37 / @Gneef' 3D surreal 'In This Town / In This World' story. "
-            "Follow this exact viral structure: (1) Open on word 1 with a surreal world rule ('In this town...', 'In this world...'), zero greeting! "
-            "(2) Show 2 funny/visual examples of townspeople dodging the rule with concrete props (wagons, pogo sticks, glowing chest badges, doors, clocks). "
-            "(3) Follow one named protagonist (Leo, Maya, Sam, or Owen) breaking the rule in an exciting visual crisis (running, alarms, shadows, classroom). "
-            "(4) Drop a shocking plot twist ending + brief 5-word curiosity hook (e.g. 'Would you survive here?')."
+            "Channel: The Back Page (@onthebackpage). Style: Surreal, emotionally gripping 'In This Town / In This World' 3D story. "
+            f"{cast_hint}{rules_hint}"
+            "Narrative requirements: (1) Open on word 1 with a surreal world rule ('In this town...', 'In this world...'), zero greeting! "
+            "(2) Relatable character motivation and emotional stakes (curiosity, tension, warmth/humor, genuine conflict). "
+            "(3) Natural action & dialogue moments anchored in a clean daylight/twilight setting. "
+            "(4) Deliver a logical, memorable twist ending + brief comment hook."
         )
     else:
         channel_guide = (
-            "Channel: The Prompt & Logic Lab (@promptlogiclab). Style: Viral '@therealkai37 / @Miko' unreal sci-fi / money / simulation story. "
-            "Follow this exact viral structure: (1) Open on word 1 with a wild sci-fi/wealth world rule ('In this world...', 'What if...'), zero greeting! "
-            "(2) Show 2 vivid examples of how greedy rich characters or AI drones react vs floating HUD counters over people's heads. "
-            "(3) Follow one clever protagonist (Kai, Maya, Liam, or Zoe) discovering a shocking loophole during a city-wide blackout or alarm crisis. "
-            "(4) Drop a jaw-dropping twist ending + brief 5-word comment hook (e.g. 'What would you choose first?')."
+            "Channel: The Prompt & Logic Lab (@promptlogiclab). Style: Colorful daylight sci-fi / money / simulation 3D story. "
+            f"{cast_hint}{rules_hint}"
+            "Narrative requirements: (1) Open on word 1 with an impossible system/simulation law ('In this world...', 'What if...'), zero greeting! "
+            "(2) Show how people & clever underdogs react with genuine stakes, humor, and loyalty. "
+            "(3) Visual problem-solving inside a bright lab/town world (no dark neon clichés). "
+            "(4) Deliver a logical, emotionally satisfying twist ending + brief comment hook."
         )
 
+    allowed_settings = "daylight_town, classroom_warm, bus_interior, twilight_plaza, lab_studio, home_living, park_path"
+    allowed_emotions = "hook, curious, happy, tense, scared, sad, determined, smug, twist, triumph, warm, neutral"
     prompt = (
-        f"Write a 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}'.\n"
+        f"Write a self-contained 45 to 55 second YouTube Shorts voiceover script for: '{clean_topic_name}' (Universe: '{series_title}').\n"
         f"{channel_guide}\n"
         "Strict rules:\n"
-        "- LINE 1 MUST start with 'In this town,' or 'In this world,' in 4-7 words setting the impossible rule immediately.\n"
-        "- Write 21 to 25 crisp narrative lines totaling 155 to 180 spoken words (about 7 to 8 words per line) so it runs 45-55 seconds at +15% pace.\n"
+        "- Make it 100% understandable to someone who has never seen the long-form series.\n"
+        "- LINE 1 MUST start with 'In this town,' or 'In this world,' in 4-7 words setting the rule immediately.\n"
+        "- Write 21 to 25 crisp narrative lines totaling 155 to 180 spoken words (7 to 8 words/line).\n"
         "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
-        "- Every line must describe visible 3D action ('sprints', 'slams', 'glows red', 'points') so the 3D scene animates it.\n"
-        "- Output ONLY a JSON array of objects, each with 'text' (spoken line) and 'caps' "
-        "(1-3 word dynamic pop cues separated by '|' with '*' marking key twist words, e.g. 'In this *town | *one *million | steps').\n"
+        "- Avoid generic labels like 'Story 1' or 'Story 2'.\n"
+        "- Return ONLY a JSON array of objects with keys:\n"
+        "  'text': spoken line,\n"
+        "  'caps': spoken subtitle pop chunks derived ONLY from words in 'text' (NEVER stage/setting tags like BUS_INTERIOR or character cues), formatted 'WORD | *WORD',\n"
+        f"  'emotion': one of [{allowed_emotions}],\n"
+        "  'speaker': character lowercase id (or 'narrator'),\n"
+        f"  'setting': one of [{allowed_settings}],\n"
+        "  'shot': 'establishing'|'medium'|'closeup'|'two_shot'|'hero_pose',\n"
+        "  'tension': number 0.0 to 1.0,\n"
+        "  'sfx': null|'whoosh'|'pop'|'tick'|'chime'|'alarm'|'subdrop'|'sparkle'|'bam'|'huss'.\n"
     )
     if build_short_prompt:
-        prompt += "\n\nAdditional measured 'In This Town' rules:\n" + build_short_prompt(
+        prompt += "\n\nAdditional pacing guidance (keep 'caps' strictly spoken words from 'text', never scene/stage labels):\n" + build_short_prompt(
             topic, cid, clean_topic_name=clean_topic_name
         )
 
@@ -1227,32 +1396,81 @@ def _generate_gemini_short_script(cid: str, topic: str, clean_topic_name: str, l
         },
     }).encode("utf-8")
 
-    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
-        req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            parts = data["candidates"][0]["content"]["parts"]
-            raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
-            parsed = json.loads(raw_text)
-            if not isinstance(parsed, list) or len(parsed) < 8:
-                continue
-            clean = []
-            for item in parsed:
-                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
-                    clean.append({
-                        "text": item["text"].strip(),
-                        "caps": str(item.get("caps") or "KEY *FACT").strip(),
-                    })
-            wc = sum(len(x["text"].split()) for x in clean)
-            if wc >= 120:
-                clean = _trim_short_lines_to_target(clean, max_words=185)
-                final_wc = sum(len(x["text"].split()) for x in clean)
-                print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
-                return clean
-        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
-            print(f"[{cid}] Gemini Short ({model_name}) skipped ({exc}); trying fallback.")
+    try:
+        from scripts.longform import _enrich_script_lines
+    except ImportError:
+        from longform import _enrich_script_lines
+
+    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+            method="POST",
+        )
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                usage = data.get("usageMetadata") or {}
+                if usage:
+                    try:
+                        record_cost(
+                            channel_id=cid,
+                            provider="gemini",
+                            fmt="short",
+                            series_id=series_title,
+                            operation="short_script",
+                            model=model_name,
+                            input_tokens=int(usage.get("promptTokenCount", 0) or 0),
+                            output_tokens=int(usage.get("candidatesTokenCount", 0) or 0),
+                        )
+                    except Exception:
+                        pass
+                parts = data["candidates"][0]["content"]["parts"]
+                raw_text = next((p["text"] for p in parts if isinstance(p, dict) and p.get("text")), "")
+                parsed = json.loads(raw_text)
+                if not isinstance(parsed, list) or len(parsed) < 8:
+                    break
+                clean = []
+                for item in parsed:
+                    if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"].strip():
+                        row = dict(item)
+                        txt_s = item["text"].strip()
+                        row["text"] = txt_s
+                        raw_caps = str(item.get("caps") or "").strip()
+                        txt_tokens = {re.sub(r"[^a-z0-9']+", "", w.lower()) for w in txt_s.split() if w.strip()}
+                        cap_tokens = [re.sub(r"[^a-z0-9']+", "", w.lower().replace("*", "")) for w in re.split(r"[\s|]+", raw_caps) if w.strip()]
+                        overlap = (sum(1 for t in cap_tokens if t in txt_tokens) / max(1, len(cap_tokens))) if cap_tokens else 0.0
+                        if not raw_caps or "_" in raw_caps or overlap < 0.4:
+                            words_sp = txt_s.split()
+                            chunks_sp = []
+                            for idx_w in range(0, len(words_sp), 2):
+                                seg_w = words_sp[idx_w:idx_w + 2]
+                                if idx_w == len(words_sp) - 1 or (idx_w == 2 and len(words_sp) > 3):
+                                    seg_w = [w if w.startswith("*") else f"*{w}" for w in seg_w]
+                                chunks_sp.append(" ".join(seg_w))
+                            raw_caps = " | ".join(chunks_sp)
+                        row["caps"] = raw_caps
+                        clean.append(row)
+                wc = sum(len(x["text"].split()) for x in clean)
+                if wc >= 120:
+                    clean = _trim_short_lines_to_target(clean, max_words=185)
+                    clean = _enrich_script_lines(clean, cid, bible=bible)
+                    final_wc = sum(len(x["text"].split()) for x in clean)
+                    print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
+                    return clean
+                break
+            except urllib.error.HTTPError as exc:
+                if exc.code in (429, 503) and attempt == 0:
+                    time.sleep(2.0)
+                    continue
+                print(f"[{cid}] Gemini Short ({model_name}) HTTP {exc.code}; trying fallback.")
+                break
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
+                print(f"[{cid}] Gemini Short ({model_name}) skipped ({exc}); trying fallback.")
+                break
     return None
 
 
@@ -1402,7 +1620,7 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
 
 
 def generate_channel_script(channel_config, topic_entry, style=None):
-    """Generate script lines conforming strictly to channel voice, format, and zero-text rules."""
+    """Generate script lines conforming strictly to channel voice, Story Bible continuity, and visual rules."""
     topic = topic_entry["topic"]
     cid = channel_config["id"]
     fmt = topic_entry.get("format", "short")
@@ -1417,6 +1635,16 @@ def generate_channel_script(channel_config, topic_entry, style=None):
     voice_pitch = vcfg["pitch"]
 
     longform_ctx = resolve_today_longform_context(channel_config)
+    series_info = topic_entry.get("series_info")
+    bible = topic_entry.get("story_bible")
+    if bible is None:
+        try:
+            bible = get_or_create_story_bible(channel_config, series_info)
+        except Exception:
+            bible = None
+
+    token_usage = {}
+    continuity_result = None
 
     if is_long:
         try:
@@ -1426,14 +1654,48 @@ def generate_channel_script(channel_config, topic_entry, style=None):
         res = build_long_form_script(channel_config, topic_entry)
         lines = res["lines"]
         desc_blurb = res["desc_blurb"]
+        token_usage = res.get("token_usage") or {}
+        if res.get("story_bible"):
+            bible = res["story_bible"]
+        continuity_result = res.get("continuity")
+        if token_usage and (
+            token_usage.get("prompt_tokens")
+            or token_usage.get("candidates_tokens")
+            or token_usage.get("input_tokens")
+            or token_usage.get("output_tokens")
+        ):
+            try:
+                models_used = token_usage.get("models") or []
+                model_label = str(
+                    token_usage.get("model")
+                    or (models_used[0] if models_used else "gemini-3.1-flash-lite-preview")
+                )
+                record_cost(
+                    channel_id=cid,
+                    provider="gemini",
+                    fmt="long",
+                    series_id=str((series_info or {}).get("series_title") or ""),
+                    episode=int((series_info or {}).get("episode") or 0),
+                    operation="longform_script",
+                    model=model_label,
+                    input_tokens=int(token_usage.get("prompt_tokens") or token_usage.get("input_tokens") or 0),
+                    output_tokens=int(token_usage.get("candidates_tokens") or token_usage.get("output_tokens") or 0),
+                )
+            except Exception:
+                pass
     else:
-        lines = _generate_gemini_short_script(cid, topic, clean_topic_name, longform_ctx)
+        lines = _generate_gemini_short_script(cid, topic, clean_topic_name, longform_ctx, bible=bible)
         if not lines:
             lines = _get_offline_short_lines(cid, clean_topic_name, longform_ctx)
+        try:
+            from scripts.longform import _enrich_script_lines
+        except ImportError:
+            from longform import _enrich_script_lines
+        lines = _enrich_script_lines(lines, cid, bible=bible)
         if cid == "backpage":
-            lead_line = f"{clean_topic_name} — In This Town / In This World 3D Surreal Story!"
+            lead_line = f"{clean_topic_name} — In This Town 3D Surreal Story!"
         else:
-            lead_line = f"{clean_topic_name} — Unreal 3D Simulation & Sci-Fi Story!"
+            lead_line = f"{clean_topic_name} — Unreal 3D Simulation Story!"
 
         if longform_ctx.get("watch_url"):
             desc_blurb = (
@@ -1454,14 +1716,12 @@ def generate_channel_script(channel_config, topic_entry, style=None):
             errors = [msg for sev, msg in findings if sev == "error"]
             warnings = [msg for sev, msg in findings if sev != "error"]
             if errors or warnings:
-                print(f"[{cid}] In This Town validation: {len(errors)} error(s), {len(warnings)} warning(s) (non-blocking)")
+                print(f"[{cid}] Script validation: {len(errors)} error(s), {len(warnings)} warning(s)")
                 for msg in (errors + warnings)[:5]:
                     print(f"[{cid}]   - {msg}")
-        except Exception as exc:  # never block production on validation
-            print(f"[{cid}] In This Town validation skipped ({exc})")
+        except Exception as exc:
+            print(f"[{cid}] Script validation skipped ({exc})")
 
-    suffix = "" if is_long else " #shorts"
-    series_info = topic_entry.get("series_info")
     if series_info:
         try:
             from scripts.series import format_series_video_title
@@ -1477,6 +1737,22 @@ def generate_channel_script(channel_config, topic_entry, style=None):
     else:
         max_title_chars = int(channel_config.get("shorts_max_title_chars", 49))
         title = format_short_title(clean_topic_name, max_chars=max_title_chars)
+
+    if bible and not continuity_result:
+        try:
+            ep_for_check = int((series_info or {}).get("episode") or 1)
+            continuity_result = validate_continuity(bible, lines, ep_for_check, title)
+        except Exception:
+            continuity_result = None
+
+    if validate_story_continuity_and_emotion:
+        try:
+            ce_findings = validate_story_continuity_and_emotion(lines, series_bible=bible, is_long=is_long)
+            ce_errs = [msg for sev, msg in ce_findings if sev == "error"]
+            if ce_errs and continuity_result is not None:
+                continuity_result.setdefault("warnings", []).extend(ce_errs)
+        except Exception:
+            pass
 
     voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 1.11 if not is_long else 1.07)
     is_block3d = (style == "block-story")
@@ -1509,28 +1785,59 @@ def generate_channel_script(channel_config, topic_entry, style=None):
             longform_ref=longform_ctx["longform_ref"],
         )
 
+    default_fps = 15 if (is_long and os.environ.get("GITHUB_ACTIONS") == "true") else 24
+    render_fps = int(os.environ.get("FPS") or default_fps)
+
+    script_payload = {
+        "title": topic,
+        "display_title": title,
+        "channel": cid,
+        "format": fmt,
+        "style": style,
+        "fps": render_fps,
+        "voice_expressions": bool(is_block3d),
+        "voice": voice,
+        "speed": voice_speed,
+        "rate": voice_rate,
+        "pitch": voice_pitch,
+        "lead": lead,
+        "outro": outro,
+        "gap": gap,
+        "aspect": "16:9" if is_long else "9:16",
+        "music": "slow",
+        "lines": lines,
+    }
+    if series_info:
+        script_payload["episode"] = int(series_info.get("episode", 1))
+        script_payload["total_episodes"] = int(series_info.get("total_episodes", 5))
+        script_payload["series_title"] = series_info.get("series_title")
+        script_payload["series_number"] = series_info.get("series_number")
+    if bible:
+        script_payload["story_bible"] = {
+            "title": bible.get("series_title"),
+            "setting": (bible.get("world_rules") or ["daylight_town"])[0],
+            "world_rules": bible.get("world_rules", []),
+            "characters": {
+                c.get("id", "hero"): {
+                    "id": c.get("id", "hero"),
+                    "name": c.get("name", "Hero"),
+                    **(c.get("appearance") or {}),
+                }
+                for c in (bible.get("characters") or [])
+                if isinstance(c, dict)
+            },
+        }
+
     return {
         "title": title,
         "description": description,
         "pinned_comment": pinned_comment,
         "longform_ctx": longform_ctx,
-        "script": {
-            "title": topic,
-            "channel": cid,
-            "format": fmt,
-            "style": style,
-            "voice_expressions": bool(is_block3d),
-            "voice": voice,
-            "speed": voice_speed,
-            "rate": voice_rate,
-            "pitch": voice_pitch,
-            "lead": lead,
-            "outro": outro,
-            "gap": gap,
-            "aspect": "16:9" if is_long else "9:16",
-            "music": "slow",
-            "lines": lines,
-        },
+        "story_bible": bible,
+        "continuity_result": continuity_result,
+        "token_usage": token_usage,
+        "lines": lines,
+        "script": script_payload,
     }
 
 
@@ -1803,16 +2110,48 @@ def write_channel_visuals(proj_dir, channel_config, style=None, is_long=False):
     _try_blender_visuals(proj_dir, is_long=is_long, dry_run=True)
 
 
-def generate_thumbnail(mp4_path, thumb_path):
-    """Generate high-contrast 1280x720 thumbnail for long-form videos."""
+def generate_thumbnail(
+    mp4_path,
+    thumb_path,
+    *,
+    proj_dir=None,
+    aspect="16:9",
+    episode=None,
+    thumb_title=None,
+    style="block-story",
+):
+    """Render dedicated Remotion key-art thumbnail still (fallback to FFmpeg keyframe for legacy styles)."""
+    thumb_path = Path(thumb_path)
+    thumb_path.parent.mkdir(parents=True, exist_ok=True)
+    if proj_dir and style == "block-story" and (ROOT / "remotion" / "render.mjs").exists():
+        cmd = [
+            "bash",
+            str(ROOT / "scripts" / "render"),
+            str(proj_dir),
+            "--thumb",
+            str(thumb_path),
+            f"--aspect={aspect}",
+        ]
+        if episode:
+            cmd.append(f"--ep={int(episode)}")
+        if thumb_title:
+            cmd.extend(["--thumb-title", str(thumb_title)[:60]])
+        try:
+            subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+            if thumb_path.exists() and thumb_path.stat().st_size > 1000:
+                return True
+        except Exception as exc:
+            print(f"  [thumb] Remotion still failed ({exc}); falling back to FFmpeg extract.")
+
+    scale = "1280x720" if aspect == "16:9" else "1080x1920"
     cmd = [
         "ffmpeg", "-y",
-        "-ss", "00:00:03.000",
+        "-ss", "00:00:02.000",
         "-i", str(mp4_path),
         "-vframes", "1",
-        "-s", "1280x720",
+        "-s", scale,
         "-q:v", "2",
-        str(thumb_path)
+        str(thumb_path),
     ]
     try:
         subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
@@ -1821,48 +2160,99 @@ def generate_thumbnail(mp4_path, thumb_path):
         return False
 
 
-def build_and_render_video(channel_config, topic_entry, draft=False, style=None):
-    """Create project, generate audio, synchronize words, and render MP4."""
+def build_and_render_video(channel_config, topic_entry, draft=False, style=None, job_id=None, resume_job=None):
+    """Create project, generate audio, synchronize words, render MP4/thumbnail with stage checkpoints."""
     slug = f"{channel_config['id']}-{re.sub(r'[^a-zA-Z0-9]+', '-', topic_entry['topic'].lower()).strip('-')[:40]}"
     parent_dir = Path.home() / "faceless-shorts"
     proj_dir = parent_dir / slug
 
-    if proj_dir.exists():
+    completed = set((resume_job or {}).get("completed_stages") or [])
+    can_resume_dir = bool(resume_job and proj_dir.exists() and completed)
+
+    if proj_dir.exists() and not can_resume_dir:
         import shutil
         shutil.rmtree(proj_dir)
 
     if not style:
         style = channel_config.get("default_style", "block-story")
     is_long = topic_entry.get("format") == "long"
+    fmt = "long" if is_long else "short"
     aspect = "16:9" if is_long else topic_entry.get("aspect", "9:16")
 
-    print(f"[{channel_config['name']}] Initializing project: {slug} (Style: {style}, Aspect: {aspect}, Format: {topic_entry['format']})")
-    cmd = [
-        "bash", str(ROOT / "scripts" / "new_video.sh"),
-        style, slug,
-        "--dir", str(parent_dir),
-        "--aspect", aspect,
-    ]
-    subprocess.run(cmd, check=True, cwd=str(ROOT))
+    def _ckpt(stage, artifacts=None, metadata=None, meta=None):
+        if job_id:
+            try:
+                mark_stage_done(job_id, stage, artifacts=artifacts, metadata=metadata if metadata is not None else meta)
+            except Exception:
+                pass
 
-    # Generate script and metadata
-    script_data = generate_channel_script(channel_config, topic_entry, style=style)
+    if not proj_dir.exists():
+        print(f"[{channel_config['name']}] Initializing project: {slug} (Style: {style}, Aspect: {aspect}, Format: {topic_entry['format']})")
+        cmd = [
+            "bash", str(ROOT / "scripts" / "new_video.sh"),
+            style, slug,
+            "--dir", str(parent_dir),
+            "--aspect", aspect,
+        ]
+        subprocess.run(cmd, check=True, cwd=str(ROOT))
+    else:
+        print(f"[{channel_config['name']}] Resuming existing project from checkpoint: {proj_dir} (completed={sorted(completed)})")
+
     script_path = proj_dir / "script.json"
-    with open(script_path, "w", encoding="utf-8") as f:
-        json.dump(script_data["script"], f, indent=2)
+    meta_cache_path = proj_dir / "data" / "pipeline_meta.json"
+    meta_cache_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Customize visuals to channel palette & zero-text rule
-    write_channel_visuals(proj_dir, channel_config, style, is_long=is_long)
+    # Check Stage: script & continuity
+    if "script" in completed and "continuity" in completed and script_path.exists() and meta_cache_path.exists():
+        loaded_script = json.loads(script_path.read_text(encoding="utf-8"))
+        script_data = json.loads(meta_cache_path.read_text(encoding="utf-8"))
+        script_data["script"] = loaded_script
+        print(f"[{channel_config['name']}] [checkpoint] Reusing generated script & continuity verification.")
+    else:
+        script_data = generate_channel_script(channel_config, topic_entry, style=style)
+        script_path.write_text(json.dumps(script_data["script"], indent=2), encoding="utf-8")
+        if script_data.get("story_bible"):
+            (proj_dir / "story_bible.json").write_text(
+                json.dumps(script_data["story_bible"], indent=2), encoding="utf-8"
+            )
+        write_channel_visuals(proj_dir, channel_config, style, is_long=is_long)
+        meta_to_save = {k: v for k, v in script_data.items() if k != "script"}
+        meta_cache_path.write_text(json.dumps(meta_to_save, indent=2, default=str), encoding="utf-8")
+        _ckpt("story_bible")
+        _ckpt("script", {"script_path": str(script_path)})
+        _ckpt("continuity", metadata={"continuity": script_data.get("continuity_result")})
 
     # 1. Synthesize Audio
-    v_actual = script_data["script"].get("voice", channel_config.get("voice"))
-    v_rate = script_data["script"].get("rate", "")
-    v_pitch = script_data["script"].get("pitch", "")
-    print(f"[{channel_config['name']}] Synthesizing narration ({v_actual} rate={v_rate} pitch={v_pitch})...")
-    subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "voice.py"), str(proj_dir)], check=True)
+    narration_wav = proj_dir / "data" / "narration.wav"
+    lines_json = proj_dir / "data" / "lines.json"
+    if "tts" in completed and narration_wav.exists() and lines_json.exists():
+        print(f"[{channel_config['name']}] [checkpoint] Reusing synthesized narration.wav.")
+    else:
+        v_actual = script_data["script"].get("voice", channel_config.get("voice"))
+        v_rate = script_data["script"].get("rate", "")
+        v_pitch = script_data["script"].get("pitch", "")
+        print(f"[{channel_config['name']}] Synthesizing narration ({v_actual} rate={v_rate} pitch={v_pitch})...")
+        subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "voice.py"), str(proj_dir)], check=True)
+        # Log TTS cost telemetry if emitted
+        tts_tel_path = proj_dir / "data" / "tts_telemetry.json"
+        if tts_tel_path.exists():
+            try:
+                tel = json.loads(tts_tel_path.read_text(encoding="utf-8"))
+                record_cost(
+                    channel_id=channel_config["id"],
+                    provider="edge_tts",
+                    fmt=fmt,
+                    series_id=str((topic_entry.get("series_info") or {}).get("series_title") or ""),
+                    episode=int((topic_entry.get("series_info") or {}).get("episode") or 0),
+                    operation="tts_synthesis",
+                    model=str(tel.get("voice") or v_actual or "edge_tts"),
+                    tts_chars=int(tel.get("tts_chars") or 0),
+                )
+            except Exception:
+                pass
+        _ckpt("tts", {"narration_path": str(narration_wav)})
 
     est_duration_secs = None
-    lines_json = proj_dir / "data" / "lines.json"
     if lines_json.exists():
         try:
             est_duration_secs = float(json.loads(lines_json.read_text(encoding="utf-8")).get("duration", 0.0))
@@ -1885,66 +2275,90 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
             )
 
     # 2. Word-Level Whisper Alignment
-    print(f"[{channel_config['name']}] Aligning words for captions...")
-    subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "words.py"), str(proj_dir)], check=True)
+    words_json = proj_dir / "data" / "words.json"
+    if "words" in completed and words_json.exists():
+        print(f"[{channel_config['name']}] [checkpoint] Reusing word alignment.")
+    else:
+        print(f"[{channel_config['name']}] Aligning words for captions...")
+        subprocess.run([PYTHON_BIN, str(ROOT / "scripts" / "words.py"), str(proj_dir)], check=True)
+        _ckpt("words", {"words_path": str(words_json)})
 
-    # Headless Blender visuals now that exact line timings exist (best-effort)
-    blender_mp4 = _try_blender_visuals(proj_dir, is_long=is_long)
-
-    # Refresh audio cues & sound mix to match exact audio duration
-    subprocess.run(["node", "tools/capture.mjs", "cues", f"--aspect={aspect}"], cwd=str(proj_dir), check=True)
-    master_mix = ROOT / "scripts" / "mix.py"
-    mix_script = master_mix if master_mix.exists() else (proj_dir / "tools" / "mix.py")
-    if mix_script.exists():
-        mix_env = dict(os.environ)
-        repo_sfx = ROOT / "assets" / "sfx"
-        if repo_sfx.is_dir():
-            mix_env["SFX_DIR"] = str(repo_sfx)
-        subprocess.run([PYTHON_BIN, str(mix_script), "."], cwd=str(proj_dir), check=True, env=mix_env)
+    # Audio cues & sound mix
+    cues_json = proj_dir / "data" / "cues.json"
+    mix_wav = proj_dir / "data" / "mix.wav"
+    if "mix" in completed and cues_json.exists() and mix_wav.exists():
+        print(f"[{channel_config['name']}] [checkpoint] Reusing mixed audio.")
+    else:
+        blender_mp4 = _try_blender_visuals(proj_dir, is_long=is_long)
+        subprocess.run(["node", "tools/capture.mjs", "cues", f"--aspect={aspect}"], cwd=str(proj_dir), check=True)
+        master_mix = ROOT / "scripts" / "mix.py"
+        mix_script = master_mix if master_mix.exists() else (proj_dir / "tools" / "mix.py")
+        if mix_script.exists():
+            mix_env = dict(os.environ)
+            repo_sfx = ROOT / "assets" / "sfx"
+            if repo_sfx.is_dir():
+                mix_env["SFX_DIR"] = str(repo_sfx)
+            subprocess.run([PYTHON_BIN, str(mix_script), "."], cwd=str(proj_dir), check=True, env=mix_env)
+        _ckpt("mix", {"mix_path": str(mix_wav)})
 
     # 3. Render MP4
     out_mp4 = proj_dir / "renders" / f"{slug}.mp4"
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[{channel_config['name']}] Rendering video to {out_mp4.name}...")
-    # Automatic only when explicitly enabled; Three.js block-story is the unified primary renderer.
-    blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "0").strip().lower() not in ("0", "false", "no", "off")
-    replaced = (
-        blender_replace
-        and blender_mp4 is not None
-        and Path(blender_mp4).exists()
-        and Path(blender_mp4).stat().st_size > 0
-        and _mux_blender_replace(proj_dir, Path(blender_mp4), out_mp4, is_long=is_long)
-    )
-    if replaced:
-        print(f"  Blender visual master used: {out_mp4}")
+    if "render" in completed and out_mp4.exists() and out_mp4.stat().st_size > 100_000:
+        print(f"[{channel_config['name']}] [checkpoint] Reusing rendered MP4: {out_mp4.name}")
     else:
-        render_cmd = ["bash", str(ROOT / "scripts" / "render"), str(proj_dir), str(out_mp4)]
-        if draft:
-            render_cmd.append("--draft")
-        subprocess.run(render_cmd, check=True)
+        print(f"[{channel_config['name']}] Rendering video to {out_mp4.name}...")
+        blender_replace = os.environ.get("IN_THIS_TOWN_BLENDER_REPLACE", "0").strip().lower() not in ("0", "false", "no", "off")
+        blender_mp4_path = proj_dir / "data" / "blender_project" / "out.mp4"
+        replaced = (
+            blender_replace
+            and blender_mp4_path.exists()
+            and blender_mp4_path.stat().st_size > 0
+            and _mux_blender_replace(proj_dir, blender_mp4_path, out_mp4, is_long=is_long)
+        )
+        if not replaced:
+            render_cmd = ["bash", str(ROOT / "scripts" / "render"), str(proj_dir), str(out_mp4)]
+            if draft:
+                render_cmd.append("--draft")
+            if topic_entry.get("series_info"):
+                render_cmd.extend(["--ep", str(int(topic_entry["series_info"].get("episode", 1)))])
+            subprocess.run(render_cmd, check=True)
+        _ckpt("render", {"video_path": str(out_mp4)})
 
     if not out_mp4.exists():
         raise FileNotFoundError(f"Rendered video output missing: {out_mp4}")
 
     print(f"  ✓ Rendered successfully: {out_mp4} ({out_mp4.stat().st_size / (1024*1024):.1f} MB)")
 
-    # 4. Generate thumbnail if long-form
-    thumb_path = None
-    if is_long:
-        thumb_path = proj_dir / "renders" / f"{slug}_thumb.jpg"
-        if generate_thumbnail(out_mp4, thumb_path):
-            print(f"  ✓ Generated 1280x720 thumbnail: {thumb_path.name}")
-            series_info = topic_entry.get("series_info")
-            if series_info:
+    # 4. Render dedicated thumbnail for BOTH Long-Form (1280x720) and Shorts (1080x1920)
+    series_info = topic_entry.get("series_info")
+    thumb_path = proj_dir / "renders" / f"{slug}_thumb.jpg"
+    if "thumbnail" in completed and thumb_path.exists() and thumb_path.stat().st_size > 1000:
+        print(f"[{channel_config['name']}] [checkpoint] Reusing thumbnail: {thumb_path.name}")
+    else:
+        ep_num = series_info.get("episode") if series_info else None
+        clean_thumb_title = (series_info.get("display_title") if series_info else None) or script_data["title"].replace(" #shorts", "")
+        if generate_thumbnail(
+            out_mp4,
+            thumb_path,
+            proj_dir=proj_dir,
+            aspect=aspect,
+            episode=ep_num,
+            thumb_title=clean_thumb_title,
+            style=style,
+        ):
+            print(f"  ✓ Generated {aspect} key-art thumbnail: {thumb_path.name}")
+            if is_long and series_info and (ROOT / "remotion" / "render.mjs").exists() is False:
                 try:
                     from scripts.series import stamp_thumbnail_badge
                 except ImportError:
                     from series import stamp_thumbnail_badge
-                stamp_thumbnail_badge(thumb_path, series_info.get("episode", 1), channel_id=channel_config["id"])
+                stamp_thumbnail_badge(thumb_path, ep_num or 1, channel_id=channel_config["id"])
+        _ckpt("thumbnail", {"thumb_path": str(thumb_path)})
 
     return {
         "mp4_path": out_mp4,
-        "thumb_path": thumb_path,
+        "thumb_path": thumb_path if thumb_path.exists() else None,
         "title": script_data["title"],
         "description": script_data["description"],
         "pinned_comment": script_data.get("pinned_comment"),
@@ -1956,6 +2370,9 @@ def build_and_render_video(channel_config, topic_entry, draft=False, style=None)
         "aspect": aspect,
         "style": style,
         "proj_dir": proj_dir,
+        "lines": script_data.get("lines") or script_data["script"].get("lines"),
+        "story_bible": script_data.get("story_bible"),
+        "continuity_result": script_data.get("continuity_result"),
     }
 
 
@@ -1968,9 +2385,27 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
     import time
 
     yt = get_youtube_service(channel_config)
-    mp4_path = build_result["mp4_path"]
+    mp4_path = Path(build_result["mp4_path"])
     title = str(build_result["title"]).replace("<", "").replace(">", "")
     title = re.sub(r"[\x00-\x1f\x7f]", " ", title).strip()[:100]
+
+    # Strict pre-upload duplicate guard (file SHA-256 + recent channel titles)
+    try:
+        uy_chan = uy_resolve_channel(channel_config["id"])
+        dup = check_duplicate_upload(
+            mp4_path,
+            uy_chan,
+            youtube=yt,
+            title=title,
+            publish_at=publish_at,
+            root_dir=ROOT,
+        )
+        if dup:
+            print(f"[{channel_config['name']}] DUPLICATE BLOCKED: {dup.get('reason')} (existing video_id={dup.get('video_id')})", file=sys.stderr)
+            return {"status": "duplicate_blocked", "duplicate": dup}
+    except Exception as exc:
+        print(f"  [dedup] Notice: duplicate check skipped ({exc})")
+
     desc = sanitize_youtube_description(build_result["description"])
     raw_tags = [
         re.sub(r"[\x00-\x1f\x7f<>]", "", str(t)).strip()
@@ -1987,10 +2422,14 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
         tag_chars += extra
     category_id = str(channel_config.get("category_id", "22"))
 
+    made_for_kids = resolve_made_for_kids(
+        channel_config["id"],
+        channel_config.get("self_declared_made_for_kids"),
+    )
     effective_privacy = privacy
     status_body = {
         "privacyStatus": effective_privacy,
-        "selfDeclaredMadeForKids": False,
+        "selfDeclaredMadeForKids": bool(made_for_kids),
     }
     if publish_at:
         if effective_privacy != "private":
@@ -2086,40 +2525,41 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
     comment_status = None
     pinned_comment = build_result.get("pinned_comment")
     if pinned_comment:
-        try:
-            from scripts.upload_youtube import post_video_comment
-        except ImportError:
-            from upload_youtube import post_video_comment
         creds = get_channel_credentials(channel_config)
         granted_scopes = list(getattr(creds, "scopes", None) or [])
         comment_status = post_video_comment(yt, video_id, pinned_comment, granted_scopes=granted_scopes)
         print(f"  [Funnel Comment] {comment_status.get('reason')}")
 
-    # If long-form and thumbnail was generated, set custom thumbnail
-    if build_result.get("thumb_path") and build_result["thumb_path"].exists():
+    # Attach custom thumbnail (for BOTH long-form and Shorts when rendered)
+    thumbnail_uploaded = False
+    thumbnail_error = None
+    thumb_path = build_result.get("thumb_path")
+    if thumb_path and Path(thumb_path).exists():
         try:
-            print(f"[{channel_config['name']}] Setting 1280x720 custom thumbnail...")
-            thumb_media = MediaFileUpload(str(build_result["thumb_path"]), mimetype="image/jpeg")
+            print(f"[{channel_config['name']}] Uploading custom thumbnail ({Path(thumb_path).name})...")
+            mime = "image/png" if str(thumb_path).lower().endswith(".png") else "image/jpeg"
+            thumb_media = MediaFileUpload(str(thumb_path), mimetype=mime)
             yt.thumbnails().set(videoId=video_id, media_body=thumb_media).execute()
+            thumbnail_uploaded = True
             print("  ✓ Custom thumbnail attached successfully.")
         except Exception as e:
-            print(f"  [Notice] Custom thumbnail skipped (requires phone-verified channel): {e}")
+            thumbnail_error = str(e)
+            print(f"  [Notice] Custom thumbnail upload failed ({e})")
 
     # Series Playlist Handling
     active_playlist_id = None
+    playlist_error = None
     if series_info:
         try:
-            from scripts.series import create_series_playlist, add_video_to_playlist, load_series_state, save_series_state
+            from scripts.series import load_series_state, save_series_state, get_or_create_series_playlist, add_video_to_playlist
         except ImportError:
-            from series import create_series_playlist, add_video_to_playlist, load_series_state, save_series_state
+            from series import load_series_state, save_series_state, get_or_create_series_playlist, add_video_to_playlist
 
         active_playlist_id = series_info.get("playlist_id")
-        ep_num = series_info.get("episode", 1)
         stitle = series_info.get("series_title")
 
         # Ensure dedicated series playlist exists for all episodes (1-5)
         if not active_playlist_id and stitle:
-            from scripts.series import get_or_create_series_playlist
             active_playlist_id = get_or_create_series_playlist(yt, channel_config, stitle)
             if active_playlist_id:
                 series_info["playlist_id"] = active_playlist_id
@@ -2127,16 +2567,59 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
                 if state:
                     state["series_playlist_id"] = active_playlist_id
                     save_series_state(channel_config["id"], state)
+            else:
+                playlist_error = "Playlist creation/lookup failed or lacks youtube.force-ssl scope."
 
-        # Episodes 1-5 append video to playlist
         if active_playlist_id:
-            add_video_to_playlist(yt, active_playlist_id, video_id)
+            if not add_video_to_playlist(yt, active_playlist_id, video_id):
+                playlist_error = "Playlist item insert failed or lacks youtube.force-ssl scope."
+
+    # Record SHA-256 fingerprint + YouTube quota spend
+    try:
+        uy_chan = uy_resolve_channel(channel_config["id"])
+        from scripts.upload_youtube import compute_file_hash
+        file_sha = compute_file_hash(mp4_path)
+        record_upload_history(
+            {
+                "video_id": video_id,
+                "title": title,
+                "file_hash": file_sha,
+                "privacy": effective_privacy,
+                "publish_at": publish_at,
+                "uploaded_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            },
+            uy_chan,
+            root_dir=ROOT,
+        )
+    except Exception:
+        pass
+
+    try:
+        quota_units = estimate_youtube_quota("videos.insert")
+        if thumbnail_uploaded:
+            quota_units += estimate_youtube_quota("thumbnails.set")
+        if active_playlist_id:
+            quota_units += estimate_youtube_quota("playlistItems.insert")
+        record_cost(
+            channel_id=channel_config["id"],
+            provider="youtube_api",
+            fmt=build_result.get("format", "short"),
+            series_id=str((series_info or {}).get("series_title") or ""),
+            episode=int((series_info or {}).get("episode") or 0),
+            operation="youtube_upload",
+            quota_units=quota_units,
+        )
+    except Exception:
+        pass
 
     return {
         "video_id": video_id,
         "watch_url": watch_url,
         "studio_url": studio_url,
         "playlist_id": active_playlist_id,
+        "playlist_error": playlist_error,
+        "thumbnail_uploaded": thumbnail_uploaded,
+        "thumbnail_error": thumbnail_error,
         "privacy": effective_privacy,
         "publish_at": publish_at,
         "comment_status": comment_status,
@@ -2144,7 +2627,7 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
 
 
 def git_commit_history(channel_id):
-    """Commit and push updated history, series state, style state, and topics to git if remote exists."""
+    """Commit and push updated history, story bible, jobs, cost ledger, and dashboard to git."""
     if os.environ.get("GITHUB_ACTIONS") == "true":
         print("[git] Running in GitHub Actions CI; skipping local git commit.")
         return
@@ -2155,7 +2638,15 @@ def git_commit_history(channel_id):
         f"history/style_state_{channel_id}.json",
         f"history/series_state_{channel_id}.json",
         f"history/series_leaderboard_{channel_id}.json",
+        f"history/story_bible_{channel_id}.json",
+        f"history/analytics_insights_{channel_id}.json",
         "history/style_winners.json",
+        "history/cost_ledger.json",
+        "history/jobs_state.json",
+        "history/alerts.json",
+        "history/worker_health.json",
+        "dashboard/index.html",
+        "dashboard/status.json",
     ]
     existing_files = [rel for rel in tracked_candidates if (ROOT / rel).exists()]
     if not existing_files:
@@ -2187,9 +2678,18 @@ def git_commit_history(channel_id):
                         text=True,
                     )
                     if pull.returncode != 0:
-                        # Resolve shared metadata conflicts keeping our latest commit safely
-                        for cf in ("history/style_winners.json", f"history/series_state_{channel_id}.json", f"history/{channel_id}_published.json", f"topics/{channel_id}_queue.txt"):
-                            subprocess.run(["git", "checkout", "--ours", "--", cf], cwd=str(ROOT), check=False)
+                        # Under git rebase, --theirs is our local commit being replayed onto origin/main
+                        for cf in (
+                            "history/style_winners.json",
+                            "history/cost_ledger.json",
+                            "history/jobs_state.json",
+                            "history/alerts.json",
+                            f"history/series_state_{channel_id}.json",
+                            f"history/story_bible_{channel_id}.json",
+                            f"history/{channel_id}_published.json",
+                            f"topics/{channel_id}_queue.txt",
+                        ):
+                            subprocess.run(["git", "checkout", "--theirs", "--", cf], cwd=str(ROOT), check=False)
                             subprocess.run(["git", "add", cf], cwd=str(ROOT), check=False)
                         cont = subprocess.run(
                             ["git", "rebase", "--continue"],
@@ -2324,19 +2824,20 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             "playlist_id": series_state.get("series_playlist_id"),
         }
 
+        popped_long_entry = None
         if not topic:
             topic_entry = {
                 "raw": ep_item["title"],
                 "topic": ep_item["title"],
                 "display_title": ep_item.get("display_title", ep_item["title"]),
-                "category_tag": ep_item.get("category_tag", "Category 4"),
+                "category_tag": ep_item.get("category_tag", "Category 4" if channel_id == "backpage" else "Category 2"),
                 "format": "long",
                 "aspect": "16:9",
                 "series_info": series_info,
             }
-            # In series mode, only pop matching [LONG] from queue when not dry_run
+            # In series mode, track popped [LONG] topic so failures always restore it
             if not dry_run:
-                pop_topic_from_queue(config, requested_format="long")
+                popped_long_entry = pop_topic_from_queue(config, requested_format="long")
         else:
             topic_entry = {
                 "raw": topic,
@@ -2349,6 +2850,7 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             }
         is_long = True
     else:
+        popped_long_entry = None
         # Step 2: Topic Selection (topics/<channel>_queue.txt first, then Gemini)
         topic_entry = select_topic_entry(
             channel_config=config,
@@ -2508,13 +3010,29 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
                 "pinned_comment": dry_pinned_comment,
             }
 
+    # Budget & Quota check + Persistent Job Checkpoint initialization
+    fmt_key = "long" if is_long else "short"
+    if not no_upload:
+        try:
+            budget_ok, budget_info = check_budget_available(
+                channel_id, estimated_usd=0.05, estimated_quota=1750
+            )
+            if not budget_ok:
+                if popped_long_entry:
+                    restore_topic_to_queue(config, popped_long_entry)
+                elif topic_entry and not topic and not series_info:
+                    restore_topic_to_queue(config, topic_entry)
+                print(f"[{config['name']}] Budget/Quota guard triggered: {budget_info}", file=sys.stderr)
+                return None
+        except Exception:
+            pass
+
     # Resolve scheduled publishAt for Shorts or Long-Form if requested
     resolved_publish_at = publish_at
     if not resolved_publish_at and schedule_publish:
         utc_key = "longform_publish_utc" if is_long else "shorts_publish_utc"
         slot_utc = config.get(utc_key)
         if slot_utc:
-            fmt_key = "long" if is_long else "short"
             min_lead = 60 if is_long else 45
             existing_dates = get_scheduled_or_published_ist_dates(config, fmt_key)
             resolved_publish_at, rolled = compute_publish_at_utc(
@@ -2525,56 +3043,155 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             if rolled:
                 print(f"[{config['name']}] Target {fmt_key} UTC slot <{min_lead}m away or occupied; scheduling publishAt for {resolved_publish_at}")
 
-    # Step 3: Build & Render MP4 (Dual-Format)
-    try:
-        build_res = build_and_render_video(config, topic_entry, draft=draft, style=selected_style)
-    except Exception as e:
-        if topic_entry and not topic and not series_info:
+    # Re-check daily guard against resolved publishAt's IST date (catches midnight rollovers)
+    if guard_fmt and resolved_publish_at and not no_upload:
+        ist_tz = ZoneInfo("Asia/Kolkata")
+        existing_dates = get_scheduled_or_published_ist_dates(config, guard_fmt)
+        resolved_ist_date = datetime.datetime.fromisoformat(
+            resolved_publish_at.replace("Z", "+00:00")
+        ).astimezone(ist_tz).date()
+        if resolved_ist_date in existing_dates:
+            if popped_long_entry:
+                restore_topic_to_queue(config, popped_long_entry)
+            elif topic_entry and not topic and not series_info:
+                restore_topic_to_queue(config, topic_entry)
+            print(f"[{config['name']}] Daily {guard_fmt.capitalize()} Guard: Target IST date {resolved_ist_date} already scheduled. Skipping.")
+            return {
+                "status": "skipped_daily_limit",
+                "channel": config["name"],
+                "handle": config["handle"],
+                "format": guard_fmt,
+                "ist_date": str(resolved_ist_date),
+            }
+
+    ist_today = str(datetime.datetime.now(ZoneInfo("Asia/Kolkata")).date())
+    ep_num = int((series_info or {}).get("episode") or 0)
+    s_title = str((series_info or {}).get("series_title") or "")
+    idem_key = f"{channel_id}:{fmt_key}:{ist_today}:{s_title or topic_entry['topic'][:40]}"
+    active_job = create_or_resume_job(
+        channel_id=channel_id,
+        fmt=fmt_key,
+        series_id=s_title,
+        episode=ep_num,
+        idempotency_key=idem_key,
+        metadata={"topic": topic_entry["topic"], "style": selected_style},
+    )
+    job_id = active_job.get("job_id")
+
+    def _restore_on_failure():
+        if popped_long_entry:
+            restore_topic_to_queue(config, popped_long_entry)
+        elif topic_entry and not topic and not series_info:
             restore_topic_to_queue(config, topic_entry)
+
+    # Step 3: Build & Render MP4 (Dual-Format, Resumable via Job Checkpoints)
+    try:
+        mark_stage_done(job_id, "research", metadata={"topic": topic_entry["topic"]})
+        build_res = build_and_render_video(
+            config,
+            topic_entry,
+            draft=draft,
+            style=selected_style,
+            job_id=job_id,
+            resume_job=active_job,
+        )
+    except Exception as e:
+        mark_job_failed(job_id, "render", str(e))
+        _restore_on_failure()
         print(f"[{config['name']}] Build aborted ({e}); topic restored to queue.", file=sys.stderr)
         return None
 
-    # Step 4: Quality Control Verification before Upload
-    if not dry_run:
-        qa_ok, qa_issues = validate_video_qa(
-            mp4_path=build_res["mp4_path"],
-            format_type="long" if is_long else "short",
-            channel_config=config,
-            style_id=selected_style,
-            series_info=series_info,
-            min_long_duration=780.0,
+    # Step 4: Quality Control Verification before Upload (with bounded thumbnail remediation)
+    cues_or_words = None
+    proj_path = Path(build_res["proj_dir"]) if build_res.get("proj_dir") else None
+    if proj_path and (proj_path / "data" / "cues.json").exists():
+        try:
+            cues_or_words = json.loads((proj_path / "data" / "cues.json").read_text(encoding="utf-8"))
+        except Exception:
+            cues_or_words = None
+
+    qa_ok, qa_issues = validate_video_qa(
+        mp4_path=build_res["mp4_path"],
+        format_type=fmt_key,
+        channel_config=config,
+        style_id=selected_style,
+        series_info=series_info,
+        min_long_duration=780.0,
+        proj_dir=build_res.get("proj_dir"),
+        title=build_res.get("title"),
+        thumb_path=build_res.get("thumb_path"),
+        expected_audio_duration=build_res.get("est_duration_secs"),
+        script_lines=build_res.get("lines"),
+        cues_or_words=cues_or_words,
+        continuity_result=build_res.get("continuity_result"),
+        run_ffmpeg_checks=True,
+    )
+    if not qa_ok and len(qa_issues) == 1 and "thumbnail" in qa_issues[0].lower() and build_res.get("proj_dir"):
+        print(f"[{config['name']}] Remediating thumbnail after QA flag...")
+        remed_thumb = Path(build_res["proj_dir"]) / "renders" / f"{Path(build_res['mp4_path']).stem}_thumb.jpg"
+        if generate_thumbnail(
+            build_res["mp4_path"],
+            remed_thumb,
             proj_dir=build_res.get("proj_dir"),
-            title=build_res.get("title"),
-        )
-        if not qa_ok:
-            print(f"\n[{config['name']}] QUALITY AUDIT FAILED — Notice:", file=sys.stderr)
-            for issue in qa_issues:
-                print(f"  [QA VIOLATION] {issue}", file=sys.stderr)
-            if not no_upload:
-                if topic_entry and not topic and not series_info:
-                    restore_topic_to_queue(config, topic_entry)
-                _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
-                return None
-        else:
-            print(f"[{config['name']}] Quality Audit PASSED: 1080x1920/16:9, zero-text visuals, audio, duration, and title verified.")
+            aspect=build_res.get("aspect", "16:9" if is_long else "9:16"),
+            episode=(series_info or {}).get("episode"),
+            thumb_title=build_res.get("title", "").replace(" #shorts", ""),
+            style=selected_style,
+        ):
+            build_res["thumb_path"] = remed_thumb
+            qa_ok, qa_issues = validate_video_qa(
+                mp4_path=build_res["mp4_path"],
+                format_type=fmt_key,
+                channel_config=config,
+                style_id=selected_style,
+                series_info=series_info,
+                min_long_duration=780.0,
+                proj_dir=build_res.get("proj_dir"),
+                title=build_res.get("title"),
+                thumb_path=build_res.get("thumb_path"),
+                expected_audio_duration=build_res.get("est_duration_secs"),
+                script_lines=build_res.get("lines"),
+                cues_or_words=cues_or_words,
+                continuity_result=build_res.get("continuity_result"),
+                run_ffmpeg_checks=True,
+            )
+
+    if not qa_ok:
+        print(f"\n[{config['name']}] QUALITY AUDIT FAILED — Upload Blocked:", file=sys.stderr)
+        for issue in qa_issues:
+            print(f"  [QA VIOLATION] {issue}", file=sys.stderr)
+        mark_job_failed(job_id, "qa", "; ".join(qa_issues[:3]))
+        if not no_upload:
+            _restore_on_failure()
+            _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+            return None
+    else:
+        mark_stage_done(job_id, "qa", metadata={"qa_passed": True})
+        print(f"[{config['name']}] Quality Audit PASSED: resolution, aspect, black frames, audio/silence, captions, continuity, thumbnail & title verified.")
 
     # If --no-upload demonstration mode is active, finish here and do not upload!
     if no_upload:
         sheet_path = build_res["proj_dir"] / "review" / "contact_sheet.jpg"
         sheet_path.parent.mkdir(parents=True, exist_ok=True)
         try:
+            mp4_src = Path(build_res["mp4_path"])
+            dur_s = float(build_res.get("est_duration_secs") or 45.0)
+            step_s = max(1.0, round(dur_s / 20.0, 2))
+            vf_arg = f"fps=1/{step_s},scale=360:-1,tile=5x4"
             subprocess.run(
-                ["node", "tools/capture.mjs", "sheet", str(sheet_path), "--aspect", build_res["aspect"]],
-                cwd=str(build_res["proj_dir"]),
+                ["ffmpeg", "-y", "-v", "error", "-i", str(mp4_src), "-vf", vf_arg, str(sheet_path)],
                 timeout=90,
-                check=False
+                check=True,
             )
         except Exception as e:
-            print(f"Note: Contact sheet capture skipped: {e}")
+            print(f"Note: Contact sheet extraction skipped: {e}")
 
-        # Restore topic to queue so demonstration does not consume queue items
-        if topic_entry and not topic and not series_info:
-            restore_topic_to_queue(config, topic_entry)
+        # Restore topic to queue and close demo job cleanly
+        _restore_on_failure()
+        try:
+            mark_stage_done(job_id, "verify_public", metadata={"demo_no_upload": True})
+        except Exception:
+            pass
 
         mp4_size_mb = build_res["mp4_path"].stat().st_size / (1024 * 1024)
         print(f"\n[{config['name']}] " + "=" * 60)
@@ -2582,11 +3199,13 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         print(f"[{config['name']}] " + "=" * 60)
         print(f"  Channel:       {config['name']} ({config['handle']})")
         print(f"  Title:         {build_res['title']} ({len(build_res['title'])} chars)")
-        print(f"  Visual Style:  {selected_style} (Animated Movie)")
+        print(f"  Visual Style:  {selected_style} (Remotion Three.js)")
         print(f"  Aspect Ratio:  {build_res['aspect']}")
         if build_res.get("est_duration_secs"):
             print(f"  Duration:      {build_res['est_duration_secs']:.2f}s")
         print(f"  Rendered MP4:  {build_res['mp4_path']} ({mp4_size_mb:.2f} MB)")
+        if build_res.get("thumb_path"):
+            print(f"  Thumbnail:     {build_res['thumb_path']}")
         if sheet_path.exists():
             print(f"  Contact Sheet: {sheet_path}")
         print(f"  Project Dir:   {build_res['proj_dir']}")
@@ -2604,12 +3223,24 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
             "aspect": build_res["aspect"],
             "duration": build_res.get("est_duration_secs"),
             "mp4_path": str(build_res["mp4_path"]),
+            "thumb_path": str(build_res["thumb_path"]) if build_res.get("thumb_path") else None,
             "sheet_path": str(sheet_path) if sheet_path.exists() else None,
             "proj_dir": str(build_res["proj_dir"]),
             "topic": build_res["topic"],
             "pinned_comment": build_res.get("pinned_comment"),
             "longform_ctx": build_res.get("longform_ctx"),
         }
+
+    # Ensure resolved publishAt didn't slip into the past during a long render
+    if resolved_publish_at:
+        try:
+            pub_dt = datetime.datetime.fromisoformat(resolved_publish_at.replace("Z", "+00:00"))
+            min_future = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=5)
+            if pub_dt < min_future:
+                resolved_publish_at = (min_future + datetime.timedelta(minutes=10)).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+                print(f"[{config['name']}] Adjusted publishAt post-render to remain future-scheduled: {resolved_publish_at}")
+        except Exception:
+            pass
 
     # Step 5: Upload to YouTube
     upload_res = upload_to_youtube(
@@ -2621,39 +3252,51 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     )
 
     if not upload_res or not upload_res.get("video_id"):
-        # Upload failed or quota exceeded: preserve queue topic, state, and clean temp folder!
-        if topic_entry and not dry_run and not series_info:
-            restore_topic_to_queue(config, topic_entry)
+        _restore_on_failure()
         _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+        err_note = (upload_res or {}).get("status") or "upload_failed"
+        mark_job_failed(job_id, "upload", str(err_note))
         if upload_res and upload_res.get("status") == "upload_limit_exceeded":
             print(f"[{config['name']}] YouTube upload limit exceeded: Topic and style/series state preserved.")
+        elif upload_res and upload_res.get("status") == "duplicate_blocked":
+            print(f"[{config['name']}] Duplicate upload blocked before transfer.")
         else:
             print(f"Error: Upload failed for {config['name']}. Topic and style/series state preserved.", file=sys.stderr)
         return None
 
-    # Step 6: Advance series episode or rotation index modulo 6 after successful upload
+    mark_stage_done(job_id, "upload", metadata={"video_id": upload_res["video_id"]})
+
+    # Step 6: Advance series episode + update persistent Story Bible after successful upload
     if series_info:
         try:
             from scripts.series import advance_series_episode
         except ImportError:
             from series import advance_series_episode
-        advance_series_episode(channel_id)
+        if build_res.get("story_bible"):
+            try:
+                record_episode_completion(
+                    build_res["story_bible"],
+                    int(series_info.get("episode", 1)),
+                    build_res["title"],
+                    build_res.get("lines") or [],
+                )
+            except Exception as exc:
+                print(f"[{channel_id}] Story Bible update warning: {exc}")
+        advance_series_episode(channel_id, script_lines=build_res.get("lines"))
     elif style == "auto":
         advance_channel_style(channel_id, is_long=is_long, selected_style=selected_style)
     else:
         print(f"[{channel_id}] Style override '{style}' active (rotation index not shifted).")
 
-    # Step 7: Record successfully posted topic and style to ~/.faceless-shorts/posted_topics_<channel>.txt
+    # Step 7: Record successfully posted topic and style
     record_posted_topic(channel_id, build_res["topic"], selected_style)
 
-    # Step 8: Disk cleanup - ONLY after the YouTube upload exits with status 0 and confirms upload success,
-    # permanently delete the temporary video project directory and rendered MP4 file for that run to free disk space
-    # (never touch ~/.faceless-shorts/, ~/.agents/, channels/, tokens/, topics/, or history/)
+    # Step 8: Disk cleanup after upload & verification
     _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
 
     final_privacy = upload_res.get("privacy", privacy)
 
-    # Record in history with complete schema:
+    # Record in history with complete verification schema:
     history = load_history(config)
     record = {
         "video_id": upload_res["video_id"],
@@ -2670,12 +3313,29 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         "published_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "publish_at": upload_res.get("publish_at"),
         "privacy": final_privacy,
+        "verified_public": final_privacy == "public",
+        "verification_status": "VERIFIED_PUBLIC" if final_privacy == "public" else "SCHEDULED_WAITING",
+        "thumbnail_uploaded": upload_res.get("thumbnail_uploaded", False),
+        "playlist_id": upload_res.get("playlist_id"),
         "url": upload_res["watch_url"],
         "studio_url": upload_res.get("studio_url"),
         "analytics_snapshots": {},
     }
     history.append(record)
     save_history(config, history)
+
+    # Step 9: Live YouTube publication check & Control Center dashboard refresh
+    try:
+        v_res = verify_due_publications(channels=[channel_id])
+        if final_privacy == "public" or (v_res.get("verified_public", 0) > 0):
+            mark_stage_done(job_id, "verify_public", metadata={"video_id": upload_res["video_id"]})
+    except Exception as exc:
+        print(f"[{channel_id}] Publication verifier notice: {exc}")
+
+    try:
+        build_dashboard()
+    except Exception as exc:
+        print(f"[{channel_id}] Dashboard refresh notice: {exc}")
 
     # Commit and push to git
     git_commit_history(channel_id)
@@ -2688,6 +3348,7 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
         "watch_url": upload_res["watch_url"],
         "studio_url": upload_res.get("studio_url"),
         "playlist_id": upload_res.get("playlist_id"),
+        "thumbnail_uploaded": upload_res.get("thumbnail_uploaded"),
         "title": build_res["title"],
         "category_tag": build_res["category_tag"],
         "format": build_res["format"],
