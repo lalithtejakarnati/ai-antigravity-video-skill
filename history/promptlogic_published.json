@@ -2649,15 +2649,15 @@
     "comments": 0,
     "published_at": "2026-12-18T04:21:35.926868+00:00",
     "publish_at": "2026-12-18T17:00:00Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/xcEeICWM93c",
     "studio_url": "https://studio.youtube.com/video/xcEeICWM93c/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-18T10:32:13.822801+00:00",
+    "verified_at": "2026-12-19T08:21:44.832827+00:00",
     "upload_status": "processed"
   }
 ]
