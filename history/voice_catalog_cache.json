@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T03:19:55.030791+00:00",
-  "fetched_epoch": 1797563995.030814,
+  "fetched_at": "2026-12-19T09:35:10.177684+00:00",
+  "fetched_epoch": 1797672910.1776962,
   "providers": {
     "gemini_tts": {
       "available": true,
