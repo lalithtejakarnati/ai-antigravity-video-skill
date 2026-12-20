@@ -2751,15 +2751,15 @@
     "comments": 0,
     "published_at": "2026-12-19T09:41:01.573125+00:00",
     "publish_at": "2026-12-19T11:45:00Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/rxSmmIxbFMw",
     "studio_url": "https://studio.youtube.com/video/rxSmmIxbFMw/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-19T09:42:05.835689+00:00",
+    "verified_at": "2026-12-20T08:34:08.388814+00:00",
     "upload_status": "processed"
   }
 ]
