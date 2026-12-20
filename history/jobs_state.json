@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T09:41:01.569112+00:00",
+  "updated_at": "2026-12-20T07:57:57.986777+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,112 +14,25 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 4,
+  "total_jobs": 5,
   "counts": {
     "pending": 0,
     "running": 2,
     "completed": 0,
-    "failed": 2,
+    "failed": 3,
     "dead_letter": 0
   },
   "jobs": [
     {
-      "job_id": "job_9820e8522d37",
-      "channel_id": "backpage",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "backpage:short:2026-12-19:In This Town Everyone Lives In One Bus",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-19T09:35:09.488237+00:00",
-        "story_bible": "2026-12-19T09:35:27.962853+00:00",
-        "script": "2026-12-19T09:35:27.964968+00:00",
-        "continuity": "2026-12-19T09:35:27.966619+00:00",
-        "tts": "2026-12-19T09:35:31.341248+00:00",
-        "words": "2026-12-19T09:35:41.288326+00:00",
-        "mix": "2026-12-19T09:35:44.766837+00:00",
-        "render": "2026-12-19T09:40:48.890446+00:00",
-        "thumbnail": "2026-12-19T09:40:51.430106+00:00",
-        "qa": "2026-12-19T09:40:54.249312+00:00",
-        "upload": "2026-12-19T09:41:01.568183+00:00"
-      },
-      "metadata": {
-        "topic": "In This Town Everyone Lives In One Bus",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "rxSmmIxbFMw"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-19T09:35:09.483951+00:00",
-      "updated_at": "2026-12-19T09:41:01.568183+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_f92938dc1b89",
-      "channel_id": "backpage",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+      "job_id": "job_75cdaed5fae1",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
       "status": "failed",
-      "current_stage": "upload",
-      "next_stage": "upload",
+      "current_stage": "qa",
+      "next_stage": "qa",
       "completed_stages": [
         "research",
         "story_bible",
@@ -129,70 +42,155 @@
         "words",
         "mix",
         "render",
-        "thumbnail",
-        "qa"
+        "thumbnail"
       ],
       "remaining_stages": [
+        "qa",
         "upload",
         "verify_public"
       ],
       "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
       },
       "stage_artifacts": {
         "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
         },
         "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
         },
         "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
         },
         "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
         },
         "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
         },
         "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
         }
       },
       "stage_timestamps": {
-        "research": "2026-12-18T09:59:37.223333+00:00",
-        "story_bible": "2026-12-18T10:00:23.550683+00:00",
-        "script": "2026-12-18T10:00:23.553906+00:00",
-        "continuity": "2026-12-18T10:00:23.556210+00:00",
-        "tts": "2026-12-18T10:00:26.358994+00:00",
-        "words": "2026-12-18T10:00:39.001188+00:00",
-        "mix": "2026-12-18T10:00:44.267400+00:00",
-        "render": "2026-12-18T10:07:29.756235+00:00",
-        "thumbnail": "2026-12-18T10:07:32.990460+00:00",
-        "qa": "2026-12-18T10:07:36.402637+00:00"
+        "research": "2026-12-20T05:59:46.507486+00:00",
+        "story_bible": "2026-12-20T06:00:16.034632+00:00",
+        "script": "2026-12-20T06:00:16.040664+00:00",
+        "continuity": "2026-12-20T06:00:16.042923+00:00",
+        "tts": "2026-12-20T06:00:42.916128+00:00",
+        "words": "2026-12-20T06:02:52.608703+00:00",
+        "mix": "2026-12-20T06:03:18.603359+00:00",
+        "render": "2026-12-20T07:57:26.658230+00:00",
+        "thumbnail": "2026-12-20T07:57:28.999184+00:00"
       },
       "metadata": {
-        "topic": "In This Town Everyone Lives In One Bus",
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
         "style": "block-story",
         "continuity": {
-          "passed": true,
-          "errors": [],
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
           "warnings": []
-        },
-        "qa_passed": true
+        }
       },
       "retry_count": 1,
       "max_retries": 4,
-      "last_error": "duplicate_blocked",
-      "failed_stage": "upload",
-      "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
-      "created_at": "2026-12-18T09:59:37.213336+00:00",
-      "updated_at": "2026-12-18T10:07:36.915436+00:00",
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-20T07:58:27.985358+00:00",
+      "created_at": "2026-12-20T05:59:46.502467+00:00",
+      "updated_at": "2026-12-20T07:57:57.985358+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_7245c12dd999",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-19T06:01:59.529451+00:00",
+        "story_bible": "2026-12-19T06:02:45.601763+00:00",
+        "script": "2026-12-19T06:02:45.604348+00:00",
+        "continuity": "2026-12-19T06:02:45.605876+00:00",
+        "tts": "2026-12-19T06:03:24.161102+00:00",
+        "words": "2026-12-19T06:06:12.665482+00:00",
+        "mix": "2026-12-19T06:06:44.842281+00:00",
+        "render": "2026-12-19T08:12:31.591338+00:00",
+        "thumbnail": "2026-12-19T08:12:34.123752+00:00"
+      },
+      "metadata": {
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
+      "created_at": "2026-12-19T06:01:59.525424+00:00",
+      "updated_at": "2026-12-19T08:13:07.589264+00:00",
       "completed_at": null
     },
     {
@@ -283,15 +281,15 @@
       "completed_at": null
     },
     {
-      "job_id": "job_7245c12dd999",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
+      "job_id": "job_f92938dc1b89",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
       "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
+      "current_stage": "upload",
+      "next_stage": "upload",
       "completed_stages": [
         "research",
         "story_bible",
@@ -301,70 +299,157 @@
         "words",
         "mix",
         "render",
-        "thumbnail"
+        "thumbnail",
+        "qa"
       ],
       "remaining_stages": [
-        "qa",
         "upload",
         "verify_public"
       ],
       "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
       },
       "stage_artifacts": {
         "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
         },
         "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
         },
         "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
         },
         "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
         },
         "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
         },
         "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
         }
       },
       "stage_timestamps": {
-        "research": "2026-12-19T06:01:59.529451+00:00",
-        "story_bible": "2026-12-19T06:02:45.601763+00:00",
-        "script": "2026-12-19T06:02:45.604348+00:00",
-        "continuity": "2026-12-19T06:02:45.605876+00:00",
-        "tts": "2026-12-19T06:03:24.161102+00:00",
-        "words": "2026-12-19T06:06:12.665482+00:00",
-        "mix": "2026-12-19T06:06:44.842281+00:00",
-        "render": "2026-12-19T08:12:31.591338+00:00",
-        "thumbnail": "2026-12-19T08:12:34.123752+00:00"
+        "research": "2026-12-18T09:59:37.223333+00:00",
+        "story_bible": "2026-12-18T10:00:23.550683+00:00",
+        "script": "2026-12-18T10:00:23.553906+00:00",
+        "continuity": "2026-12-18T10:00:23.556210+00:00",
+        "tts": "2026-12-18T10:00:26.358994+00:00",
+        "words": "2026-12-18T10:00:39.001188+00:00",
+        "mix": "2026-12-18T10:00:44.267400+00:00",
+        "render": "2026-12-18T10:07:29.756235+00:00",
+        "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+        "qa": "2026-12-18T10:07:36.402637+00:00"
       },
       "metadata": {
-        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "topic": "In This Town Everyone Lives In One Bus",
         "style": "block-story",
         "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
-          ],
+          "passed": true,
+          "errors": [],
           "warnings": []
-        }
+        },
+        "qa_passed": true
       },
       "retry_count": 1,
       "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
-      "created_at": "2026-12-19T06:01:59.525424+00:00",
-      "updated_at": "2026-12-19T08:13:07.589264+00:00",
+      "last_error": "duplicate_blocked",
+      "failed_stage": "upload",
+      "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+      "created_at": "2026-12-18T09:59:37.213336+00:00",
+      "updated_at": "2026-12-18T10:07:36.915436+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_9820e8522d37",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-19:In This Town Everyone Lives In One Bus",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-19T09:35:09.488237+00:00",
+        "story_bible": "2026-12-19T09:35:27.962853+00:00",
+        "script": "2026-12-19T09:35:27.964968+00:00",
+        "continuity": "2026-12-19T09:35:27.966619+00:00",
+        "tts": "2026-12-19T09:35:31.341248+00:00",
+        "words": "2026-12-19T09:35:41.288326+00:00",
+        "mix": "2026-12-19T09:35:44.766837+00:00",
+        "render": "2026-12-19T09:40:48.890446+00:00",
+        "thumbnail": "2026-12-19T09:40:51.430106+00:00",
+        "qa": "2026-12-19T09:40:54.249312+00:00",
+        "upload": "2026-12-19T09:41:01.568183+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Everyone Lives In One Bus",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "rxSmmIxbFMw"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-19T09:35:09.483951+00:00",
+      "updated_at": "2026-12-19T09:41:01.568183+00:00",
       "completed_at": null
     }
   ]
