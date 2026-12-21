@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T09:50:35.401528+00:00",
+  "generated_at": "2026-12-21T10:30:41.152781+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -36,18 +36,18 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "10:00:00",
-          "next_utc": "2026-12-20T10:00:00Z",
-          "next_local": "2026-12-20 03:30 PM IST",
+          "next_utc": "2026-12-22T10:00:00Z",
+          "next_local": "2026-12-22 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 9.4
+          "minutes_until": 1409.3
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "11:45:00",
-          "next_utc": "2026-12-20T11:45:00Z",
-          "next_local": "2026-12-20 05:15 PM IST",
+          "next_utc": "2026-12-21T11:45:00Z",
+          "next_local": "2026-12-21 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": 114.4
+          "minutes_until": 74.3
         }
       },
       "series": {
@@ -1063,18 +1063,18 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "14:30:00",
-          "next_utc": "2026-12-20T14:30:00Z",
-          "next_local": "2026-12-20 08:00 PM IST",
+          "next_utc": "2026-12-21T14:30:00Z",
+          "next_local": "2026-12-21 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 279.4
+          "minutes_until": 239.3
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "17:00:00",
           "next_utc": "2026-12-21T17:00:00Z",
           "next_local": "2026-12-21 10:30 PM IST",
-          "today_covered": true,
-          "minutes_until": 1869.4
+          "today_covered": false,
+          "minutes_until": 389.3
         }
       },
       "series": {
@@ -1291,8 +1291,8 @@
         "total_videos": 59,
         "shorts_count": 26,
         "long_count": 33,
-        "verified_public_count": 58,
-        "scheduled_waiting_count": 1,
+        "verified_public_count": 59,
+        "scheduled_waiting_count": 0,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
         "total_views": 4520,
@@ -1305,12 +1305,12 @@
             "title": "You Get 24 Hours Of Infinite IQ #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-20T17:00:00Z",
             "published_at": "2026-12-20T09:47:29.089639+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-20T09:50:34.450522+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-21T10:30:40.498523+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -2161,11 +2161,12 @@
   },
   "uploads": {
     "total": 118,
-    "verified_public_count": 116,
-    "scheduled_waiting_count": 1,
+    "verified_public_count": 117,
+    "scheduled_waiting_count": 0,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
-    "scheduled_waiting": [
+    "scheduled_waiting": [],
+    "verified_public": [
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -2173,12 +2174,12 @@
         "title": "You Get 24 Hours Of Infinite IQ #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-20T09:50:34.450522+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-21T10:30:40.498523+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2186,9 +2187,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/If7jdl6hHqw",
         "studio_url": "https://studio.youtube.com/video/If7jdl6hHqw/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2797,27 +2796,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/ce8XspY_0cw",
         "studio_url": "https://studio.youtube.com/video/ce8XspY_0cw/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "Uk0EY6XAdzA",
-        "title": "Every Person Has A String On Their Back #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-10T11:45:00Z",
-        "published_at": "2026-12-10T10:32:00.453580+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-19T09:35:09.130234+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 1245,
-        "likes": 10,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/Uk0EY6XAdzA",
-        "studio_url": "https://studio.youtube.com/video/Uk0EY6XAdzA/edit"
       }
     ],
     "stuck_private": [],
@@ -2830,12 +2808,12 @@
         "title": "You Get 24 Hours Of Infinite IQ #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-20T09:50:34.450522+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-21T10:30:40.498523+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -3877,14 +3855,99 @@
   },
   "jobs": {
     "summary": {
-      "total": 6,
+      "total": 7,
       "succeeded": 0,
-      "failed": 3,
+      "failed": 4,
       "running": 3,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_af4e54f67200",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "In This World: Unbroken Secret Rules",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-21T07:02:47.149290+00:00",
+          "story_bible": "2026-12-21T07:03:40.621252+00:00",
+          "script": "2026-12-21T07:03:40.733800+00:00",
+          "continuity": "2026-12-21T07:03:40.805697+00:00",
+          "tts": "2026-12-21T07:04:05.701125+00:00",
+          "words": "2026-12-21T07:06:59.344753+00:00",
+          "mix": "2026-12-21T07:07:36.901846+00:00",
+          "render": "2026-12-21T10:12:26.145753+00:00",
+          "thumbnail": "2026-12-21T10:12:29.359938+00:00"
+        },
+        "metadata": {
+          "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
+        "created_at": "2026-12-21T07:02:47.140375+00:00",
+        "updated_at": "2026-12-21T10:13:06.821036+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_93a69229bafb",
         "channel_id": "promptlogic",
@@ -4404,6 +4467,91 @@
     ],
     "failed": [
       {
+        "job_id": "job_af4e54f67200",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "In This World: Unbroken Secret Rules",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-21T07:02:47.149290+00:00",
+          "story_bible": "2026-12-21T07:03:40.621252+00:00",
+          "script": "2026-12-21T07:03:40.733800+00:00",
+          "continuity": "2026-12-21T07:03:40.805697+00:00",
+          "tts": "2026-12-21T07:04:05.701125+00:00",
+          "words": "2026-12-21T07:06:59.344753+00:00",
+          "mix": "2026-12-21T07:07:36.901846+00:00",
+          "render": "2026-12-21T10:12:26.145753+00:00",
+          "thumbnail": "2026-12-21T10:12:29.359938+00:00"
+        },
+        "metadata": {
+          "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
+        "created_at": "2026-12-21T07:02:47.140375+00:00",
+        "updated_at": "2026-12-21T10:13:06.821036+00:00",
+        "completed_at": null
+      },
+      {
         "job_id": "job_75cdaed5fae1",
         "channel_id": "promptlogic",
         "format": "long",
@@ -4733,25 +4881,13 @@
       "channel_id": "backpage",
       "channel_name": "The Back Page",
       "handle": "@onthebackpage",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "10:00:00",
-      "next_utc": "2026-12-20T10:00:00Z",
-      "next_local": "2026-12-20 03:30 PM IST",
-      "today_covered": false,
-      "minutes_until": 9.4
-    },
-    {
-      "channel_id": "backpage",
-      "channel_name": "The Back Page",
-      "handle": "@onthebackpage",
       "format": "short",
       "configured": true,
       "slot_utc_hhmmss": "11:45:00",
-      "next_utc": "2026-12-20T11:45:00Z",
-      "next_local": "2026-12-20 05:15 PM IST",
+      "next_utc": "2026-12-21T11:45:00Z",
+      "next_local": "2026-12-21 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": 114.4
+      "minutes_until": 74.3
     },
     {
       "channel_id": "promptlogic",
@@ -4760,10 +4896,10 @@
       "format": "long",
       "configured": true,
       "slot_utc_hhmmss": "14:30:00",
-      "next_utc": "2026-12-20T14:30:00Z",
-      "next_local": "2026-12-20 08:00 PM IST",
+      "next_utc": "2026-12-21T14:30:00Z",
+      "next_local": "2026-12-21 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 279.4
+      "minutes_until": 239.3
     },
     {
       "channel_id": "promptlogic",
@@ -4774,8 +4910,20 @@
       "slot_utc_hhmmss": "17:00:00",
       "next_utc": "2026-12-21T17:00:00Z",
       "next_local": "2026-12-21 10:30 PM IST",
-      "today_covered": true,
-      "minutes_until": 1869.4
+      "today_covered": false,
+      "minutes_until": 389.3
+    },
+    {
+      "channel_id": "backpage",
+      "channel_name": "The Back Page",
+      "handle": "@onthebackpage",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "10:00:00",
+      "next_utc": "2026-12-22T10:00:00Z",
+      "next_local": "2026-12-22 03:30 PM IST",
+      "today_covered": false,
+      "minutes_until": 1409.3
     }
   ],
   "style_winners": {
