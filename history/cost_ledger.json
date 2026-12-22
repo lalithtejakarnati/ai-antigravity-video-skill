@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-18T01:52:10.496189+00:00",
+  "updated_at": "2026-12-22T08:30:19.221885+00:00",
   "entries": [
     {
       "entry_id": "cost_72f3f4340085",
@@ -37,25 +37,251 @@
       "quota_units": 0,
       "usd": 0.0,
       "metadata": {}
+    },
+    {
+      "entry_id": "cost_c2d430e2836b",
+      "timestamp": "2026-12-22T07:21:56.733598+00:00",
+      "channel_id": "backpage",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "format": "long",
+      "provider": "kokoro",
+      "operation": "tts_synthesis",
+      "model": "en-US-ChristopherNeural",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 2302,
+      "compute_minutes": 0.0,
+      "quota_units": 0,
+      "usd": 0.0,
+      "metadata": {
+        "tts_segments": 157,
+        "cache_hits": 31,
+        "cache_misses": 126,
+        "cached_chars": 3408,
+        "uncached_chars": 13772,
+        "duration_s": 908.194,
+        "voice_breakdown": {
+          "narrator": {
+            "provider": "kokoro",
+            "voice_id": "bm_george",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-AndrewMultilingualNeural",
+            "kokoro_fallback_voice": "bm_george",
+            "segments": 22,
+            "chars": 2302
+          },
+          "maya": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-AvaMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-AvaMultilingualNeural",
+            "kokoro_fallback_voice": "af_bella",
+            "segments": 38,
+            "chars": 4242
+          },
+          "leo": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-BrianMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-BrianMultilingualNeural",
+            "kokoro_fallback_voice": "am_puck",
+            "segments": 43,
+            "chars": 4552
+          },
+          "owen": {
+            "provider": "edge_tts",
+            "voice_id": "en-AU-WilliamMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+            "kokoro_fallback_voice": "am_liam",
+            "segments": 32,
+            "chars": 3502
+          },
+          "caleb": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-EricNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-EricNeural",
+            "kokoro_fallback_voice": "am_fenrir",
+            "segments": 8,
+            "chars": 914
+          },
+          "marta": {
+            "provider": "edge_tts",
+            "voice_id": "en-GB-SoniaNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-GB-SoniaNeural",
+            "kokoro_fallback_voice": "bf_emma",
+            "segments": 14,
+            "chars": 1668
+          }
+        },
+        "provider_breakdown": {
+          "kokoro": {
+            "segments": 22,
+            "chars": 2302,
+            "uncached_chars": 2302,
+            "cache_hits": 0,
+            "estimated_usd": 0.0
+          },
+          "edge_tts": {
+            "segments": 135,
+            "chars": 14878,
+            "uncached_chars": 11470,
+            "cache_hits": 31,
+            "estimated_usd": 0.0
+          }
+        },
+        "provider_stats": {
+          "segments": 22,
+          "chars": 2302,
+          "uncached_chars": 2302,
+          "cache_hits": 0,
+          "estimated_usd": 0.0
+        }
+      }
+    },
+    {
+      "entry_id": "cost_512a1a501102",
+      "timestamp": "2026-12-22T07:21:56.735310+00:00",
+      "channel_id": "backpage",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "format": "long",
+      "provider": "edge_tts",
+      "operation": "tts_synthesis",
+      "model": "en-US-ChristopherNeural",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 14878,
+      "compute_minutes": 0.0,
+      "quota_units": 0,
+      "usd": 0.0,
+      "metadata": {
+        "tts_segments": 157,
+        "cache_hits": 31,
+        "cache_misses": 126,
+        "cached_chars": 3408,
+        "uncached_chars": 13772,
+        "duration_s": 908.194,
+        "voice_breakdown": {
+          "narrator": {
+            "provider": "kokoro",
+            "voice_id": "bm_george",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-AndrewMultilingualNeural",
+            "kokoro_fallback_voice": "bm_george",
+            "segments": 22,
+            "chars": 2302
+          },
+          "maya": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-AvaMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-AvaMultilingualNeural",
+            "kokoro_fallback_voice": "af_bella",
+            "segments": 38,
+            "chars": 4242
+          },
+          "leo": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-BrianMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-BrianMultilingualNeural",
+            "kokoro_fallback_voice": "am_puck",
+            "segments": 43,
+            "chars": 4552
+          },
+          "owen": {
+            "provider": "edge_tts",
+            "voice_id": "en-AU-WilliamMultilingualNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+            "kokoro_fallback_voice": "am_liam",
+            "segments": 32,
+            "chars": 3502
+          },
+          "caleb": {
+            "provider": "edge_tts",
+            "voice_id": "en-US-EricNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-US-EricNeural",
+            "kokoro_fallback_voice": "am_fenrir",
+            "segments": 8,
+            "chars": 914
+          },
+          "marta": {
+            "provider": "edge_tts",
+            "voice_id": "en-GB-SoniaNeural",
+            "fallback_provider": "edge_tts",
+            "fallback_voice_id": "en-GB-SoniaNeural",
+            "kokoro_fallback_voice": "bf_emma",
+            "segments": 14,
+            "chars": 1668
+          }
+        },
+        "provider_breakdown": {
+          "kokoro": {
+            "segments": 22,
+            "chars": 2302,
+            "uncached_chars": 2302,
+            "cache_hits": 0,
+            "estimated_usd": 0.0
+          },
+          "edge_tts": {
+            "segments": 135,
+            "chars": 14878,
+            "uncached_chars": 11470,
+            "cache_hits": 31,
+            "estimated_usd": 0.0
+          }
+        },
+        "provider_stats": {
+          "segments": 135,
+          "chars": 14878,
+          "uncached_chars": 11470,
+          "cache_hits": 31,
+          "estimated_usd": 0.0
+        }
+      }
+    },
+    {
+      "entry_id": "cost_b08714f82d40",
+      "timestamp": "2026-12-22T08:30:19.220220+00:00",
+      "channel_id": "backpage",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "format": "long",
+      "provider": "youtube_api",
+      "operation": "youtube_upload",
+      "model": "",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "tts_chars": 0,
+      "compute_minutes": 0.0,
+      "quota_units": 1650,
+      "usd": 0.0,
+      "metadata": {}
     }
   ],
   "summary": {
-    "utc_date": "2026-12-18",
+    "utc_date": "2026-12-22",
     "utc_month": "2026-12",
     "total_usd": 0.000722,
-    "daily_usd": 0.000722,
+    "daily_usd": 0.0,
     "monthly_usd": 0.000722,
-    "total_quota": 0,
-    "daily_quota": 0,
-    "monthly_quota": 0,
+    "total_quota": 1650,
+    "daily_quota": 1650,
+    "monthly_quota": 1650,
     "by_channel": {
       "backpage": {
         "total_usd": 0.000722,
-        "daily_usd": 0.000722,
+        "daily_usd": 0.0,
         "monthly_usd": 0.000722,
-        "daily_quota": 0,
-        "total_quota": 0,
-        "count": 2
+        "daily_quota": 1650,
+        "total_quota": 1650,
+        "count": 5
       }
     },
     "by_provider": {
@@ -72,7 +298,23 @@
         "total_quota": 0,
         "input_tokens": 0,
         "output_tokens": 0,
-        "tts_chars": 805,
+        "tts_chars": 15683,
+        "count": 2
+      },
+      "kokoro": {
+        "total_usd": 0.0,
+        "total_quota": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tts_chars": 2302,
+        "count": 1
+      },
+      "youtube_api": {
+        "total_usd": 0.0,
+        "total_quota": 1650,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "tts_chars": 0,
         "count": 1
       }
     },
@@ -81,6 +323,11 @@
         "total_usd": 0.000722,
         "total_quota": 0,
         "count": 2
+      },
+      "long": {
+        "total_usd": 0.0,
+        "total_quota": 1650,
+        "count": 3
       }
     },
     "by_series": {
@@ -89,6 +336,14 @@
         "total_quota": 0,
         "episodes": [],
         "count": 1
+      },
+      "In This World: Unbroken Secret Rules": {
+        "total_usd": 0.0,
+        "total_quota": 1650,
+        "episodes": [
+          5
+        ],
+        "count": 3
       }
     }
   }

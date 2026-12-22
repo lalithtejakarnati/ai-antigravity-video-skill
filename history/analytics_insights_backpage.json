@@ -1,42 +1,42 @@
 {
   "channel_id": "backpage",
-  "generated_at": "2026-12-21T11:05:13.417754+00:00",
-  "total_videos": 59,
-  "verified_public_count": 58,
+  "generated_at": "2026-12-22T07:15:07.214689+00:00",
+  "total_videos": 60,
+  "verified_public_count": 59,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "short": {
-      "count": 30,
-      "total_views": 18328,
-      "total_likes": 223,
-      "avg_views": 610.9,
-      "damped_views": 601.1,
-      "like_rate": 0.0122,
+      "count": 31,
+      "total_views": 19191,
+      "total_likes": 231,
+      "avg_views": 619.1,
+      "damped_views": 610.2,
+      "like_rate": 0.012,
       "avg_retention_pct": null,
-      "score": 674.28
+      "score": 683.62
     },
     "long": {
       "count": 29,
-      "total_views": 1152,
+      "total_views": 1153,
       "total_likes": 21,
-      "avg_views": 39.7,
-      "damped_views": 35.4,
+      "avg_views": 39.8,
+      "damped_views": 35.5,
       "like_rate": 0.0182,
       "avg_retention_pct": null,
-      "score": 41.91
+      "score": 41.94
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 30,
-      "total_views": 12904,
-      "total_likes": 132,
-      "avg_views": 430.1,
-      "damped_views": 411.0,
+      "count": 31,
+      "total_views": 13768,
+      "total_likes": 140,
+      "avg_views": 444.1,
+      "damped_views": 426.5,
       "like_rate": 0.0102,
       "avg_retention_pct": null,
-      "score": 453.04
+      "score": 469.89
     },
     {
       "style": "inside-out",
@@ -151,48 +151,48 @@
       "score": 723.68
     },
     {
-      "theme": "in_this_world_rules",
-      "count": 7,
-      "total_views": 4123,
-      "total_likes": 32,
-      "avg_views": 589.0,
-      "damped_views": 537.4,
-      "like_rate": 0.0078,
+      "theme": "in_this_town_rules",
+      "count": 10,
+      "total_views": 5725,
+      "total_likes": 59,
+      "avg_views": 572.5,
+      "damped_views": 559.8,
+      "like_rate": 0.0103,
       "avg_retention_pct": null,
-      "score": 579.11
+      "score": 617.44
     },
     {
-      "theme": "in_this_town_rules",
-      "count": 9,
-      "total_views": 4865,
-      "total_likes": 51,
-      "avg_views": 540.6,
-      "damped_views": 516.9,
-      "like_rate": 0.0105,
+      "theme": "in_this_world_rules",
+      "count": 7,
+      "total_views": 4127,
+      "total_likes": 32,
+      "avg_views": 589.6,
+      "damped_views": 537.6,
+      "like_rate": 0.0078,
       "avg_retention_pct": null,
-      "score": 571.04
+      "score": 579.28
     },
     {
       "theme": "sleep_and_midnight",
       "count": 8,
-      "total_views": 4166,
+      "total_views": 4169,
       "total_likes": 47,
-      "avg_views": 520.8,
+      "avg_views": 521.1,
       "damped_views": 460.5,
       "like_rate": 0.0113,
       "avg_retention_pct": null,
-      "score": 512.45
+      "score": 512.42
     },
     {
       "theme": "lies_and_truth",
       "count": 7,
-      "total_views": 2689,
+      "total_views": 2690,
       "total_likes": 25,
-      "avg_views": 384.1,
-      "damped_views": 300.6,
+      "avg_views": 384.3,
+      "damped_views": 300.8,
       "like_rate": 0.0093,
       "avg_retention_pct": null,
-      "score": 328.55
+      "score": 328.76
     },
     {
       "theme": "forbidden_warnings",
@@ -455,7 +455,7 @@
       "title": "In This World Your Shadow Controls You #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 1396,
+      "views": 1399,
       "likes": 6,
       "avg_view_percentage": null,
       "verified_public": true
@@ -492,7 +492,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=411.0, score=453.04).",
+    "Top visual style is 'block-story' (damped_views=426.5, score=469.89).",
     "Highest-performing story motif is 'general' (672.4 avg views across 5 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
