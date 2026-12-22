@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T09:24:01.936802+00:00",
+  "generated_at": "2026-12-22T10:57:48.370289+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-23T10:00:00Z",
           "next_local": "2026-12-23 03:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1476.0
+          "minutes_until": 1382.2
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-22T11:45:00Z",
           "next_local": "2026-12-22 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": 141.0
+          "minutes_until": 47.2
         }
       },
       "series": {
@@ -260,8 +260,8 @@
         "total_videos": 61,
         "shorts_count": 31,
         "long_count": 30,
-        "verified_public_count": 59,
-        "scheduled_waiting_count": 1,
+        "verified_public_count": 60,
+        "scheduled_waiting_count": 0,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
         "total_views": 20344,
@@ -274,12 +274,12 @@
             "title": "Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)",
             "format": "long",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-22T10:00:00Z",
             "published_at": "2026-12-22T08:30:19.381072+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-22T09:24:00.806671+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-22T10:57:47.259157+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -1062,7 +1062,7 @@
           "next_utc": "2026-12-23T14:30:00Z",
           "next_local": "2026-12-23 08:00 PM IST",
           "today_covered": true,
-          "minutes_until": 1746.0
+          "minutes_until": 1652.2
         },
         "next_short": {
           "configured": true,
@@ -1070,7 +1070,7 @@
           "next_utc": "2026-12-22T17:00:00Z",
           "next_local": "2026-12-22 10:30 PM IST",
           "today_covered": false,
-          "minutes_until": 456.0
+          "minutes_until": 362.2
         }
       },
       "series": {
@@ -1301,7 +1301,7 @@
             "publish_at": "2026-12-22T14:30:00Z",
             "published_at": "2026-12-22T08:40:55.915983+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-22T09:24:00.806671+00:00",
+            "verified_at": "2026-12-22T10:57:47.259157+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -2153,8 +2153,8 @@
   },
   "uploads": {
     "total": 121,
-    "verified_public_count": 118,
-    "scheduled_waiting_count": 2,
+    "verified_public_count": 119,
+    "scheduled_waiting_count": 1,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
@@ -2169,7 +2169,7 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-22T09:24:00.806671+00:00",
+        "verified_at": "2026-12-22T10:57:47.259157+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2178,7 +2178,9 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/rkfpu0evXog",
         "studio_url": "https://studio.youtube.com/video/rkfpu0evXog/edit"
-      },
+      }
+    ],
+    "verified_public": [
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2186,12 +2188,12 @@
         "title": "Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)",
         "format": "long",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-22T09:24:00.806671+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-22T10:57:47.259157+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2199,9 +2201,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/fPivEYWhO_w",
         "studio_url": "https://studio.youtube.com/video/fPivEYWhO_w/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2810,27 +2810,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/o55IRzHrg8I",
         "studio_url": "https://studio.youtube.com/video/o55IRzHrg8I/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "AxpQ6qSkBSY",
-        "title": "What If AI Chose Your Entire Life #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-10T17:00:00Z",
-        "published_at": "2026-12-10T10:33:13.145943+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-22T05:01:47.170241+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 19,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/AxpQ6qSkBSY",
-        "studio_url": "https://studio.youtube.com/video/AxpQ6qSkBSY/edit"
       }
     ],
     "stuck_private": [],
@@ -2847,7 +2826,7 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-22T09:24:00.806671+00:00",
+        "verified_at": "2026-12-22T10:57:47.259157+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2864,12 +2843,12 @@
         "title": "Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)",
         "format": "long",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-22T09:24:00.806671+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-22T10:57:47.259157+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -3890,14 +3869,184 @@
   },
   "jobs": {
     "summary": {
-      "total": 14,
+      "total": 16,
       "succeeded": 0,
-      "failed": 8,
+      "failed": 10,
       "running": 6,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_4fab2c0cfd53",
+        "channel_id": "promptlogic",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "promptlogic:short:2026-12-22:In This World Time Is Your Bank Card",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-22T10:51:20.069997+00:00",
+          "story_bible": "2026-12-22T10:52:06.548833+00:00",
+          "script": "2026-12-22T10:52:06.552231+00:00",
+          "continuity": "2026-12-22T10:52:06.555125+00:00",
+          "tts": "2026-12-22T10:52:16.677808+00:00",
+          "words": "2026-12-22T10:52:26.157982+00:00",
+          "mix": "2026-12-22T10:52:29.396254+00:00",
+          "render": "2026-12-22T10:56:56.204757+00:00",
+          "thumbnail": "2026-12-22T10:56:58.637238+00:00",
+          "qa": "2026-12-22T10:57:01.101283+00:00"
+        },
+        "metadata": {
+          "topic": "In This World Time Is Your Bank Card",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-22T10:57:31.654938+00:00",
+        "created_at": "2026-12-22T10:51:20.062525+00:00",
+        "updated_at": "2026-12-22T10:57:01.654938+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_63b6a12a0dcf",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-22:In This Town If You Breath You Freeze",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-22T10:41:15.537370+00:00",
+          "story_bible": "2026-12-22T10:41:58.977572+00:00",
+          "script": "2026-12-22T10:41:58.983139+00:00",
+          "continuity": "2026-12-22T10:41:58.986470+00:00",
+          "tts": "2026-12-22T10:42:10.861567+00:00",
+          "words": "2026-12-22T10:42:23.417823+00:00",
+          "mix": "2026-12-22T10:42:27.594601+00:00",
+          "render": "2026-12-22T10:49:21.119252+00:00",
+          "thumbnail": "2026-12-22T10:49:24.397141+00:00",
+          "qa": "2026-12-22T10:49:27.648207+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town If You Breath You Freeze",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-22T10:49:58.209113+00:00",
+        "created_at": "2026-12-22T10:41:15.527285+00:00",
+        "updated_at": "2026-12-22T10:49:28.209113+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_fafc5a93f3ac",
         "channel_id": "promptlogic",
@@ -5093,6 +5242,176 @@
     ],
     "failed": [
       {
+        "job_id": "job_4fab2c0cfd53",
+        "channel_id": "promptlogic",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "promptlogic:short:2026-12-22:In This World Time Is Your Bank Card",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-22T10:51:20.069997+00:00",
+          "story_bible": "2026-12-22T10:52:06.548833+00:00",
+          "script": "2026-12-22T10:52:06.552231+00:00",
+          "continuity": "2026-12-22T10:52:06.555125+00:00",
+          "tts": "2026-12-22T10:52:16.677808+00:00",
+          "words": "2026-12-22T10:52:26.157982+00:00",
+          "mix": "2026-12-22T10:52:29.396254+00:00",
+          "render": "2026-12-22T10:56:56.204757+00:00",
+          "thumbnail": "2026-12-22T10:56:58.637238+00:00",
+          "qa": "2026-12-22T10:57:01.101283+00:00"
+        },
+        "metadata": {
+          "topic": "In This World Time Is Your Bank Card",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-22T10:57:31.654938+00:00",
+        "created_at": "2026-12-22T10:51:20.062525+00:00",
+        "updated_at": "2026-12-22T10:57:01.654938+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_63b6a12a0dcf",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-22:In This Town If You Breath You Freeze",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-if-you-breath-you-freeze/renders/backpage-in-this-town-if-you-breath-you-freeze_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-22T10:41:15.537370+00:00",
+          "story_bible": "2026-12-22T10:41:58.977572+00:00",
+          "script": "2026-12-22T10:41:58.983139+00:00",
+          "continuity": "2026-12-22T10:41:58.986470+00:00",
+          "tts": "2026-12-22T10:42:10.861567+00:00",
+          "words": "2026-12-22T10:42:23.417823+00:00",
+          "mix": "2026-12-22T10:42:27.594601+00:00",
+          "render": "2026-12-22T10:49:21.119252+00:00",
+          "thumbnail": "2026-12-22T10:49:24.397141+00:00",
+          "qa": "2026-12-22T10:49:27.648207+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town If You Breath You Freeze",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-22T10:49:58.209113+00:00",
+        "created_at": "2026-12-22T10:41:15.527285+00:00",
+        "updated_at": "2026-12-22T10:49:28.209113+00:00",
+        "completed_at": null
+      },
+      {
         "job_id": "job_af4e54f67200",
         "channel_id": "backpage",
         "format": "long",
@@ -6071,7 +6390,7 @@
       "next_utc": "2026-12-22T11:45:00Z",
       "next_local": "2026-12-22 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": 141.0
+      "minutes_until": 47.2
     },
     {
       "channel_id": "promptlogic",
@@ -6083,7 +6402,7 @@
       "next_utc": "2026-12-22T17:00:00Z",
       "next_local": "2026-12-22 10:30 PM IST",
       "today_covered": false,
-      "minutes_until": 456.0
+      "minutes_until": 362.2
     },
     {
       "channel_id": "backpage",
@@ -6095,7 +6414,7 @@
       "next_utc": "2026-12-23T10:00:00Z",
       "next_local": "2026-12-23 03:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1476.0
+      "minutes_until": 1382.2
     },
     {
       "channel_id": "promptlogic",
@@ -6107,7 +6426,7 @@
       "next_utc": "2026-12-23T14:30:00Z",
       "next_local": "2026-12-23 08:00 PM IST",
       "today_covered": true,
-      "minutes_until": 1746.0
+      "minutes_until": 1652.2
     }
   ],
   "style_winners": {
