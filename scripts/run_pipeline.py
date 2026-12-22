@@ -727,10 +727,10 @@ REFILL_POOLS = {
         "[SHORT] Category 4: Never Sit In Seat Thirteen On The Train",
         "[SHORT] Category 4: In This Town Books Step Off The Shelves",
         "[SHORT] Category 4: Every Footprint Glows Until You Tell The Truth",
-        "[LONG] Category 4: In This Town / In This World Stories Compilation (7 Bizarre Rules)",
-        "[LONG] Category 4: What If Every Person Had Floating Rules Over Their Head (6 Stories)",
-        "[LONG] Category 4: Never Break These 6 Midnight Town Rules (Surreal Stories Compilation)",
-        "[LONG] Category 4: In This World Nobody Dares Look Behind Curtain Nine (6 Stories)",
+        "[LONG] Category 4: In This Town, Every Promise Leaves A Visible Scar",
+        "[LONG] Category 4: Floating Rules Hover Over Every Citizen At Noon",
+        "[LONG] Category 4: Never Break The Cedar Creek Midnight Curfew",
+        "[LONG] Category 4: What Lies Behind Locked Curtain Nine At Amber Plaza",
     ],
     "promptlogic": [
         # Viral Surreal Sci-Fi, AI & Money Simulation World Stories
@@ -767,10 +767,10 @@ REFILL_POOLS = {
         "[SHORT] Category 1: What If Every Glitch Left Gold Coins Behind",
         "[SHORT] Category 2: In This City Gratitude Prints Coffee Boosts",
         "[SHORT] Category 1: In This World Unread Homework Weighs A Ton",
-        "[LONG] Category 1: In This Simulation: 6 Unreal AI & Money Rules Compilation",
-        "[LONG] Category 2: What If Everyone Had Floating Prices & Level HUDs (6 Stories)",
-        "[LONG] Category 1: In This City, Every Glitch Changes Reality (6 Sci-Fi Stories)",
-        "[LONG] Category 2: In This World Your Bank Account Controls Gravity (6 Stories)",
+        "[LONG] Category 1: In This Simulation, Every Shortcut Breaks Tomorrow",
+        "[LONG] Category 2: When Floating Price Tags Hover Over Every Choice",
+        "[LONG] Category 1: The Night One Glitch Rewrote Every Civic Law",
+        "[LONG] Category 2: Why Every Bank Balance Controls Physical Gravity",
     ],
 }
 
@@ -1796,11 +1796,11 @@ def generate_channel_script(channel_config, topic_entry, style=None, dry_run=Fal
 
     if series_info:
         try:
-            from scripts.series import format_series_video_title
+            from scripts.series import format_series_video_title, _clean_episode_title
         except ImportError:
-            from series import format_series_video_title
-        display_t = series_info.get("display_title", topic)
+            from series import format_series_video_title, _clean_episode_title
         series_t = series_info.get("series_title", "Web Series")
+        display_t = _clean_episode_title(series_info.get("display_title", topic), series_t)
         ep_n = series_info.get("episode", 1)
         tot_n = series_info.get("total_episodes", 5)
         title = format_series_video_title(display_t, series_t, ep_n, tot_n)

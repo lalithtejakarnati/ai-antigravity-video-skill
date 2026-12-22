@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T11:14:54.162589+00:00",
+  "generated_at": "2026-12-22T04:58:47.611883+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,15 +39,15 @@
           "next_utc": "2026-12-22T10:00:00Z",
           "next_local": "2026-12-22 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 1365.1
+          "minutes_until": 301.2
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "11:45:00",
           "next_utc": "2026-12-22T11:45:00Z",
           "next_local": "2026-12-22 05:15 PM IST",
-          "today_covered": true,
-          "minutes_until": 1470.1
+          "today_covered": false,
+          "minutes_until": 406.2
         }
       },
       "series": {
@@ -61,44 +61,46 @@
         "episode_outline": [
           {
             "episode": 1,
-            "title": "In This Town, Nobody Can Breathe Outdoors After Noon (6 Stories)",
-            "display_title": "Hold Your Breath Past Noon (6 Town Stories)",
+            "title": "In This Town, Nobody Can Breathe Outdoors After Noon",
+            "display_title": "Hold Your Breath Past Noon",
             "cliffhanger": "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus."
           },
           {
             "episode": 2,
-            "title": "In This Town, Everyone Lives Inside One Moving Bus (6 Stories)",
-            "display_title": "Everyone Lives Inside One Bus (Compilation)",
+            "title": "In This Town, Everyone Lives Inside One Moving Bus",
+            "display_title": "Everyone Lives Inside One Bus",
             "cliffhanger": "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years."
           },
           {
             "episode": 3,
-            "title": "In This World, The Sun Only Rises If Someone Laughs (6 Stories)",
-            "display_title": "The Sun Only Rises When Someone Laughs (6 Stories)",
+            "title": "In This World, The Sun Only Rises If Someone Laughs",
+            "display_title": "The Sun Only Rises When Someone Laughs",
             "cliffhanger": "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head."
           },
           {
             "episode": 4,
-            "title": "Every Broken Promise Spawns A Floating Padlock (6 Town Stories)",
-            "display_title": "Floating Padlocks Over Everyone's Head (6 Stories)",
+            "title": "Every Broken Promise Spawns A Floating Padlock",
+            "display_title": "Floating Padlocks Over Everyone's Head",
             "cliffhanger": "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards."
           },
           {
             "episode": 5,
-            "title": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
-            "display_title": "Memories Trade Like Cards (Finale Compilation)",
+            "title": "The Vault of Traded Memories",
+            "display_title": "Memories Trade Like Cards Under the Clocktower",
             "cliffhanger": "This concludes In This World: Unbroken Secret Rules. Watch all five chapters in order on our playlist."
           }
         ]
       },
       "story_bible": {
         "present": true,
-        "universe": "The Clockmaker's Ledger",
+        "universe": "In This World: Unbroken Secret Rules",
         "characters": [
           {
             "id": "leo",
             "name": "Leo Vance",
             "role": "protagonist",
+            "gender": "male",
+            "age_group": "young",
             "appearance": {
               "skin": "warm tan",
               "hair": "messy dark brown",
@@ -109,15 +111,13 @@
             },
             "personality": "Restlessly curious, quick with dry sarcasm under stress, fiercely protective of friends once committed.",
             "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger.",
-            "gender": "male",
-            "age_group": "young",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-US-GuyNeural",
+              "provider_voice_id": "en-US-BrianMultilingualNeural",
               "gender": "male",
               "age_group": "young",
               "accent": "en-US",
-              "fallback_voice_id": "en-US-GuyNeural",
+              "fallback_voice_id": "en-US-BrianMultilingualNeural",
               "kokoro_fallback_voice": "am_puck"
             }
           },
@@ -125,6 +125,8 @@
             "id": "maya",
             "name": "Maya Chen",
             "role": "co_lead",
+            "gender": "female",
+            "age_group": "young",
             "appearance": {
               "skin": "light olive",
               "hair": "curly chestnut bob",
@@ -135,15 +137,13 @@
             },
             "personality": "Sharp pattern-finder, skeptical of easy excuses, secretly terrified of losing people she relies on.",
             "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives.",
-            "gender": "female",
-            "age_group": "young",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-US-AvaNeural",
+              "provider_voice_id": "en-US-AvaMultilingualNeural",
               "gender": "female",
               "age_group": "young",
               "accent": "en-US",
-              "fallback_voice_id": "en-US-AvaNeural",
+              "fallback_voice_id": "en-US-AvaMultilingualNeural",
               "kokoro_fallback_voice": "af_bella"
             }
           },
@@ -151,6 +151,8 @@
             "id": "owen",
             "name": "Owen Brooks",
             "role": "ally",
+            "gender": "male",
+            "age_group": "young",
             "appearance": {
               "skin": "fair freckled",
               "hair": "sandy tousled hair",
@@ -161,8 +163,6 @@
             },
             "personality": "Anxious over-preparer whose timing instincts and unexpected humor save the crew when plans fracture.",
             "motivation": "Prove he can stand his ground under pressure instead of retreating behind rulebooks.",
-            "gender": "male",
-            "age_group": "young",
             "voice_profile": {
               "provider": "edge_tts",
               "provider_voice_id": "en-AU-WilliamMultilingualNeural",
@@ -170,13 +170,15 @@
               "age_group": "young",
               "accent": "en-AU",
               "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-              "kokoro_fallback_voice": "am_michael"
+              "kokoro_fallback_voice": "am_liam"
             }
           },
           {
             "id": "marta",
             "name": "Old Marta Mercer",
             "role": "mentor",
+            "gender": "female",
+            "age_group": "mature",
             "appearance": {
               "skin": "weathered ivory",
               "hair": "silver braided bun",
@@ -187,15 +189,13 @@
             },
             "personality": "Guarded, dryly witty keeper of town history who speaks in half-truths until forced to trust the kids.",
             "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth.",
-            "gender": "female",
-            "age_group": "mature",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-CA-ClaraNeural",
+              "provider_voice_id": "en-GB-SoniaNeural",
               "gender": "female",
               "age_group": "mature",
-              "accent": "en-CA",
-              "fallback_voice_id": "en-CA-ClaraNeural",
+              "accent": "en-GB",
+              "fallback_voice_id": "en-GB-SoniaNeural",
               "kokoro_fallback_voice": "bf_emma"
             }
           },
@@ -203,6 +203,8 @@
             "id": "caleb",
             "name": "Councilman Caleb Thorne",
             "role": "antagonist_complex",
+            "gender": "male",
+            "age_group": "mature",
             "appearance": {
               "skin": "medium bronze",
               "hair": "neat charcoal cropped hair",
@@ -213,8 +215,6 @@
             },
             "personality": "Controlled, persuasive civic leader convinced strict order is the only barrier against chaos.",
             "motivation": "Enforce the town's hidden rules at any cost so the buried mistake in his own youth never surfaces.",
-            "gender": "male",
-            "age_group": "mature",
             "voice_profile": {
               "provider": "edge_tts",
               "provider_voice_id": "en-US-EricNeural",
@@ -229,14 +229,14 @@
         "character_count": 5,
         "settings": [],
         "rules": [
-          "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
-          "Townspeople rely on warm lantern light, chalk maps, and cedar-wood archivist vaults with natural amber warmth.",
-          "Each rule in Cedar Creek was originally enacted to protect someone, even when later generations forgot why."
+          "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
+          "Chalk thresholds across front porches keep forgotten regrets outside, unless invited in by name.",
+          "Only honest confessions spoken aloud in daylight can return a mist-claimed memory to its rightful owner."
         ],
         "unresolved_plot_points": [
-          "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
-          "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
-          "How Maya's missing older brother's compass ended up inside Marta's archive"
+          "Why Bus Twelve always arrives three minutes early with one extra empty seat",
+          "What Old Marta wrote on the missing page of the Lantern Keeper register",
+          "Why Owen's vintage stopwatch runs backward whenever Caleb enters the plaza"
         ],
         "aesthetic": "warm mystery amber and twilight slate",
         "summary": "5 recurring characters \u00b7 3 world rules."
@@ -1036,7 +1036,7 @@
           "gender": "male",
           "age_group": "mature",
           "accent": "en-US",
-          "timbre": "rational",
+          "timbre": "deep_rational",
           "fallback_provider": "edge_tts",
           "fallback_voice_id": "en-US-EricNeural",
           "kokoro_fallback_voice": "am_fenrir",
@@ -1044,7 +1044,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1052,20 +1052,20 @@
           "character_name": "Leo Vance",
           "role": "protagonist",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-GuyNeural",
+          "provider_voice_id": "en-US-BrianMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "young",
           "accent": "en-US",
-          "timbre": "passion",
+          "timbre": "casual_crisp",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-GuyNeural",
+          "fallback_voice_id": "en-US-BrianMultilingualNeural",
           "kokoro_fallback_voice": "am_puck",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1073,20 +1073,20 @@
           "character_name": "Old Marta Mercer",
           "role": "mentor",
           "provider": "edge_tts",
-          "provider_voice_id": "en-CA-ClaraNeural",
+          "provider_voice_id": "en-GB-SoniaNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "mature",
-          "accent": "en-CA",
-          "timbre": "friendly_positive",
+          "accent": "en-GB",
+          "timbre": "warm_composed",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-ClaraNeural",
+          "fallback_voice_id": "en-GB-SoniaNeural",
           "kokoro_fallback_voice": "bf_emma",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1094,20 +1094,20 @@
           "character_name": "Maya Chen",
           "role": "co_lead",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-AvaNeural",
+          "provider_voice_id": "en-US-AvaMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "young",
           "accent": "en-US",
           "timbre": "expressive_caring",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AvaNeural",
+          "fallback_voice_id": "en-US-AvaMultilingualNeural",
           "kokoro_fallback_voice": "af_bella",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1115,20 +1115,20 @@
           "character_name": "Story Narrator",
           "role": "narrator",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-AndrewNeural",
+          "provider_voice_id": "en-US-AndrewMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "adult",
           "accent": "en-US",
           "timbre": "warm_confident",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AndrewNeural",
+          "fallback_voice_id": "en-US-AndrewMultilingualNeural",
           "kokoro_fallback_voice": "bm_george",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1141,15 +1141,15 @@
           "gender": "male",
           "age_group": "young",
           "accent": "en-AU",
-          "timbre": "friendly_positive",
+          "timbre": "playful_upbeat",
           "fallback_provider": "edge_tts",
           "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-          "kokoro_fallback_voice": "am_michael",
+          "kokoro_fallback_voice": "am_liam",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         }
       ]
     },
@@ -1190,18 +1190,18 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "14:30:00",
-          "next_utc": "2026-12-21T14:30:00Z",
-          "next_local": "2026-12-21 08:00 PM IST",
+          "next_utc": "2026-12-22T14:30:00Z",
+          "next_local": "2026-12-22 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 195.1
+          "minutes_until": 571.2
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "17:00:00",
-          "next_utc": "2026-12-21T17:00:00Z",
-          "next_local": "2026-12-21 10:30 PM IST",
+          "next_utc": "2026-12-22T17:00:00Z",
+          "next_local": "2026-12-22 10:30 PM IST",
           "today_covered": false,
-          "minutes_until": 345.1
+          "minutes_until": 721.2
         }
       },
       "series": {
@@ -1215,39 +1215,39 @@
         "episode_outline": [
           {
             "episode": 1,
-            "title": "In This World, You Can Buy Extra Hours From The Future (6 Stories)",
-            "display_title": "Buy Extra Hours From The Future (6 Stories)",
+            "title": "In This World, You Can Buy Extra Hours From The Future",
+            "display_title": "Buy Extra Hours From The Future",
             "cliffhanger": "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax."
           },
           {
             "episode": 2,
-            "title": "What If Gravity Cost Ten Dollars Per Minute? (6 Unreal Stories)",
-            "display_title": "Gravity Costs Ten Dollars Per Minute (Compilation)",
+            "title": "What If Gravity Cost Ten Dollars Per Minute?",
+            "display_title": "Gravity Costs Ten Dollars Per Minute",
             "cliffhanger": "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud."
           },
           {
             "episode": 3,
-            "title": "In This Town, Only One Kid Still Knows Code (6 Surreal Stories)",
-            "display_title": "Only One Kid Still Knows Code (6 Stories)",
+            "title": "In This Town, Only One Kid Still Knows Code",
+            "display_title": "Only One Kid Still Knows Code",
             "cliffhanger": "In Episode Four, your bank balance literally serves as your battery charge for staying awake."
           },
           {
             "episode": 4,
-            "title": "In This World, Time Runs Directly On Your Bank Card (6 Stories)",
-            "display_title": "Time Runs On Your Bank Card (6 Unreal Stories)",
+            "title": "In This World, Time Runs Directly On Your Bank Card",
+            "display_title": "Time Runs On Your Bank Card",
             "cliffhanger": "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead."
           },
           {
             "episode": 5,
-            "title": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
-            "display_title": "Every Lie Subtracts One Level (Finale Compilation)",
+            "title": "The Zero-Point Truth Filter",
+            "display_title": "Every Lie Subtracts One Level Overhead",
             "cliffhanger": "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist."
           }
         ]
       },
       "story_bible": {
         "present": true,
-        "universe": "The Daylight Ledger",
+        "universe": "In This World: Hidden Simulation Laws",
         "characters": [
           {
             "id": "kai",
@@ -1267,11 +1267,11 @@
             "motivation": "Prove open, honest engineering beats rigged scoreboards before his team loses their studio charter.",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-CA-LiamNeural",
+              "provider_voice_id": "en-US-GuyNeural",
               "gender": "male",
               "age_group": "young",
-              "accent": "en-CA",
-              "fallback_voice_id": "en-CA-LiamNeural",
+              "accent": "en-US",
+              "fallback_voice_id": "en-US-GuyNeural",
               "kokoro_fallback_voice": "am_puck"
             }
           },
@@ -1293,11 +1293,11 @@
             "motivation": "Keep the team honest under pressure and protect younger builders from Todd's burnout traps.",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-US-EmmaNeural",
+              "provider_voice_id": "en-US-EmmaMultilingualNeural",
               "gender": "female",
               "age_group": "young",
               "accent": "en-US",
-              "fallback_voice_id": "en-US-EmmaNeural",
+              "fallback_voice_id": "en-US-EmmaMultilingualNeural",
               "kokoro_fallback_voice": "af_bella"
             }
           },
@@ -1319,12 +1319,12 @@
             "motivation": "Support his family without sacrificing the friendships that made Studio Four feel like home.",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-US-AndrewMultilingualNeural",
+              "provider_voice_id": "en-CA-LiamNeural",
               "gender": "male",
-              "age_group": "adult",
-              "accent": "en-US",
-              "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-              "kokoro_fallback_voice": "am_liam"
+              "age_group": "young",
+              "accent": "en-CA",
+              "fallback_voice_id": "en-CA-LiamNeural",
+              "kokoro_fallback_voice": "am_michael"
             }
           },
           {
@@ -1344,12 +1344,12 @@
             "personality": "Dry, exacting architect who refuses cheap shortcuts and holds the forgotten key to the platform's rules.",
             "motivation": "Repair the unintended flaw she built into the system years ago before Todd weaponizes it.",
             "voice_profile": {
-              "provider": "kokoro",
-              "provider_voice_id": "bf_emma",
+              "provider": "edge_tts",
+              "provider_voice_id": "en-CA-ClaraNeural",
               "gender": "female",
               "age_group": "mature",
-              "accent": "en-GB",
-              "fallback_voice_id": "en-US-AriaNeural",
+              "accent": "en-CA",
+              "fallback_voice_id": "en-CA-ClaraNeural",
               "kokoro_fallback_voice": "bf_emma"
             }
           },
@@ -1371,11 +1371,11 @@
             "motivation": "Lock in an irreversible platform monopoly before the annual board audit reveals his falling retention.",
             "voice_profile": {
               "provider": "edge_tts",
-              "provider_voice_id": "en-US-RogerNeural",
+              "provider_voice_id": "en-US-ChristopherNeural",
               "gender": "male",
-              "age_group": "mature",
+              "age_group": "adult",
               "accent": "en-US",
-              "fallback_voice_id": "en-US-RogerNeural",
+              "fallback_voice_id": "en-US-ChristopherNeural",
               "kokoro_fallback_voice": "am_fenrir"
             }
           }
@@ -1383,14 +1383,14 @@
         "character_count": 5,
         "settings": [],
         "rules": [
-          "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
-          "Bright sunlit labs, oak workbenches, cobalt whiteboards, and emerald foliage anchor the world with clean daylight clarity.",
-          "Systems built to help teammates grow compound value freely, while automated traps designed to hoard credit eventually jam."
+          "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+          "Automated classroom gates lock whenever a student claims solo credit for team work.",
+          "Sunlit buses, open courtyards, and physical sketchbooks keep the logic tangible with crisp natural daylight."
         ],
         "unresolved_plot_points": [
-          "Who swapped Liam's clean deployment script for a rigged metric multiplier",
-          "Why Nora erased her own name from Meridian Commons' founding architecture",
-          "How the city's central daylight scheduler decides whose hours count double"
+          "Why the Academy's ranking bell skipped an entire semester of transcripts",
+          "What Nora locked inside the cedar vault beneath Studio Four",
+          "Whether Liam will return the stolen prototype notes before finals"
         ],
         "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
         "summary": "5 recurring characters \u00b7 3 world rules."
@@ -2156,7 +2156,134 @@
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
       },
-      "voice_cast": []
+      "voice_cast": [
+        {
+          "channel_id": "promptlogic",
+          "character_id": "kai",
+          "character_name": "Kai Patel",
+          "role": "protagonist",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-GuyNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "young",
+          "accent": "en-US",
+          "timbre": "bright_energetic",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-GuyNeural",
+          "kokoro_fallback_voice": "am_puck",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "liam",
+          "character_name": "Liam Mercer",
+          "role": "ally",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-CA-LiamNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "young",
+          "accent": "en-CA",
+          "timbre": "clean_hero",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-CA-LiamNeural",
+          "kokoro_fallback_voice": "am_michael",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "narrator",
+          "character_name": "Story Narrator",
+          "role": "narrator",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-JennyNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "adult",
+          "accent": "en-US",
+          "timbre": "warm_conversational",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-JennyNeural",
+          "kokoro_fallback_voice": "af_heart",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "nora",
+          "character_name": "Nora Vance",
+          "role": "mentor",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-CA-ClaraNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "mature",
+          "accent": "en-CA",
+          "timbre": "calm_warm",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-CA-ClaraNeural",
+          "kokoro_fallback_voice": "bf_emma",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "todd",
+          "character_name": "Director Todd Sterling",
+          "role": "antagonist_complex",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-ChristopherNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "adult",
+          "accent": "en-US",
+          "timbre": "reliable_storyteller",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-ChristopherNeural",
+          "kokoro_fallback_voice": "am_fenrir",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "zoe",
+          "character_name": "Zoe Lin",
+          "role": "co_lead",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-EmmaMultilingualNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "young",
+          "accent": "en-US",
+          "timbre": "cheerful_clear",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+          "kokoro_fallback_voice": "af_bella",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        }
+      ]
     }
   },
   "uploads": {
@@ -4987,30 +5114,6 @@
   },
   "next_publish_slots": [
     {
-      "channel_id": "promptlogic",
-      "channel_name": "Practical Tech & Career Lab",
-      "handle": "@promptlogiclab",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "14:30:00",
-      "next_utc": "2026-12-21T14:30:00Z",
-      "next_local": "2026-12-21 08:00 PM IST",
-      "today_covered": false,
-      "minutes_until": 195.1
-    },
-    {
-      "channel_id": "promptlogic",
-      "channel_name": "Practical Tech & Career Lab",
-      "handle": "@promptlogiclab",
-      "format": "short",
-      "configured": true,
-      "slot_utc_hhmmss": "17:00:00",
-      "next_utc": "2026-12-21T17:00:00Z",
-      "next_local": "2026-12-21 10:30 PM IST",
-      "today_covered": false,
-      "minutes_until": 345.1
-    },
-    {
       "channel_id": "backpage",
       "channel_name": "The Back Page",
       "handle": "@onthebackpage",
@@ -5020,7 +5123,7 @@
       "next_utc": "2026-12-22T10:00:00Z",
       "next_local": "2026-12-22 03:30 PM IST",
       "today_covered": false,
-      "minutes_until": 1365.1
+      "minutes_until": 301.2
     },
     {
       "channel_id": "backpage",
@@ -5031,8 +5134,32 @@
       "slot_utc_hhmmss": "11:45:00",
       "next_utc": "2026-12-22T11:45:00Z",
       "next_local": "2026-12-22 05:15 PM IST",
-      "today_covered": true,
-      "minutes_until": 1470.1
+      "today_covered": false,
+      "minutes_until": 406.2
+    },
+    {
+      "channel_id": "promptlogic",
+      "channel_name": "Practical Tech & Career Lab",
+      "handle": "@promptlogiclab",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "14:30:00",
+      "next_utc": "2026-12-22T14:30:00Z",
+      "next_local": "2026-12-22 08:00 PM IST",
+      "today_covered": false,
+      "minutes_until": 571.2
+    },
+    {
+      "channel_id": "promptlogic",
+      "channel_name": "Practical Tech & Career Lab",
+      "handle": "@promptlogiclab",
+      "format": "short",
+      "configured": true,
+      "slot_utc_hhmmss": "17:00:00",
+      "next_utc": "2026-12-22T17:00:00Z",
+      "next_local": "2026-12-22 10:30 PM IST",
+      "today_covered": false,
+      "minutes_until": 721.2
     }
   ],
   "style_winners": {
@@ -5114,8 +5241,8 @@
     ]
   },
   "voice_providers": {
-    "fetched_at": "2026-12-21T11:05:14.333148+00:00",
-    "total_voices": 74,
+    "fetched_at": "2026-12-22T04:58:26.116991+00:00",
+    "total_voices": 45,
     "available_provider_count": 3,
     "providers": {
       "gemini_tts": {
@@ -5132,8 +5259,8 @@
         "label": "Edge-TTS",
         "available": true,
         "configured": true,
-        "count": 44,
-        "source": "live_catalog",
+        "count": 15,
+        "source": "curated_fallback",
         "reason": null
       },
       "elevenlabs": {
@@ -5166,9 +5293,10 @@
     }
   },
   "voice_registry": {
-    "total_characters": 6,
+    "total_characters": 12,
     "channels_covered": [
-      "backpage"
+      "backpage",
+      "promptlogic"
     ],
     "by_channel": {
       "backpage": [
@@ -5183,7 +5311,7 @@
           "gender": "male",
           "age_group": "mature",
           "accent": "en-US",
-          "timbre": "rational",
+          "timbre": "deep_rational",
           "fallback_provider": "edge_tts",
           "fallback_voice_id": "en-US-EricNeural",
           "kokoro_fallback_voice": "am_fenrir",
@@ -5191,7 +5319,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -5199,20 +5327,20 @@
           "character_name": "Leo Vance",
           "role": "protagonist",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-GuyNeural",
+          "provider_voice_id": "en-US-BrianMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "young",
           "accent": "en-US",
-          "timbre": "passion",
+          "timbre": "casual_crisp",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-GuyNeural",
+          "fallback_voice_id": "en-US-BrianMultilingualNeural",
           "kokoro_fallback_voice": "am_puck",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -5220,20 +5348,20 @@
           "character_name": "Old Marta Mercer",
           "role": "mentor",
           "provider": "edge_tts",
-          "provider_voice_id": "en-CA-ClaraNeural",
+          "provider_voice_id": "en-GB-SoniaNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "mature",
-          "accent": "en-CA",
-          "timbre": "friendly_positive",
+          "accent": "en-GB",
+          "timbre": "warm_composed",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-ClaraNeural",
+          "fallback_voice_id": "en-GB-SoniaNeural",
           "kokoro_fallback_voice": "bf_emma",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -5241,20 +5369,20 @@
           "character_name": "Maya Chen",
           "role": "co_lead",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-AvaNeural",
+          "provider_voice_id": "en-US-AvaMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "young",
           "accent": "en-US",
           "timbre": "expressive_caring",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AvaNeural",
+          "fallback_voice_id": "en-US-AvaMultilingualNeural",
           "kokoro_fallback_voice": "af_bella",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -5262,20 +5390,20 @@
           "character_name": "Story Narrator",
           "role": "narrator",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-AndrewNeural",
+          "provider_voice_id": "en-US-AndrewMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "adult",
           "accent": "en-US",
           "timbre": "warm_confident",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AndrewNeural",
+          "fallback_voice_id": "en-US-AndrewMultilingualNeural",
           "kokoro_fallback_voice": "bm_george",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
         },
         {
           "channel_id": "backpage",
@@ -5288,15 +5416,143 @@
           "gender": "male",
           "age_group": "young",
           "accent": "en-AU",
-          "timbre": "friendly_positive",
+          "timbre": "playful_upbeat",
           "fallback_provider": "edge_tts",
           "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+          "kokoro_fallback_voice": "am_liam",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.537120+00:00"
+        }
+      ],
+      "promptlogic": [
+        {
+          "channel_id": "promptlogic",
+          "character_id": "kai",
+          "character_name": "Kai Patel",
+          "role": "protagonist",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-GuyNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "young",
+          "accent": "en-US",
+          "timbre": "bright_energetic",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-GuyNeural",
+          "kokoro_fallback_voice": "am_puck",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "liam",
+          "character_name": "Liam Mercer",
+          "role": "ally",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-CA-LiamNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "young",
+          "accent": "en-CA",
+          "timbre": "clean_hero",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-CA-LiamNeural",
           "kokoro_fallback_voice": "am_michael",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-21T11:05:14.335903+00:00"
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "narrator",
+          "character_name": "Story Narrator",
+          "role": "narrator",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-JennyNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "adult",
+          "accent": "en-US",
+          "timbre": "warm_conversational",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-JennyNeural",
+          "kokoro_fallback_voice": "af_heart",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "nora",
+          "character_name": "Nora Vance",
+          "role": "mentor",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-CA-ClaraNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "mature",
+          "accent": "en-CA",
+          "timbre": "calm_warm",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-CA-ClaraNeural",
+          "kokoro_fallback_voice": "bf_emma",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "todd",
+          "character_name": "Director Todd Sterling",
+          "role": "antagonist_complex",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-ChristopherNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "male",
+          "age_group": "adult",
+          "accent": "en-US",
+          "timbre": "reliable_storyteller",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-ChristopherNeural",
+          "kokoro_fallback_voice": "am_fenrir",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        },
+        {
+          "channel_id": "promptlogic",
+          "character_id": "zoe",
+          "character_name": "Zoe Lin",
+          "role": "co_lead",
+          "provider": "edge_tts",
+          "provider_voice_id": "en-US-EmmaMultilingualNeural",
+          "voice_model_id": "ms-edge-neural",
+          "gender": "female",
+          "age_group": "young",
+          "accent": "en-US",
+          "timbre": "cheerful_clear",
+          "fallback_provider": "edge_tts",
+          "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+          "kokoro_fallback_voice": "af_bella",
+          "license_status": "commercial_api_review",
+          "youtube_monetization_ok": true,
+          "status": "active",
+          "locked": true,
+          "updated_at": "2026-12-22T04:58:47.539250+00:00"
         }
       ]
     },
@@ -5312,7 +5568,7 @@
         "gender": "male",
         "age_group": "mature",
         "accent": "en-US",
-        "timbre": "rational",
+        "timbre": "deep_rational",
         "fallback_provider": "edge_tts",
         "fallback_voice_id": "en-US-EricNeural",
         "kokoro_fallback_voice": "am_fenrir",
@@ -5320,7 +5576,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
       },
       {
         "channel_id": "backpage",
@@ -5328,20 +5584,20 @@
         "character_name": "Leo Vance",
         "role": "protagonist",
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-GuyNeural",
+        "provider_voice_id": "en-US-BrianMultilingualNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "male",
         "age_group": "young",
         "accent": "en-US",
-        "timbre": "passion",
+        "timbre": "casual_crisp",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-GuyNeural",
+        "fallback_voice_id": "en-US-BrianMultilingualNeural",
         "kokoro_fallback_voice": "am_puck",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
       },
       {
         "channel_id": "backpage",
@@ -5349,20 +5605,20 @@
         "character_name": "Old Marta Mercer",
         "role": "mentor",
         "provider": "edge_tts",
-        "provider_voice_id": "en-CA-ClaraNeural",
+        "provider_voice_id": "en-GB-SoniaNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "female",
         "age_group": "mature",
-        "accent": "en-CA",
-        "timbre": "friendly_positive",
+        "accent": "en-GB",
+        "timbre": "warm_composed",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-CA-ClaraNeural",
+        "fallback_voice_id": "en-GB-SoniaNeural",
         "kokoro_fallback_voice": "bf_emma",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
       },
       {
         "channel_id": "backpage",
@@ -5370,20 +5626,20 @@
         "character_name": "Maya Chen",
         "role": "co_lead",
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-AvaNeural",
+        "provider_voice_id": "en-US-AvaMultilingualNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "female",
         "age_group": "young",
         "accent": "en-US",
         "timbre": "expressive_caring",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-AvaNeural",
+        "fallback_voice_id": "en-US-AvaMultilingualNeural",
         "kokoro_fallback_voice": "af_bella",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
       },
       {
         "channel_id": "backpage",
@@ -5391,20 +5647,20 @@
         "character_name": "Story Narrator",
         "role": "narrator",
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-AndrewNeural",
+        "provider_voice_id": "en-US-AndrewMultilingualNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "male",
         "age_group": "adult",
         "accent": "en-US",
         "timbre": "warm_confident",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-AndrewNeural",
+        "fallback_voice_id": "en-US-AndrewMultilingualNeural",
         "kokoro_fallback_voice": "bm_george",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
       },
       {
         "channel_id": "backpage",
@@ -5417,15 +5673,141 @@
         "gender": "male",
         "age_group": "young",
         "accent": "en-AU",
-        "timbre": "friendly_positive",
+        "timbre": "playful_upbeat",
         "fallback_provider": "edge_tts",
         "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+        "kokoro_fallback_voice": "am_liam",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "kai",
+        "character_name": "Kai Patel",
+        "role": "protagonist",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-GuyNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-US",
+        "timbre": "bright_energetic",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-US-GuyNeural",
+        "kokoro_fallback_voice": "am_puck",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "liam",
+        "character_name": "Liam Mercer",
+        "role": "ally",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-CA-LiamNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "male",
+        "age_group": "young",
+        "accent": "en-CA",
+        "timbre": "clean_hero",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-CA-LiamNeural",
         "kokoro_fallback_voice": "am_michael",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-21T11:05:14.335903+00:00"
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "narrator",
+        "character_name": "Story Narrator",
+        "role": "narrator",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-JennyNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "female",
+        "age_group": "adult",
+        "accent": "en-US",
+        "timbre": "warm_conversational",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-US-JennyNeural",
+        "kokoro_fallback_voice": "af_heart",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "nora",
+        "character_name": "Nora Vance",
+        "role": "mentor",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-CA-ClaraNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "female",
+        "age_group": "mature",
+        "accent": "en-CA",
+        "timbre": "calm_warm",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-CA-ClaraNeural",
+        "kokoro_fallback_voice": "bf_emma",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "todd",
+        "character_name": "Director Todd Sterling",
+        "role": "antagonist_complex",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-ChristopherNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "male",
+        "age_group": "adult",
+        "accent": "en-US",
+        "timbre": "reliable_storyteller",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-US-ChristopherNeural",
+        "kokoro_fallback_voice": "am_fenrir",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+      },
+      {
+        "channel_id": "promptlogic",
+        "character_id": "zoe",
+        "character_name": "Zoe Lin",
+        "role": "co_lead",
+        "provider": "edge_tts",
+        "provider_voice_id": "en-US-EmmaMultilingualNeural",
+        "voice_model_id": "ms-edge-neural",
+        "gender": "female",
+        "age_group": "young",
+        "accent": "en-US",
+        "timbre": "cheerful_clear",
+        "fallback_provider": "edge_tts",
+        "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+        "kokoro_fallback_voice": "af_bella",
+        "license_status": "commercial_api_review",
+        "youtube_monetization_ok": true,
+        "status": "active",
+        "locked": true,
+        "updated_at": "2026-12-22T04:58:47.539250+00:00"
       }
     ]
   },

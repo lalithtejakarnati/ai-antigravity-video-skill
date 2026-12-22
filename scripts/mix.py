@@ -886,7 +886,7 @@ def build_viral_mix_command(
         f'{mix_inputs}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0[mixraw]'
     )
     if apply_loudnorm:
-        filters.append(f'[mixraw]loudnorm=I=-14:TP=-1.5:LRA=9,aresample={SR},alimiter=limit=0.89[out]')
+        filters.append(f'[mixraw]loudnorm=I=-14:TP=-2.0:LRA=9,aresample={SR},alimiter=limit=0.89[out]')
     else:
         filters.append('[mixraw]alimiter=limit=0.89[out]')
 
@@ -2162,7 +2162,7 @@ def main() -> None:
             subprocess.run(
                 [
                     'ffmpeg', '-v', 'error', '-y', '-i', str(out_wav),
-                    '-af', f'loudnorm=I=-14:TP=-1.5:LRA=9,aresample={SR},alimiter=limit=0.89',
+                    '-af', f'loudnorm=I=-14:TP=-2.0:LRA=9,aresample={SR},alimiter=limit=0.89',
                     '-c:a', 'pcm_s16le', '-ar', str(SR),
                     str(tmp_norm),
                 ],

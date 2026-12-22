@@ -253,7 +253,7 @@ jobs:
                 break
               fi
             else
-              for shared_json in history/style_winners.json history/alerts.json history/voice_registry.json history/voice_catalog_cache.json history/jobs_state.json; do
+              for shared_json in history/style_winners.json history/alerts.json history/voice_registry.json history/voice_catalog_cache.json history/jobs_state.json history/cost_ledger.json; do
                 if git diff --name-only --diff-filter=U | grep -qx "$shared_json"; then
                   python3 - "$shared_json" "$TARGET_CHANNEL" << 'PYEOF'
           import json, subprocess, sys
@@ -295,10 +295,39 @@ jobs:
               merged = {"updated_at": incoming_data.get("updated_at") or base_data.get("updated_at"), "total_characters": len(merged_chars), "characters": merged_chars}
           elif path.endswith("jobs_state.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
               merged = dict(base_data)
-              jobs_map = dict(base_data.get("jobs") or {})
-              jobs_map.update(incoming_data.get("jobs") or {})
-              merged["jobs"] = jobs_map
+              base_jobs = base_data.get("jobs")
+              inc_jobs = incoming_data.get("jobs")
+              if isinstance(base_jobs, list) or isinstance(inc_jobs, list):
+                  by_id = {}
+                  for idx, j in enumerate(base_jobs if isinstance(base_jobs, list) else []):
+                      if isinstance(j, dict):
+                          by_id[str(j.get("job_id") or f"b-{idx}")] = j
+                  for idx, j in enumerate(inc_jobs if isinstance(inc_jobs, list) else []):
+                      if isinstance(j, dict):
+                          jid = str(j.get("job_id") or f"i-{idx}")
+                          prev = by_id.get(jid)
+                          if not prev or str(j.get("updated_at", "")) >= str(prev.get("updated_at", "")):
+                              by_id[jid] = j
+                  jobs_list = sorted(by_id.values(), key=lambda x: str(x.get("updated_at", "")), reverse=True)[:100]
+                  counts = {"pending": 0, "running": 0, "completed": 0, "failed": 0, "dead_letter": 0}
+                  for j in jobs_list:
+                      st = str(j.get("status", "pending"))
+                      counts[st] = counts.get(st, 0) + 1
+                  merged["jobs"] = jobs_list
+                  merged["total_jobs"] = len(jobs_list)
+                  merged["counts"] = counts
+              elif isinstance(base_jobs, dict) and isinstance(inc_jobs, dict):
+                  jobs_map = dict(base_jobs)
+                  jobs_map.update(inc_jobs)
+                  merged["jobs"] = jobs_map
               merged["updated_at"] = incoming_data.get("updated_at") or base_data.get("updated_at")
+          elif path.endswith("cost_ledger.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
+              by_eid = {str(e.get("entry_id") or i): e for i, e in enumerate(base_data.get("entries") or []) if isinstance(e, dict)}
+              for i, e in enumerate(incoming_data.get("entries") or []):
+                  if isinstance(e, dict):
+                      by_eid[str(e.get("entry_id") or f"i-{i}")] = e
+              entries = sorted(by_eid.values(), key=lambda x: str(x.get("timestamp", "")))[-1000:]
+              merged = {"version": base_data.get("version", 1), "updated_at": incoming_data.get("updated_at") or base_data.get("updated_at"), "entries": entries}
           elif path.endswith("voice_catalog_cache.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
               merged = incoming_data if float(incoming_data.get("fetched_epoch") or 0) >= float(base_data.get("fetched_epoch") or 0) else base_data
           else:

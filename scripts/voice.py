@@ -1737,28 +1737,46 @@ async def _synthesize_multi_voice_batch(
 
     inconsistent_spks = {spk for spk, vset in voices_seen_by_spk.items() if len(vset) > 1}
     if inconsistent_spks:
-        for pos, (idx, arr, used_prov, used_vid, is_hit, n_chars) in enumerate(list(results)):
-            j_idx, j_text, expr_cfg, vspec = _job_parts(jobs[idx])
-            spk = str(vspec.get("character_id") or expr_cfg.get("speaker") or "narrator").lower()
-            if spk not in inconsistent_spks:
-                continue
-            target_fb_vid = str(vspec.get("fallback_voice_id") or VIRAL_VOICE)
-            if used_prov == "edge_tts" and used_vid == target_fb_vid:
-                continue
-            rate_b = int(vspec.get("rate_base_pct", base_rate_pct))
-            pitch_b = int(vspec.get("pitch_base_hz", base_pitch_hz))
-            emo = str(expr_cfg.get("emotion") or expr_cfg.get("expr") or "neutral").strip().lower() or "neutral"
-            try:
-                fb_arr, _ = await _run_edge_for_spec(j_text, expr_cfg, target_fb_vid, rate_b, pitch_b)
-                fb_prov, fb_vid = "edge_tts", target_fb_vid
-            except Exception:
-                fb_vid = str(vspec.get("kokoro_fallback_voice") or "am_puck")
-                fb_arr = await asyncio.to_thread(
-                    _synthesize_kokoro_sync, j_text, fb_vid, speed=speed, is_question=bool(expr_cfg.get("q"))
-                )
-                fb_prov = "kokoro"
-            fb_arr = _equalize_turn_rms(_strip_dead_air_array(fb_arr), target_dbfs=-19.0)
-            results[pos] = (idx, fb_arr, fb_prov, fb_vid, False, len(j_text))
+        for spk in sorted(inconsistent_spks):
+            spk_positions = [
+                pos for pos, (idx, _, _, _, _, _) in enumerate(results)
+                if str((_job_parts(jobs[idx])[3]).get("character_id") or (_job_parts(jobs[idx])[2]).get("speaker") or "narrator").lower() == spk
+            ]
+            # First try keeping all turns of `spk` on Edge-TTS fallback; if any turn requires Kokoro, unify ALL turns onto Kokoro
+            _, _, _, first_vspec = _job_parts(jobs[results[spk_positions[0]][0]])
+            target_fb_vid = str(first_vspec.get("fallback_voice_id") or VIRAL_VOICE)
+            target_kokoro_vid = str(first_vspec.get("kokoro_fallback_voice") or "am_puck")
+            use_kokoro_for_all = False
+            temp_updates = {}
+            for pos in spk_positions:
+                idx, arr, used_prov, used_vid, is_hit, n_chars = results[pos]
+                _, j_text, expr_cfg, vspec = _job_parts(jobs[idx])
+                if used_prov == "edge_tts" and used_vid == target_fb_vid:
+                    continue
+                rate_b = int(vspec.get("rate_base_pct", base_rate_pct))
+                pitch_b = int(vspec.get("pitch_base_hz", base_pitch_hz))
+                try:
+                    fb_arr, _ = await _run_edge_for_spec(j_text, expr_cfg, target_fb_vid, rate_b, pitch_b)
+                    fb_arr = _equalize_turn_rms(_strip_dead_air_array(fb_arr), target_dbfs=-19.0)
+                    temp_updates[pos] = (idx, fb_arr, "edge_tts", target_fb_vid, False, len(j_text))
+                except Exception:
+                    use_kokoro_for_all = True
+                    break
+
+            if use_kokoro_for_all:
+                for pos in spk_positions:
+                    idx, arr, used_prov, used_vid, is_hit, n_chars = results[pos]
+                    _, j_text, expr_cfg, _ = _job_parts(jobs[idx])
+                    if used_prov == "kokoro" and used_vid == target_kokoro_vid:
+                        continue
+                    fb_arr = await asyncio.to_thread(
+                        _synthesize_kokoro_sync, j_text, target_kokoro_vid, speed=speed, is_question=bool(expr_cfg.get("q"))
+                    )
+                    fb_arr = _equalize_turn_rms(_strip_dead_air_array(fb_arr), target_dbfs=-19.0)
+                    results[pos] = (idx, fb_arr, "kokoro", target_kokoro_vid, False, len(j_text))
+            else:
+                for pos, val in temp_updates.items():
+                    results[pos] = val
 
     cache_hits = 0
     cached_chars = 0

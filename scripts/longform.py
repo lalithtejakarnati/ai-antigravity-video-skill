@@ -1662,6 +1662,16 @@ def build_long_form_script(channel_config, topic_entry):
             for orig, dl in zip(lines, structured_lines)
         ]
 
+    # Strip any accidental forbidden anthology/generic words ("compilation", "Story 1") from lines & blurb
+    for ln in lines:
+        if isinstance(ln, dict):
+            for k_txt in ("text", "dialogue_text", "caps"):
+                if isinstance(ln.get(k_txt), str) and ln[k_txt]:
+                    cleaned_v = re.sub(r"\bcompilation\b", "chronicle", ln[k_txt], flags=re.IGNORECASE)
+                    cleaned_v = re.sub(r"\bstory\s+(\d+)\b", r"Chapter \1", cleaned_v, flags=re.IGNORECASE)
+                    ln[k_txt] = cleaned_v
+    desc_blurb = re.sub(r"\b(?:finale\s+)?compilation\b", "chronicle", desc_blurb, flags=re.IGNORECASE)
+
     total_words = _wc(lines)
     est_duration_secs = estimate_script_duration(lines)
     est_duration_mins = est_duration_secs / 60.0

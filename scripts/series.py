@@ -987,6 +987,35 @@ def _get_locked_winner_style(channel_id: str) -> Optional[str]:
         return "inside-out" if "backpage" in channel_id.lower() else ("primate-econ" if "promptlogic" in channel_id.lower() else None)
 
 
+def _clean_episode_title(raw_title: str, fallback: str = "") -> str:
+    """Strip legacy anthology/compilation tags from episode titles while preserving creative wording."""
+    text = str(raw_title or "").strip()
+    text = re.sub(
+        r"\s*\((?:[^)]*(?:stories|compilation|finale)[^)]*)\)\s*$",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    ).strip()
+    text = re.sub(r"\b(?:finale\s+)?compilation\b", "", text, flags=re.IGNORECASE).strip(" :-,|")
+    return text or fallback or "Untitled Chapter"
+
+
+def _sanitize_episode_outline(outline: Any, series_title: str = "") -> List[Dict[str, Any]]:
+    cleaned: List[Dict[str, Any]] = []
+    if not isinstance(outline, list):
+        return cleaned
+    for idx, item in enumerate(outline, start=1):
+        if not isinstance(item, dict):
+            continue
+        copy_item = dict(item)
+        ep_num = int(copy_item.get("episode", idx) or idx)
+        fallback = f"{series_title or 'Series'} Chapter {ep_num}"
+        copy_item["title"] = _clean_episode_title(copy_item.get("title", ""), fallback)
+        copy_item["display_title"] = _clean_episode_title(copy_item.get("display_title", ""), copy_item["title"])
+        cleaned.append(copy_item)
+    return cleaned
+
+
 def _story_bible_module():
     try:
         from scripts import story_bible
@@ -1027,7 +1056,7 @@ def get_episode_story_context(
     state = series_state if series_state is not None else (load_series_state(cid) or {})
     ep = int(episode_num or state.get("current_episode", 1) or 1)
     bible = get_series_story_bible(channel_config, series_state=state, path=path, history_dir=history_dir)
-    outline = state.get("episode_outline") or []
+    outline = _sanitize_episode_outline(state.get("episode_outline") or [], str(bible.get("series_title") or state.get("series_title") or ""))
     ep_item = next((e for e in outline if int(e.get("episode", 0)) == ep), {})
     ep_sum = next((s for s in bible.get("episode_summaries", []) if int(s.get("episode", 0)) == ep), {})
     return {
@@ -1037,8 +1066,8 @@ def get_episode_story_context(
         "episode": ep,
         "total_episodes": int(state.get("total_episodes", 5)),
         "act_role": ep_item.get("act_role") or ep_sum.get("act_role") or "",
-        "episode_title": ep_item.get("title") or ep_sum.get("title") or "",
-        "display_title": ep_item.get("display_title") or ep_sum.get("title") or "",
+        "episode_title": _clean_episode_title(ep_item.get("title") or ep_sum.get("title") or "", f"Chapter {ep}"),
+        "display_title": _clean_episode_title(ep_item.get("display_title") or ep_item.get("title") or ep_sum.get("title") or "", f"Chapter {ep}"),
         "cliffhanger": ep_item.get("cliffhanger", ""),
         "characters": bible.get("characters", []),
         "relationships": bible.get("relationships", []),
@@ -1061,6 +1090,13 @@ def get_or_init_series_state(channel_config: Dict[str, Any], force_new: bool = F
         tot_ep = int(state.get("total_episodes", 5))
         if 1 <= cur_ep <= tot_ep:
             changed = False
+            san_outline = _sanitize_episode_outline(
+                state.get("episode_outline") or [],
+                str(state.get("series_title") or ""),
+            )
+            if san_outline != (state.get("episode_outline") or []):
+                state["episode_outline"] = san_outline
+                changed = True
             if locked_winner and (state.get("series_style") != locked_winner or state.get("finalized_winner_style") != locked_winner):
                 state["series_style"] = locked_winner
                 state["finalized_winner_style"] = locked_winner

@@ -449,6 +449,59 @@ def _connect_db(db_path: Optional[Path] = None) -> sqlite3.Connection:
         """
     )
     conn.commit()
+    # Seed from mirrored JSON registry when SQLite DB is freshly created (e.g. ephemeral CI runners)
+    try:
+        cnt_row = conn.execute("SELECT COUNT(*) FROM character_voices").fetchone()
+        if cnt_row and int(cnt_row[0]) == 0 and db_path is None and DEFAULT_REGISTRY_JSON.exists():
+            seed_data = json.loads(DEFAULT_REGISTRY_JSON.read_text(encoding="utf-8"))
+            for r in seed_data.get("characters") or []:
+                if not isinstance(r, dict) or not r.get("channel_id") or not r.get("character_id"):
+                    continue
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO character_voices (
+                        channel_id, character_id, series_id, character_name, role,
+                        provider, provider_voice_id, voice_model_id, gender, age_group,
+                        accent, timbre, pitch_tier, rate_base_pct, pitch_base_hz,
+                        personality_tags, pronunciation_hints, emotion_presets,
+                        fallback_provider, fallback_voice_id, kokoro_fallback_voice,
+                        sample_audio_path, license_status, youtube_monetization_ok,
+                        status, created_at, updated_at
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        str(r.get("channel_id")).lower(),
+                        str(r.get("character_id")).lower(),
+                        str(r.get("series_id") or ""),
+                        str(r.get("character_name") or r.get("character_id")),
+                        str(r.get("role") or ""),
+                        str(r.get("provider") or "edge_tts"),
+                        str(r.get("provider_voice_id") or ""),
+                        str(r.get("voice_model_id") or ""),
+                        str(r.get("gender") or "male"),
+                        str(r.get("age_group") or "adult"),
+                        str(r.get("accent") or "en-US"),
+                        str(r.get("timbre") or ""),
+                        str(r.get("pitch_tier") or "mid"),
+                        int(r.get("rate_base_pct") or 0),
+                        int(r.get("pitch_base_hz") or 0),
+                        json.dumps(r.get("personality_tags") or []),
+                        json.dumps(r.get("pronunciation_hints") or {}),
+                        json.dumps(r.get("emotion_presets") or {}),
+                        str(r.get("fallback_provider") or "edge_tts"),
+                        str(r.get("fallback_voice_id") or ""),
+                        str(r.get("kokoro_fallback_voice") or "am_puck"),
+                        str(r.get("sample_audio_path") or ""),
+                        str(r.get("license_status") or "commercial_verified"),
+                        1 if r.get("youtube_monetization_ok", True) else 0,
+                        str(r.get("status") or "active"),
+                        str(r.get("created_at") or _utc_now_iso()),
+                        str(r.get("updated_at") or _utc_now_iso()),
+                    ),
+                )
+            conn.commit()
+    except Exception:
+        pass
     return conn
 
 
@@ -555,7 +608,7 @@ def _score_candidate(
     # Provider rank bonus (strongly honors configured provider priority)
     prov = str(cand.get("provider") or "")
     if prov in provider_priority:
-        score += 65.0 - provider_priority.index(prov) * 22.0
+        score += 120.0 - provider_priority.index(prov) * 50.0
 
     # Age & role fit
     if str(cand.get("age_group") or "").lower() == str(demo.get("age_group") or "").lower():
