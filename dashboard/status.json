@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T08:30:20.424259+00:00",
+  "generated_at": "2026-12-22T09:24:01.936802+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-23T10:00:00Z",
           "next_local": "2026-12-23 03:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1529.7
+          "minutes_until": 1476.0
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-22T11:45:00Z",
           "next_local": "2026-12-22 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": 194.7
+          "minutes_until": 141.0
         }
       },
       "series": {
@@ -278,7 +278,7 @@
             "publish_at": "2026-12-22T10:00:00Z",
             "published_at": "2026-12-22T08:30:19.381072+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-22T08:30:19.383191+00:00",
+            "verified_at": "2026-12-22T09:24:00.806671+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -1020,134 +1020,7 @@
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
       },
-      "voice_cast": [
-        {
-          "channel_id": "backpage",
-          "character_id": "caleb",
-          "character_name": "Councilman Caleb Thorne",
-          "role": "antagonist_complex",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-EricNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "mature",
-          "accent": "en-US",
-          "timbre": "deep_rational",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-EricNeural",
-          "kokoro_fallback_voice": "am_fenrir",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "leo",
-          "character_name": "Leo Vance",
-          "role": "protagonist",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-BrianMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "young",
-          "accent": "en-US",
-          "timbre": "casual_crisp",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-BrianMultilingualNeural",
-          "kokoro_fallback_voice": "am_puck",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "marta",
-          "character_name": "Old Marta Mercer",
-          "role": "mentor",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-GB-SoniaNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "female",
-          "age_group": "mature",
-          "accent": "en-GB",
-          "timbre": "warm_composed",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-GB-SoniaNeural",
-          "kokoro_fallback_voice": "bf_emma",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "maya",
-          "character_name": "Maya Chen",
-          "role": "co_lead",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-AvaMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "female",
-          "age_group": "young",
-          "accent": "en-US",
-          "timbre": "expressive_caring",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AvaMultilingualNeural",
-          "kokoro_fallback_voice": "af_bella",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "narrator",
-          "character_name": "Story Narrator",
-          "role": "narrator",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-AndrewMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "adult",
-          "accent": "en-US",
-          "timbre": "warm_confident",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-          "kokoro_fallback_voice": "bm_george",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "owen",
-          "character_name": "Owen Brooks",
-          "role": "ally",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-AU-WilliamMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "young",
-          "accent": "en-AU",
-          "timbre": "playful_upbeat",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-          "kokoro_fallback_voice": "am_liam",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        }
-      ]
+      "voice_cast": []
     },
     "promptlogic": {
       "id": "promptlogic",
@@ -1186,10 +1059,10 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "14:30:00",
-          "next_utc": "2026-12-22T14:30:00Z",
-          "next_local": "2026-12-22 08:00 PM IST",
-          "today_covered": false,
-          "minutes_until": 359.7
+          "next_utc": "2026-12-23T14:30:00Z",
+          "next_local": "2026-12-23 08:00 PM IST",
+          "today_covered": true,
+          "minutes_until": 1746.0
         },
         "next_short": {
           "configured": true,
@@ -1197,7 +1070,7 @@
           "next_utc": "2026-12-22T17:00:00Z",
           "next_local": "2026-12-22 10:30 PM IST",
           "today_covered": false,
-          "minutes_until": 509.7
+          "minutes_until": 456.0
         }
       },
       "series": {
@@ -1205,9 +1078,9 @@
         "series_title": "In This World: Hidden Simulation Laws",
         "series_style": "block-story",
         "series_playlist_id": null,
-        "current_episode": 5,
+        "current_episode": 6,
         "total_episodes": 5,
-        "episodes_completed": 4,
+        "episodes_completed": 5,
         "episode_outline": [
           {
             "episode": 1,
@@ -1383,11 +1256,7 @@
           "Automated classroom gates lock whenever a student claims solo credit for team work.",
           "Sunlit buses, open courtyards, and physical sketchbooks keep the logic tangible with crisp natural daylight."
         ],
-        "unresolved_plot_points": [
-          "Why the Academy's ranking bell skipped an entire semester of transcripts",
-          "What Nora locked inside the cedar vault beneath Studio Four",
-          "Whether Liam will return the stolen prototype notes before finals"
-        ],
+        "unresolved_plot_points": [],
         "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
         "summary": "5 recurring characters \u00b7 3 world rules."
       },
@@ -1411,16 +1280,37 @@
         "long_items": []
       },
       "uploads": {
-        "total_videos": 59,
+        "total_videos": 60,
         "shorts_count": 26,
-        "long_count": 33,
+        "long_count": 34,
         "verified_public_count": 59,
-        "scheduled_waiting_count": 0,
+        "scheduled_waiting_count": 1,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
-        "total_views": 4520,
-        "total_likes": 62,
+        "total_views": 5609,
+        "total_likes": 72,
         "recent": [
+          {
+            "channel_id": "promptlogic",
+            "channel_name": "Practical Tech & Career Lab",
+            "video_id": "rkfpu0evXog",
+            "title": "Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)",
+            "format": "long",
+            "style": "block-story",
+            "privacy": "private",
+            "publish_at": "2026-12-22T14:30:00Z",
+            "published_at": "2026-12-22T08:40:55.915983+00:00",
+            "verified_public": false,
+            "verified_at": "2026-12-22T09:24:00.806671+00:00",
+            "verification_status": "SCHEDULED_WAITING",
+            "verification_error": null,
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "avg_view_percentage": null,
+            "url": "https://youtu.be/rkfpu0evXog",
+            "studio_url": "https://studio.youtube.com/video/rkfpu0evXog/edit"
+          },
           {
             "channel_id": "promptlogic",
             "channel_name": "Practical Tech & Career Lab",
@@ -1432,11 +1322,11 @@
             "publish_at": "2026-12-20T17:00:00Z",
             "published_at": "2026-12-20T09:47:29.089639+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-21T10:30:40.498523+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 0,
-            "likes": 0,
+            "views": 841,
+            "likes": 11,
             "comments": 0,
             "avg_view_percentage": null,
             "url": "https://youtu.be/If7jdl6hHqw",
@@ -1453,11 +1343,11 @@
             "publish_at": "2026-12-18T17:00:00Z",
             "published_at": "2026-12-18T04:21:35.926868+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 850,
-            "likes": 9,
+            "views": 1098,
+            "likes": 8,
             "comments": 0,
             "avg_view_percentage": null,
             "url": "https://youtu.be/xcEeICWM93c",
@@ -1474,7 +1364,7 @@
             "publish_at": "2026-12-17T17:00:00Z",
             "published_at": "2026-12-17T10:34:22.896350+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 376,
@@ -1495,7 +1385,7 @@
             "publish_at": "2026-12-17T14:30:00Z",
             "published_at": "2026-12-17T08:25:30.143354+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 6,
@@ -1516,7 +1406,7 @@
             "publish_at": "2026-12-16T17:00:00Z",
             "published_at": "2026-12-16T10:34:21.725585+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 19,
@@ -1537,7 +1427,7 @@
             "publish_at": "2026-12-16T14:30:00Z",
             "published_at": "2026-12-16T08:25:54.043110+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 3,
@@ -1558,7 +1448,7 @@
             "publish_at": "2026-12-15T17:00:00Z",
             "published_at": "2026-12-15T09:38:57.060727+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 227,
@@ -1579,7 +1469,7 @@
             "publish_at": "2026-12-15T14:30:00Z",
             "published_at": "2026-12-15T08:29:19.216167+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 4,
@@ -1600,7 +1490,7 @@
             "publish_at": "2026-12-14T14:30:00Z",
             "published_at": "2026-12-14T08:21:15.997452+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 2,
@@ -1621,7 +1511,7 @@
             "publish_at": "2026-12-13T17:00:00Z",
             "published_at": "2026-12-13T10:37:37.664562+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 26,
@@ -1642,7 +1532,7 @@
             "publish_at": "2026-12-13T14:30:00Z",
             "published_at": "2026-12-13T08:25:37.774466+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
+            "verified_at": "2026-12-22T05:01:47.170241+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1,
@@ -1651,35 +1541,14 @@
             "avg_view_percentage": null,
             "url": "https://youtu.be/Znr69AmlpVc",
             "studio_url": "https://studio.youtube.com/video/Znr69AmlpVc/edit"
-          },
-          {
-            "channel_id": "promptlogic",
-            "channel_name": "Practical Tech & Career Lab",
-            "video_id": "4py4BBEZ_i0",
-            "title": "In This Town Laziness Pays Millions #shorts",
-            "format": "short",
-            "style": "block-story",
-            "privacy": "public",
-            "publish_at": "2026-12-12T17:00:00Z",
-            "published_at": "2026-12-12T10:35:14.161849+00:00",
-            "verified_public": true,
-            "verified_at": "2026-12-20T09:41:32.012571+00:00",
-            "verification_status": "VERIFIED_PUBLIC",
-            "verification_error": null,
-            "views": 1350,
-            "likes": 7,
-            "comments": 0,
-            "avg_view_percentage": null,
-            "url": "https://youtu.be/4py4BBEZ_i0",
-            "studio_url": "https://studio.youtube.com/video/4py4BBEZ_i0/edit"
           }
         ]
       },
       "analytics_insights": {
         "channel_id": "promptlogic",
-        "generated_at": "2026-12-20T09:41:32.012571+00:00",
-        "total_videos": 58,
-        "verified_public_count": 58,
+        "generated_at": "2026-12-22T05:01:47.170241+00:00",
+        "total_videos": 59,
+        "verified_public_count": 59,
         "analytics_api_enabled": false,
         "format_breakdown": {
           "long": {
@@ -1693,17 +1562,28 @@
             "score": 13.02
           },
           "short": {
-            "count": 25,
-            "total_views": 4212,
-            "total_likes": 45,
-            "avg_views": 168.5,
-            "damped_views": 124.3,
-            "like_rate": 0.0107,
+            "count": 26,
+            "total_views": 5301,
+            "total_likes": 55,
+            "avg_views": 203.9,
+            "damped_views": 164.5,
+            "like_rate": 0.0104,
             "avg_retention_pct": null,
-            "score": 137.63
+            "score": 181.61
           }
         },
         "top_styles": [
+          {
+            "style": "block-story",
+            "count": 19,
+            "total_views": 4045,
+            "total_likes": 37,
+            "avg_views": 212.9,
+            "damped_views": 158.5,
+            "like_rate": 0.0091,
+            "avg_retention_pct": null,
+            "score": 172.97
+          },
           {
             "style": "inside-out",
             "count": 2,
@@ -1714,17 +1594,6 @@
             "like_rate": 0.0266,
             "avg_retention_pct": null,
             "score": 119.0
-          },
-          {
-            "style": "block-story",
-            "count": 18,
-            "total_views": 2956,
-            "total_likes": 27,
-            "avg_views": 164.2,
-            "damped_views": 100.3,
-            "like_rate": 0.0091,
-            "avg_retention_pct": null,
-            "score": 109.48
           },
           {
             "style": "deep-dive",
@@ -1819,13 +1688,24 @@
           {
             "theme": "in_this_town_rules",
             "count": 2,
-            "total_views": 2200,
-            "total_likes": 16,
-            "avg_views": 1100.0,
-            "damped_views": 1100.0,
-            "like_rate": 0.0073,
+            "total_views": 2448,
+            "total_likes": 15,
+            "avg_views": 1224.0,
+            "damped_views": 1224.0,
+            "like_rate": 0.0061,
             "avg_retention_pct": null,
-            "score": 1180.0
+            "score": 1299.0
+          },
+          {
+            "theme": "category_1",
+            "count": 9,
+            "total_views": 1151,
+            "total_likes": 18,
+            "avg_views": 127.9,
+            "damped_views": 44.3,
+            "like_rate": 0.0156,
+            "avg_retention_pct": null,
+            "score": 51.21
           },
           {
             "theme": "category_2",
@@ -1872,17 +1752,6 @@
             "score": 39.0
           },
           {
-            "theme": "category_1",
-            "count": 8,
-            "total_views": 310,
-            "total_likes": 7,
-            "avg_views": 38.8,
-            "damped_views": 29.8,
-            "like_rate": 0.0226,
-            "avg_retention_pct": null,
-            "score": 36.57
-          },
-          {
             "theme": "category_4",
             "count": 14,
             "total_views": 289,
@@ -1896,13 +1765,13 @@
           {
             "theme": "ai_and_simulation",
             "count": 17,
-            "total_views": 1036,
-            "total_likes": 20,
-            "avg_views": 60.9,
+            "total_views": 1284,
+            "total_likes": 19,
+            "avg_views": 75.5,
             "damped_views": 12.4,
-            "like_rate": 0.0193,
+            "like_rate": 0.0148,
             "avg_retention_pct": null,
-            "score": 14.79
+            "score": 14.23
           },
           {
             "theme": "in_this_city_rules",
@@ -1953,13 +1822,35 @@
           {
             "tag": "person",
             "count": 1,
-            "total_views": 850,
-            "total_likes": 9,
-            "avg_views": 850.0,
-            "damped_views": 850.0,
-            "like_rate": 0.0106,
+            "total_views": 1098,
+            "total_likes": 8,
+            "avg_views": 1098.0,
+            "damped_views": 1098.0,
+            "like_rate": 0.0073,
             "avg_retention_pct": null,
-            "score": 940.0
+            "score": 1178.0
+          },
+          {
+            "tag": "infinite",
+            "count": 1,
+            "total_views": 841,
+            "total_likes": 11,
+            "avg_views": 841.0,
+            "damped_views": 841.0,
+            "like_rate": 0.0131,
+            "avg_retention_pct": null,
+            "score": 951.0
+          },
+          {
+            "tag": "knows",
+            "count": 2,
+            "total_views": 1101,
+            "total_likes": 9,
+            "avg_views": 550.5,
+            "damped_views": 550.5,
+            "like_rate": 0.0082,
+            "avg_retention_pct": null,
+            "score": 595.5
           },
           {
             "tag": "account",
@@ -2006,15 +1897,15 @@
             "score": 11.65
           },
           {
-            "tag": "knows",
-            "count": 2,
-            "total_views": 853,
+            "tag": "code",
+            "count": 3,
+            "total_views": 1179,
             "total_likes": 10,
-            "avg_views": 426.5,
-            "damped_views": 426.5,
-            "like_rate": 0.0117,
+            "avg_views": 393.0,
+            "damped_views": 78.0,
+            "like_rate": 0.0085,
             "avg_retention_pct": null,
-            "score": 476.5
+            "score": 84.62
           },
           {
             "tag": "errors",
@@ -2061,37 +1952,15 @@
             "score": 386.0
           },
           {
-            "tag": "code",
-            "count": 3,
-            "total_views": 931,
-            "total_likes": 11,
-            "avg_views": 310.3,
-            "damped_views": 78.0,
-            "like_rate": 0.0118,
+            "tag": "hours",
+            "count": 4,
+            "total_views": 1077,
+            "total_likes": 14,
+            "avg_views": 269.2,
+            "damped_views": 117.0,
+            "like_rate": 0.013,
             "avg_retention_pct": null,
-            "score": 87.22
-          },
-          {
-            "tag": "high",
-            "count": 2,
-            "total_views": 531,
-            "total_likes": 3,
-            "avg_views": 265.5,
-            "damped_views": 265.5,
-            "like_rate": 0.0056,
-            "avg_retention_pct": null,
-            "score": 280.5
-          },
-          {
-            "tag": "yield",
-            "count": 2,
-            "total_views": 531,
-            "total_likes": 3,
-            "avg_views": 265.5,
-            "damped_views": 265.5,
-            "like_rate": 0.0056,
-            "avg_retention_pct": null,
-            "score": 280.5
+            "score": 132.21
           }
         ],
         "top_videos": [
@@ -2110,8 +1979,18 @@
             "title": "In This Town Only 1 Person Knows Code #shorts",
             "format": "short",
             "style": "block-story",
-            "views": 850,
-            "likes": 9,
+            "views": 1098,
+            "likes": 8,
+            "avg_view_percentage": null,
+            "verified_public": true
+          },
+          {
+            "video_id": "If7jdl6hHqw",
+            "title": "You Get 24 Hours Of Infinite IQ #shorts",
+            "format": "short",
+            "style": "block-story",
+            "views": 841,
+            "likes": 11,
             "avg_view_percentage": null,
             "verified_public": true
           },
@@ -2134,21 +2013,11 @@
             "likes": 1,
             "avg_view_percentage": null,
             "verified_public": true
-          },
-          {
-            "video_id": "9AZDqvpDk54",
-            "title": "In This World You Buy Extra Hours #shorts",
-            "format": "short",
-            "style": "block-story",
-            "views": 227,
-            "likes": 0,
-            "avg_view_percentage": null,
-            "verified_public": true
           }
         ],
         "recommendations": [
-          "Top visual style is 'inside-out' (damped_views=94.0, score=119.0).",
-          "Highest-performing story motif is 'in_this_town_rules' (1100.0 avg views across 2 videos).",
+          "Top visual style is 'block-story' (damped_views=158.5, score=172.97).",
+          "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
       },
@@ -2159,20 +2028,20 @@
           "character_name": "Kai Patel",
           "role": "protagonist",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-GuyNeural",
+          "provider_voice_id": "en-US-BrianMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "young",
           "accent": "en-US",
-          "timbre": "bright_energetic",
+          "timbre": "casual_crisp",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-GuyNeural",
+          "fallback_voice_id": "en-US-BrianMultilingualNeural",
           "kokoro_fallback_voice": "am_puck",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2180,20 +2049,20 @@
           "character_name": "Liam Mercer",
           "role": "ally",
           "provider": "edge_tts",
-          "provider_voice_id": "en-CA-LiamNeural",
+          "provider_voice_id": "en-AU-WilliamMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
           "age_group": "young",
-          "accent": "en-CA",
-          "timbre": "clean_hero",
+          "accent": "en-AU",
+          "timbre": "playful_upbeat",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-LiamNeural",
-          "kokoro_fallback_voice": "am_michael",
+          "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+          "kokoro_fallback_voice": "am_liam",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2214,7 +2083,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2222,20 +2091,20 @@
           "character_name": "Nora Vance",
           "role": "mentor",
           "provider": "edge_tts",
-          "provider_voice_id": "en-CA-ClaraNeural",
+          "provider_voice_id": "en-GB-SoniaNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "mature",
-          "accent": "en-CA",
-          "timbre": "calm_warm",
+          "accent": "en-GB",
+          "timbre": "warm_composed",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-ClaraNeural",
+          "fallback_voice_id": "en-GB-SoniaNeural",
           "kokoro_fallback_voice": "bf_emma",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2243,20 +2112,20 @@
           "character_name": "Director Todd Sterling",
           "role": "antagonist_complex",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-ChristopherNeural",
+          "provider_voice_id": "en-US-EricNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
-          "age_group": "adult",
+          "age_group": "mature",
           "accent": "en-US",
-          "timbre": "reliable_storyteller",
+          "timbre": "deep_rational",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-ChristopherNeural",
+          "fallback_voice_id": "en-US-EricNeural",
           "kokoro_fallback_voice": "am_fenrir",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2264,31 +2133,52 @@
           "character_name": "Zoe Lin",
           "role": "co_lead",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-EmmaMultilingualNeural",
+          "provider_voice_id": "en-US-AvaMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "young",
           "accent": "en-US",
-          "timbre": "cheerful_clear",
+          "timbre": "expressive_caring",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+          "fallback_voice_id": "en-US-AvaMultilingualNeural",
           "kokoro_fallback_voice": "af_bella",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         }
       ]
     }
   },
   "uploads": {
-    "total": 120,
+    "total": 121,
     "verified_public_count": 118,
-    "scheduled_waiting_count": 1,
+    "scheduled_waiting_count": 2,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
+      {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
+        "video_id": "rkfpu0evXog",
+        "title": "Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-22T14:30:00Z",
+        "published_at": "2026-12-22T08:40:55.915983+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-22T09:24:00.806671+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/rkfpu0evXog",
+        "studio_url": "https://studio.youtube.com/video/rkfpu0evXog/edit"
+      },
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2300,7 +2190,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-22T08:30:19.383191+00:00",
+        "verified_at": "2026-12-22T09:24:00.806671+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2344,11 +2234,11 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-21T10:30:40.498523+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 0,
-        "likes": 0,
+        "views": 841,
+        "likes": 11,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/If7jdl6hHqw",
@@ -2386,11 +2276,11 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 850,
-        "likes": 9,
+        "views": 1098,
+        "likes": 8,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/xcEeICWM93c",
@@ -2407,7 +2297,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -2428,7 +2318,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -2491,7 +2381,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -2512,7 +2402,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -2575,7 +2465,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -2596,7 +2486,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -2659,7 +2549,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -2701,7 +2591,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -2722,7 +2612,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -2785,7 +2675,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -2848,7 +2738,7 @@
         "publish_at": "2026-12-11T17:00:00Z",
         "published_at": "2026-12-11T10:31:38.707508+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 45,
@@ -2869,7 +2759,7 @@
         "publish_at": "2026-12-11T14:30:00Z",
         "published_at": "2026-12-11T08:20:03.783359+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -2932,7 +2822,7 @@
         "publish_at": "2026-12-10T17:00:00Z",
         "published_at": "2026-12-10T10:33:13.145943+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -2947,6 +2837,27 @@
     "processing_failed": [],
     "recent_all": [
       {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
+        "video_id": "rkfpu0evXog",
+        "title": "Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-22T14:30:00Z",
+        "published_at": "2026-12-22T08:40:55.915983+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-22T09:24:00.806671+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/rkfpu0evXog",
+        "studio_url": "https://studio.youtube.com/video/rkfpu0evXog/edit"
+      },
+      {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
         "video_id": "fPivEYWhO_w",
@@ -2957,7 +2868,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-22T08:30:19.383191+00:00",
+        "verified_at": "2026-12-22T09:24:00.806671+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2999,11 +2910,11 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-21T10:30:40.498523+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 0,
-        "likes": 0,
+        "views": 841,
+        "likes": 11,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/If7jdl6hHqw",
@@ -3041,11 +2952,11 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 850,
-        "likes": 9,
+        "views": 1098,
+        "likes": 8,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/xcEeICWM93c",
@@ -3062,7 +2973,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -3083,7 +2994,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -3146,7 +3057,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3167,7 +3078,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -3230,7 +3141,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -3251,7 +3162,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3314,7 +3225,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3356,7 +3267,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -3377,7 +3288,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -3440,7 +3351,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -3503,7 +3414,7 @@
         "publish_at": "2026-12-11T17:00:00Z",
         "published_at": "2026-12-11T10:31:38.707508+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 45,
@@ -3524,7 +3435,7 @@
         "publish_at": "2026-12-11T14:30:00Z",
         "published_at": "2026-12-11T08:20:03.783359+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3608,7 +3519,7 @@
         "publish_at": "2026-12-10T17:00:00Z",
         "published_at": "2026-12-10T10:33:13.145943+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3629,7 +3540,7 @@
         "publish_at": "2026-12-10T14:30:00Z",
         "published_at": "2026-12-10T08:11:31.720456+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3692,7 +3603,7 @@
         "publish_at": "2026-12-09T17:00:00Z",
         "published_at": "2026-12-09T10:33:59.754529+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 5,
@@ -3713,7 +3624,7 @@
         "publish_at": "2026-12-09T14:30:00Z",
         "published_at": "2026-12-09T08:19:31.765522+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3776,7 +3687,7 @@
         "publish_at": "2026-12-08T17:00:00Z",
         "published_at": "2026-12-08T15:19:30.506626+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3839,7 +3750,7 @@
         "publish_at": "2026-12-07T17:00:00Z",
         "published_at": "2026-12-07T14:04:34.654593+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 9,
@@ -3860,7 +3771,7 @@
         "publish_at": "2026-12-07T14:30:00Z",
         "published_at": "2026-12-07T09:59:13.905436+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
@@ -3923,7 +3834,7 @@
         "publish_at": "2026-12-06T17:00:00Z",
         "published_at": "2026-12-06T12:28:08.402533+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3944,7 +3855,7 @@
         "publish_at": "2026-12-06T14:30:00Z",
         "published_at": "2026-12-06T09:38:16.821205+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-20T09:41:32.012571+00:00",
+        "verified_at": "2026-12-22T05:01:47.170241+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
@@ -3974,40 +3885,106 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/SlQgnvlqok4",
         "studio_url": "https://studio.youtube.com/video/SlQgnvlqok4/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "Fjwv4lfdoy8",
-        "title": "Why 3 Days Without Water Breaks the Body Faster Than Food | Inside the Breaking Point (Ep. 4/5)",
-        "format": "long",
-        "style": "inside-out",
-        "privacy": "public",
-        "publish_at": "2026-12-06T10:00:00Z",
-        "published_at": "2026-12-06T09:07:45.611265+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-22T07:15:07.214689+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 3,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/Fjwv4lfdoy8",
-        "studio_url": "https://studio.youtube.com/video/Fjwv4lfdoy8/edit"
       }
     ]
   },
   "jobs": {
     "summary": {
-      "total": 6,
+      "total": 14,
       "succeeded": 0,
-      "failed": 4,
-      "running": 2,
+      "failed": 8,
+      "running": 6,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_fafc5a93f3ac",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "In This World: Hidden Simulation Laws",
+        "episode": 5,
+        "idempotency_key": "promptlogic:long:2026-12-22:In This World: Hidden Simulation Laws",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-22T05:01:47.602501+00:00",
+          "story_bible": "2026-12-22T05:02:27.976385+00:00",
+          "script": "2026-12-22T05:02:27.979816+00:00",
+          "continuity": "2026-12-22T05:02:27.982818+00:00",
+          "tts": "2026-12-22T05:03:37.714377+00:00",
+          "words": "2026-12-22T05:11:11.781493+00:00",
+          "mix": "2026-12-22T05:11:54.137140+00:00",
+          "render": "2026-12-22T08:39:55.814390+00:00",
+          "thumbnail": "2026-12-22T08:39:59.557313+00:00",
+          "qa": "2026-12-22T08:40:42.392166+00:00",
+          "upload": "2026-12-22T08:40:55.855812+00:00"
+        },
+        "metadata": {
+          "topic": "The Zero-Point Truth Filter",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "rkfpu0evXog"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-22T05:01:47.595274+00:00",
+        "updated_at": "2026-12-22T08:40:55.855812+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_edb6a0294bdc",
         "channel_id": "backpage",
@@ -4093,6 +4070,265 @@
         "next_retry_at": null,
         "created_at": "2026-12-22T07:15:07.716844+00:00",
         "updated_at": "2026-12-22T08:30:19.223755+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_a807f1fa4a3c",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-21:In This Town The Sun Checks Who Sleeps",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-21T11:05:13.709547+00:00",
+          "story_bible": "2026-12-21T11:05:29.455238+00:00",
+          "script": "2026-12-21T11:05:29.457889+00:00",
+          "continuity": "2026-12-21T11:05:29.460125+00:00",
+          "tts": "2026-12-21T11:06:12.639295+00:00",
+          "words": "2026-12-21T11:06:22.550327+00:00",
+          "mix": "2026-12-21T11:06:26.238020+00:00",
+          "render": "2026-12-21T11:10:53.696533+00:00",
+          "thumbnail": "2026-12-21T11:10:56.300991+00:00",
+          "qa": "2026-12-21T11:10:59.571406+00:00",
+          "upload": "2026-12-21T11:11:05.579815+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town The Sun Checks Who Sleeps",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "yDslvzDKCrw"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-21T11:05:13.704875+00:00",
+        "updated_at": "2026-12-21T11:11:05.579815+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_af4e54f67200",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "In This World: Unbroken Secret Rules",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-21T07:02:47.149290+00:00",
+          "story_bible": "2026-12-21T07:03:40.621252+00:00",
+          "script": "2026-12-21T07:03:40.733800+00:00",
+          "continuity": "2026-12-21T07:03:40.805697+00:00",
+          "tts": "2026-12-21T07:04:05.701125+00:00",
+          "words": "2026-12-21T07:06:59.344753+00:00",
+          "mix": "2026-12-21T07:07:36.901846+00:00",
+          "render": "2026-12-21T10:12:26.145753+00:00",
+          "thumbnail": "2026-12-21T10:12:29.359938+00:00"
+        },
+        "metadata": {
+          "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
+        "created_at": "2026-12-21T07:02:47.140375+00:00",
+        "updated_at": "2026-12-21T10:13:06.821036+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_93a69229bafb",
+        "channel_id": "promptlogic",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "promptlogic:short:2026-12-20:You Get 24 Hours Of Infinite IQ",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-20T09:41:32.383237+00:00",
+          "story_bible": "2026-12-20T09:42:38.960315+00:00",
+          "script": "2026-12-20T09:42:38.963698+00:00",
+          "continuity": "2026-12-20T09:42:38.966835+00:00",
+          "tts": "2026-12-20T09:42:41.083431+00:00",
+          "words": "2026-12-20T09:42:50.261410+00:00",
+          "mix": "2026-12-20T09:42:54.284281+00:00",
+          "render": "2026-12-20T09:47:17.815451+00:00",
+          "thumbnail": "2026-12-20T09:47:20.539158+00:00",
+          "qa": "2026-12-20T09:47:23.159240+00:00",
+          "upload": "2026-12-20T09:47:29.077413+00:00"
+        },
+        "metadata": {
+          "topic": "You Get 24 Hours Of Infinite IQ",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "If7jdl6hHqw"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-20T09:41:32.377572+00:00",
+        "updated_at": "2026-12-20T09:47:29.077413+00:00",
         "completed_at": null
       },
       {
@@ -4266,6 +4502,263 @@
         "completed_at": null
       },
       {
+        "job_id": "job_75cdaed5fae1",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "In This World: Hidden Simulation Laws",
+        "episode": 5,
+        "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-20T05:59:46.507486+00:00",
+          "story_bible": "2026-12-20T06:00:16.034632+00:00",
+          "script": "2026-12-20T06:00:16.040664+00:00",
+          "continuity": "2026-12-20T06:00:16.042923+00:00",
+          "tts": "2026-12-20T06:00:42.916128+00:00",
+          "words": "2026-12-20T06:02:52.608703+00:00",
+          "mix": "2026-12-20T06:03:18.603359+00:00",
+          "render": "2026-12-20T07:57:26.658230+00:00",
+          "thumbnail": "2026-12-20T07:57:28.999184+00:00"
+        },
+        "metadata": {
+          "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-20T07:58:27.985358+00:00",
+        "created_at": "2026-12-20T05:59:46.502467+00:00",
+        "updated_at": "2026-12-20T07:57:57.985358+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_9820e8522d37",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-19:In This Town Everyone Lives In One Bus",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-19T09:35:09.488237+00:00",
+          "story_bible": "2026-12-19T09:35:27.962853+00:00",
+          "script": "2026-12-19T09:35:27.964968+00:00",
+          "continuity": "2026-12-19T09:35:27.966619+00:00",
+          "tts": "2026-12-19T09:35:31.341248+00:00",
+          "words": "2026-12-19T09:35:41.288326+00:00",
+          "mix": "2026-12-19T09:35:44.766837+00:00",
+          "render": "2026-12-19T09:40:48.890446+00:00",
+          "thumbnail": "2026-12-19T09:40:51.430106+00:00",
+          "qa": "2026-12-19T09:40:54.249312+00:00",
+          "upload": "2026-12-19T09:41:01.568183+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town Everyone Lives In One Bus",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "rxSmmIxbFMw"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-19T09:35:09.483951+00:00",
+        "updated_at": "2026-12-19T09:41:01.568183+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_7245c12dd999",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "In This World: Hidden Simulation Laws",
+        "episode": 5,
+        "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-19T06:01:59.529451+00:00",
+          "story_bible": "2026-12-19T06:02:45.601763+00:00",
+          "script": "2026-12-19T06:02:45.604348+00:00",
+          "continuity": "2026-12-19T06:02:45.605876+00:00",
+          "tts": "2026-12-19T06:03:24.161102+00:00",
+          "words": "2026-12-19T06:06:12.665482+00:00",
+          "mix": "2026-12-19T06:06:44.842281+00:00",
+          "render": "2026-12-19T08:12:31.591338+00:00",
+          "thumbnail": "2026-12-19T08:12:34.123752+00:00"
+        },
+        "metadata": {
+          "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
+        "created_at": "2026-12-19T06:01:59.525424+00:00",
+        "updated_at": "2026-12-19T08:13:07.589264+00:00",
+        "completed_at": null
+      },
+      {
         "job_id": "job_754c3ad3fcd3",
         "channel_id": "promptlogic",
         "format": "long",
@@ -4338,6 +4831,91 @@
         "next_retry_at": "2026-12-18T14:20:01.738017+00:00",
         "created_at": "2026-12-18T08:13:32.594239+00:00",
         "updated_at": "2026-12-18T14:19:31.738017+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_f92938dc1b89",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-18T09:59:37.223333+00:00",
+          "story_bible": "2026-12-18T10:00:23.550683+00:00",
+          "script": "2026-12-18T10:00:23.553906+00:00",
+          "continuity": "2026-12-18T10:00:23.556210+00:00",
+          "tts": "2026-12-18T10:00:26.358994+00:00",
+          "words": "2026-12-18T10:00:39.001188+00:00",
+          "mix": "2026-12-18T10:00:44.267400+00:00",
+          "render": "2026-12-18T10:07:29.756235+00:00",
+          "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+          "qa": "2026-12-18T10:07:36.402637+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town Everyone Lives In One Bus",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+        "created_at": "2026-12-18T09:59:37.213336+00:00",
+        "updated_at": "2026-12-18T10:07:36.915436+00:00",
         "completed_at": null
       },
       {
@@ -4515,6 +5093,91 @@
     ],
     "failed": [
       {
+        "job_id": "job_af4e54f67200",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "In This World: Unbroken Secret Rules",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-21T07:02:47.149290+00:00",
+          "story_bible": "2026-12-21T07:03:40.621252+00:00",
+          "script": "2026-12-21T07:03:40.733800+00:00",
+          "continuity": "2026-12-21T07:03:40.805697+00:00",
+          "tts": "2026-12-21T07:04:05.701125+00:00",
+          "words": "2026-12-21T07:06:59.344753+00:00",
+          "mix": "2026-12-21T07:07:36.901846+00:00",
+          "render": "2026-12-21T10:12:26.145753+00:00",
+          "thumbnail": "2026-12-21T10:12:29.359938+00:00"
+        },
+        "metadata": {
+          "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
+        "created_at": "2026-12-21T07:02:47.140375+00:00",
+        "updated_at": "2026-12-21T10:13:06.821036+00:00",
+        "completed_at": null
+      },
+      {
         "job_id": "job_4b0778bef060",
         "channel_id": "promptlogic",
         "format": "long",
@@ -4685,6 +5348,176 @@
         "completed_at": null
       },
       {
+        "job_id": "job_75cdaed5fae1",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "In This World: Hidden Simulation Laws",
+        "episode": 5,
+        "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-20T05:59:46.507486+00:00",
+          "story_bible": "2026-12-20T06:00:16.034632+00:00",
+          "script": "2026-12-20T06:00:16.040664+00:00",
+          "continuity": "2026-12-20T06:00:16.042923+00:00",
+          "tts": "2026-12-20T06:00:42.916128+00:00",
+          "words": "2026-12-20T06:02:52.608703+00:00",
+          "mix": "2026-12-20T06:03:18.603359+00:00",
+          "render": "2026-12-20T07:57:26.658230+00:00",
+          "thumbnail": "2026-12-20T07:57:28.999184+00:00"
+        },
+        "metadata": {
+          "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-20T07:58:27.985358+00:00",
+        "created_at": "2026-12-20T05:59:46.502467+00:00",
+        "updated_at": "2026-12-20T07:57:57.985358+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_7245c12dd999",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "In This World: Hidden Simulation Laws",
+        "episode": 5,
+        "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
+        "status": "failed",
+        "current_stage": "qa",
+        "next_stage": "qa",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail"
+        ],
+        "remaining_stages": [
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-19T06:01:59.529451+00:00",
+          "story_bible": "2026-12-19T06:02:45.601763+00:00",
+          "script": "2026-12-19T06:02:45.604348+00:00",
+          "continuity": "2026-12-19T06:02:45.605876+00:00",
+          "tts": "2026-12-19T06:03:24.161102+00:00",
+          "words": "2026-12-19T06:06:12.665482+00:00",
+          "mix": "2026-12-19T06:06:44.842281+00:00",
+          "render": "2026-12-19T08:12:31.591338+00:00",
+          "thumbnail": "2026-12-19T08:12:34.123752+00:00"
+        },
+        "metadata": {
+          "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+          "style": "block-story",
+          "continuity": {
+            "passed": false,
+            "errors": [
+              "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+            ],
+            "warnings": []
+          }
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+        "failed_stage": "qa",
+        "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
+        "created_at": "2026-12-19T06:01:59.525424+00:00",
+        "updated_at": "2026-12-19T08:13:07.589264+00:00",
+        "completed_at": null
+      },
+      {
         "job_id": "job_754c3ad3fcd3",
         "channel_id": "promptlogic",
         "format": "long",
@@ -4757,6 +5590,91 @@
         "next_retry_at": "2026-12-18T14:20:01.738017+00:00",
         "created_at": "2026-12-18T08:13:32.594239+00:00",
         "updated_at": "2026-12-18T14:19:31.738017+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_f92938dc1b89",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+        "status": "failed",
+        "current_stage": "upload",
+        "next_stage": "upload",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa"
+        ],
+        "remaining_stages": [
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-18T09:59:37.223333+00:00",
+          "story_bible": "2026-12-18T10:00:23.550683+00:00",
+          "script": "2026-12-18T10:00:23.553906+00:00",
+          "continuity": "2026-12-18T10:00:23.556210+00:00",
+          "tts": "2026-12-18T10:00:26.358994+00:00",
+          "words": "2026-12-18T10:00:39.001188+00:00",
+          "mix": "2026-12-18T10:00:44.267400+00:00",
+          "render": "2026-12-18T10:07:29.756235+00:00",
+          "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+          "qa": "2026-12-18T10:07:36.402637+00:00"
+        },
+        "metadata": {
+          "topic": "In This Town Everyone Lives In One Bus",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true
+        },
+        "retry_count": 1,
+        "max_retries": 4,
+        "last_error": "duplicate_blocked",
+        "failed_stage": "upload",
+        "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+        "created_at": "2026-12-18T09:59:37.213336+00:00",
+        "updated_at": "2026-12-18T10:07:36.915436+00:00",
         "completed_at": null
       },
       {
@@ -5153,19 +6071,7 @@
       "next_utc": "2026-12-22T11:45:00Z",
       "next_local": "2026-12-22 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": 194.7
-    },
-    {
-      "channel_id": "promptlogic",
-      "channel_name": "Practical Tech & Career Lab",
-      "handle": "@promptlogiclab",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "14:30:00",
-      "next_utc": "2026-12-22T14:30:00Z",
-      "next_local": "2026-12-22 08:00 PM IST",
-      "today_covered": false,
-      "minutes_until": 359.7
+      "minutes_until": 141.0
     },
     {
       "channel_id": "promptlogic",
@@ -5177,7 +6083,7 @@
       "next_utc": "2026-12-22T17:00:00Z",
       "next_local": "2026-12-22 10:30 PM IST",
       "today_covered": false,
-      "minutes_until": 509.7
+      "minutes_until": 456.0
     },
     {
       "channel_id": "backpage",
@@ -5189,7 +6095,19 @@
       "next_utc": "2026-12-23T10:00:00Z",
       "next_local": "2026-12-23 03:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1529.7
+      "minutes_until": 1476.0
+    },
+    {
+      "channel_id": "promptlogic",
+      "channel_name": "Practical Tech & Career Lab",
+      "handle": "@promptlogiclab",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "14:30:00",
+      "next_utc": "2026-12-23T14:30:00Z",
+      "next_local": "2026-12-23 08:00 PM IST",
+      "today_covered": true,
+      "minutes_until": 1746.0
     }
   ],
   "style_winners": {
@@ -5323,38 +6241,16 @@
     }
   },
   "voice_registry": {
-    "total_characters": 12,
+    "total_characters": 6,
     "channels_covered": [
-      "backpage",
       "promptlogic"
     ],
     "by_channel": {
-      "backpage": [
+      "promptlogic": [
         {
-          "channel_id": "backpage",
-          "character_id": "caleb",
-          "character_name": "Councilman Caleb Thorne",
-          "role": "antagonist_complex",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-EricNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "mature",
-          "accent": "en-US",
-          "timbre": "deep_rational",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-EricNeural",
-          "kokoro_fallback_voice": "am_fenrir",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "leo",
-          "character_name": "Leo Vance",
+          "channel_id": "promptlogic",
+          "character_id": "kai",
+          "character_name": "Kai Patel",
           "role": "protagonist",
           "provider": "edge_tts",
           "provider_voice_id": "en-US-BrianMultilingualNeural",
@@ -5370,75 +6266,12 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
-          "channel_id": "backpage",
-          "character_id": "marta",
-          "character_name": "Old Marta Mercer",
-          "role": "mentor",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-GB-SoniaNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "female",
-          "age_group": "mature",
-          "accent": "en-GB",
-          "timbre": "warm_composed",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-GB-SoniaNeural",
-          "kokoro_fallback_voice": "bf_emma",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "maya",
-          "character_name": "Maya Chen",
-          "role": "co_lead",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-AvaMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "female",
-          "age_group": "young",
-          "accent": "en-US",
-          "timbre": "expressive_caring",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AvaMultilingualNeural",
-          "kokoro_fallback_voice": "af_bella",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "narrator",
-          "character_name": "Story Narrator",
-          "role": "narrator",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-AndrewMultilingualNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "adult",
-          "accent": "en-US",
-          "timbre": "warm_confident",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-          "kokoro_fallback_voice": "bm_george",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        },
-        {
-          "channel_id": "backpage",
-          "character_id": "owen",
-          "character_name": "Owen Brooks",
+          "channel_id": "promptlogic",
+          "character_id": "liam",
+          "character_name": "Liam Mercer",
           "role": "ally",
           "provider": "edge_tts",
           "provider_voice_id": "en-AU-WilliamMultilingualNeural",
@@ -5454,51 +6287,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.537120+00:00"
-        }
-      ],
-      "promptlogic": [
-        {
-          "channel_id": "promptlogic",
-          "character_id": "kai",
-          "character_name": "Kai Patel",
-          "role": "protagonist",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-US-GuyNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "young",
-          "accent": "en-US",
-          "timbre": "bright_energetic",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-GuyNeural",
-          "kokoro_fallback_voice": "am_puck",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
-        },
-        {
-          "channel_id": "promptlogic",
-          "character_id": "liam",
-          "character_name": "Liam Mercer",
-          "role": "ally",
-          "provider": "edge_tts",
-          "provider_voice_id": "en-CA-LiamNeural",
-          "voice_model_id": "ms-edge-neural",
-          "gender": "male",
-          "age_group": "young",
-          "accent": "en-CA",
-          "timbre": "clean_hero",
-          "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-LiamNeural",
-          "kokoro_fallback_voice": "am_michael",
-          "license_status": "commercial_api_review",
-          "youtube_monetization_ok": true,
-          "status": "active",
-          "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -5519,7 +6308,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -5527,20 +6316,20 @@
           "character_name": "Nora Vance",
           "role": "mentor",
           "provider": "edge_tts",
-          "provider_voice_id": "en-CA-ClaraNeural",
+          "provider_voice_id": "en-GB-SoniaNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "mature",
-          "accent": "en-CA",
-          "timbre": "calm_warm",
+          "accent": "en-GB",
+          "timbre": "warm_composed",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-CA-ClaraNeural",
+          "fallback_voice_id": "en-GB-SoniaNeural",
           "kokoro_fallback_voice": "bf_emma",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -5548,20 +6337,20 @@
           "character_name": "Director Todd Sterling",
           "role": "antagonist_complex",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-ChristopherNeural",
+          "provider_voice_id": "en-US-EricNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "male",
-          "age_group": "adult",
+          "age_group": "mature",
           "accent": "en-US",
-          "timbre": "reliable_storyteller",
+          "timbre": "deep_rational",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-ChristopherNeural",
+          "fallback_voice_id": "en-US-EricNeural",
           "kokoro_fallback_voice": "am_fenrir",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -5569,49 +6358,28 @@
           "character_name": "Zoe Lin",
           "role": "co_lead",
           "provider": "edge_tts",
-          "provider_voice_id": "en-US-EmmaMultilingualNeural",
+          "provider_voice_id": "en-US-AvaMultilingualNeural",
           "voice_model_id": "ms-edge-neural",
           "gender": "female",
           "age_group": "young",
           "accent": "en-US",
-          "timbre": "cheerful_clear",
+          "timbre": "expressive_caring",
           "fallback_provider": "edge_tts",
-          "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+          "fallback_voice_id": "en-US-AvaMultilingualNeural",
           "kokoro_fallback_voice": "af_bella",
           "license_status": "commercial_api_review",
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-22T04:58:47.539250+00:00"
+          "updated_at": "2026-12-22T05:01:47.663669+00:00"
         }
       ]
     },
     "characters": [
       {
-        "channel_id": "backpage",
-        "character_id": "caleb",
-        "character_name": "Councilman Caleb Thorne",
-        "role": "antagonist_complex",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-US-EricNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "male",
-        "age_group": "mature",
-        "accent": "en-US",
-        "timbre": "deep_rational",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-EricNeural",
-        "kokoro_fallback_voice": "am_fenrir",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
-      },
-      {
-        "channel_id": "backpage",
-        "character_id": "leo",
-        "character_name": "Leo Vance",
+        "channel_id": "promptlogic",
+        "character_id": "kai",
+        "character_name": "Kai Patel",
         "role": "protagonist",
         "provider": "edge_tts",
         "provider_voice_id": "en-US-BrianMultilingualNeural",
@@ -5627,75 +6395,12 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       },
       {
-        "channel_id": "backpage",
-        "character_id": "marta",
-        "character_name": "Old Marta Mercer",
-        "role": "mentor",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-GB-SoniaNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "female",
-        "age_group": "mature",
-        "accent": "en-GB",
-        "timbre": "warm_composed",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-GB-SoniaNeural",
-        "kokoro_fallback_voice": "bf_emma",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
-      },
-      {
-        "channel_id": "backpage",
-        "character_id": "maya",
-        "character_name": "Maya Chen",
-        "role": "co_lead",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-US-AvaMultilingualNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "female",
-        "age_group": "young",
-        "accent": "en-US",
-        "timbre": "expressive_caring",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-AvaMultilingualNeural",
-        "kokoro_fallback_voice": "af_bella",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
-      },
-      {
-        "channel_id": "backpage",
-        "character_id": "narrator",
-        "character_name": "Story Narrator",
-        "role": "narrator",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-US-AndrewMultilingualNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "male",
-        "age_group": "adult",
-        "accent": "en-US",
-        "timbre": "warm_confident",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-        "kokoro_fallback_voice": "bm_george",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
-      },
-      {
-        "channel_id": "backpage",
-        "character_id": "owen",
-        "character_name": "Owen Brooks",
+        "channel_id": "promptlogic",
+        "character_id": "liam",
+        "character_name": "Liam Mercer",
         "role": "ally",
         "provider": "edge_tts",
         "provider_voice_id": "en-AU-WilliamMultilingualNeural",
@@ -5711,49 +6416,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.537120+00:00"
-      },
-      {
-        "channel_id": "promptlogic",
-        "character_id": "kai",
-        "character_name": "Kai Patel",
-        "role": "protagonist",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-US-GuyNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "male",
-        "age_group": "young",
-        "accent": "en-US",
-        "timbre": "bright_energetic",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-GuyNeural",
-        "kokoro_fallback_voice": "am_puck",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
-      },
-      {
-        "channel_id": "promptlogic",
-        "character_id": "liam",
-        "character_name": "Liam Mercer",
-        "role": "ally",
-        "provider": "edge_tts",
-        "provider_voice_id": "en-CA-LiamNeural",
-        "voice_model_id": "ms-edge-neural",
-        "gender": "male",
-        "age_group": "young",
-        "accent": "en-CA",
-        "timbre": "clean_hero",
-        "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-CA-LiamNeural",
-        "kokoro_fallback_voice": "am_michael",
-        "license_status": "commercial_api_review",
-        "youtube_monetization_ok": true,
-        "status": "active",
-        "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -5774,7 +6437,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -5782,20 +6445,20 @@
         "character_name": "Nora Vance",
         "role": "mentor",
         "provider": "edge_tts",
-        "provider_voice_id": "en-CA-ClaraNeural",
+        "provider_voice_id": "en-GB-SoniaNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "female",
         "age_group": "mature",
-        "accent": "en-CA",
-        "timbre": "calm_warm",
+        "accent": "en-GB",
+        "timbre": "warm_composed",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-CA-ClaraNeural",
+        "fallback_voice_id": "en-GB-SoniaNeural",
         "kokoro_fallback_voice": "bf_emma",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -5803,20 +6466,20 @@
         "character_name": "Director Todd Sterling",
         "role": "antagonist_complex",
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-ChristopherNeural",
+        "provider_voice_id": "en-US-EricNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "male",
-        "age_group": "adult",
+        "age_group": "mature",
         "accent": "en-US",
-        "timbre": "reliable_storyteller",
+        "timbre": "deep_rational",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-ChristopherNeural",
+        "fallback_voice_id": "en-US-EricNeural",
         "kokoro_fallback_voice": "am_fenrir",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -5824,20 +6487,20 @@
         "character_name": "Zoe Lin",
         "role": "co_lead",
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-EmmaMultilingualNeural",
+        "provider_voice_id": "en-US-AvaMultilingualNeural",
         "voice_model_id": "ms-edge-neural",
         "gender": "female",
         "age_group": "young",
         "accent": "en-US",
-        "timbre": "cheerful_clear",
+        "timbre": "expressive_caring",
         "fallback_provider": "edge_tts",
-        "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+        "fallback_voice_id": "en-US-AvaMultilingualNeural",
         "kokoro_fallback_voice": "af_bella",
         "license_status": "commercial_api_review",
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-22T04:58:47.539250+00:00"
+        "updated_at": "2026-12-22T05:01:47.663669+00:00"
       }
     ]
   },
