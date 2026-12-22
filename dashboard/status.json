@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T11:48:14.907922+00:00",
+  "generated_at": "2026-12-22T11:48:27.145583+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-23T10:00:00Z",
           "next_local": "2026-12-23 03:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1331.8
+          "minutes_until": 1331.5
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-22T11:45:00Z",
           "next_local": "2026-12-22 05:15 PM IST",
           "today_covered": false,
-          "minutes_until": -3.2
+          "minutes_until": -3.5
         }
       },
       "series": {
@@ -1189,7 +1189,7 @@
           "next_utc": "2026-12-23T14:30:00Z",
           "next_local": "2026-12-23 08:00 PM IST",
           "today_covered": true,
-          "minutes_until": 1601.8
+          "minutes_until": 1601.5
         },
         "next_short": {
           "configured": true,
@@ -1197,7 +1197,7 @@
           "next_utc": "2026-12-22T17:00:00Z",
           "next_local": "2026-12-22 10:30 PM IST",
           "today_covered": false,
-          "minutes_until": 311.8
+          "minutes_until": 311.5
         }
       },
       "series": {
@@ -6760,7 +6760,7 @@
       "next_utc": "2026-12-22T11:45:00Z",
       "next_local": "2026-12-22 05:15 PM IST",
       "today_covered": false,
-      "minutes_until": -3.2
+      "minutes_until": -3.5
     },
     {
       "channel_id": "promptlogic",
@@ -6772,7 +6772,7 @@
       "next_utc": "2026-12-22T17:00:00Z",
       "next_local": "2026-12-22 10:30 PM IST",
       "today_covered": false,
-      "minutes_until": 311.8
+      "minutes_until": 311.5
     },
     {
       "channel_id": "backpage",
@@ -6784,7 +6784,7 @@
       "next_utc": "2026-12-23T10:00:00Z",
       "next_local": "2026-12-23 03:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1331.8
+      "minutes_until": 1331.5
     },
     {
       "channel_id": "promptlogic",
@@ -6796,7 +6796,7 @@
       "next_utc": "2026-12-23T14:30:00Z",
       "next_local": "2026-12-23 08:00 PM IST",
       "today_covered": true,
-      "minutes_until": 1601.8
+      "minutes_until": 1601.5
     }
   ],
   "style_winners": {
