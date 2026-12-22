@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T10:49:28.214115+00:00",
+  "updated_at": "2026-12-22T10:57:01.656042+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,100 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 15,
+  "total_jobs": 16,
   "counts": {
     "pending": 0,
     "running": 6,
     "completed": 0,
-    "failed": 9,
+    "failed": 10,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_4fab2c0cfd53",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-22:In This World Time Is Your Bank Card",
+      "status": "failed",
+      "current_stage": "upload",
+      "next_stage": "upload",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa"
+      ],
+      "remaining_stages": [
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-world-time-is-your-bank-card/renders/promptlogic-in-this-world-time-is-your-bank-card_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-22T10:51:20.069997+00:00",
+        "story_bible": "2026-12-22T10:52:06.548833+00:00",
+        "script": "2026-12-22T10:52:06.552231+00:00",
+        "continuity": "2026-12-22T10:52:06.555125+00:00",
+        "tts": "2026-12-22T10:52:16.677808+00:00",
+        "words": "2026-12-22T10:52:26.157982+00:00",
+        "mix": "2026-12-22T10:52:29.396254+00:00",
+        "render": "2026-12-22T10:56:56.204757+00:00",
+        "thumbnail": "2026-12-22T10:56:58.637238+00:00",
+        "qa": "2026-12-22T10:57:01.101283+00:00"
+      },
+      "metadata": {
+        "topic": "In This World Time Is Your Bank Card",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "duplicate_blocked",
+      "failed_stage": "upload",
+      "next_retry_at": "2026-12-22T10:57:31.654938+00:00",
+      "created_at": "2026-12-22T10:51:20.062525+00:00",
+      "updated_at": "2026-12-22T10:57:01.654938+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_63b6a12a0dcf",
       "channel_id": "backpage",
@@ -109,12 +194,12 @@
       "completed_at": null
     },
     {
-      "job_id": "job_7216d51d5c58",
+      "job_id": "job_fafc5a93f3ac",
       "channel_id": "promptlogic",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "promptlogic:short:2026-12-18:In This Town Only 1 Person Knows Code",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-22:In This World: Hidden Simulation Laws",
       "status": "running",
       "current_stage": "verify_public",
       "next_stage": "verify_public",
@@ -135,48 +220,48 @@
         "verify_public"
       ],
       "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+        "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
       },
       "stage_artifacts": {
         "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json"
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json"
         },
         "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav"
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav"
         },
         "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json"
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json"
         },
         "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav"
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav"
         },
         "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4"
+          "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4"
         },
         "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
         }
       },
       "stage_timestamps": {
-        "research": "2026-12-18T04:14:26.974529+00:00",
-        "story_bible": "2026-12-18T04:14:31.359984+00:00",
-        "script": "2026-12-18T04:14:31.579242+00:00",
-        "continuity": "2026-12-18T04:14:31.677593+00:00",
-        "tts": "2026-12-18T04:14:47.533956+00:00",
-        "words": "2026-12-18T04:15:00.010643+00:00",
-        "mix": "2026-12-18T04:15:04.146746+00:00",
-        "render": "2026-12-18T04:21:23.026862+00:00",
-        "thumbnail": "2026-12-18T04:21:26.101241+00:00",
-        "qa": "2026-12-18T04:21:29.139321+00:00",
-        "upload": "2026-12-18T04:21:35.914475+00:00"
+        "research": "2026-12-22T05:01:47.602501+00:00",
+        "story_bible": "2026-12-22T05:02:27.976385+00:00",
+        "script": "2026-12-22T05:02:27.979816+00:00",
+        "continuity": "2026-12-22T05:02:27.982818+00:00",
+        "tts": "2026-12-22T05:03:37.714377+00:00",
+        "words": "2026-12-22T05:11:11.781493+00:00",
+        "mix": "2026-12-22T05:11:54.137140+00:00",
+        "render": "2026-12-22T08:39:55.814390+00:00",
+        "thumbnail": "2026-12-22T08:39:59.557313+00:00",
+        "qa": "2026-12-22T08:40:42.392166+00:00",
+        "upload": "2026-12-22T08:40:55.855812+00:00"
       },
       "metadata": {
-        "topic": "In This Town Only 1 Person Knows Code",
+        "topic": "The Zero-Point Truth Filter",
         "style": "block-story",
         "continuity": {
           "passed": true,
@@ -184,946 +269,15 @@
           "warnings": []
         },
         "qa_passed": true,
-        "video_id": "xcEeICWM93c"
+        "video_id": "rkfpu0evXog"
       },
       "retry_count": 0,
       "max_retries": 4,
       "last_error": null,
       "failed_stage": null,
       "next_retry_at": null,
-      "created_at": "2026-12-18T04:14:26.969920+00:00",
-      "updated_at": "2026-12-18T04:21:35.914475+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_7c53f60409de",
-      "channel_id": "backpage",
-      "format": "long",
-      "series_id": "In This World: Unbroken Secret Rules",
-      "episode": 5,
-      "idempotency_key": "backpage:long:2026-12-18:In This World: Unbroken Secret Rules",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
-        "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
-        "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
-        "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
-        "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
-        "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
-        },
-        "tts": {
-          "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-18T07:15:12.792587+00:00",
-        "story_bible": "2026-12-18T07:16:55.346600+00:00",
-        "script": "2026-12-18T07:16:55.366633+00:00",
-        "continuity": "2026-12-18T07:16:55.372951+00:00",
-        "tts": "2026-12-18T07:20:48.990946+00:00",
-        "words": "2026-12-18T07:23:55.013952+00:00",
-        "mix": "2026-12-18T07:25:20.397136+00:00",
-        "render": "2026-12-18T08:12:17.809189+00:00",
-        "thumbnail": "2026-12-18T08:12:22.523471+00:00"
-      },
-      "metadata": {
-        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-18T08:13:57.001303+00:00",
-      "created_at": "2026-12-18T07:15:12.782144+00:00",
-      "updated_at": "2026-12-18T08:13:27.001303+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_f92938dc1b89",
-      "channel_id": "backpage",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
-      "status": "failed",
-      "current_stage": "upload",
-      "next_stage": "upload",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa"
-      ],
-      "remaining_stages": [
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-18T09:59:37.223333+00:00",
-        "story_bible": "2026-12-18T10:00:23.550683+00:00",
-        "script": "2026-12-18T10:00:23.553906+00:00",
-        "continuity": "2026-12-18T10:00:23.556210+00:00",
-        "tts": "2026-12-18T10:00:26.358994+00:00",
-        "words": "2026-12-18T10:00:39.001188+00:00",
-        "mix": "2026-12-18T10:00:44.267400+00:00",
-        "render": "2026-12-18T10:07:29.756235+00:00",
-        "thumbnail": "2026-12-18T10:07:32.990460+00:00",
-        "qa": "2026-12-18T10:07:36.402637+00:00"
-      },
-      "metadata": {
-        "topic": "In This Town Everyone Lives In One Bus",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "duplicate_blocked",
-      "failed_stage": "upload",
-      "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
-      "created_at": "2026-12-18T09:59:37.213336+00:00",
-      "updated_at": "2026-12-18T10:07:36.915436+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_754c3ad3fcd3",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-18:In This World: Hidden Simulation Laws",
-      "status": "failed",
-      "current_stage": "render",
-      "next_stage": "render",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix"
-      ],
-      "remaining_stages": [
-        "render",
-        "thumbnail",
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
-        "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
-        "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
-        "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
-        },
-        "tts": {
-          "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-18T08:13:32.598804+00:00",
-        "story_bible": "2026-12-18T08:17:11.850534+00:00",
-        "script": "2026-12-18T08:17:11.854099+00:00",
-        "continuity": "2026-12-18T08:17:11.856256+00:00",
-        "tts": "2026-12-18T08:27:10.244945+00:00",
-        "words": "2026-12-18T08:29:57.442965+00:00",
-        "mix": "2026-12-18T08:31:19.616596+00:00"
-      },
-      "metadata": {
-        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "Command '['bash', '/Users/teja/ai-antigravity-video-skill-main/scripts/render', '/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o', '/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4', '--ep', '5']' returned non-zero exit status 1.",
-      "failed_stage": "render",
-      "next_retry_at": "2026-12-18T14:20:01.738017+00:00",
-      "created_at": "2026-12-18T08:13:32.594239+00:00",
-      "updated_at": "2026-12-18T14:19:31.738017+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_7245c12dd999",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-19T06:01:59.529451+00:00",
-        "story_bible": "2026-12-19T06:02:45.601763+00:00",
-        "script": "2026-12-19T06:02:45.604348+00:00",
-        "continuity": "2026-12-19T06:02:45.605876+00:00",
-        "tts": "2026-12-19T06:03:24.161102+00:00",
-        "words": "2026-12-19T06:06:12.665482+00:00",
-        "mix": "2026-12-19T06:06:44.842281+00:00",
-        "render": "2026-12-19T08:12:31.591338+00:00",
-        "thumbnail": "2026-12-19T08:12:34.123752+00:00"
-      },
-      "metadata": {
-        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
-      "created_at": "2026-12-19T06:01:59.525424+00:00",
-      "updated_at": "2026-12-19T08:13:07.589264+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_9820e8522d37",
-      "channel_id": "backpage",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "backpage:short:2026-12-19:In This Town Everyone Lives In One Bus",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-19T09:35:09.488237+00:00",
-        "story_bible": "2026-12-19T09:35:27.962853+00:00",
-        "script": "2026-12-19T09:35:27.964968+00:00",
-        "continuity": "2026-12-19T09:35:27.966619+00:00",
-        "tts": "2026-12-19T09:35:31.341248+00:00",
-        "words": "2026-12-19T09:35:41.288326+00:00",
-        "mix": "2026-12-19T09:35:44.766837+00:00",
-        "render": "2026-12-19T09:40:48.890446+00:00",
-        "thumbnail": "2026-12-19T09:40:51.430106+00:00",
-        "qa": "2026-12-19T09:40:54.249312+00:00",
-        "upload": "2026-12-19T09:41:01.568183+00:00"
-      },
-      "metadata": {
-        "topic": "In This Town Everyone Lives In One Bus",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "rxSmmIxbFMw"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-19T09:35:09.483951+00:00",
-      "updated_at": "2026-12-19T09:41:01.568183+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_75cdaed5fae1",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-20T05:59:46.507486+00:00",
-        "story_bible": "2026-12-20T06:00:16.034632+00:00",
-        "script": "2026-12-20T06:00:16.040664+00:00",
-        "continuity": "2026-12-20T06:00:16.042923+00:00",
-        "tts": "2026-12-20T06:00:42.916128+00:00",
-        "words": "2026-12-20T06:02:52.608703+00:00",
-        "mix": "2026-12-20T06:03:18.603359+00:00",
-        "render": "2026-12-20T07:57:26.658230+00:00",
-        "thumbnail": "2026-12-20T07:57:28.999184+00:00"
-      },
-      "metadata": {
-        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-20T07:58:27.985358+00:00",
-      "created_at": "2026-12-20T05:59:46.502467+00:00",
-      "updated_at": "2026-12-20T07:57:57.985358+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_e7ea2b68edc4",
-      "channel_id": "backpage",
-      "format": "long",
-      "series_id": "In This World: Unbroken Secret Rules",
-      "episode": 5,
-      "idempotency_key": "backpage:long:2026-12-20:In This World: Unbroken Secret Rules",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
-        "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
-        "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
-        "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
-        "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
-        "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
-        },
-        "tts": {
-          "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-20T07:15:10.995424+00:00",
-        "story_bible": "2026-12-20T07:20:02.615952+00:00",
-        "script": "2026-12-20T07:20:02.621677+00:00",
-        "continuity": "2026-12-20T07:20:02.625587+00:00",
-        "tts": "2026-12-20T07:20:07.268903+00:00",
-        "words": "2026-12-20T07:22:02.093326+00:00",
-        "mix": "2026-12-20T07:23:28.994766+00:00",
-        "render": "2026-12-20T08:07:15.173381+00:00",
-        "thumbnail": "2026-12-20T08:07:21.149399+00:00"
-      },
-      "metadata": {
-        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-20T08:08:43.476672+00:00",
-      "created_at": "2026-12-20T07:15:10.985828+00:00",
-      "updated_at": "2026-12-20T08:08:13.476672+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_4b0778bef060",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
-        "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
-        "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
-        "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
-        "video_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
-        "thumb_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
-        },
-        "tts": {
-          "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-20T08:08:17.059963+00:00",
-        "story_bible": "2026-12-20T08:08:50.775404+00:00",
-        "script": "2026-12-20T08:08:50.781917+00:00",
-        "continuity": "2026-12-20T08:08:50.785914+00:00",
-        "tts": "2026-12-20T08:11:23.680337+00:00",
-        "words": "2026-12-20T08:13:18.849429+00:00",
-        "mix": "2026-12-20T08:14:42.694877+00:00",
-        "render": "2026-12-20T08:57:50.444002+00:00",
-        "thumbnail": "2026-12-20T08:57:53.950797+00:00"
-      },
-      "metadata": {
-        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "VOICE CONSISTENCY VIOLATION: Character 'liam' switched voice mid-episode (en-US-AndrewMultilingualNeural -> am_liam).; CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-20T08:59:20.619956+00:00",
-      "created_at": "2026-12-20T08:08:17.056329+00:00",
-      "updated_at": "2026-12-20T08:58:50.619956+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_93a69229bafb",
-      "channel_id": "promptlogic",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "promptlogic:short:2026-12-20:You Get 24 Hours Of Infinite IQ",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-20T09:41:32.383237+00:00",
-        "story_bible": "2026-12-20T09:42:38.960315+00:00",
-        "script": "2026-12-20T09:42:38.963698+00:00",
-        "continuity": "2026-12-20T09:42:38.966835+00:00",
-        "tts": "2026-12-20T09:42:41.083431+00:00",
-        "words": "2026-12-20T09:42:50.261410+00:00",
-        "mix": "2026-12-20T09:42:54.284281+00:00",
-        "render": "2026-12-20T09:47:17.815451+00:00",
-        "thumbnail": "2026-12-20T09:47:20.539158+00:00",
-        "qa": "2026-12-20T09:47:23.159240+00:00",
-        "upload": "2026-12-20T09:47:29.077413+00:00"
-      },
-      "metadata": {
-        "topic": "You Get 24 Hours Of Infinite IQ",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "If7jdl6hHqw"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-20T09:41:32.377572+00:00",
-      "updated_at": "2026-12-20T09:47:29.077413+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_af4e54f67200",
-      "channel_id": "backpage",
-      "format": "long",
-      "series_id": "In This World: Unbroken Secret Rules",
-      "episode": 5,
-      "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
-      "status": "failed",
-      "current_stage": "qa",
-      "next_stage": "qa",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail"
-      ],
-      "remaining_stages": [
-        "qa",
-        "upload",
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-21T07:02:47.149290+00:00",
-        "story_bible": "2026-12-21T07:03:40.621252+00:00",
-        "script": "2026-12-21T07:03:40.733800+00:00",
-        "continuity": "2026-12-21T07:03:40.805697+00:00",
-        "tts": "2026-12-21T07:04:05.701125+00:00",
-        "words": "2026-12-21T07:06:59.344753+00:00",
-        "mix": "2026-12-21T07:07:36.901846+00:00",
-        "render": "2026-12-21T10:12:26.145753+00:00",
-        "thumbnail": "2026-12-21T10:12:29.359938+00:00"
-      },
-      "metadata": {
-        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
-        "style": "block-story",
-        "continuity": {
-          "passed": false,
-          "errors": [
-            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
-          ],
-          "warnings": []
-        }
-      },
-      "retry_count": 1,
-      "max_retries": 4,
-      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
-      "failed_stage": "qa",
-      "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
-      "created_at": "2026-12-21T07:02:47.140375+00:00",
-      "updated_at": "2026-12-21T10:13:06.821036+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_a807f1fa4a3c",
-      "channel_id": "backpage",
-      "format": "short",
-      "series_id": "",
-      "episode": 0,
-      "idempotency_key": "backpage:short:2026-12-21:In This Town The Sun Checks Who Sleeps",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json",
-        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-21T11:05:13.709547+00:00",
-        "story_bible": "2026-12-21T11:05:29.455238+00:00",
-        "script": "2026-12-21T11:05:29.457889+00:00",
-        "continuity": "2026-12-21T11:05:29.460125+00:00",
-        "tts": "2026-12-21T11:06:12.639295+00:00",
-        "words": "2026-12-21T11:06:22.550327+00:00",
-        "mix": "2026-12-21T11:06:26.238020+00:00",
-        "render": "2026-12-21T11:10:53.696533+00:00",
-        "thumbnail": "2026-12-21T11:10:56.300991+00:00",
-        "qa": "2026-12-21T11:10:59.571406+00:00",
-        "upload": "2026-12-21T11:11:05.579815+00:00"
-      },
-      "metadata": {
-        "topic": "In This Town The Sun Checks Who Sleeps",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "yDslvzDKCrw"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-21T11:05:13.704875+00:00",
-      "updated_at": "2026-12-21T11:11:05.579815+00:00",
+      "created_at": "2026-12-22T05:01:47.595274+00:00",
+      "updated_at": "2026-12-22T08:40:55.855812+00:00",
       "completed_at": null
     },
     {
@@ -1214,12 +368,12 @@
       "completed_at": null
     },
     {
-      "job_id": "job_fafc5a93f3ac",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "In This World: Hidden Simulation Laws",
-      "episode": 5,
-      "idempotency_key": "promptlogic:long:2026-12-22:In This World: Hidden Simulation Laws",
+      "job_id": "job_a807f1fa4a3c",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-21:In This Town The Sun Checks Who Sleeps",
       "status": "running",
       "current_stage": "verify_public",
       "next_stage": "verify_public",
@@ -1240,48 +394,48 @@
         "verify_public"
       ],
       "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
       },
       "stage_artifacts": {
         "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json"
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/script.json"
         },
         "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav"
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/narration.wav"
         },
         "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json"
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/words.json"
         },
         "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav"
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/data/mix.wav"
         },
         "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4"
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps.mp4"
         },
         "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-the-sun-checks-who-sleeps/renders/backpage-in-this-town-the-sun-checks-who-sleeps_thumb.jpg"
         }
       },
       "stage_timestamps": {
-        "research": "2026-12-22T05:01:47.602501+00:00",
-        "story_bible": "2026-12-22T05:02:27.976385+00:00",
-        "script": "2026-12-22T05:02:27.979816+00:00",
-        "continuity": "2026-12-22T05:02:27.982818+00:00",
-        "tts": "2026-12-22T05:03:37.714377+00:00",
-        "words": "2026-12-22T05:11:11.781493+00:00",
-        "mix": "2026-12-22T05:11:54.137140+00:00",
-        "render": "2026-12-22T08:39:55.814390+00:00",
-        "thumbnail": "2026-12-22T08:39:59.557313+00:00",
-        "qa": "2026-12-22T08:40:42.392166+00:00",
-        "upload": "2026-12-22T08:40:55.855812+00:00"
+        "research": "2026-12-21T11:05:13.709547+00:00",
+        "story_bible": "2026-12-21T11:05:29.455238+00:00",
+        "script": "2026-12-21T11:05:29.457889+00:00",
+        "continuity": "2026-12-21T11:05:29.460125+00:00",
+        "tts": "2026-12-21T11:06:12.639295+00:00",
+        "words": "2026-12-21T11:06:22.550327+00:00",
+        "mix": "2026-12-21T11:06:26.238020+00:00",
+        "render": "2026-12-21T11:10:53.696533+00:00",
+        "thumbnail": "2026-12-21T11:10:56.300991+00:00",
+        "qa": "2026-12-21T11:10:59.571406+00:00",
+        "upload": "2026-12-21T11:11:05.579815+00:00"
       },
       "metadata": {
-        "topic": "The Zero-Point Truth Filter",
+        "topic": "In This Town The Sun Checks Who Sleeps",
         "style": "block-story",
         "continuity": {
           "passed": true,
@@ -1289,15 +443,946 @@
           "warnings": []
         },
         "qa_passed": true,
-        "video_id": "rkfpu0evXog"
+        "video_id": "yDslvzDKCrw"
       },
       "retry_count": 0,
       "max_retries": 4,
       "last_error": null,
       "failed_stage": null,
       "next_retry_at": null,
-      "created_at": "2026-12-22T05:01:47.595274+00:00",
-      "updated_at": "2026-12-22T08:40:55.855812+00:00",
+      "created_at": "2026-12-21T11:05:13.704875+00:00",
+      "updated_at": "2026-12-21T11:11:05.579815+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_af4e54f67200",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "idempotency_key": "backpage:long:2026-12-21:In This World: Unbroken Secret Rules",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-21T07:02:47.149290+00:00",
+        "story_bible": "2026-12-21T07:03:40.621252+00:00",
+        "script": "2026-12-21T07:03:40.733800+00:00",
+        "continuity": "2026-12-21T07:03:40.805697+00:00",
+        "tts": "2026-12-21T07:04:05.701125+00:00",
+        "words": "2026-12-21T07:06:59.344753+00:00",
+        "mix": "2026-12-21T07:07:36.901846+00:00",
+        "render": "2026-12-21T10:12:26.145753+00:00",
+        "thumbnail": "2026-12-21T10:12:29.359938+00:00"
+      },
+      "metadata": {
+        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-21T10:13:36.821036+00:00",
+      "created_at": "2026-12-21T07:02:47.140375+00:00",
+      "updated_at": "2026-12-21T10:13:06.821036+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_93a69229bafb",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-20:You Get 24 Hours Of Infinite IQ",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-get-24-hours-of-infinite-iq/renders/promptlogic-you-get-24-hours-of-infinite-iq_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-20T09:41:32.383237+00:00",
+        "story_bible": "2026-12-20T09:42:38.960315+00:00",
+        "script": "2026-12-20T09:42:38.963698+00:00",
+        "continuity": "2026-12-20T09:42:38.966835+00:00",
+        "tts": "2026-12-20T09:42:41.083431+00:00",
+        "words": "2026-12-20T09:42:50.261410+00:00",
+        "mix": "2026-12-20T09:42:54.284281+00:00",
+        "render": "2026-12-20T09:47:17.815451+00:00",
+        "thumbnail": "2026-12-20T09:47:20.539158+00:00",
+        "qa": "2026-12-20T09:47:23.159240+00:00",
+        "upload": "2026-12-20T09:47:29.077413+00:00"
+      },
+      "metadata": {
+        "topic": "You Get 24 Hours Of Infinite IQ",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "If7jdl6hHqw"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-20T09:41:32.377572+00:00",
+      "updated_at": "2026-12-20T09:47:29.077413+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_4b0778bef060",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+        "video_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+        "thumb_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+        },
+        "tts": {
+          "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-20T08:08:17.059963+00:00",
+        "story_bible": "2026-12-20T08:08:50.775404+00:00",
+        "script": "2026-12-20T08:08:50.781917+00:00",
+        "continuity": "2026-12-20T08:08:50.785914+00:00",
+        "tts": "2026-12-20T08:11:23.680337+00:00",
+        "words": "2026-12-20T08:13:18.849429+00:00",
+        "mix": "2026-12-20T08:14:42.694877+00:00",
+        "render": "2026-12-20T08:57:50.444002+00:00",
+        "thumbnail": "2026-12-20T08:57:53.950797+00:00"
+      },
+      "metadata": {
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "VOICE CONSISTENCY VIOLATION: Character 'liam' switched voice mid-episode (en-US-AndrewMultilingualNeural -> am_liam).; CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-20T08:59:20.619956+00:00",
+      "created_at": "2026-12-20T08:08:17.056329+00:00",
+      "updated_at": "2026-12-20T08:58:50.619956+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_e7ea2b68edc4",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "idempotency_key": "backpage:long:2026-12-20:In This World: Unbroken Secret Rules",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+        "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+        "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+        "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+        "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+        "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+        },
+        "tts": {
+          "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-20T07:15:10.995424+00:00",
+        "story_bible": "2026-12-20T07:20:02.615952+00:00",
+        "script": "2026-12-20T07:20:02.621677+00:00",
+        "continuity": "2026-12-20T07:20:02.625587+00:00",
+        "tts": "2026-12-20T07:20:07.268903+00:00",
+        "words": "2026-12-20T07:22:02.093326+00:00",
+        "mix": "2026-12-20T07:23:28.994766+00:00",
+        "render": "2026-12-20T08:07:15.173381+00:00",
+        "thumbnail": "2026-12-20T08:07:21.149399+00:00"
+      },
+      "metadata": {
+        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-20T08:08:43.476672+00:00",
+      "created_at": "2026-12-20T07:15:10.985828+00:00",
+      "updated_at": "2026-12-20T08:08:13.476672+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_75cdaed5fae1",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-20:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-20T05:59:46.507486+00:00",
+        "story_bible": "2026-12-20T06:00:16.034632+00:00",
+        "script": "2026-12-20T06:00:16.040664+00:00",
+        "continuity": "2026-12-20T06:00:16.042923+00:00",
+        "tts": "2026-12-20T06:00:42.916128+00:00",
+        "words": "2026-12-20T06:02:52.608703+00:00",
+        "mix": "2026-12-20T06:03:18.603359+00:00",
+        "render": "2026-12-20T07:57:26.658230+00:00",
+        "thumbnail": "2026-12-20T07:57:28.999184+00:00"
+      },
+      "metadata": {
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-20T07:58:27.985358+00:00",
+      "created_at": "2026-12-20T05:59:46.502467+00:00",
+      "updated_at": "2026-12-20T07:57:57.985358+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_9820e8522d37",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-19:In This Town Everyone Lives In One Bus",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-19T09:35:09.488237+00:00",
+        "story_bible": "2026-12-19T09:35:27.962853+00:00",
+        "script": "2026-12-19T09:35:27.964968+00:00",
+        "continuity": "2026-12-19T09:35:27.966619+00:00",
+        "tts": "2026-12-19T09:35:31.341248+00:00",
+        "words": "2026-12-19T09:35:41.288326+00:00",
+        "mix": "2026-12-19T09:35:44.766837+00:00",
+        "render": "2026-12-19T09:40:48.890446+00:00",
+        "thumbnail": "2026-12-19T09:40:51.430106+00:00",
+        "qa": "2026-12-19T09:40:54.249312+00:00",
+        "upload": "2026-12-19T09:41:01.568183+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Everyone Lives In One Bus",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "rxSmmIxbFMw"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-19T09:35:09.483951+00:00",
+      "updated_at": "2026-12-19T09:41:01.568183+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_7245c12dd999",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-19:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-19T06:01:59.529451+00:00",
+        "story_bible": "2026-12-19T06:02:45.601763+00:00",
+        "script": "2026-12-19T06:02:45.604348+00:00",
+        "continuity": "2026-12-19T06:02:45.605876+00:00",
+        "tts": "2026-12-19T06:03:24.161102+00:00",
+        "words": "2026-12-19T06:06:12.665482+00:00",
+        "mix": "2026-12-19T06:06:44.842281+00:00",
+        "render": "2026-12-19T08:12:31.591338+00:00",
+        "thumbnail": "2026-12-19T08:12:34.123752+00:00"
+      },
+      "metadata": {
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-19T08:13:37.589264+00:00",
+      "created_at": "2026-12-19T06:01:59.525424+00:00",
+      "updated_at": "2026-12-19T08:13:07.589264+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_754c3ad3fcd3",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-18:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "render",
+      "next_stage": "render",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix"
+      ],
+      "remaining_stages": [
+        "render",
+        "thumbnail",
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json",
+        "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav",
+        "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json",
+        "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/script.json"
+        },
+        "tts": {
+          "narration_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/data/mix.wav"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T08:13:32.598804+00:00",
+        "story_bible": "2026-12-18T08:17:11.850534+00:00",
+        "script": "2026-12-18T08:17:11.854099+00:00",
+        "continuity": "2026-12-18T08:17:11.856256+00:00",
+        "tts": "2026-12-18T08:27:10.244945+00:00",
+        "words": "2026-12-18T08:29:57.442965+00:00",
+        "mix": "2026-12-18T08:31:19.616596+00:00"
+      },
+      "metadata": {
+        "topic": "What If Every Lie Subtracted One Level Overhead? (Finale Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Every Lie Subtracts One Level (Finale Compilation) | In This World: Hidden Simulation Laws (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "Command '['bash', '/Users/teja/ai-antigravity-video-skill-main/scripts/render', '/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o', '/Users/teja/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level-o/renders/promptlogic-what-if-every-lie-subtracted-one-level-o.mp4', '--ep', '5']' returned non-zero exit status 1.",
+      "failed_stage": "render",
+      "next_retry_at": "2026-12-18T14:20:01.738017+00:00",
+      "created_at": "2026-12-18T08:13:32.594239+00:00",
+      "updated_at": "2026-12-18T14:19:31.738017+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_f92938dc1b89",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-18:In This Town Everyone Lives In One Bus",
+      "status": "failed",
+      "current_stage": "upload",
+      "next_stage": "upload",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa"
+      ],
+      "remaining_stages": [
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-everyone-lives-in-one-bus/renders/backpage-in-this-town-everyone-lives-in-one-bus_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T09:59:37.223333+00:00",
+        "story_bible": "2026-12-18T10:00:23.550683+00:00",
+        "script": "2026-12-18T10:00:23.553906+00:00",
+        "continuity": "2026-12-18T10:00:23.556210+00:00",
+        "tts": "2026-12-18T10:00:26.358994+00:00",
+        "words": "2026-12-18T10:00:39.001188+00:00",
+        "mix": "2026-12-18T10:00:44.267400+00:00",
+        "render": "2026-12-18T10:07:29.756235+00:00",
+        "thumbnail": "2026-12-18T10:07:32.990460+00:00",
+        "qa": "2026-12-18T10:07:36.402637+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Everyone Lives In One Bus",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "duplicate_blocked",
+      "failed_stage": "upload",
+      "next_retry_at": "2026-12-18T10:08:06.915436+00:00",
+      "created_at": "2026-12-18T09:59:37.213336+00:00",
+      "updated_at": "2026-12-18T10:07:36.915436+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_7c53f60409de",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "In This World: Unbroken Secret Rules",
+      "episode": 5,
+      "idempotency_key": "backpage:long:2026-12-18:In This World: Unbroken Secret Rules",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json",
+        "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav",
+        "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json",
+        "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav",
+        "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4",
+        "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/script.json"
+        },
+        "tts": {
+          "narration_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/Users/teja/faceless-shorts/backpage-in-this-world-memories-trade-like-cards-/renders/backpage-in-this-world-memories-trade-like-cards-_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T07:15:12.792587+00:00",
+        "story_bible": "2026-12-18T07:16:55.346600+00:00",
+        "script": "2026-12-18T07:16:55.366633+00:00",
+        "continuity": "2026-12-18T07:16:55.372951+00:00",
+        "tts": "2026-12-18T07:20:48.990946+00:00",
+        "words": "2026-12-18T07:23:55.013952+00:00",
+        "mix": "2026-12-18T07:25:20.397136+00:00",
+        "render": "2026-12-18T08:12:17.809189+00:00",
+        "thumbnail": "2026-12-18T08:12:22.523471+00:00"
+      },
+      "metadata": {
+        "topic": "In This World, Memories Trade Like Cards (7 Finale Town Stories)",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'."
+          ],
+          "warnings": []
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Episode title uses a forbidden generic/compilation label: 'Memories Trade Like Cards (Finale Compilation) | In This World: Unbroken Secret Rules (Ep. 5/5)'.",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-18T08:13:57.001303+00:00",
+      "created_at": "2026-12-18T07:15:12.782144+00:00",
+      "updated_at": "2026-12-18T08:13:27.001303+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_7216d51d5c58",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-18:In This Town Only 1 Person Knows Code",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-town-only-1-person-knows-code/renders/promptlogic-in-this-town-only-1-person-knows-code_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-18T04:14:26.974529+00:00",
+        "story_bible": "2026-12-18T04:14:31.359984+00:00",
+        "script": "2026-12-18T04:14:31.579242+00:00",
+        "continuity": "2026-12-18T04:14:31.677593+00:00",
+        "tts": "2026-12-18T04:14:47.533956+00:00",
+        "words": "2026-12-18T04:15:00.010643+00:00",
+        "mix": "2026-12-18T04:15:04.146746+00:00",
+        "render": "2026-12-18T04:21:23.026862+00:00",
+        "thumbnail": "2026-12-18T04:21:26.101241+00:00",
+        "qa": "2026-12-18T04:21:29.139321+00:00",
+        "upload": "2026-12-18T04:21:35.914475+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Only 1 Person Knows Code",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "xcEeICWM93c"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-18T04:14:26.969920+00:00",
+      "updated_at": "2026-12-18T04:21:35.914475+00:00",
       "completed_at": null
     }
   ]
