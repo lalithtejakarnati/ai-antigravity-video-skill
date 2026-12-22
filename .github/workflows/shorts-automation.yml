@@ -253,7 +253,17 @@ jobs:
                 break
               fi
             else
-              for shared_json in history/style_winners.json history/alerts.json history/voice_registry.json history/voice_catalog_cache.json history/jobs_state.json history/cost_ledger.json; do
+              for shared_json in \
+                history/style_winners.json \
+                history/alerts.json \
+                history/voice_registry.json \
+                history/voice_catalog_cache.json \
+                history/jobs_state.json \
+                history/cost_ledger.json \
+                "history/${TARGET_CHANNEL}_published.json" \
+                "history/story_bible_${TARGET_CHANNEL}.json" \
+                "history/analytics_insights_${TARGET_CHANNEL}.json" \
+                "history/series_state_${TARGET_CHANNEL}.json"; do
                 if git diff --name-only --diff-filter=U | grep -qx "$shared_json"; then
                   python3 - "$shared_json" "$TARGET_CHANNEL" << 'PYEOF'
           import json, subprocess, sys
@@ -328,6 +338,13 @@ jobs:
                       by_eid[str(e.get("entry_id") or f"i-{i}")] = e
               entries = sorted(by_eid.values(), key=lambda x: str(x.get("timestamp", "")))[-1000:]
               merged = {"version": base_data.get("version", 1), "updated_at": incoming_data.get("updated_at") or base_data.get("updated_at"), "entries": entries}
+          elif path.endswith("_published.json") and isinstance(base_data, list) and isinstance(incoming_data, list):
+              by_vid = {}
+              for idx, r in enumerate(base_data + incoming_data):
+                  if isinstance(r, dict):
+                      k = str(r.get("video_id") or r.get("title") or idx)
+                      by_vid[k] = r
+              merged = list(by_vid.values())
           elif path.endswith("voice_catalog_cache.json") and isinstance(base_data, dict) and isinstance(incoming_data, dict):
               merged = incoming_data if float(incoming_data.get("fetched_epoch") or 0) >= float(base_data.get("fetched_epoch") or 0) else base_data
           else:

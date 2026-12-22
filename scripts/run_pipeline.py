@@ -3418,14 +3418,20 @@ def run_channel_pipeline(channel_id, privacy="unlisted", topic=None, requested_f
     )
 
     if not upload_res or not upload_res.get("video_id"):
-        _restore_on_failure()
+        is_dup = bool(upload_res and upload_res.get("status") == "duplicate_blocked")
+        if not is_dup:
+            _restore_on_failure()
+        else:
+            # Consume already-published duplicate from the queue while preserving series_info cleanly
+            _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
+            mark_job_failed(job_id, "upload", "duplicate_blocked")
+            print(f"[{config['name']}] Duplicate upload blocked before transfer (consumed stale duplicate topic).")
+            return None
         _cleanup_build_dir(build_res.get("proj_dir"), build_res.get("mp4_path"), build_res.get("thumb_path"))
         err_note = (upload_res or {}).get("status") or "upload_failed"
         mark_job_failed(job_id, "upload", str(err_note))
         if upload_res and upload_res.get("status") == "upload_limit_exceeded":
             print(f"[{config['name']}] YouTube upload limit exceeded: Topic and style/series state preserved.")
-        elif upload_res and upload_res.get("status") == "duplicate_blocked":
-            print(f"[{config['name']}] Duplicate upload blocked before transfer.")
         else:
             print(f"Error: Upload failed for {config['name']}. Topic and style/series state preserved.", file=sys.stderr)
         return None

@@ -659,15 +659,15 @@
       "character_name": "Leo Vance",
       "role": "protagonist",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-BrianMultilingualNeural",
+      "provider_voice_id": "en-CA-LiamNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
-      "accent": "en-US",
-      "timbre": "casual_crisp",
+      "accent": "en-CA",
+      "timbre": "clean_hero",
       "pitch_tier": "mid",
-      "rate_base_pct": 9,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 8,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "curious"
       ],
@@ -680,14 +680,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-BrianMultilingualNeural",
+      "fallback_voice_id": "en-CA-LiamNeural",
       "kokoro_fallback_voice": "am_puck",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     },
     "maya": {
       "channel_id": "backpage",
@@ -696,14 +696,14 @@
       "character_name": "Maya Chen",
       "role": "co_lead",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AvaMultilingualNeural",
+      "provider_voice_id": "en-US-EmmaMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "young",
       "accent": "en-US",
-      "timbre": "expressive_caring",
-      "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
+      "timbre": "cheerful_clear",
+      "pitch_tier": "high",
+      "rate_base_pct": 9,
       "pitch_base_hz": 2,
       "personality_tags": [
         "sharp"
@@ -717,14 +717,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AvaMultilingualNeural",
+      "fallback_voice_id": "en-US-EmmaMultilingualNeural",
       "kokoro_fallback_voice": "af_bella",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     },
     "owen": {
       "channel_id": "backpage",
@@ -733,15 +733,15 @@
       "character_name": "Owen Brooks",
       "role": "ally",
       "provider": "edge_tts",
-      "provider_voice_id": "en-AU-WilliamMultilingualNeural",
+      "provider_voice_id": "en-US-GuyNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
-      "accent": "en-AU",
-      "timbre": "playful_upbeat",
+      "accent": "en-US",
+      "timbre": "bright_energetic",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 11,
+      "pitch_base_hz": 4,
       "personality_tags": [
         "anxious",
         "humor"
@@ -755,14 +755,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+      "fallback_voice_id": "en-US-GuyNeural",
       "kokoro_fallback_voice": "am_liam",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     },
     "marta": {
       "channel_id": "backpage",
@@ -771,15 +771,15 @@
       "character_name": "Old Marta Mercer",
       "role": "mentor",
       "provider": "edge_tts",
-      "provider_voice_id": "en-GB-SoniaNeural",
+      "provider_voice_id": "en-CA-ClaraNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "mature",
-      "accent": "en-GB",
-      "timbre": "warm_composed",
+      "accent": "en-CA",
+      "timbre": "calm_warm",
       "pitch_tier": "low_mid",
       "rate_base_pct": 4,
-      "pitch_base_hz": -3,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "mentor",
         "guarded"
@@ -793,14 +793,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-GB-SoniaNeural",
+      "fallback_voice_id": "en-CA-ClaraNeural",
       "kokoro_fallback_voice": "bf_emma",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     },
     "caleb": {
       "channel_id": "backpage",
@@ -809,15 +809,15 @@
       "character_name": "Councilman Caleb Thorne",
       "role": "antagonist_complex",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-EricNeural",
+      "provider_voice_id": "en-US-AndrewMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
-      "age_group": "mature",
+      "age_group": "adult",
       "accent": "en-US",
-      "timbre": "deep_rational",
-      "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -4,
+      "timbre": "warm_confident",
+      "pitch_tier": "low_mid",
+      "rate_base_pct": 8,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "antagonist"
       ],
@@ -830,14 +830,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-EricNeural",
+      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
       "kokoro_fallback_voice": "am_fenrir",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     },
     "narrator": {
       "channel_id": "backpage",
@@ -846,15 +846,15 @@
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AndrewMultilingualNeural",
+      "provider_voice_id": "en-US-ChristopherNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "adult",
       "accent": "en-US",
-      "timbre": "warm_confident",
-      "pitch_tier": "low_mid",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 1,
+      "timbre": "reliable_storyteller",
+      "pitch_tier": "mid",
+      "rate_base_pct": 10,
+      "pitch_base_hz": 2,
       "personality_tags": [
         "warm"
       ],
@@ -867,14 +867,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
-      "kokoro_fallback_voice": "bm_george",
+      "fallback_voice_id": "en-US-ChristopherNeural",
+      "kokoro_fallback_voice": "am_onyx",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T04:58:47.537120+00:00",
-      "updated_at": "2026-12-22T04:58:47.537120+00:00"
+      "created_at": "2026-12-22T11:47:15.429592+00:00",
+      "updated_at": "2026-12-22T11:47:15.429592+00:00"
     }
   }
 }
