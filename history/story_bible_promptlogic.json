@@ -319,44 +319,217 @@
     },
     {
       "episode": 5,
-      "title": "Every Lie Subtracts One Level",
+      "title": "Every Lie Subtracts One Level Overhead",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "summary": "The truth behind In This World: Hidden Simulation Laws flips the opening rule upside down, healing fractured bonds and setting a new normal.",
+      "summary": "In this town, truth is a currency that depreciates if you hold it too long. Amid rising stakes, It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog. Ultimately, You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist.",
       "key_events": [
-        "Kai Patel confronts the episode 5 threshold in In This World: Hidden Simulation Laws.",
-        "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist."
+        "In this town, truth is a currency that depreciates if you hold it too long.",
+        "It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog.",
+        "I couldn't, the gate locked the moment I tried to leave.",
+        "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge.",
+        "You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
       ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
+      "closed_events": [
+        "Episode 5 arc 'Every Lie Subtracts One Level Overhead' completed: You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
+      ],
+      "resolved_plot_points": [
+        "Episode 5 arc 'Every Lie Subtracts One Level Overhead' completed: You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
+      ],
+      "dialogue_highlights": [
+        {
+          "speaker": "liam",
+          "emotion": "scared",
+          "text": "I couldn't, the gate locked the moment I tried to leave."
+        },
+        {
+          "speaker": "liam",
+          "emotion": "scared",
+          "text": "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge."
+        },
+        {
+          "speaker": "zoe",
+          "emotion": "triumph",
+          "text": "Uploading now. Three, two, one... send it!"
+        },
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "No, Kai. If you stay, the system will flag your account for permanent deletion. You will lose everything."
+        },
+        {
+          "speaker": "kai",
+          "emotion": "warm",
+          "text": "Then hold the other end of the stylus. We split the load. If we crash, we crash together."
+        }
+      ],
       "emotional_arc": {
         "stages": [
+          "hook",
           "tense",
+          "determined",
+          "curious",
+          "tense",
+          "scared",
+          "tense",
+          "scared",
+          "neutral",
+          "determined",
+          "neutral",
+          "scared",
+          "determined",
+          "smug",
+          "neutral",
+          "determined",
+          "neutral",
+          "determined",
+          "tense",
+          "warm",
+          "happy",
+          "warm",
+          "curious",
+          "neutral",
+          "tense",
+          "determined",
+          "triumph",
+          "determined",
+          "tense",
+          "smug",
           "twist",
           "triumph",
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "neutral",
+          "curious",
+          "neutral",
+          "determined",
+          "scared",
+          "smug",
+          "determined",
+          "triumph",
+          "neutral",
+          "curious",
+          "tense",
+          "sad",
+          "tense",
+          "determined",
+          "sad",
           "warm",
-          "happy"
+          "triumph",
+          "tense",
+          "scared",
+          "tense",
+          "determined",
+          "scared",
+          "warm",
+          "sad",
+          "determined",
+          "tense",
+          "determined",
+          "warm",
+          "triumph",
+          "happy",
+          "scared",
+          "triumph",
+          "curious",
+          "determined",
+          "happy",
+          "warm",
+          "happy",
+          "warm",
+          "triumph",
+          "tense",
+          "smug",
+          "twist",
+          "triumph",
+          "scared",
+          "happy",
+          "triumph",
+          "curious",
+          "warm",
+          "sad",
+          "determined",
+          "happy",
+          "warm",
+          "triumph",
+          "happy",
+          "warm",
+          "determined",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "determined",
+          "curious",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "curious",
+          "warm",
+          "happy",
+          "curious",
+          "determined",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "happy",
+          "warm",
+          "triumph",
+          "warm"
         ],
-        "opening": "tense",
-        "turning_point": "triumph",
-        "closing": "happy"
+        "opening": "hook",
+        "turning_point": "twist",
+        "closing": "warm",
+        "min_tension": 0.1,
+        "peak_tension": 1.0
       },
       "characters_featured": [
         "kai",
-        "zoe",
         "liam",
         "nora",
-        "todd"
+        "todd",
+        "zoe"
       ],
-      "status": "planned"
+      "character_voices": {
+        "kai": "en-US-GuyNeural",
+        "zoe": "en-US-EmmaMultilingualNeural",
+        "liam": "en-CA-LiamNeural",
+        "nora": "en-CA-ClaraNeural",
+        "todd": "en-US-ChristopherNeural"
+      },
+      "status": "completed"
     }
   ],
-  "unresolved_plot_points": [
-    "Why the Academy's ranking bell skipped an entire semester of transcripts",
-    "What Nora locked inside the cedar vault beneath Studio Four",
-    "Whether Liam will return the stolen prototype notes before finals"
+  "unresolved_plot_points": [],
+  "resolved_plot_points": [
+    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): Why the Academy's ranking bell skipped an entire semester of transcripts",
+    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): What Nora locked inside the cedar vault beneath Studio Four",
+    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): Whether Liam will return the stolen prototype notes before finals"
   ],
-  "resolved_plot_points": [],
   "timeline": [
     {
       "episode": 1,
@@ -416,16 +589,21 @@
     },
     {
       "episode": 5,
-      "title": "Every Lie Subtracts One Level",
+      "title": "Every Lie Subtracts One Level Overhead",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "status": "planned",
+      "status": "completed",
       "events": [
-        "The truth behind In This World: Hidden Simulation Laws flips the opening rule upside down, healing fractured bonds and setting a new normal."
+        "In this town, truth is a currency that depreciates if you hold it too long.",
+        "It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog.",
+        "I couldn't, the gate locked the moment I tried to leave.",
+        "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge."
       ],
       "characters_featured": [
         "kai",
-        "zoe",
-        "liam"
+        "liam",
+        "nora",
+        "todd",
+        "zoe"
       ]
     }
   ],
@@ -474,6 +652,21 @@
       "parent_episode": 3,
       "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
+    },
+    {
+      "id": "promptlogic_s6_in_this_world_hidden_simulation_laws_ep5_spinoff",
+      "title": "Kai's Detour After Every Lie Subtracts One Level ",
+      "topic": "In this world, one small leftover rule from Every Lie Subtracts One Level Overhead catches Kai and Zoe off guard",
+      "hook": "In this world, nobody touches that rule twice.",
+      "featured_characters": [
+        "kai",
+        "zoe"
+      ],
+      "setting": "lab_studio",
+      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'Every Lie Subtracts One Level Overhead', playable cleanly with zero prior episode context.",
+      "parent_episode": 5,
+      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
