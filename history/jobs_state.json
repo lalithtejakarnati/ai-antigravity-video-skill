@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T10:57:01.656042+00:00",
+  "updated_at": "2026-12-22T11:13:09.177343+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,100 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 16,
+  "total_jobs": 17,
   "counts": {
     "pending": 0,
     "running": 6,
     "completed": 0,
-    "failed": 10,
+    "failed": 11,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_e478f3d469a1",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "In This World: Hidden Simulation Laws",
+      "episode": 5,
+      "idempotency_key": "promptlogic:long:2026-12-22:In This World: Hidden Simulation Laws",
+      "status": "failed",
+      "current_stage": "upload",
+      "next_stage": "upload",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa"
+      ],
+      "remaining_stages": [
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-zero-point-truth-filter/renders/promptlogic-the-zero-point-truth-filter_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-22T09:25:24.415625+00:00",
+        "story_bible": "2026-12-22T09:26:28.585229+00:00",
+        "script": "2026-12-22T09:26:28.588626+00:00",
+        "continuity": "2026-12-22T09:26:28.590990+00:00",
+        "tts": "2026-12-22T09:27:40.780487+00:00",
+        "words": "2026-12-22T09:29:51.651807+00:00",
+        "mix": "2026-12-22T09:30:16.417761+00:00",
+        "render": "2026-12-22T11:12:38.259063+00:00",
+        "thumbnail": "2026-12-22T11:12:40.549641+00:00",
+        "qa": "2026-12-22T11:13:08.313284+00:00"
+      },
+      "metadata": {
+        "topic": "The Zero-Point Truth Filter",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "duplicate_blocked",
+      "failed_stage": "upload",
+      "next_retry_at": "2026-12-22T11:13:39.175369+00:00",
+      "created_at": "2026-12-22T09:25:24.403600+00:00",
+      "updated_at": "2026-12-22T11:13:09.175369+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_4fab2c0cfd53",
       "channel_id": "promptlogic",
