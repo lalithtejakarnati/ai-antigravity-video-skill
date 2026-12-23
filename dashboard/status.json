@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T09:13:17.529637+00:00",
+  "generated_at": "2026-12-23T10:53:30.127842+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,15 +39,15 @@
           "next_utc": "2026-12-24T10:00:00Z",
           "next_local": "2026-12-24 03:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1486.7
+          "minutes_until": 1386.5
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "11:45:00",
-          "next_utc": "2026-12-23T11:45:00Z",
-          "next_local": "2026-12-23 05:15 PM IST",
-          "today_covered": false,
-          "minutes_until": 151.7
+          "next_utc": "2026-12-24T11:45:00Z",
+          "next_local": "2026-12-24 05:15 PM IST",
+          "today_covered": true,
+          "minutes_until": 1491.5
         }
       },
       "series": {
@@ -277,19 +277,18 @@
         ],
         "unresolved_plot_points": [
           "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
-          "How Maya's missing older brother's compass ended up inside Marta's archive",
-          "Aftermath from Every Promise Binds Your Wrist in Gold: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
+          "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
+          "How Maya's missing older brother's compass ended up inside Marta's archive"
         ],
         "aesthetic": "warm mystery amber and twilight slate",
         "summary": "5 recurring characters \u00b7 3 world rules."
       },
       "queues": {
-        "short_count": 19,
+        "short_count": 18,
         "long_count": 0,
         "other_count": 0,
-        "total_count": 19,
+        "total_count": 18,
         "short_items": [
-          "[SHORT] Category 4: In This World You Swap Lives Daily",
           "[SHORT] Category 4: In This Town Looking Up Is Banned",
           "[SHORT] Category 4: In This Town Mirrors Show Tomorrow",
           "[SHORT] Category 4: In This World Rain Falls Up When You Lie",
@@ -298,21 +297,43 @@
           "[SHORT] Category 4: In This Town Shadows Freeze At Sunrise",
           "[SHORT] Category 4: Every Bench Remembers Every Secret Word",
           "[SHORT] Category 4: In This World Gravity Flips On Fridays",
-          "[SHORT] Category 4: Never Whistle Inside The Old Train Tunnel"
+          "[SHORT] Category 4: Never Whistle Inside The Old Train Tunnel",
+          "[SHORT] Category 4: In This Town Your Watch Runs Backwards"
         ],
         "long_items": []
       },
       "uploads": {
-        "total_videos": 62,
-        "shorts_count": 31,
+        "total_videos": 63,
+        "shorts_count": 32,
         "long_count": 31,
-        "verified_public_count": 60,
+        "verified_public_count": 61,
         "scheduled_waiting_count": 1,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
-        "total_views": 20386,
+        "total_views": 20415,
         "total_likes": 252,
         "recent": [
+          {
+            "channel_id": "backpage",
+            "channel_name": "The Back Page",
+            "video_id": "B8Y3oU0vWRo",
+            "title": "In This World You Swap Lives Daily #shorts",
+            "format": "short",
+            "style": "block-story",
+            "privacy": "private",
+            "publish_at": "2026-12-23T11:45:00Z",
+            "published_at": "2026-12-23T10:52:44.309444+00:00",
+            "verified_public": false,
+            "verified_at": "2026-12-23T10:53:29.027115+00:00",
+            "verification_status": "SCHEDULED_WAITING",
+            "verification_error": null,
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "avg_view_percentage": null,
+            "url": "https://youtu.be/B8Y3oU0vWRo",
+            "studio_url": "https://studio.youtube.com/video/B8Y3oU0vWRo/edit"
+          },
           {
             "channel_id": "backpage",
             "channel_name": "The Back Page",
@@ -320,14 +341,14 @@
             "title": "Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)",
             "format": "long",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-23T10:00:00Z",
             "published_at": "2026-12-23T09:12:39.722845+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-23T09:13:16.572389+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 0,
+            "views": 2,
             "likes": 0,
             "comments": 0,
             "avg_view_percentage": null,
@@ -345,7 +366,7 @@
             "publish_at": "2026-12-22T10:00:00Z",
             "published_at": "2026-12-22T08:30:19.381072+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 23,
@@ -366,10 +387,10 @@
             "publish_at": "2026-12-21T11:20:00Z",
             "published_at": "2026-12-21T11:11:05.586009+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 871,
+            "views": 898,
             "likes": 9,
             "comments": 0,
             "avg_view_percentage": null,
@@ -387,7 +408,7 @@
             "publish_at": "2026-12-19T11:45:00Z",
             "published_at": "2026-12-19T09:41:01.573125+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 972,
@@ -408,7 +429,7 @@
             "publish_at": "2026-12-17T11:45:00Z",
             "published_at": "2026-12-17T10:32:16.354561+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1399,
@@ -429,7 +450,7 @@
             "publish_at": "2026-12-17T10:00:00Z",
             "published_at": "2026-12-17T07:52:41.058348+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 115,
@@ -450,7 +471,7 @@
             "publish_at": "2026-12-16T11:45:00Z",
             "published_at": "2026-12-16T10:32:13.002517+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1233,
@@ -471,7 +492,7 @@
             "publish_at": "2026-12-16T10:00:00Z",
             "published_at": "2026-12-16T07:52:19.012833+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 40,
@@ -492,7 +513,7 @@
             "publish_at": "2026-12-15T11:45:00Z",
             "published_at": "2026-12-15T09:37:31.250617+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1119,
@@ -513,7 +534,7 @@
             "publish_at": "2026-12-15T10:00:00Z",
             "published_at": "2026-12-15T07:53:04.783425+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 152,
@@ -534,7 +555,7 @@
             "publish_at": "2026-12-14T10:00:00Z",
             "published_at": "2026-12-14T07:48:41.958416+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
+            "verified_at": "2026-12-23T10:43:00.586741+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 129,
@@ -543,69 +564,48 @@
             "avg_view_percentage": null,
             "url": "https://youtu.be/O41xcOdjvXQ",
             "studio_url": "https://studio.youtube.com/video/O41xcOdjvXQ/edit"
-          },
-          {
-            "channel_id": "backpage",
-            "channel_name": "The Back Page",
-            "video_id": "Y4Sc4Xdmpac",
-            "title": "In This World You Restart At Zero #shorts",
-            "format": "short",
-            "style": "block-story",
-            "privacy": "public",
-            "publish_at": "2026-12-13T11:45:00Z",
-            "published_at": "2026-12-13T10:33:32.629883+00:00",
-            "verified_public": true,
-            "verified_at": "2026-12-23T06:59:24.024967+00:00",
-            "verification_status": "VERIFIED_PUBLIC",
-            "verification_error": null,
-            "views": 1224,
-            "likes": 15,
-            "comments": 0,
-            "avg_view_percentage": null,
-            "url": "https://youtu.be/Y4Sc4Xdmpac",
-            "studio_url": "https://studio.youtube.com/video/Y4Sc4Xdmpac/edit"
           }
         ]
       },
       "analytics_insights": {
         "channel_id": "backpage",
-        "generated_at": "2026-12-23T06:59:24.024967+00:00",
-        "total_videos": 61,
-        "verified_public_count": 60,
+        "generated_at": "2026-12-23T10:43:00.586741+00:00",
+        "total_videos": 62,
+        "verified_public_count": 61,
         "analytics_api_enabled": false,
         "format_breakdown": {
           "short": {
             "count": 31,
-            "total_views": 19209,
+            "total_views": 19236,
             "total_likes": 231,
-            "avg_views": 619.6,
-            "damped_views": 610.8,
+            "avg_views": 620.5,
+            "damped_views": 611.7,
             "like_rate": 0.012,
             "avg_retention_pct": null,
-            "score": 684.24
+            "score": 685.18
           },
           "long": {
-            "count": 30,
-            "total_views": 1177,
+            "count": 31,
+            "total_views": 1179,
             "total_likes": 21,
-            "avg_views": 39.2,
-            "damped_views": 35.1,
+            "avg_views": 38.0,
+            "damped_views": 33.9,
             "like_rate": 0.0178,
             "avg_retention_pct": null,
-            "score": 41.33
+            "score": 39.97
           }
         },
         "top_styles": [
           {
             "style": "block-story",
-            "count": 32,
-            "total_views": 13808,
+            "count": 33,
+            "total_views": 13837,
             "total_likes": 141,
-            "avg_views": 431.5,
-            "damped_views": 413.6,
+            "avg_views": 419.3,
+            "damped_views": 401.2,
             "like_rate": 0.0102,
             "avg_retention_pct": null,
-            "score": 455.87
+            "score": 442.11
           },
           {
             "style": "inside-out",
@@ -722,13 +722,13 @@
           {
             "theme": "in_this_town_rules",
             "count": 10,
-            "total_views": 5739,
+            "total_views": 5766,
             "total_likes": 60,
-            "avg_views": 573.9,
-            "damped_views": 561.5,
-            "like_rate": 0.0105,
+            "avg_views": 576.6,
+            "damped_views": 564.9,
+            "like_rate": 0.0104,
             "avg_retention_pct": null,
-            "score": 620.2
+            "score": 623.65
           },
           {
             "theme": "sleep_and_midnight",
@@ -753,17 +753,6 @@
             "score": 489.73
           },
           {
-            "theme": "lies_and_truth",
-            "count": 8,
-            "total_views": 2713,
-            "total_likes": 25,
-            "avg_views": 339.1,
-            "damped_views": 254.5,
-            "like_rate": 0.0092,
-            "avg_retention_pct": null,
-            "score": 277.95
-          },
-          {
             "theme": "forbidden_warnings",
             "count": 8,
             "total_views": 2546,
@@ -773,6 +762,17 @@
             "like_rate": 0.0145,
             "avg_retention_pct": null,
             "score": 272.4
+          },
+          {
+            "theme": "lies_and_truth",
+            "count": 9,
+            "total_views": 2715,
+            "total_likes": 25,
+            "avg_views": 301.7,
+            "damped_views": 220.3,
+            "like_rate": 0.0092,
+            "avg_retention_pct": null,
+            "score": 240.57
           },
           {
             "theme": "category_4",
@@ -1061,7 +1061,7 @@
           }
         ],
         "recommendations": [
-          "Top visual style is 'block-story' (damped_views=413.6, score=455.87).",
+          "Top visual style is 'block-story' (damped_views=401.2, score=442.11).",
           "Highest-performing story motif is 'general' (672.6 avg views across 5 videos).",
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
@@ -1086,7 +1086,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1107,7 +1107,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1128,7 +1128,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1149,7 +1149,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1170,7 +1170,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1191,7 +1191,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         }
       ]
     },
@@ -1235,15 +1235,15 @@
           "next_utc": "2026-12-24T14:30:00Z",
           "next_local": "2026-12-24 08:00 PM IST",
           "today_covered": true,
-          "minutes_until": 1756.7
+          "minutes_until": 1656.5
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "17:00:00",
-          "next_utc": "2026-12-23T17:00:00Z",
-          "next_local": "2026-12-23 10:30 PM IST",
-          "today_covered": false,
-          "minutes_until": 466.7
+          "next_utc": "2026-12-24T17:00:00Z",
+          "next_local": "2026-12-24 10:30 PM IST",
+          "today_covered": true,
+          "minutes_until": 1806.5
         }
       },
       "series": {
@@ -1473,19 +1473,17 @@
         "unresolved_plot_points": [
           "Who swapped Liam's clean deployment script for a rigged metric multiplier",
           "Why Nora erased her own name from Meridian Commons' founding architecture",
-          "How the city's central daylight scheduler decides whose hours count double",
-          "Aftermath from When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next."
+          "How the city's central daylight scheduler decides whose hours count double"
         ],
         "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
         "summary": "5 recurring characters \u00b7 3 world rules."
       },
       "queues": {
-        "short_count": 18,
+        "short_count": 17,
         "long_count": 0,
         "other_count": 0,
-        "total_count": 18,
+        "total_count": 17,
         "short_items": [
-          "[SHORT] Category 2: You See Floating Prices Over People",
           "[SHORT] Category 1: What If Every Lie Subtracted One Level",
           "[SHORT] Category 1: In This City Pings Weigh Five Pounds Each",
           "[SHORT] Category 2: In This World Kindness Charges Phones",
@@ -1494,21 +1492,43 @@
           "[SHORT] Category 1: In This World Open Tabs Follow You Outside",
           "[SHORT] Category 2: In This Town Teaching Unlocks Secret Ink",
           "[SHORT] Category 1: What If Pressing Undo Rewound Real Coffee",
-          "[SHORT] Category 2: In This City Apologies Clear Traffic Cones"
+          "[SHORT] Category 2: In This City Apologies Clear Traffic Cones",
+          "[SHORT] Category 1: In This World Red Tiles Freeze Your Age"
         ],
         "long_items": []
       },
       "uploads": {
-        "total_videos": 61,
-        "shorts_count": 26,
+        "total_videos": 62,
+        "shorts_count": 27,
         "long_count": 35,
         "verified_public_count": 60,
-        "scheduled_waiting_count": 1,
+        "scheduled_waiting_count": 2,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
-        "total_views": 5631,
+        "total_views": 5633,
         "total_likes": 74,
         "recent": [
+          {
+            "channel_id": "promptlogic",
+            "channel_name": "Practical Tech & Career Lab",
+            "video_id": "y5iIjpUmqIQ",
+            "title": "You See Floating Prices Over People #shorts",
+            "format": "short",
+            "style": "block-story",
+            "privacy": "private",
+            "publish_at": "2026-12-23T17:00:00Z",
+            "published_at": "2026-12-23T10:48:41.896578+00:00",
+            "verified_public": false,
+            "verified_at": "2026-12-23T10:53:29.027115+00:00",
+            "verification_status": "SCHEDULED_WAITING",
+            "verification_error": null,
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "avg_view_percentage": null,
+            "url": "https://youtu.be/y5iIjpUmqIQ",
+            "studio_url": "https://studio.youtube.com/video/y5iIjpUmqIQ/edit"
+          },
           {
             "channel_id": "promptlogic",
             "channel_name": "Practical Tech & Career Lab",
@@ -1520,7 +1540,7 @@
             "publish_at": "2026-12-23T14:30:00Z",
             "published_at": "2026-12-23T09:07:34.721683+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-23T09:13:16.572389+00:00",
+            "verified_at": "2026-12-23T10:53:29.027115+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -1541,10 +1561,10 @@
             "publish_at": "2026-12-22T14:30:00Z",
             "published_at": "2026-12-22T08:40:55.915983+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 5,
+            "views": 6,
             "likes": 1,
             "comments": 0,
             "avg_view_percentage": null,
@@ -1562,7 +1582,7 @@
             "publish_at": "2026-12-20T17:00:00Z",
             "published_at": "2026-12-20T09:47:29.089639+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 858,
@@ -1583,7 +1603,7 @@
             "publish_at": "2026-12-18T17:00:00Z",
             "published_at": "2026-12-18T04:21:35.926868+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1098,
@@ -1604,7 +1624,7 @@
             "publish_at": "2026-12-17T17:00:00Z",
             "published_at": "2026-12-17T10:34:22.896350+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 376,
@@ -1625,7 +1645,7 @@
             "publish_at": "2026-12-17T14:30:00Z",
             "published_at": "2026-12-17T08:25:30.143354+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 6,
@@ -1646,7 +1666,7 @@
             "publish_at": "2026-12-16T17:00:00Z",
             "published_at": "2026-12-16T10:34:21.725585+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 19,
@@ -1667,7 +1687,7 @@
             "publish_at": "2026-12-16T14:30:00Z",
             "published_at": "2026-12-16T08:25:54.043110+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 3,
@@ -1688,7 +1708,7 @@
             "publish_at": "2026-12-15T17:00:00Z",
             "published_at": "2026-12-15T09:38:57.060727+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 227,
@@ -1709,7 +1729,7 @@
             "publish_at": "2026-12-15T14:30:00Z",
             "published_at": "2026-12-15T08:29:19.216167+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 4,
@@ -1730,7 +1750,7 @@
             "publish_at": "2026-12-14T14:30:00Z",
             "published_at": "2026-12-14T08:21:15.997452+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
+            "verified_at": "2026-12-23T10:42:42.840029+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 2,
@@ -1739,69 +1759,48 @@
             "avg_view_percentage": null,
             "url": "https://youtu.be/DDX7u_GLe2A",
             "studio_url": "https://studio.youtube.com/video/DDX7u_GLe2A/edit"
-          },
-          {
-            "channel_id": "promptlogic",
-            "channel_name": "Practical Tech & Career Lab",
-            "video_id": "ofB5TVQ6OuE",
-            "title": "What If Everyone Had A Life Level HUD #shorts",
-            "format": "short",
-            "style": "block-story",
-            "privacy": "public",
-            "publish_at": "2026-12-13T17:00:00Z",
-            "published_at": "2026-12-13T10:37:37.664562+00:00",
-            "verified_public": true,
-            "verified_at": "2026-12-23T07:00:17.202207+00:00",
-            "verification_status": "VERIFIED_PUBLIC",
-            "verification_error": null,
-            "views": 26,
-            "likes": 3,
-            "comments": 0,
-            "avg_view_percentage": null,
-            "url": "https://youtu.be/ofB5TVQ6OuE",
-            "studio_url": "https://studio.youtube.com/video/ofB5TVQ6OuE/edit"
           }
         ]
       },
       "analytics_insights": {
         "channel_id": "promptlogic",
-        "generated_at": "2026-12-23T07:00:17.202207+00:00",
-        "total_videos": 60,
+        "generated_at": "2026-12-23T10:42:42.840029+00:00",
+        "total_videos": 61,
         "verified_public_count": 60,
         "analytics_api_enabled": false,
         "format_breakdown": {
           "long": {
-            "count": 34,
-            "total_views": 313,
+            "count": 35,
+            "total_views": 314,
             "total_likes": 18,
-            "avg_views": 9.2,
-            "damped_views": 8.3,
-            "like_rate": 0.0575,
+            "avg_views": 9.0,
+            "damped_views": 8.1,
+            "like_rate": 0.0573,
             "avg_retention_pct": null,
-            "score": 13.04
+            "score": 12.68
           },
           "short": {
             "count": 26,
-            "total_views": 5318,
+            "total_views": 5319,
             "total_likes": 56,
-            "avg_views": 204.5,
-            "damped_views": 165.2,
+            "avg_views": 204.6,
+            "damped_views": 165.3,
             "like_rate": 0.0105,
             "avg_retention_pct": null,
-            "score": 182.65
+            "score": 182.69
           }
         },
         "top_styles": [
           {
             "style": "block-story",
-            "count": 20,
-            "total_views": 4067,
+            "count": 21,
+            "total_views": 4068,
             "total_likes": 39,
-            "avg_views": 203.3,
-            "damped_views": 150.9,
+            "avg_views": 193.7,
+            "damped_views": 143.1,
             "like_rate": 0.0096,
             "avg_retention_pct": null,
-            "score": 165.36
+            "score": 156.77
           },
           {
             "style": "inside-out",
@@ -1828,13 +1827,13 @@
           {
             "style": "chat-drama",
             "count": 1,
-            "total_views": 68,
+            "total_views": 69,
             "total_likes": 1,
-            "avg_views": 68.0,
-            "damped_views": 68.0,
-            "like_rate": 0.0147,
+            "avg_views": 69.0,
+            "damped_views": 69.0,
+            "like_rate": 0.0145,
             "avg_retention_pct": null,
-            "score": 78.0
+            "score": 79.0
           },
           {
             "style": "hyper-frame",
@@ -1927,17 +1926,6 @@
             "score": 51.49
           },
           {
-            "theme": "category_2",
-            "count": 5,
-            "total_views": 666,
-            "total_likes": 9,
-            "avg_views": 133.2,
-            "damped_views": 43.3,
-            "like_rate": 0.0135,
-            "avg_retention_pct": null,
-            "score": 49.19
-          },
-          {
             "theme": "money_and_wealth",
             "count": 13,
             "total_views": 1781,
@@ -1951,13 +1939,13 @@
           {
             "theme": "in_this_world_rules",
             "count": 10,
-            "total_views": 674,
+            "total_views": 675,
             "total_likes": 6,
-            "avg_views": 67.4,
-            "damped_views": 37.0,
+            "avg_views": 67.5,
+            "damped_views": 37.1,
             "like_rate": 0.0089,
             "avg_retention_pct": null,
-            "score": 40.29
+            "score": 40.42
           },
           {
             "theme": "sleep_and_midnight",
@@ -1971,26 +1959,37 @@
             "score": 39.0
           },
           {
+            "theme": "category_2",
+            "count": 6,
+            "total_views": 666,
+            "total_likes": 9,
+            "avg_views": 111.0,
+            "damped_views": 34.0,
+            "like_rate": 0.0135,
+            "avg_retention_pct": null,
+            "score": 38.59
+          },
+          {
             "theme": "category_4",
             "count": 14,
-            "total_views": 289,
+            "total_views": 290,
             "total_likes": 11,
-            "avg_views": 20.6,
+            "avg_views": 20.7,
             "damped_views": 18.4,
-            "like_rate": 0.0381,
+            "like_rate": 0.0379,
             "avg_retention_pct": null,
-            "score": 25.43
+            "score": 25.4
           },
           {
             "theme": "ai_and_simulation",
             "count": 18,
-            "total_views": 1289,
+            "total_views": 1290,
             "total_likes": 20,
-            "avg_views": 71.6,
-            "damped_views": 11.9,
+            "avg_views": 71.7,
+            "damped_views": 12.0,
             "like_rate": 0.0155,
             "avg_retention_pct": null,
-            "score": 13.79
+            "score": 13.86
           },
           {
             "theme": "in_this_city_rules",
@@ -2006,13 +2005,13 @@
           {
             "theme": "lies_and_truth",
             "count": 5,
-            "total_views": 175,
+            "total_views": 176,
             "total_likes": 4,
-            "avg_views": 35.0,
-            "damped_views": 4.0,
-            "like_rate": 0.0229,
+            "avg_views": 35.2,
+            "damped_views": 4.3,
+            "like_rate": 0.0227,
             "avg_retention_pct": null,
-            "score": 4.91
+            "score": 5.32
           }
         ],
         "top_tags": [
@@ -2235,7 +2234,7 @@
           }
         ],
         "recommendations": [
-          "Top visual style is 'block-story' (damped_views=150.9, score=165.36).",
+          "Top visual style is 'block-story' (damped_views=143.1, score=156.77).",
           "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
@@ -2260,7 +2259,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2281,7 +2280,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2302,7 +2301,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2323,7 +2322,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2344,7 +2343,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2365,18 +2364,39 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         }
       ]
     }
   },
   "uploads": {
-    "total": 123,
-    "verified_public_count": 120,
-    "scheduled_waiting_count": 2,
+    "total": 125,
+    "verified_public_count": 121,
+    "scheduled_waiting_count": 3,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
+      {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
+        "video_id": "y5iIjpUmqIQ",
+        "title": "You See Floating Prices Over People #shorts",
+        "format": "short",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-23T17:00:00Z",
+        "published_at": "2026-12-23T10:48:41.896578+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/y5iIjpUmqIQ",
+        "studio_url": "https://studio.youtube.com/video/y5iIjpUmqIQ/edit"
+      },
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -2388,7 +2408,7 @@
         "publish_at": "2026-12-23T14:30:00Z",
         "published_at": "2026-12-23T09:07:34.721683+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-23T09:13:16.572389+00:00",
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2401,26 +2421,47 @@
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
-        "video_id": "t7kNENEqrXw",
-        "title": "Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)",
-        "format": "long",
+        "video_id": "B8Y3oU0vWRo",
+        "title": "In This World You Swap Lives Daily #shorts",
+        "format": "short",
         "style": "block-story",
         "privacy": "private",
-        "publish_at": "2026-12-23T10:00:00Z",
-        "published_at": "2026-12-23T09:12:39.722845+00:00",
+        "publish_at": "2026-12-23T11:45:00Z",
+        "published_at": "2026-12-23T10:52:44.309444+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-23T09:13:16.572389+00:00",
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
-        "url": "https://youtu.be/t7kNENEqrXw",
-        "studio_url": "https://studio.youtube.com/video/t7kNENEqrXw/edit"
+        "url": "https://youtu.be/B8Y3oU0vWRo",
+        "studio_url": "https://studio.youtube.com/video/B8Y3oU0vWRo/edit"
       }
     ],
     "verified_public": [
+      {
+        "channel_id": "backpage",
+        "channel_name": "The Back Page",
+        "video_id": "t7kNENEqrXw",
+        "title": "Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "public",
+        "publish_at": "2026-12-23T10:00:00Z",
+        "published_at": "2026-12-23T09:12:39.722845+00:00",
+        "verified_public": true,
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
+        "verification_error": null,
+        "views": 2,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/t7kNENEqrXw",
+        "studio_url": "https://studio.youtube.com/video/t7kNENEqrXw/edit"
+      },
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -2432,10 +2473,10 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 5,
+        "views": 6,
         "likes": 1,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2453,7 +2494,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 23,
@@ -2474,10 +2515,10 @@
         "publish_at": "2026-12-21T11:20:00Z",
         "published_at": "2026-12-21T11:11:05.586009+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 871,
+        "views": 898,
         "likes": 9,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2495,7 +2536,7 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 858,
@@ -2516,7 +2557,7 @@
         "publish_at": "2026-12-19T11:45:00Z",
         "published_at": "2026-12-19T09:41:01.573125+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 972,
@@ -2537,7 +2578,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1098,
@@ -2558,7 +2599,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -2579,7 +2620,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -2600,7 +2641,7 @@
         "publish_at": "2026-12-17T11:45:00Z",
         "published_at": "2026-12-17T10:32:16.354561+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1399,
@@ -2621,7 +2662,7 @@
         "publish_at": "2026-12-17T10:00:00Z",
         "published_at": "2026-12-17T07:52:41.058348+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 115,
@@ -2642,7 +2683,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -2663,7 +2704,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -2684,7 +2725,7 @@
         "publish_at": "2026-12-16T11:45:00Z",
         "published_at": "2026-12-16T10:32:13.002517+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1233,
@@ -2705,7 +2746,7 @@
         "publish_at": "2026-12-16T10:00:00Z",
         "published_at": "2026-12-16T07:52:19.012833+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 40,
@@ -2726,7 +2767,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -2747,7 +2788,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -2768,7 +2809,7 @@
         "publish_at": "2026-12-15T11:45:00Z",
         "published_at": "2026-12-15T09:37:31.250617+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1119,
@@ -2789,7 +2830,7 @@
         "publish_at": "2026-12-15T10:00:00Z",
         "published_at": "2026-12-15T07:53:04.783425+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 152,
@@ -2810,7 +2851,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -2831,7 +2872,7 @@
         "publish_at": "2026-12-14T10:00:00Z",
         "published_at": "2026-12-14T07:48:41.958416+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 129,
@@ -2852,7 +2893,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -2873,7 +2914,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -2894,7 +2935,7 @@
         "publish_at": "2026-12-13T11:45:00Z",
         "published_at": "2026-12-13T10:33:32.629883+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1224,
@@ -2915,7 +2956,7 @@
         "publish_at": "2026-12-13T10:00:00Z",
         "published_at": "2026-12-13T07:50:26.266118+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 195,
@@ -2936,7 +2977,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -2957,7 +2998,7 @@
         "publish_at": "2026-12-12T11:45:00Z",
         "published_at": "2026-12-12T10:32:41.142468+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1171,
@@ -2978,7 +3019,7 @@
         "publish_at": "2026-12-12T10:00:00Z",
         "published_at": "2026-12-12T07:38:37.152494+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 110,
@@ -2999,7 +3040,7 @@
         "publish_at": "2026-12-11T17:00:00Z",
         "published_at": "2026-12-11T10:31:38.707508+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 45,
@@ -3020,7 +3061,7 @@
         "publish_at": "2026-12-11T14:30:00Z",
         "published_at": "2026-12-11T08:20:03.783359+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3029,27 +3070,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/V0mBa72J218",
         "studio_url": "https://studio.youtube.com/video/V0mBa72J218/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "JjrCtOiyl9g",
-        "title": "Sleep Is Illegal At Midnight (6 Stories) | In This Town: Forbidden World Rules (Ep. 4/5)",
-        "format": "long",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-11T10:00:00Z",
-        "published_at": "2026-12-11T07:51:00.678316+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 120,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/JjrCtOiyl9g",
-        "studio_url": "https://studio.youtube.com/video/JjrCtOiyl9g/edit"
       }
     ],
     "stuck_private": [],
@@ -3058,6 +3078,27 @@
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
+        "video_id": "y5iIjpUmqIQ",
+        "title": "You See Floating Prices Over People #shorts",
+        "format": "short",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-23T17:00:00Z",
+        "published_at": "2026-12-23T10:48:41.896578+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/y5iIjpUmqIQ",
+        "studio_url": "https://studio.youtube.com/video/y5iIjpUmqIQ/edit"
+      },
+      {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
         "video_id": "3mQUGlO8q0A",
         "title": "When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5)",
         "format": "long",
@@ -3066,7 +3107,7 @@
         "publish_at": "2026-12-23T14:30:00Z",
         "published_at": "2026-12-23T09:07:34.721683+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-23T09:13:16.572389+00:00",
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3079,18 +3120,39 @@
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
+        "video_id": "B8Y3oU0vWRo",
+        "title": "In This World You Swap Lives Daily #shorts",
+        "format": "short",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-23T11:45:00Z",
+        "published_at": "2026-12-23T10:52:44.309444+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-23T10:53:29.027115+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/B8Y3oU0vWRo",
+        "studio_url": "https://studio.youtube.com/video/B8Y3oU0vWRo/edit"
+      },
+      {
+        "channel_id": "backpage",
+        "channel_name": "The Back Page",
         "video_id": "t7kNENEqrXw",
         "title": "Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)",
         "format": "long",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T10:00:00Z",
         "published_at": "2026-12-23T09:12:39.722845+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T09:13:16.572389+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 0,
+        "views": 2,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3108,10 +3170,10 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 5,
+        "views": 6,
         "likes": 1,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3129,7 +3191,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 23,
@@ -3150,10 +3212,10 @@
         "publish_at": "2026-12-21T11:20:00Z",
         "published_at": "2026-12-21T11:11:05.586009+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 871,
+        "views": 898,
         "likes": 9,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3171,7 +3233,7 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 858,
@@ -3192,7 +3254,7 @@
         "publish_at": "2026-12-19T11:45:00Z",
         "published_at": "2026-12-19T09:41:01.573125+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 972,
@@ -3213,7 +3275,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1098,
@@ -3234,7 +3296,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -3255,7 +3317,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -3276,7 +3338,7 @@
         "publish_at": "2026-12-17T11:45:00Z",
         "published_at": "2026-12-17T10:32:16.354561+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1399,
@@ -3297,7 +3359,7 @@
         "publish_at": "2026-12-17T10:00:00Z",
         "published_at": "2026-12-17T07:52:41.058348+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 115,
@@ -3318,7 +3380,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3339,7 +3401,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -3360,7 +3422,7 @@
         "publish_at": "2026-12-16T11:45:00Z",
         "published_at": "2026-12-16T10:32:13.002517+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1233,
@@ -3381,7 +3443,7 @@
         "publish_at": "2026-12-16T10:00:00Z",
         "published_at": "2026-12-16T07:52:19.012833+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 40,
@@ -3402,7 +3464,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -3423,7 +3485,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3444,7 +3506,7 @@
         "publish_at": "2026-12-15T11:45:00Z",
         "published_at": "2026-12-15T09:37:31.250617+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1119,
@@ -3465,7 +3527,7 @@
         "publish_at": "2026-12-15T10:00:00Z",
         "published_at": "2026-12-15T07:53:04.783425+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 152,
@@ -3486,7 +3548,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3507,7 +3569,7 @@
         "publish_at": "2026-12-14T10:00:00Z",
         "published_at": "2026-12-14T07:48:41.958416+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 129,
@@ -3528,7 +3590,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -3549,7 +3611,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -3570,7 +3632,7 @@
         "publish_at": "2026-12-13T11:45:00Z",
         "published_at": "2026-12-13T10:33:32.629883+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1224,
@@ -3591,7 +3653,7 @@
         "publish_at": "2026-12-13T10:00:00Z",
         "published_at": "2026-12-13T07:50:26.266118+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 195,
@@ -3612,7 +3674,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -3633,7 +3695,7 @@
         "publish_at": "2026-12-12T11:45:00Z",
         "published_at": "2026-12-12T10:32:41.142468+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1171,
@@ -3654,7 +3716,7 @@
         "publish_at": "2026-12-12T10:00:00Z",
         "published_at": "2026-12-12T07:38:37.152494+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 110,
@@ -3675,7 +3737,7 @@
         "publish_at": "2026-12-11T17:00:00Z",
         "published_at": "2026-12-11T10:31:38.707508+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 45,
@@ -3696,7 +3758,7 @@
         "publish_at": "2026-12-11T14:30:00Z",
         "published_at": "2026-12-11T08:20:03.783359+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3717,7 +3779,7 @@
         "publish_at": "2026-12-11T10:00:00Z",
         "published_at": "2026-12-11T07:51:00.678316+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 120,
@@ -3759,7 +3821,7 @@
         "publish_at": null,
         "published_at": "2026-12-10T17:53:34.837245+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1116,
@@ -3780,7 +3842,7 @@
         "publish_at": "2026-12-10T17:00:00Z",
         "published_at": "2026-12-10T10:33:13.145943+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3801,7 +3863,7 @@
         "publish_at": "2026-12-10T14:30:00Z",
         "published_at": "2026-12-10T08:11:31.720456+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3822,7 +3884,7 @@
         "publish_at": "2026-12-10T11:45:00Z",
         "published_at": "2026-12-10T10:32:00.453580+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1246,
@@ -3843,7 +3905,7 @@
         "publish_at": "2026-12-10T10:00:00Z",
         "published_at": "2026-12-10T07:47:28.113169+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 11,
@@ -3864,7 +3926,7 @@
         "publish_at": "2026-12-09T17:00:00Z",
         "published_at": "2026-12-09T10:33:59.754529+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 5,
@@ -3885,7 +3947,7 @@
         "publish_at": "2026-12-09T14:30:00Z",
         "published_at": "2026-12-09T08:19:31.765522+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3906,7 +3968,7 @@
         "publish_at": "2026-12-09T11:45:00Z",
         "published_at": "2026-12-09T10:32:42.248583+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1236,
@@ -3927,7 +3989,7 @@
         "publish_at": "2026-12-09T10:00:00Z",
         "published_at": "2026-12-09T07:55:48.169340+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3948,7 +4010,7 @@
         "publish_at": "2026-12-08T17:00:00Z",
         "published_at": "2026-12-08T15:19:30.506626+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3969,7 +4031,7 @@
         "publish_at": null,
         "published_at": "2026-12-08T12:11:22.207037+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1068,
@@ -3990,7 +4052,7 @@
         "publish_at": null,
         "published_at": "2026-12-08T12:02:08.596778+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 55,
@@ -4011,7 +4073,7 @@
         "publish_at": "2026-12-07T17:00:00Z",
         "published_at": "2026-12-07T14:04:34.654593+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 9,
@@ -4032,7 +4094,7 @@
         "publish_at": "2026-12-07T14:30:00Z",
         "published_at": "2026-12-07T09:59:13.905436+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
+        "verified_at": "2026-12-23T10:42:42.840029+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
@@ -4053,7 +4115,7 @@
         "publish_at": "2026-12-07T14:15:00Z",
         "published_at": "2026-12-07T14:02:45.719518+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
+        "verified_at": "2026-12-23T10:43:00.586741+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1037,
@@ -4062,61 +4124,193 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/1naTAglsCtY",
         "studio_url": "https://studio.youtube.com/video/1naTAglsCtY/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "tphocVCu0Gc",
-        "title": "How One Human Survived 18 Minutes Clinically Dead | Inside the Breaking Point (Ep. 5/5)",
-        "format": "long",
-        "style": "inside-out",
-        "privacy": "public",
-        "publish_at": "2026-12-07T09:24:00Z",
-        "published_at": "2026-12-07T09:40:41.515973+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T06:59:24.024967+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 1,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/tphocVCu0Gc",
-        "studio_url": "https://studio.youtube.com/video/tphocVCu0Gc/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "mI33GtePBPc",
-        "title": "How a 1% Hidden Investment Fee Silently #shorts",
-        "format": "short",
-        "style": "paint-dude",
-        "privacy": "public",
-        "publish_at": "2026-12-06T17:00:00Z",
-        "published_at": "2026-12-06T12:28:08.402533+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T07:00:17.202207+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 15,
-        "likes": 0,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/mI33GtePBPc",
-        "studio_url": "https://studio.youtube.com/video/mI33GtePBPc/edit"
       }
     ]
   },
   "jobs": {
     "summary": {
-      "total": 20,
+      "total": 22,
       "succeeded": 0,
       "failed": 11,
-      "running": 9,
+      "running": 11,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_bd3b5e6bb506",
+        "channel_id": "backpage",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "backpage:short:2026-12-23:In This World You Swap Lives Daily",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/renders/backpage-in-this-world-you-swap-lives-daily.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/renders/backpage-in-this-world-you-swap-lives-daily_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/renders/backpage-in-this-world-you-swap-lives-daily.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-you-swap-lives-daily/renders/backpage-in-this-world-you-swap-lives-daily_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-23T10:43:00.885824+00:00",
+          "story_bible": "2026-12-23T10:43:41.621408+00:00",
+          "script": "2026-12-23T10:43:41.626503+00:00",
+          "continuity": "2026-12-23T10:43:41.630793+00:00",
+          "tts": "2026-12-23T10:43:45.700845+00:00",
+          "words": "2026-12-23T10:43:59.319303+00:00",
+          "mix": "2026-12-23T10:44:04.155922+00:00",
+          "render": "2026-12-23T10:52:30.613635+00:00",
+          "thumbnail": "2026-12-23T10:52:34.597596+00:00",
+          "qa": "2026-12-23T10:52:38.573891+00:00",
+          "upload": "2026-12-23T10:52:44.296361+00:00"
+        },
+        "metadata": {
+          "topic": "In This World You Swap Lives Daily",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "B8Y3oU0vWRo"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-23T10:43:00.868437+00:00",
+        "updated_at": "2026-12-23T10:52:44.296361+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_1aef8ff847db",
+        "channel_id": "promptlogic",
+        "format": "short",
+        "series_id": "",
+        "episode": 0,
+        "idempotency_key": "promptlogic:short:2026-12-23:You See Floating Prices Over People",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-23T10:42:43.166158+00:00",
+          "story_bible": "2026-12-23T10:43:23.131115+00:00",
+          "script": "2026-12-23T10:43:23.135314+00:00",
+          "continuity": "2026-12-23T10:43:23.138573+00:00",
+          "tts": "2026-12-23T10:43:27.466041+00:00",
+          "words": "2026-12-23T10:43:36.777996+00:00",
+          "mix": "2026-12-23T10:43:40.359942+00:00",
+          "render": "2026-12-23T10:48:28.771484+00:00",
+          "thumbnail": "2026-12-23T10:48:31.404397+00:00",
+          "qa": "2026-12-23T10:48:34.127978+00:00",
+          "upload": "2026-12-23T10:48:41.882968+00:00"
+        },
+        "metadata": {
+          "topic": "You See Floating Prices Over People",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "y5iIjpUmqIQ"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-23T10:42:43.159298+00:00",
+        "updated_at": "2026-12-23T10:48:41.882968+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_ce39a73c23df",
         "channel_id": "backpage",
@@ -7041,37 +7235,25 @@
       "channel_id": "backpage",
       "channel_name": "The Back Page",
       "handle": "@onthebackpage",
-      "format": "short",
-      "configured": true,
-      "slot_utc_hhmmss": "11:45:00",
-      "next_utc": "2026-12-23T11:45:00Z",
-      "next_local": "2026-12-23 05:15 PM IST",
-      "today_covered": false,
-      "minutes_until": 151.7
-    },
-    {
-      "channel_id": "promptlogic",
-      "channel_name": "Practical Tech & Career Lab",
-      "handle": "@promptlogiclab",
-      "format": "short",
-      "configured": true,
-      "slot_utc_hhmmss": "17:00:00",
-      "next_utc": "2026-12-23T17:00:00Z",
-      "next_local": "2026-12-23 10:30 PM IST",
-      "today_covered": false,
-      "minutes_until": 466.7
-    },
-    {
-      "channel_id": "backpage",
-      "channel_name": "The Back Page",
-      "handle": "@onthebackpage",
       "format": "long",
       "configured": true,
       "slot_utc_hhmmss": "10:00:00",
       "next_utc": "2026-12-24T10:00:00Z",
       "next_local": "2026-12-24 03:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1486.7
+      "minutes_until": 1386.5
+    },
+    {
+      "channel_id": "backpage",
+      "channel_name": "The Back Page",
+      "handle": "@onthebackpage",
+      "format": "short",
+      "configured": true,
+      "slot_utc_hhmmss": "11:45:00",
+      "next_utc": "2026-12-24T11:45:00Z",
+      "next_local": "2026-12-24 05:15 PM IST",
+      "today_covered": true,
+      "minutes_until": 1491.5
     },
     {
       "channel_id": "promptlogic",
@@ -7083,7 +7265,19 @@
       "next_utc": "2026-12-24T14:30:00Z",
       "next_local": "2026-12-24 08:00 PM IST",
       "today_covered": true,
-      "minutes_until": 1756.7
+      "minutes_until": 1656.5
+    },
+    {
+      "channel_id": "promptlogic",
+      "channel_name": "Practical Tech & Career Lab",
+      "handle": "@promptlogiclab",
+      "format": "short",
+      "configured": true,
+      "slot_utc_hhmmss": "17:00:00",
+      "next_utc": "2026-12-24T17:00:00Z",
+      "next_local": "2026-12-24 10:30 PM IST",
+      "today_covered": true,
+      "minutes_until": 1806.5
     }
   ],
   "style_winners": {
@@ -7243,7 +7437,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7264,7 +7458,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7285,7 +7479,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7306,7 +7500,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7327,7 +7521,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7348,7 +7542,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T06:59:24.790338+00:00"
+          "updated_at": "2026-12-23T10:43:00.930663+00:00"
         }
       ],
       "promptlogic": [
@@ -7371,7 +7565,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7392,7 +7586,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7413,7 +7607,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7434,7 +7628,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7455,7 +7649,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7476,7 +7670,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T07:00:18.441671+00:00"
+          "updated_at": "2026-12-23T10:42:43.195898+00:00"
         }
       ]
     },
@@ -7500,7 +7694,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7521,7 +7715,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7542,7 +7736,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7563,7 +7757,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7584,7 +7778,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7605,7 +7799,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T06:59:24.790338+00:00"
+        "updated_at": "2026-12-23T10:43:00.930663+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7626,7 +7820,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7647,7 +7841,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7668,7 +7862,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7689,7 +7883,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7710,7 +7904,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7731,7 +7925,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T07:00:18.441671+00:00"
+        "updated_at": "2026-12-23T10:42:43.195898+00:00"
       }
     ]
   },
