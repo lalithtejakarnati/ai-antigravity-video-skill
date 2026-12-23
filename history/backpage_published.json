@@ -42,11 +42,18 @@
         "views": 4,
         "likes": 1,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2642964,
+        "views": 4,
+        "likes": 1,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -93,11 +100,18 @@
         "views": 1208,
         "likes": 14,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2644764,
+        "views": 1208,
+        "likes": 14,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -144,11 +158,18 @@
         "views": 33,
         "likes": 0,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2643264,
+        "views": 33,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -163,8 +184,8 @@
     "published_at": "2026-11-22T16:10:00Z",
     "privacy": "public",
     "watch_url": "https://youtu.be/mxW3SksBSyw",
-    "views": 175,
-    "likes": 5,
+    "views": 176,
+    "likes": 4,
     "comments": 0,
     "duration": 50.0,
     "analytics_snapshots": {
@@ -195,11 +216,18 @@
         "views": 175,
         "likes": 5,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2645364,
+        "views": 176,
+        "likes": 4,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -246,11 +274,18 @@
         "views": 1492,
         "likes": 37,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2645664,
+        "views": 1496,
+        "likes": 37,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -297,11 +332,18 @@
         "views": 450,
         "likes": 6,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2654004,
+        "views": 450,
+        "likes": 6,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -347,11 +389,18 @@
         "views": 230,
         "likes": 3,
         "comments": 0
+      },
+      "30d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 2650432,
+        "views": 230,
+        "likes": 3,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -398,9 +447,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -447,9 +496,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -498,9 +547,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -549,9 +598,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -600,9 +649,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -651,9 +700,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -702,9 +751,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -753,9 +802,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -804,9 +853,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -855,9 +904,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -906,9 +955,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -957,9 +1006,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1008,9 +1057,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1059,9 +1108,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1110,9 +1159,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1161,9 +1210,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1176,7 +1225,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 960.0,
-    "views": 12,
+    "views": 13,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-11-29T15:11:59.226965+00:00",
@@ -1212,9 +1261,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1263,9 +1312,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1314,9 +1363,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1365,9 +1414,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1418,9 +1467,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1471,9 +1520,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1524,9 +1573,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1577,9 +1626,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1630,9 +1679,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1683,9 +1732,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1736,9 +1785,9 @@
         "comments": 1
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1789,9 +1838,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1842,9 +1891,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1895,9 +1944,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1948,9 +1997,9 @@
         "comments": 1
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -1992,11 +2041,18 @@
         "views": 54,
         "likes": 0,
         "comments": 0
+      },
+      "14d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 1277835,
+        "views": 55,
+        "likes": 0,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2038,11 +2094,18 @@
         "views": 1068,
         "likes": 7,
         "comments": 0
+      },
+      "14d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 1277282,
+        "views": 1068,
+        "likes": 7,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2086,9 +2149,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2132,9 +2195,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2178,9 +2241,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2224,9 +2287,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2270,9 +2333,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2344,9 +2407,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2390,9 +2453,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2436,9 +2499,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2482,9 +2545,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2528,9 +2591,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2574,9 +2637,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2611,11 +2674,18 @@
         "views": 152,
         "likes": 2,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 687979,
+        "views": 152,
+        "likes": 2,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2628,7 +2698,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 44.0,
-    "views": 1116,
+    "views": 1119,
     "likes": 17,
     "comments": 0,
     "published_at": "2026-12-15T09:37:31.250617+00:00",
@@ -2650,11 +2720,18 @@
         "views": 1116,
         "likes": 17,
         "comments": 0
+      },
+      "7d": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 681713,
+        "views": 1119,
+        "likes": 17,
+        "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2691,9 +2768,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2730,9 +2807,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2769,9 +2846,9 @@
         "comments": 0
       }
     },
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00",
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed"
   },
@@ -2809,10 +2886,10 @@
       }
     },
     "verified_public": true,
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "verification_status": "VERIFIED_PUBLIC",
     "upload_status": "processed",
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00"
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00"
   },
   {
     "video_id": "rxSmmIxbFMw",
@@ -2823,7 +2900,7 @@
     "series_id": null,
     "episode_number": null,
     "duration": 35.0,
-    "views": 974,
+    "views": 972,
     "likes": 12,
     "comments": 0,
     "published_at": "2026-12-19T09:41:01.573125+00:00",
@@ -2842,11 +2919,18 @@
         "views": 969,
         "likes": 12,
         "comments": 0
+      },
+      "72h": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 335902,
+        "views": 972,
+        "likes": 12,
+        "comments": 0
       }
     },
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "upload_status": "processed",
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00"
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00"
   },
   {
     "video_id": "yDslvzDKCrw",
@@ -2857,8 +2941,8 @@
     "series_id": null,
     "episode_number": null,
     "duration": 37.0,
-    "views": 855,
-    "likes": 8,
+    "views": 871,
+    "likes": 9,
     "comments": 0,
     "published_at": "2026-12-21T11:11:05.586009+00:00",
     "publish_at": "2026-12-21T11:20:00Z",
@@ -2869,10 +2953,18 @@
     "playlist_id": null,
     "url": "https://youtu.be/yDslvzDKCrw",
     "studio_url": "https://studio.youtube.com/video/yDslvzDKCrw/edit",
-    "analytics_snapshots": {},
-    "verified_at": "2026-12-22T07:15:07.214689+00:00",
+    "analytics_snapshots": {
+      "24h": {
+        "captured_at": "2026-12-23T06:59:24.024967+00:00",
+        "age_seconds": 157698,
+        "views": 871,
+        "likes": 9,
+        "comments": 0
+      }
+    },
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
     "upload_status": "processed",
-    "last_analytics_sync": "2026-12-22T07:15:07.214689+00:00"
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00"
   },
   {
     "video_id": "fPivEYWhO_w",
@@ -2882,8 +2974,8 @@
     "style": "block-story",
     "series_id": "In This World: Unbroken Secret Rules",
     "episode_number": 5,
-    "duration": 908.194,
-    "views": 0,
+    "duration": 909.0,
+    "views": 23,
     "likes": 0,
     "comments": 0,
     "published_at": "2026-12-22T08:30:19.381072+00:00",
@@ -2896,7 +2988,33 @@
     "url": "https://youtu.be/fPivEYWhO_w",
     "studio_url": "https://studio.youtube.com/video/fPivEYWhO_w/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-22T10:57:47.259157+00:00",
-    "upload_status": "processed"
+    "verified_at": "2026-12-23T06:59:24.024967+00:00",
+    "upload_status": "processed",
+    "last_analytics_sync": "2026-12-23T06:59:24.024967+00:00"
+  },
+  {
+    "video_id": "t7kNENEqrXw",
+    "title": "Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)",
+    "category_tag": "Category 4",
+    "format": "long",
+    "style": "block-story",
+    "series_id": "The Clockmaker's Ledger",
+    "episode_number": 1,
+    "duration": 856.653,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "published_at": "2026-12-23T09:12:39.722845+00:00",
+    "publish_at": "2026-12-23T10:00:00Z",
+    "privacy": "private",
+    "verified_public": false,
+    "verification_status": "SCHEDULED_WAITING",
+    "thumbnail_uploaded": true,
+    "playlist_id": null,
+    "url": "https://youtu.be/t7kNENEqrXw",
+    "studio_url": "https://studio.youtube.com/video/t7kNENEqrXw/edit",
+    "analytics_snapshots": {},
+    "verified_at": "2026-12-23T09:12:39.724694+00:00",
+    "upload_status": "uploaded"
   }
 ]

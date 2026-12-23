@@ -1,45 +1,88 @@
 {
-  "series_number": 6,
-  "series_title": "In This World: Unbroken Secret Rules",
+  "series_number": 7,
+  "series_title": "The Clockmaker's Ledger",
   "series_playlist_id": null,
   "series_style": "block-story",
-  "current_episode": 6,
+  "current_episode": 2,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "In This Town, Nobody Can Breathe Outdoors After Noon",
-      "display_title": "Hold Your Breath Past Noon",
-      "cliffhanger": "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus."
+      "act_role": "Episode 1: World & Characters",
+      "title": "The Golden Thread on Cedar Street",
+      "display_title": "Every Promise Binds Your Wrist in Gold",
+      "focus_characters": [
+        "leo",
+        "maya",
+        "owen",
+        "marta"
+      ],
+      "setting": "daylight_town",
+      "cliffhanger": "Leo's wrist thread snaps toward Old Marta's locked archive\u2014leading straight into three unopened envelopes waiting inside Room Nine."
     },
     {
       "episode": 2,
-      "title": "In This Town, Everyone Lives Inside One Moving Bus",
-      "display_title": "Everyone Lives Inside One Bus",
-      "cliffhanger": "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years."
+      "act_role": "Episode 2: Escalating Complications",
+      "title": "Three Unopened Envelopes in Room Nine",
+      "display_title": "Three Locked Envelopes in Room Nine",
+      "focus_characters": [
+        "leo",
+        "maya",
+        "owen",
+        "caleb"
+      ],
+      "setting": "classroom_warm",
+      "cliffhanger": "Councilman Caleb seals the hallway before Owen finishes copying the dates\u2014leaving Maya clutching a key stamped with Marta's initials."
     },
     {
       "episode": 3,
-      "title": "In This World, The Sun Only Rises If Someone Laughs",
-      "display_title": "The Sun Only Rises When Someone Laughs",
-      "cliffhanger": "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head."
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "title": "Why Marta Hid the Brass Key",
+      "display_title": "The Secret Marta Hid Under Room Nine",
+      "focus_characters": [
+        "maya",
+        "marta",
+        "leo",
+        "caleb"
+      ],
+      "setting": "twilight_plaza",
+      "cliffhanger": "Marta confesses why the Amber Plaza clock stopped twenty years ago, fracturing Maya's trust right as the evening bell begins counting down."
     },
     {
       "episode": 4,
-      "title": "Every Broken Promise Spawns A Floating Padlock",
-      "display_title": "Floating Padlocks Over Everyone's Head",
-      "cliffhanger": "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards."
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "title": "Midnight Strike at the Amber Plaza",
+      "display_title": "Twelve Seconds Before the Plaza Freezes",
+      "focus_characters": [
+        "leo",
+        "maya",
+        "owen",
+        "caleb",
+        "marta"
+      ],
+      "setting": "twilight_plaza",
+      "cliffhanger": "With Caleb blocking the tower stairs, Leo must decide whether to trade his own family ledger to free Maya and Owen before midnight."
     },
     {
       "episode": 5,
-      "title": "In This World, Memories Trade Like Cards",
-      "display_title": "Memories Trade Like Cards",
-      "cliffhanger": "This concludes In This World: Unbroken Secret Rules. Watch all five chapters in order on our playlist."
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "title": "Before the Last Lantern Burns Out",
+      "display_title": "How Cedar Creek Broke the Golden Thread",
+      "focus_characters": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "setting": "daylight_town",
+      "cliffhanger": "This concludes The Clockmaker's Ledger. Watch all five connected chapters in order on our official series playlist."
     }
   ],
   "tested_series_styles": [
     "block-story",
     "inside-out"
   ],
-  "finalized_winner_style": "block-story"
+  "finalized_winner_style": "block-story",
+  "story_bible_id": "backpage_s7_the_clockmaker_s_ledger"
 }

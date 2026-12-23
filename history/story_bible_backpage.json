@@ -1,9 +1,9 @@
 {
   "channel_id": "backpage",
   "channel_name": "The Back Page",
-  "series_number": 6,
-  "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
-  "series_title": "In This World: Unbroken Secret Rules",
+  "series_number": 7,
+  "series_id": "backpage_s7_the_clockmaker_s_ledger",
+  "series_title": "The Clockmaker's Ledger",
   "tone_profile": {
     "aesthetic": "warm mystery amber and twilight slate",
     "palette": [
@@ -14,17 +14,17 @@
       "#B83A4B",
       "#4A90E2"
     ],
-    "pacing": "mystery escalation balanced by warm neighborhood banter",
-    "emotional_focus": "courage, forgiveness, and shared secrets"
+    "pacing": "intimate suspense with dry humor and genuine heart",
+    "emotional_focus": "loyalty tested against unspoken town laws"
   },
   "audience_rating": {
     "self_declared_made_for_kids": false,
     "content_tier": "family_safe"
   },
   "world_rules": [
-    "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
-    "Chalk thresholds across front porches keep forgotten regrets outside, unless invited in by name.",
-    "Only honest confessions spoken aloud in daylight can return a mist-claimed memory to its rightful owner."
+    "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+    "Townspeople rely on warm lantern light, chalk maps, and cedar-wood archivist vaults with natural amber warmth.",
+    "Each rule in Cedar Creek was originally enacted to protect someone, even when later generations forgot why."
   ],
   "characters": [
     {
@@ -45,11 +45,11 @@
       "motivation": "Uncover why the town's quiet rules punish ordinary mistakes\u2014and clear his family's name in the town ledger.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-BrianMultilingualNeural",
+        "provider_voice_id": "en-US-GuyNeural",
         "gender": "male",
         "age_group": "young",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-BrianMultilingualNeural",
+        "fallback_voice_id": "en-US-GuyNeural",
         "kokoro_fallback_voice": "am_puck"
       }
     },
@@ -71,11 +71,11 @@
       "motivation": "Trace the missing trail of her older brother using clues hidden in the town's forgotten archives.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-AvaMultilingualNeural",
+        "provider_voice_id": "en-US-AvaNeural",
         "gender": "female",
         "age_group": "young",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-AvaMultilingualNeural",
+        "fallback_voice_id": "en-US-AvaNeural",
         "kokoro_fallback_voice": "af_bella"
       }
     },
@@ -102,7 +102,7 @@
         "age_group": "young",
         "accent": "en-AU",
         "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-        "kokoro_fallback_voice": "am_liam"
+        "kokoro_fallback_voice": "am_michael"
       }
     },
     {
@@ -123,11 +123,11 @@
       "motivation": "Keep a twenty-year-old pact from destroying the town while quietly steering Leo and Maya toward the truth.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-GB-SoniaNeural",
+        "provider_voice_id": "en-CA-ClaraNeural",
         "gender": "female",
         "age_group": "mature",
-        "accent": "en-GB",
-        "fallback_voice_id": "en-GB-SoniaNeural",
+        "accent": "en-CA",
+        "fallback_voice_id": "en-CA-ClaraNeural",
         "kokoro_fallback_voice": "bf_emma"
       }
     },
@@ -187,153 +187,23 @@
   "episode_summaries": [
     {
       "episode": 1,
-      "title": "Hold Your Breath Past Noon",
+      "title": "Every Promise Binds Your Wrist in Gold",
       "act_role": "Episode 1: World & Characters",
-      "summary": "Leo Vance and Maya Chen discover the core rule shaping In This World: Unbroken Secret Rules and make a risky promise.",
+      "summary": "In this town, breaking The Golden Thread on Cedar Street changes everything you own. Amid rising stakes, Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?! Ultimately, Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next.",
       "key_events": [
-        "Leo Vance confronts the episode 1 threshold in In This World: Unbroken Secret Rules.",
-        "Survival rules tighten even more in Episode Two, where the entire town wakes up trapped inside one endless yellow school bus."
-      ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
-      "emotional_arc": {
-        "stages": [
-          "hook",
-          "curious",
-          "happy",
-          "tense",
-          "determined"
-        ],
-        "opening": "hook",
-        "turning_point": "happy",
-        "closing": "determined"
-      },
-      "characters_featured": [
-        "leo",
-        "maya",
-        "owen",
-        "owen",
-        "maya"
-      ],
-      "status": "planned"
-    },
-    {
-      "episode": 2,
-      "title": "Everyone Lives Inside One Bus",
-      "act_role": "Episode 2: Escalating Complications",
-      "summary": "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town.",
-      "key_events": [
-        "Leo Vance confronts the episode 2 threshold in In This World: Unbroken Secret Rules.",
-        "In Episode Three, speaking a single kind lie turns every clock in the neighborhood backward by ten years."
-      ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
-      "emotional_arc": {
-        "stages": [
-          "curious",
-          "tense",
-          "smug",
-          "scared",
-          "determined"
-        ],
-        "opening": "curious",
-        "turning_point": "smug",
-        "closing": "determined"
-      },
-      "characters_featured": [
-        "leo",
-        "maya",
-        "owen",
-        "marta",
-        "caleb"
-      ],
-      "status": "planned"
-    },
-    {
-      "episode": 3,
-      "title": "The Sun Only Rises When Someone Laughs",
-      "act_role": "Episode 3: Revelations & Relationship Shift",
-      "summary": "A buried secret from Old Marta Mercer splits trust between allies and forces hidden motives into the open.",
-      "key_events": [
-        "Leo Vance confronts the episode 3 threshold in In This World: Unbroken Secret Rules.",
-        "Next in Episode Four, every broken promise leaves an unbreakable floating padlock over your head."
-      ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
-      "emotional_arc": {
-        "stages": [
-          "tense",
-          "sad",
-          "curious",
-          "twist",
-          "determined"
-        ],
-        "opening": "tense",
-        "turning_point": "curious",
-        "closing": "determined"
-      },
-      "characters_featured": [
-        "leo",
-        "maya",
-        "owen",
-        "marta",
-        "caleb"
-      ],
-      "status": "planned"
-    },
-    {
-      "episode": 4,
-      "title": "Floating Padlocks Over Everyone's Head",
-      "act_role": "Episode 4: Climax & Hard Choices",
-      "summary": "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety.",
-      "key_events": [
-        "Leo Vance confronts the episode 4 threshold in In This World: Unbroken Secret Rules.",
-        "In our finale, whoever turns eighteen wakes up inside a quiet room where memories can be traded like baseball cards."
-      ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
-      "emotional_arc": {
-        "stages": [
-          "tense",
-          "scared",
-          "sad",
-          "determined",
-          "twist"
-        ],
-        "opening": "tense",
-        "turning_point": "sad",
-        "closing": "twist"
-      },
-      "characters_featured": [
-        "leo",
-        "maya",
-        "owen",
-        "marta",
-        "caleb"
-      ],
-      "status": "planned"
-    },
-    {
-      "episode": 5,
-      "title": "Memories Trade Like Cards",
-      "act_role": "Episode 5: Resolution & Aftermath",
-      "summary": "In this town, breaking In This World, Memories Trade Like Cards changes everything you own. Amid rising stakes, Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?! Ultimately, You can binge all five episodes in chronological order right now on the official In This World: Unbroken Secret Rules playlist.",
-      "key_events": [
-        "In this town, breaking In This World, Memories Trade Like Cards changes everything you own.",
+        "In this town, breaking The Golden Thread on Cedar Street changes everything you own.",
         "Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?!",
         "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
         "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!",
-        "You can binge all five episodes in chronological order right now on the official In This World: Unbroken Secret Rules playlist."
+        "Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
       ],
       "closed_events": [
-        "Episode 5 arc 'Memories Trade Like Cards' completed: You can binge all five episodes in chronological order right now on the official In This World: Unbroken Secret Rules playlist."
+        "Episode 1 arc 'Every Promise Binds Your Wrist in Gold' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next.",
+        "Resolved in Episode 1 (Every Promise Binds Your Wrist in Gold): Aftermath from Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
       ],
       "resolved_plot_points": [
-        "Episode 5 arc 'Memories Trade Like Cards' completed: You can binge all five episodes in chronological order right now on the official In This World: Unbroken Secret Rules playlist."
+        "Episode 1 arc 'Every Promise Binds Your Wrist in Gold' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next.",
+        "Resolved in Episode 1 (Every Promise Binds Your Wrist in Gold): Aftermath from Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
       ],
       "dialogue_highlights": [
         {
@@ -478,9 +348,9 @@
           "happy",
           "warm",
           "triumph",
-          "warm",
           "twist",
-          "triumph",
+          "curious",
+          "hook",
           "warm"
         ],
         "opening": "hook",
@@ -497,39 +367,179 @@
         "owen"
       ],
       "character_voices": {
-        "leo": "en-US-BrianMultilingualNeural",
-        "maya": "en-US-AvaMultilingualNeural",
+        "leo": "en-US-GuyNeural",
+        "maya": "en-US-AvaNeural",
         "owen": "en-AU-WilliamMultilingualNeural",
-        "marta": "en-GB-SoniaNeural",
+        "marta": "en-CA-ClaraNeural",
         "caleb": "en-US-EricNeural"
       },
       "status": "completed"
+    },
+    {
+      "episode": 2,
+      "title": "Three Locked Envelopes in Room Nine",
+      "act_role": "Episode 2: Escalating Complications",
+      "summary": "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town.",
+      "key_events": [
+        "Leo Vance confronts the episode 2 threshold in The Clockmaker's Ledger.",
+        "Councilman Caleb seals the hallway before Owen finishes copying the dates\u2014leaving Maya clutching a key stamped with Marta's initials."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "curious",
+          "tense",
+          "smug",
+          "scared",
+          "determined"
+        ],
+        "opening": "curious",
+        "turning_point": "smug",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 3,
+      "title": "The Secret Marta Hid Under Room Nine",
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "summary": "A buried secret from Old Marta Mercer splits trust between allies and forces hidden motives into the open.",
+      "key_events": [
+        "Leo Vance confronts the episode 3 threshold in The Clockmaker's Ledger.",
+        "Marta confesses why the Amber Plaza clock stopped twenty years ago, fracturing Maya's trust right as the evening bell begins counting down."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "sad",
+          "curious",
+          "twist",
+          "determined"
+        ],
+        "opening": "tense",
+        "turning_point": "curious",
+        "closing": "determined"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 4,
+      "title": "Twelve Seconds Before the Plaza Freezes",
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "summary": "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety.",
+      "key_events": [
+        "Leo Vance confronts the episode 4 threshold in The Clockmaker's Ledger.",
+        "With Caleb blocking the tower stairs, Leo must decide whether to trade his own family ledger to free Maya and Owen before midnight."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "scared",
+          "sad",
+          "determined",
+          "twist"
+        ],
+        "opening": "tense",
+        "turning_point": "sad",
+        "closing": "twist"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
+    },
+    {
+      "episode": 5,
+      "title": "How Cedar Creek Broke the Golden Thread",
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "summary": "The truth behind The Clockmaker's Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
+      "key_events": [
+        "Leo Vance confronts the episode 5 threshold in The Clockmaker's Ledger.",
+        "This concludes The Clockmaker's Ledger. Watch all five connected chapters in order on our official series playlist."
+      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
+      "emotional_arc": {
+        "stages": [
+          "tense",
+          "twist",
+          "triumph",
+          "warm",
+          "happy"
+        ],
+        "opening": "tense",
+        "turning_point": "triumph",
+        "closing": "happy"
+      },
+      "characters_featured": [
+        "leo",
+        "maya",
+        "owen",
+        "marta",
+        "caleb"
+      ],
+      "status": "planned"
     }
   ],
-  "unresolved_plot_points": [],
+  "unresolved_plot_points": [
+    "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
+    "How Maya's missing older brother's compass ended up inside Marta's archive",
+    "Aftermath from Every Promise Binds Your Wrist in Gold: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
+  ],
   "resolved_plot_points": [
-    "Resolved in finale (Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)): Why Bus Twelve always arrives three minutes early with one extra empty seat",
-    "Resolved in finale (Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)): What Old Marta wrote on the missing page of the Lantern Keeper register",
-    "Resolved in finale (Memories Trade Like Cards | In This World: Unbroken Secret Rules (Ep. 5/5)): Why Owen's vintage stopwatch runs backward whenever Caleb enters the plaza"
+    "Resolved in Episode 1 (Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter",
+    "Resolved in Episode 1 (Every Promise Binds Your Wrist in Gold): Aftermath from Every Promise Binds Your Wrist in Gold | The Clockmaker's Ledger (Ep. 1/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 2 plays automatically next."
   ],
   "timeline": [
     {
       "episode": 1,
-      "title": "Hold Your Breath Past Noon",
+      "title": "Every Promise Binds Your Wrist in Gold",
       "act_role": "Episode 1: World & Characters",
-      "status": "planned",
+      "status": "completed",
       "events": [
-        "Leo Vance and Maya Chen discover the core rule shaping In This World: Unbroken Secret Rules and make a risky promise."
+        "In this town, breaking The Golden Thread on Cedar Street changes everything you own.",
+        "Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?!",
+        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
+        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
       ],
       "characters_featured": [
+        "caleb",
         "leo",
+        "marta",
         "maya",
         "owen"
       ]
     },
     {
       "episode": 2,
-      "title": "Everyone Lives Inside One Bus",
+      "title": "Three Locked Envelopes in Room Nine",
       "act_role": "Episode 2: Escalating Complications",
       "status": "planned",
       "events": [
@@ -543,7 +553,7 @@
     },
     {
       "episode": 3,
-      "title": "The Sun Only Rises When Someone Laughs",
+      "title": "The Secret Marta Hid Under Room Nine",
       "act_role": "Episode 3: Revelations & Relationship Shift",
       "status": "planned",
       "events": [
@@ -557,7 +567,7 @@
     },
     {
       "episode": 4,
-      "title": "Floating Padlocks Over Everyone's Head",
+      "title": "Twelve Seconds Before the Plaza Freezes",
       "act_role": "Episode 4: Climax & Hard Choices",
       "status": "planned",
       "events": [
@@ -571,19 +581,14 @@
     },
     {
       "episode": 5,
-      "title": "Memories Trade Like Cards",
+      "title": "How Cedar Creek Broke the Golden Thread",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "status": "completed",
+      "status": "planned",
       "events": [
-        "In this town, breaking In This World, Memories Trade Like Cards changes everything you own.",
-        "Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?!",
-        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
-        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
+        "The truth behind The Clockmaker's Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
       "characters_featured": [
-        "caleb",
         "leo",
-        "marta",
         "maya",
         "owen"
       ]
@@ -591,7 +596,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "backpage_s6_in_this_world_unbroken_secret_rules_spinoff_1",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_1",
       "title": "Leo's Midnight Locker Detour",
       "topic": "In this town, dropping a borrowed key after dusk locks your favorite locker until sunrise",
       "hook": "In this town, dropped keys freeze lockers shut.",
@@ -602,11 +607,11 @@
       "setting": "classroom_warm",
       "standalone_premise": "Self-contained 50s incident: Leo Vance drops Maya Chen's key in Room Nine and has thirty seconds before the dusk bell seals the corridor.",
       "parent_episode": 1,
-      "world_rule": "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "No prior series lore required; introduce Leo Vance and Maya Chen visually in one second and land a sharp twist."
     },
     {
-      "id": "backpage_s6_in_this_world_unbroken_secret_rules_spinoff_2",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_2",
       "title": "The Backward Stopwatch on Bus Twelve",
       "topic": "In this town, a ticking stopwatch on the morning bus rewinds every spoken excuse by ten seconds",
       "hook": "In this town, excuses rewind the bus clock.",
@@ -617,11 +622,11 @@
       "setting": "bus_interior",
       "standalone_premise": "Self-contained 50s mystery: Owen Brooks tries talking his way out of homework on Bus Twelve and accidentally rewinds the whole aisle.",
       "parent_episode": 2,
-      "world_rule": "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Keep it playful, visual, and completely self-contained for first-time Shorts viewers."
     },
     {
-      "id": "backpage_s6_in_this_world_unbroken_secret_rules_spinoff_3",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_3",
       "title": "One Chalk Line Across Twilight Plaza",
       "topic": "In this town, nobody may cross a yellow chalk line while holding a secret",
       "hook": "In this town, chalk lines trap hidden secrets.",
@@ -632,22 +637,22 @@
       "setting": "twilight_plaza",
       "standalone_premise": "Self-contained 50s twist: Maya Chen draws a chalk barrier across the plaza to catch a prankster, only to trap herself with an honest surprise.",
       "parent_episode": 3,
-      "world_rule": "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Amber lantern twilight palette with clean natural shadows and instant emotional payoff."
     },
     {
-      "id": "backpage_s6_in_this_world_unbroken_secret_rules_ep5_spinoff",
-      "title": "Leo's Detour After Memories Trade Like Cards",
-      "topic": "In this town, one small leftover rule from Memories Trade Like Cards catches Leo and Maya off guard",
+      "id": "backpage_s7_the_clockmaker_s_ledger_ep1_spinoff",
+      "title": "Leo's Detour After Every Promise Binds Your Wrist",
+      "topic": "In this town, one small leftover rule from Every Promise Binds Your Wrist in Gold catches Leo and Maya off guard",
       "hook": "In this town, nobody touches that rule twice.",
       "featured_characters": [
         "leo",
         "maya"
       ],
       "setting": "twilight_plaza",
-      "standalone_premise": "Standalone 50s episode spin-off: Leo and Maya face an immediate visual rule dilemma inspired by 'Memories Trade Like Cards', playable cleanly with zero prior episode context.",
-      "parent_episode": 5,
-      "world_rule": "At dusk in Maple Bend, whoever walks home without carrying a lit brass lantern trades one true memory to the mist.",
+      "standalone_premise": "Standalone 50s episode spin-off: Leo and Maya face an immediate visual rule dilemma inspired by 'Every Promise Binds Your Wrist in Gold', playable cleanly with zero prior episode context.",
+      "parent_episode": 1,
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
@@ -655,19 +660,19 @@
     "leo": {
       "channel_id": "backpage",
       "character_id": "leo",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Leo Vance",
       "role": "protagonist",
       "provider": "edge_tts",
-      "provider_voice_id": "en-CA-LiamNeural",
+      "provider_voice_id": "en-US-GuyNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
-      "accent": "en-CA",
-      "timbre": "clean_hero",
-      "pitch_tier": "mid",
+      "accent": "en-US",
+      "timbre": "passion",
+      "pitch_tier": "mid_high",
       "rate_base_pct": 8,
-      "pitch_base_hz": 1,
+      "pitch_base_hz": 2,
       "personality_tags": [
         "curious"
       ],
@@ -680,30 +685,30 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-CA-LiamNeural",
+      "fallback_voice_id": "en-US-GuyNeural",
       "kokoro_fallback_voice": "am_puck",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     },
     "maya": {
       "channel_id": "backpage",
       "character_id": "maya",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Maya Chen",
       "role": "co_lead",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-EmmaMultilingualNeural",
+      "provider_voice_id": "en-US-AvaNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "young",
       "accent": "en-US",
-      "timbre": "cheerful_clear",
-      "pitch_tier": "high",
-      "rate_base_pct": 9,
+      "timbre": "expressive_caring",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 8,
       "pitch_base_hz": 2,
       "personality_tags": [
         "sharp"
@@ -717,31 +722,31 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+      "fallback_voice_id": "en-US-AvaNeural",
       "kokoro_fallback_voice": "af_bella",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     },
     "owen": {
       "channel_id": "backpage",
       "character_id": "owen",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Owen Brooks",
       "role": "ally",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-GuyNeural",
+      "provider_voice_id": "en-AU-WilliamMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
-      "accent": "en-US",
-      "timbre": "bright_energetic",
+      "accent": "en-AU",
+      "timbre": "friendly_positive",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 11,
-      "pitch_base_hz": 4,
+      "rate_base_pct": 8,
+      "pitch_base_hz": 2,
       "personality_tags": [
         "anxious",
         "humor"
@@ -755,19 +760,19 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-GuyNeural",
-      "kokoro_fallback_voice": "am_liam",
+      "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
+      "kokoro_fallback_voice": "am_michael",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     },
     "marta": {
       "channel_id": "backpage",
       "character_id": "marta",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Old Marta Mercer",
       "role": "mentor",
       "provider": "edge_tts",
@@ -776,8 +781,8 @@
       "gender": "female",
       "age_group": "mature",
       "accent": "en-CA",
-      "timbre": "calm_warm",
-      "pitch_tier": "low_mid",
+      "timbre": "friendly_positive",
+      "pitch_tier": "low",
       "rate_base_pct": 4,
       "pitch_base_hz": -2,
       "personality_tags": [
@@ -799,25 +804,25 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     },
     "caleb": {
       "channel_id": "backpage",
       "character_id": "caleb",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Councilman Caleb Thorne",
       "role": "antagonist_complex",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AndrewMultilingualNeural",
+      "provider_voice_id": "en-US-EricNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
-      "age_group": "adult",
+      "age_group": "mature",
       "accent": "en-US",
-      "timbre": "warm_confident",
-      "pitch_tier": "low_mid",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 1,
+      "timbre": "rational",
+      "pitch_tier": "low",
+      "rate_base_pct": 4,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "antagonist"
       ],
@@ -830,31 +835,31 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
+      "fallback_voice_id": "en-US-EricNeural",
       "kokoro_fallback_voice": "am_fenrir",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     },
     "narrator": {
       "channel_id": "backpage",
       "character_id": "narrator",
-      "series_id": "backpage_s6_in_this_world_unbroken_secret_rules",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-ChristopherNeural",
+      "provider_voice_id": "en-US-AndrewNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "adult",
       "accent": "en-US",
-      "timbre": "reliable_storyteller",
+      "timbre": "warm_confident",
       "pitch_tier": "mid",
-      "rate_base_pct": 10,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 7,
+      "pitch_base_hz": 0,
       "personality_tags": [
         "warm"
       ],
@@ -867,14 +872,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-ChristopherNeural",
-      "kokoro_fallback_voice": "am_onyx",
+      "fallback_voice_id": "en-US-AndrewNeural",
+      "kokoro_fallback_voice": "bm_george",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T11:47:15.429592+00:00",
-      "updated_at": "2026-12-22T11:47:15.429592+00:00"
+      "created_at": "2026-12-23T06:59:24.790338+00:00",
+      "updated_at": "2026-12-23T06:59:24.790338+00:00"
     }
   }
 }
