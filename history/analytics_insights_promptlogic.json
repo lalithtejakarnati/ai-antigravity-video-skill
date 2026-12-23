@@ -1,42 +1,42 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-22T05:01:47.170241+00:00",
-  "total_videos": 59,
-  "verified_public_count": 59,
+  "generated_at": "2026-12-23T07:00:17.202207+00:00",
+  "total_videos": 60,
+  "verified_public_count": 60,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
-      "count": 33,
-      "total_views": 308,
-      "total_likes": 17,
-      "avg_views": 9.3,
-      "damped_views": 8.4,
-      "like_rate": 0.0552,
+      "count": 34,
+      "total_views": 313,
+      "total_likes": 18,
+      "avg_views": 9.2,
+      "damped_views": 8.3,
+      "like_rate": 0.0575,
       "avg_retention_pct": null,
-      "score": 13.02
+      "score": 13.04
     },
     "short": {
       "count": 26,
-      "total_views": 5301,
-      "total_likes": 55,
-      "avg_views": 203.9,
-      "damped_views": 164.5,
-      "like_rate": 0.0104,
+      "total_views": 5318,
+      "total_likes": 56,
+      "avg_views": 204.5,
+      "damped_views": 165.2,
+      "like_rate": 0.0105,
       "avg_retention_pct": null,
-      "score": 181.61
+      "score": 182.65
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 19,
-      "total_views": 4045,
-      "total_likes": 37,
-      "avg_views": 212.9,
-      "damped_views": 158.5,
-      "like_rate": 0.0091,
+      "count": 20,
+      "total_views": 4067,
+      "total_likes": 39,
+      "avg_views": 203.3,
+      "damped_views": 150.9,
+      "like_rate": 0.0096,
       "avg_retention_pct": null,
-      "score": 172.97
+      "score": 165.36
     },
     {
       "style": "inside-out",
@@ -153,13 +153,13 @@
     {
       "theme": "category_1",
       "count": 9,
-      "total_views": 1151,
-      "total_likes": 18,
-      "avg_views": 127.9,
+      "total_views": 1168,
+      "total_likes": 19,
+      "avg_views": 129.8,
       "damped_views": 44.3,
-      "like_rate": 0.0156,
+      "like_rate": 0.0163,
       "avg_retention_pct": null,
-      "score": 51.21
+      "score": 51.49
     },
     {
       "theme": "category_2",
@@ -173,17 +173,6 @@
       "score": 49.19
     },
     {
-      "theme": "in_this_world_rules",
-      "count": 9,
-      "total_views": 669,
-      "total_likes": 5,
-      "avg_views": 74.3,
-      "damped_views": 41.6,
-      "like_rate": 0.0075,
-      "avg_retention_pct": null,
-      "score": 44.68
-    },
-    {
       "theme": "money_and_wealth",
       "count": 13,
       "total_views": 1781,
@@ -193,6 +182,17 @@
       "like_rate": 0.0062,
       "avg_retention_pct": null,
       "score": 41.6
+    },
+    {
+      "theme": "in_this_world_rules",
+      "count": 10,
+      "total_views": 674,
+      "total_likes": 6,
+      "avg_views": 67.4,
+      "damped_views": 37.0,
+      "like_rate": 0.0089,
+      "avg_retention_pct": null,
+      "score": 40.29
     },
     {
       "theme": "sleep_and_midnight",
@@ -218,14 +218,14 @@
     },
     {
       "theme": "ai_and_simulation",
-      "count": 17,
-      "total_views": 1284,
-      "total_likes": 19,
-      "avg_views": 75.5,
-      "damped_views": 12.4,
-      "like_rate": 0.0148,
+      "count": 18,
+      "total_views": 1289,
+      "total_likes": 20,
+      "avg_views": 71.6,
+      "damped_views": 11.9,
+      "like_rate": 0.0155,
       "avg_retention_pct": null,
-      "score": 14.23
+      "score": 13.79
     },
     {
       "theme": "in_this_city_rules",
@@ -240,14 +240,14 @@
     },
     {
       "theme": "lies_and_truth",
-      "count": 4,
-      "total_views": 170,
-      "total_likes": 3,
-      "avg_views": 42.5,
-      "damped_views": 3.5,
-      "like_rate": 0.0176,
+      "count": 5,
+      "total_views": 175,
+      "total_likes": 4,
+      "avg_views": 35.0,
+      "damped_views": 4.0,
+      "like_rate": 0.0229,
       "avg_retention_pct": null,
-      "score": 4.12
+      "score": 4.91
     }
   ],
   "top_tags": [
@@ -287,13 +287,13 @@
     {
       "tag": "infinite",
       "count": 1,
-      "total_views": 841,
-      "total_likes": 11,
-      "avg_views": 841.0,
-      "damped_views": 841.0,
-      "like_rate": 0.0131,
+      "total_views": 858,
+      "total_likes": 12,
+      "avg_views": 858.0,
+      "damped_views": 858.0,
+      "like_rate": 0.014,
       "avg_retention_pct": null,
-      "score": 951.0
+      "score": 978.0
     },
     {
       "tag": "knows",
@@ -408,13 +408,13 @@
     {
       "tag": "hours",
       "count": 4,
-      "total_views": 1077,
-      "total_likes": 14,
-      "avg_views": 269.2,
+      "total_views": 1094,
+      "total_likes": 15,
+      "avg_views": 273.5,
       "damped_views": 117.0,
-      "like_rate": 0.013,
+      "like_rate": 0.0137,
       "avg_retention_pct": null,
-      "score": 132.21
+      "score": 133.04
     }
   ],
   "top_videos": [
@@ -443,8 +443,8 @@
       "title": "You Get 24 Hours Of Infinite IQ #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 841,
-      "likes": 11,
+      "views": 858,
+      "likes": 12,
       "avg_view_percentage": null,
       "verified_public": true
     },
@@ -470,7 +470,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=158.5, score=172.97).",
+    "Top visual style is 'block-story' (damped_views=150.9, score=165.36).",
     "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]

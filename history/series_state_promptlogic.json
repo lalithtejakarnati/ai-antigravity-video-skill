@@ -1,40 +1,81 @@
 {
-  "series_number": 6,
-  "series_title": "In This World: Hidden Simulation Laws",
+  "series_number": 7,
+  "series_title": "The Daylight Ledger",
   "series_playlist_id": null,
   "series_style": "block-story",
-  "current_episode": 6,
+  "current_episode": 2,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
-      "title": "In This World, You Can Buy Extra Hours From The Future",
-      "display_title": "Buy Extra Hours From The Future",
-      "cliffhanger": "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax."
+      "act_role": "Episode 1: World & Characters",
+      "title": "The Zero-Error Morning at Studio Four",
+      "display_title": "When Every Honest Hour Shows Overhead",
+      "focus_characters": [
+        "kai",
+        "zoe",
+        "liam"
+      ],
+      "setting": "lab_studio",
+      "cliffhanger": "Kai catches Liam's ledger badge ticking upward while nobody is at his desk\u2014pointing straight toward Todd's locked server room."
     },
     {
       "episode": 2,
-      "title": "What If Gravity Cost Ten Dollars Per Minute?",
-      "display_title": "Gravity Costs Ten Dollars Per Minute",
-      "cliffhanger": "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud."
+      "act_role": "Episode 2: Escalating Complications",
+      "title": "Why Todd Locked the Daylight Server",
+      "display_title": "Todd Locked the Daylight Server at Noon",
+      "focus_characters": [
+        "kai",
+        "zoe",
+        "todd",
+        "liam"
+      ],
+      "setting": "lab_studio",
+      "cliffhanger": "Todd freezes Studio Four's deployment permissions until tomorrow's audit, while Zoe spots Nora's erased signature in the source logs."
     },
     {
       "episode": 3,
-      "title": "In This Town, Only One Kid Still Knows Code",
-      "display_title": "Only One Kid Still Knows Code",
-      "cliffhanger": "In Episode Four, your bank balance literally serves as your battery charge for staying awake."
+      "act_role": "Episode 3: Revelations & Relationship Shift",
+      "title": "Nora's Unlisted Whiteboard Blueprint",
+      "display_title": "The Blueprint Nora Hid From Director Todd",
+      "focus_characters": [
+        "zoe",
+        "nora",
+        "kai",
+        "liam"
+      ],
+      "setting": "classroom_warm",
+      "cliffhanger": "Liam confesses why he accepted Todd's shortcut\u2014splitting the team hours before the city-wide rollback triggers."
     },
     {
       "episode": 4,
-      "title": "In This World, Time Runs Directly On Your Bank Card",
-      "display_title": "Time Runs On Your Bank Card",
-      "cliffhanger": "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead."
+      "act_role": "Episode 4: Climax & Hard Choices",
+      "title": "Sixty Seconds Before the Audit Rollback",
+      "display_title": "Sixty Seconds Before Studio Four Wipes",
+      "focus_characters": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "setting": "lab_studio",
+      "cliffhanger": "With the board audit live, Kai must decide between exposing Liam's badge or sacrificing his own studio charter to protect the team."
     },
     {
       "episode": 5,
-      "title": "The Zero-Point Truth Filter",
-      "display_title": "Every Lie Subtracts One Level Overhead",
-      "cliffhanger": "This concludes In This World: Hidden Simulation Laws. Binge all five chapters on our official playlist."
+      "act_role": "Episode 5: Resolution & Aftermath",
+      "title": "Glass Doors Open at Noon",
+      "display_title": "How Studio Four Rebuilt the Daylight Ledger",
+      "focus_characters": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "setting": "daylight_town",
+      "cliffhanger": "This concludes The Daylight Ledger. Watch all five connected episodes in order on our official playlist."
     }
   ],
   "tested_series_styles": [
@@ -42,5 +83,6 @@
     "primate-econ",
     "block-story"
   ],
-  "finalized_winner_style": "block-story"
+  "finalized_winner_style": "block-story",
+  "story_bible_id": "promptlogic_s7_the_daylight_ledger"
 }

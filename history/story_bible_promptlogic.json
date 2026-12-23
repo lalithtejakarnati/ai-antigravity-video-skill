@@ -1,9 +1,9 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "series_number": 6,
-  "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
-  "series_title": "In This World: Hidden Simulation Laws",
+  "series_number": 7,
+  "series_id": "promptlogic_s7_the_daylight_ledger",
+  "series_title": "The Daylight Ledger",
   "tone_profile": {
     "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
     "palette": [
@@ -14,17 +14,17 @@
       "#F59E0B",
       "#8B5CF6"
     ],
-    "pacing": "smart heist energy meets heartfelt mentorship and humorous setbacks",
-    "emotional_focus": "cooperation vs rigid competition"
+    "pacing": "kinetic problem-solving with witty banter, real stakes, and human warmth",
+    "emotional_focus": "integrity and craftsmanship triumphing over hollow metrics"
   },
   "audience_rating": {
     "self_declared_made_for_kids": false,
     "content_tier": "family_safe"
   },
   "world_rules": [
-    "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
-    "Automated classroom gates lock whenever a student claims solo credit for team work.",
-    "Sunlit buses, open courtyards, and physical sketchbooks keep the logic tangible with crisp natural daylight."
+    "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+    "Bright sunlit labs, oak workbenches, cobalt whiteboards, and emerald foliage anchor the world with clean daylight clarity.",
+    "Systems built to help teammates grow compound value freely, while automated traps designed to hoard credit eventually jam."
   ],
   "characters": [
     {
@@ -71,11 +71,11 @@
       "motivation": "Keep the team honest under pressure and protect younger builders from Todd's burnout traps.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-EmmaMultilingualNeural",
+        "provider_voice_id": "en-US-AvaNeural",
         "gender": "female",
         "age_group": "young",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-EmmaMultilingualNeural",
+        "fallback_voice_id": "en-US-AvaNeural",
         "kokoro_fallback_voice": "af_bella"
       }
     },
@@ -97,11 +97,11 @@
       "motivation": "Support his family without sacrificing the friendships that made Studio Four feel like home.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-CA-LiamNeural",
+        "provider_voice_id": "en-AU-WilliamMultilingualNeural",
         "gender": "male",
         "age_group": "young",
-        "accent": "en-CA",
-        "fallback_voice_id": "en-CA-LiamNeural",
+        "accent": "en-AU",
+        "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
         "kokoro_fallback_voice": "am_michael"
       }
     },
@@ -149,11 +149,11 @@
       "motivation": "Lock in an irreversible platform monopoly before the annual board audit reveals his falling retention.",
       "voice_profile": {
         "provider": "edge_tts",
-        "provider_voice_id": "en-US-ChristopherNeural",
+        "provider_voice_id": "en-US-EricNeural",
         "gender": "male",
-        "age_group": "adult",
+        "age_group": "mature",
         "accent": "en-US",
-        "fallback_voice_id": "en-US-ChristopherNeural",
+        "fallback_voice_id": "en-US-EricNeural",
         "kokoro_fallback_voice": "am_fenrir"
       }
     }
@@ -187,45 +187,234 @@
   "episode_summaries": [
     {
       "episode": 1,
-      "title": "Buy Extra Hours From The Future",
+      "title": "When Every Honest Hour Shows Overhead",
       "act_role": "Episode 1: World & Characters",
-      "summary": "Kai Patel and Zoe Lin discover the core rule shaping In This World: Hidden Simulation Laws and make a risky promise.",
+      "summary": "In this town, Amid rising stakes, The sweep is accelerating. Liam, plug the badge into the mainframe port now. Ultimately, Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next.",
       "key_events": [
-        "Kai Patel confronts the episode 1 threshold in In This World: Hidden Simulation Laws.",
-        "Next in Episode Two, every jump inside this city costs ten digital dollars due to gravity tax."
+        "In this town,",
+        "The sweep is accelerating. Liam, plug the badge into the mainframe port now.",
+        "Do not celebrate yet because the mechanical timer just changed its pitch.",
+        "I am trying, but the system is rejecting the handshake protocol.",
+        "Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next."
       ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
+      "closed_events": [
+        "Episode 1 arc 'When Every Honest Hour Shows Overhead' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next."
+      ],
+      "resolved_plot_points": [
+        "Episode 1 arc 'When Every Honest Hour Shows Overhead' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next."
+      ],
+      "dialogue_highlights": [
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "Do not celebrate yet because the mechanical timer just changed its pitch."
+        },
+        {
+          "speaker": "liam",
+          "emotion": "scared",
+          "text": "I am trying, but the system is rejecting the handshake protocol."
+        },
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "We have thirty seconds before the charter is permanently liquidated."
+        },
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "Kai, no. If you dump your hours into the system, you will lose your standing in the city."
+        },
+        {
+          "speaker": "kai",
+          "emotion": "triumph",
+          "text": "The badge isn't just counting hours anymore. It's climbing toward the server room access code."
+        }
+      ],
       "emotional_arc": {
         "stages": [
           "hook",
+          "neutral",
+          "tense",
+          "curious",
+          "tense",
           "curious",
           "happy",
           "tense",
-          "determined"
+          "scared",
+          "tense",
+          "scared",
+          "tense",
+          "determined",
+          "curious",
+          "warm",
+          "neutral",
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "determined",
+          "tense",
+          "curious",
+          "scared",
+          "tense",
+          "curious",
+          "determined",
+          "scared",
+          "tense",
+          "determined",
+          "curious",
+          "warm",
+          "determined",
+          "neutral",
+          "tense",
+          "determined",
+          "triumph",
+          "happy",
+          "scared",
+          "tense",
+          "smug",
+          "determined",
+          "smug",
+          "tense",
+          "smug",
+          "determined",
+          "scared",
+          "smug",
+          "tense",
+          "sad",
+          "curious",
+          "triumph",
+          "happy",
+          "tense",
+          "curious",
+          "determined",
+          "tense",
+          "sad",
+          "determined",
+          "tense",
+          "sad",
+          "determined",
+          "neutral",
+          "scared",
+          "tense",
+          "sad",
+          "tense",
+          "scared",
+          "sad",
+          "warm",
+          "determined",
+          "neutral",
+          "tense",
+          "determined",
+          "warm",
+          "tense",
+          "determined",
+          "scared",
+          "tense",
+          "scared",
+          "determined",
+          "scared",
+          "determined",
+          "tense",
+          "triumph",
+          "sad",
+          "warm",
+          "smug",
+          "determined",
+          "neutral",
+          "warm",
+          "happy",
+          "sad",
+          "determined",
+          "smug",
+          "curious",
+          "tense",
+          "twist",
+          "determined",
+          "curious",
+          "warm",
+          "sad",
+          "determined",
+          "happy",
+          "warm",
+          "triumph",
+          "happy",
+          "warm",
+          "determined",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "determined",
+          "curious",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "curious",
+          "warm",
+          "happy",
+          "curious",
+          "determined",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "tense",
+          "determined",
+          "hook",
+          "warm"
         ],
         "opening": "hook",
-        "turning_point": "happy",
-        "closing": "determined"
+        "turning_point": "twist",
+        "closing": "warm",
+        "min_tension": 0.1,
+        "peak_tension": 1.0
       },
       "characters_featured": [
         "kai",
-        "zoe",
         "liam",
-        "liam",
+        "nora",
+        "todd",
         "zoe"
       ],
-      "status": "planned"
+      "character_voices": {
+        "kai": "en-US-GuyNeural",
+        "zoe": "en-US-AvaNeural",
+        "liam": "en-AU-WilliamMultilingualNeural",
+        "nora": "en-CA-ClaraNeural",
+        "todd": "en-US-EricNeural"
+      },
+      "status": "completed"
     },
     {
       "episode": 2,
-      "title": "Gravity Costs Ten Dollars Per Minute",
+      "title": "Todd Locked the Daylight Server at Noon",
       "act_role": "Episode 2: Escalating Complications",
       "summary": "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town.",
       "key_events": [
-        "Kai Patel confronts the episode 2 threshold in In This World: Hidden Simulation Laws.",
-        "In Episode Three, only one kid inside an entire metropolis remembers how to write code after an update wipes the cloud."
+        "Kai Patel confronts the episode 2 threshold in The Daylight Ledger.",
+        "Todd freezes Studio Four's deployment permissions until tomorrow's audit, while Zoe spots Nora's erased signature in the source logs."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -253,12 +442,12 @@
     },
     {
       "episode": 3,
-      "title": "Only One Kid Still Knows Code",
+      "title": "The Blueprint Nora Hid From Director Todd",
       "act_role": "Episode 3: Revelations & Relationship Shift",
       "summary": "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open.",
       "key_events": [
-        "Kai Patel confronts the episode 3 threshold in In This World: Hidden Simulation Laws.",
-        "In Episode Four, your bank balance literally serves as your battery charge for staying awake."
+        "Kai Patel confronts the episode 3 threshold in The Daylight Ledger.",
+        "Liam confesses why he accepted Todd's shortcut\u2014splitting the team hours before the city-wide rollback triggers."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -286,12 +475,12 @@
     },
     {
       "episode": 4,
-      "title": "Time Runs On Your Bank Card",
+      "title": "Sixty Seconds Before Studio Four Wipes",
       "act_role": "Episode 4: Climax & Hard Choices",
       "summary": "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety.",
       "key_events": [
-        "Kai Patel confronts the episode 4 threshold in In This World: Hidden Simulation Laws.",
-        "In our finale, every spoken lie subtracts one experience level from your glowing HUD overhead."
+        "Kai Patel confronts the episode 4 threshold in The Daylight Ledger.",
+        "With the board audit live, Kai must decide between exposing Liam's badge or sacrificing his own studio charter to protect the team."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -319,235 +508,68 @@
     },
     {
       "episode": 5,
-      "title": "Every Lie Subtracts One Level Overhead",
+      "title": "How Studio Four Rebuilt the Daylight Ledger",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "summary": "In this town, truth is a currency that depreciates if you hold it too long. Amid rising stakes, It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog. Ultimately, You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist.",
+      "summary": "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
       "key_events": [
-        "In this town, truth is a currency that depreciates if you hold it too long.",
-        "It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog.",
-        "I couldn't, the gate locked the moment I tried to leave.",
-        "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge.",
-        "You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
+        "Kai Patel confronts the episode 5 threshold in The Daylight Ledger.",
+        "This concludes The Daylight Ledger. Watch all five connected episodes in order on our official playlist."
       ],
-      "closed_events": [
-        "Episode 5 arc 'Every Lie Subtracts One Level Overhead' completed: You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
-      ],
-      "resolved_plot_points": [
-        "Episode 5 arc 'Every Lie Subtracts One Level Overhead' completed: You can binge all five episodes in chronological order right now on the official In This World: Hidden Simulation Laws playlist."
-      ],
-      "dialogue_highlights": [
-        {
-          "speaker": "liam",
-          "emotion": "scared",
-          "text": "I couldn't, the gate locked the moment I tried to leave."
-        },
-        {
-          "speaker": "liam",
-          "emotion": "scared",
-          "text": "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge."
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "triumph",
-          "text": "Uploading now. Three, two, one... send it!"
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "scared",
-          "text": "No, Kai. If you stay, the system will flag your account for permanent deletion. You will lose everything."
-        },
-        {
-          "speaker": "kai",
-          "emotion": "warm",
-          "text": "Then hold the other end of the stylus. We split the load. If we crash, we crash together."
-        }
-      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
       "emotional_arc": {
         "stages": [
-          "hook",
           "tense",
-          "determined",
-          "curious",
-          "tense",
-          "scared",
-          "tense",
-          "scared",
-          "neutral",
-          "determined",
-          "neutral",
-          "scared",
-          "determined",
-          "smug",
-          "neutral",
-          "determined",
-          "neutral",
-          "determined",
-          "tense",
-          "warm",
-          "happy",
-          "warm",
-          "curious",
-          "neutral",
-          "tense",
-          "determined",
-          "triumph",
-          "determined",
-          "tense",
-          "smug",
           "twist",
           "triumph",
-          "scared",
-          "tense",
-          "determined",
-          "tense",
-          "neutral",
-          "curious",
-          "neutral",
-          "determined",
-          "scared",
-          "smug",
-          "determined",
-          "triumph",
-          "neutral",
-          "curious",
-          "tense",
-          "sad",
-          "tense",
-          "determined",
-          "sad",
           "warm",
-          "triumph",
-          "tense",
-          "scared",
-          "tense",
-          "determined",
-          "scared",
-          "warm",
-          "sad",
-          "determined",
-          "tense",
-          "determined",
-          "warm",
-          "triumph",
-          "happy",
-          "scared",
-          "triumph",
-          "curious",
-          "determined",
-          "happy",
-          "warm",
-          "happy",
-          "warm",
-          "triumph",
-          "tense",
-          "smug",
-          "twist",
-          "triumph",
-          "scared",
-          "happy",
-          "triumph",
-          "curious",
-          "warm",
-          "sad",
-          "determined",
-          "happy",
-          "warm",
-          "triumph",
-          "happy",
-          "warm",
-          "determined",
-          "warm",
-          "happy",
-          "triumph",
-          "warm",
-          "determined",
-          "curious",
-          "warm",
-          "happy",
-          "triumph",
-          "warm",
-          "curious",
-          "warm",
-          "happy",
-          "curious",
-          "determined",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "happy",
-          "warm",
-          "triumph",
-          "warm"
+          "happy"
         ],
-        "opening": "hook",
-        "turning_point": "twist",
-        "closing": "warm",
-        "min_tension": 0.1,
-        "peak_tension": 1.0
+        "opening": "tense",
+        "turning_point": "triumph",
+        "closing": "happy"
       },
+      "characters_featured": [
+        "kai",
+        "zoe",
+        "liam",
+        "nora",
+        "todd"
+      ],
+      "status": "planned"
+    }
+  ],
+  "unresolved_plot_points": [
+    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Why Nora erased her own name from Meridian Commons' founding architecture",
+    "How the city's central daylight scheduler decides whose hours count double",
+    "Aftermath from When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 2 plays automatically next."
+  ],
+  "resolved_plot_points": [],
+  "timeline": [
+    {
+      "episode": 1,
+      "title": "When Every Honest Hour Shows Overhead",
+      "act_role": "Episode 1: World & Characters",
+      "status": "completed",
+      "events": [
+        "In this town,",
+        "The sweep is accelerating. Liam, plug the badge into the mainframe port now.",
+        "Do not celebrate yet because the mechanical timer just changed its pitch.",
+        "I am trying, but the system is rejecting the handshake protocol."
+      ],
       "characters_featured": [
         "kai",
         "liam",
         "nora",
         "todd",
         "zoe"
-      ],
-      "character_voices": {
-        "kai": "en-US-GuyNeural",
-        "zoe": "en-US-EmmaMultilingualNeural",
-        "liam": "en-CA-LiamNeural",
-        "nora": "en-CA-ClaraNeural",
-        "todd": "en-US-ChristopherNeural"
-      },
-      "status": "completed"
-    }
-  ],
-  "unresolved_plot_points": [],
-  "resolved_plot_points": [
-    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): Why the Academy's ranking bell skipped an entire semester of transcripts",
-    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): What Nora locked inside the cedar vault beneath Studio Four",
-    "Resolved in finale (Every Lie Subtracts One Level Overhead | In This World: Hidden Simulation Laws (Ep. 5/5)): Whether Liam will return the stolen prototype notes before finals"
-  ],
-  "timeline": [
-    {
-      "episode": 1,
-      "title": "Buy Extra Hours From The Future",
-      "act_role": "Episode 1: World & Characters",
-      "status": "planned",
-      "events": [
-        "Kai Patel and Zoe Lin discover the core rule shaping In This World: Hidden Simulation Laws and make a risky promise."
-      ],
-      "characters_featured": [
-        "kai",
-        "zoe",
-        "liam"
       ]
     },
     {
       "episode": 2,
-      "title": "Gravity Costs Ten Dollars Per Minute",
+      "title": "Todd Locked the Daylight Server at Noon",
       "act_role": "Episode 2: Escalating Complications",
       "status": "planned",
       "events": [
@@ -561,7 +583,7 @@
     },
     {
       "episode": 3,
-      "title": "Only One Kid Still Knows Code",
+      "title": "The Blueprint Nora Hid From Director Todd",
       "act_role": "Episode 3: Revelations & Relationship Shift",
       "status": "planned",
       "events": [
@@ -575,7 +597,7 @@
     },
     {
       "episode": 4,
-      "title": "Time Runs On Your Bank Card",
+      "title": "Sixty Seconds Before Studio Four Wipes",
       "act_role": "Episode 4: Climax & Hard Choices",
       "status": "planned",
       "events": [
@@ -589,27 +611,22 @@
     },
     {
       "episode": 5,
-      "title": "Every Lie Subtracts One Level Overhead",
+      "title": "How Studio Four Rebuilt the Daylight Ledger",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "status": "completed",
+      "status": "planned",
       "events": [
-        "In this town, truth is a currency that depreciates if you hold it too long.",
-        "It is worth it. Look at the Academy grounds. The sun is breaking through the simulation fog.",
-        "I couldn't, the gate locked the moment I tried to leave.",
-        "But Todd's standing right there on the balcony with his chrome clicker. He's about to trigger the final purge."
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
       "characters_featured": [
         "kai",
-        "liam",
-        "nora",
-        "todd",
-        "zoe"
+        "zoe",
+        "liam"
       ]
     }
   ],
   "shorts_spin_offs": [
     {
-      "id": "promptlogic_s6_in_this_world_hidden_simulation_laws_spinoff_1",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_1",
       "title": "Kai's Sixty-Second Whiteboard Glitch",
       "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
       "hook": "In this world, stealing credit locks every door.",
@@ -620,11 +637,11 @@
       "setting": "lab_studio",
       "standalone_premise": "Self-contained 50s story: Kai Patel and Zoe Lin race to restore shared credit on a sunlit studio whiteboard before lunch audit.",
       "parent_episode": 1,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
     },
     {
-      "id": "promptlogic_s6_in_this_world_hidden_simulation_laws_spinoff_2",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_2",
       "title": "The Honest Timer on the Morning Bus",
       "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
       "hook": "In this world, fake bragging weighs down bags.",
@@ -635,11 +652,11 @@
       "setting": "bus_interior",
       "standalone_premise": "Self-contained 50s comedy-twist: Liam Mercer exaggerates his side project on the daylight bus until his backpack pins him to the seat.",
       "parent_episode": 2,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
     },
     {
-      "id": "promptlogic_s6_in_this_world_hidden_simulation_laws_spinoff_3",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_3",
       "title": "Two Badges on the Park Bench",
       "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
       "hook": "In this world, teaching strangers unlocks golden gates.",
@@ -650,22 +667,22 @@
       "setting": "park_path",
       "standalone_premise": "Self-contained 50s uplift twist: Zoe Lin stops rushing to help a lost student at the park bench and unintentionally clears the master lock.",
       "parent_episode": 3,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
     },
     {
-      "id": "promptlogic_s6_in_this_world_hidden_simulation_laws_ep5_spinoff",
-      "title": "Kai's Detour After Every Lie Subtracts One Level ",
-      "topic": "In this world, one small leftover rule from Every Lie Subtracts One Level Overhead catches Kai and Zoe off guard",
+      "id": "promptlogic_s7_the_daylight_ledger_ep1_spinoff",
+      "title": "Kai's Detour After When Every Honest Hour Shows O",
+      "topic": "In this world, one small leftover rule from When Every Honest Hour Shows Overhead catches Kai and Zoe off guard",
       "hook": "In this world, nobody touches that rule twice.",
       "featured_characters": [
         "kai",
         "zoe"
       ],
       "setting": "lab_studio",
-      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'Every Lie Subtracts One Level Overhead', playable cleanly with zero prior episode context.",
-      "parent_episode": 5,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'When Every Honest Hour Shows Overhead', playable cleanly with zero prior episode context.",
+      "parent_episode": 1,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
@@ -673,18 +690,18 @@
     "kai": {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-BrianMultilingualNeural",
+      "provider_voice_id": "en-US-GuyNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "young",
       "accent": "en-US",
-      "timbre": "casual_crisp",
-      "pitch_tier": "mid",
-      "rate_base_pct": 9,
+      "timbre": "passion",
+      "pitch_tier": "mid_high",
+      "rate_base_pct": 8,
       "pitch_base_hz": 2,
       "personality_tags": [
         "clever"
@@ -698,23 +715,23 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-BrianMultilingualNeural",
+      "fallback_voice_id": "en-US-GuyNeural",
       "kokoro_fallback_voice": "am_puck",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AvaMultilingualNeural",
+      "provider_voice_id": "en-US-AvaNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "young",
@@ -735,19 +752,19 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AvaMultilingualNeural",
+      "fallback_voice_id": "en-US-AvaNeural",
       "kokoro_fallback_voice": "af_bella",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -756,7 +773,7 @@
       "gender": "male",
       "age_group": "young",
       "accent": "en-AU",
-      "timbre": "playful_upbeat",
+      "timbre": "friendly_positive",
       "pitch_tier": "mid_high",
       "rate_base_pct": 8,
       "pitch_base_hz": 2,
@@ -774,30 +791,30 @@
       },
       "fallback_provider": "edge_tts",
       "fallback_voice_id": "en-AU-WilliamMultilingualNeural",
-      "kokoro_fallback_voice": "am_liam",
+      "kokoro_fallback_voice": "am_michael",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
-      "provider_voice_id": "en-GB-SoniaNeural",
+      "provider_voice_id": "en-CA-ClaraNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "mature",
-      "accent": "en-GB",
-      "timbre": "warm_composed",
-      "pitch_tier": "low_mid",
+      "accent": "en-CA",
+      "timbre": "friendly_positive",
+      "pitch_tier": "low",
       "rate_base_pct": 4,
-      "pitch_base_hz": -3,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "mentor"
       ],
@@ -810,19 +827,19 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-GB-SoniaNeural",
+      "fallback_voice_id": "en-CA-ClaraNeural",
       "kokoro_fallback_voice": "bf_emma",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -831,10 +848,10 @@
       "gender": "male",
       "age_group": "mature",
       "accent": "en-US",
-      "timbre": "deep_rational",
+      "timbre": "rational",
       "pitch_tier": "low",
       "rate_base_pct": 4,
-      "pitch_base_hz": -4,
+      "pitch_base_hz": -2,
       "personality_tags": [
         "antagonist"
       ],
@@ -853,22 +870,22 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s6_in_this_world_hidden_simulation_laws",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-JennyNeural",
+      "provider_voice_id": "en-US-AriaNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "female",
       "age_group": "adult",
       "accent": "en-US",
-      "timbre": "warm_conversational",
+      "timbre": "positive_confident",
       "pitch_tier": "mid",
       "rate_base_pct": 7,
       "pitch_base_hz": 0,
@@ -884,14 +901,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-JennyNeural",
+      "fallback_voice_id": "en-US-AriaNeural",
       "kokoro_fallback_voice": "af_heart",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-22T05:01:47.663669+00:00",
-      "updated_at": "2026-12-22T05:01:47.663669+00:00"
+      "created_at": "2026-12-23T07:00:18.441671+00:00",
+      "updated_at": "2026-12-23T07:00:18.441671+00:00"
     }
   }
 }
