@@ -1,8 +1,8 @@
 {
   "channel_id": "backpage",
   "channel_name": "The Back Page",
-  "series_number": 1,
-  "series_id": "backpage_s1_the_clockmaker_s_ledger",
+  "series_number": 7,
+  "series_id": "backpage_s7_the_clockmaker_s_ledger",
   "series_title": "The Clockmaker's Ledger",
   "tone_profile": {
     "aesthetic": "warm mystery amber and twilight slate",
@@ -220,36 +220,193 @@
     },
     {
       "episode": 2,
-      "title": "Three Unopened Envelopes in Room Nine",
+      "title": "Three Locked Envelopes in Room Nine",
       "act_role": "Episode 2: Escalating Complications",
-      "summary": "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town.",
+      "summary": "In this town, breaking Three Unopened Envelopes in Room Nine changes everything you own. Amid rising stakes, Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?! Ultimately, Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next.",
       "key_events": [
-        "Leo Vance confronts the episode 2 threshold in The Clockmaker's Ledger.",
-        "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town."
+        "In this town, breaking Three Unopened Envelopes in Room Nine changes everything you own.",
+        "Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?!",
+        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
+        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!",
+        "Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
       ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
+      "closed_events": [
+        "Episode 2 arc 'Three Locked Envelopes in Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next.",
+        "Resolved in Episode 2 (Three Locked Envelopes in Room Nine): Aftermath from Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
+      ],
+      "resolved_plot_points": [
+        "Episode 2 arc 'Three Locked Envelopes in Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next.",
+        "Resolved in Episode 2 (Three Locked Envelopes in Room Nine): Aftermath from Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
+      ],
+      "dialogue_highlights": [
+        {
+          "speaker": "maya",
+          "emotion": "scared",
+          "text": "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!"
+        },
+        {
+          "speaker": "leo",
+          "emotion": "scared",
+          "text": "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
+        },
+        {
+          "speaker": "leo",
+          "emotion": "scared",
+          "text": "Twelve seconds left on the clockface! Councilman is lunging toward Maya's side of the pedestal!"
+        },
+        {
+          "speaker": "leo",
+          "emotion": "scared",
+          "text": "Nine, eight, seven\u2014my compass core is seated on the east side. Align yours on the west!"
+        },
+        {
+          "speaker": "maya",
+          "emotion": "twist",
+          "text": "Wait\u2014if we turn both keys right now, Councilman's keyboard override stays active unless we speak the missing charter truth aloud!"
+        }
+      ],
       "emotional_arc": {
         "stages": [
+          "hook",
           "curious",
           "tense",
           "smug",
+          "happy",
+          "smug",
+          "curious",
+          "happy",
+          "tense",
+          "curious",
+          "determined",
+          "tense",
           "scared",
-          "determined"
+          "determined",
+          "warm",
+          "happy",
+          "tense",
+          "curious",
+          "tense",
+          "curious",
+          "tense",
+          "curious",
+          "tense",
+          "happy",
+          "warm",
+          "curious",
+          "tense",
+          "curious",
+          "twist",
+          "scared",
+          "curious",
+          "tense",
+          "smug",
+          "tense",
+          "warm",
+          "happy",
+          "curious",
+          "sad",
+          "warm",
+          "determined",
+          "warm",
+          "scared",
+          "curious",
+          "tense",
+          "curious",
+          "determined",
+          "tense",
+          "scared",
+          "determined",
+          "curious",
+          "scared",
+          "tense",
+          "sad",
+          "twist",
+          "sad",
+          "curious",
+          "determined",
+          "sad",
+          "determined",
+          "scared",
+          "warm",
+          "determined",
+          "curious",
+          "twist",
+          "curious",
+          "warm",
+          "scared",
+          "determined",
+          "tense",
+          "determined",
+          "scared",
+          "tense",
+          "curious",
+          "warm",
+          "determined",
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "scared",
+          "determined",
+          "scared",
+          "smug",
+          "sad",
+          "determined",
+          "curious",
+          "determined",
+          "scared",
+          "determined",
+          "tense",
+          "scared",
+          "twist",
+          "determined",
+          "tense",
+          "triumph",
+          "twist",
+          "warm",
+          "twist",
+          "happy",
+          "warm",
+          "neutral",
+          "warm",
+          "triumph",
+          "curious",
+          "warm",
+          "curious",
+          "twist",
+          "curious",
+          "warm",
+          "sad",
+          "determined",
+          "happy",
+          "warm",
+          "triumph",
+          "twist",
+          "curious",
+          "hook",
+          "warm"
         ],
-        "opening": "curious",
-        "turning_point": "smug",
-        "closing": "determined"
+        "opening": "hook",
+        "turning_point": "twist",
+        "closing": "warm",
+        "min_tension": 0.22,
+        "peak_tension": 0.98
       },
       "characters_featured": [
+        "caleb",
         "leo",
-        "maya",
-        "owen",
         "marta",
-        "caleb"
+        "maya",
+        "owen"
       ],
-      "status": "planned"
+      "character_voices": {
+        "leo": "en-US-GuyNeural",
+        "maya": "en-US-AvaNeural",
+        "owen": "en-AU-WilliamMultilingualNeural",
+        "marta": "en-CA-ClaraNeural",
+        "caleb": "en-US-EricNeural"
+      },
+      "status": "completed"
     },
     {
       "episode": 3,
@@ -353,10 +510,13 @@
   ],
   "unresolved_plot_points": [
     "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
-    "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
-    "How Maya's missing older brother's compass ended up inside Marta's archive"
+    "How Maya's missing older brother's compass ended up inside Marta's archive",
+    "Aftermath from Three Locked Envelopes in Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
   ],
-  "resolved_plot_points": [],
+  "resolved_plot_points": [
+    "Resolved in Episode 2 (Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter",
+    "Resolved in Episode 2 (Three Locked Envelopes in Room Nine): Aftermath from Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
+  ],
   "timeline": [
     {
       "episode": 1,
@@ -374,14 +534,19 @@
     },
     {
       "episode": 2,
-      "title": "Three Unopened Envelopes in Room Nine",
+      "title": "Three Locked Envelopes in Room Nine",
       "act_role": "Episode 2: Escalating Complications",
-      "status": "planned",
+      "status": "completed",
       "events": [
-        "Owen Brooks uncovers a dangerous loophole while Councilman Caleb Thorne tightens pressure across town."
+        "In this town, breaking Three Unopened Envelopes in Room Nine changes everything you own.",
+        "Wait\u2014so every single detour we took today was quietly fed straight back to Councilman?!",
+        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
+        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
       ],
       "characters_featured": [
+        "caleb",
         "leo",
+        "marta",
         "maya",
         "owen"
       ]
@@ -431,7 +596,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_1",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_1",
       "title": "Leo's Midnight Locker Detour",
       "topic": "In this town, dropping a borrowed key after dusk locks your favorite locker until sunrise",
       "hook": "In this town, dropped keys freeze lockers shut.",
@@ -446,7 +611,7 @@
       "prompt_hint": "No prior series lore required; introduce Leo Vance and Maya Chen visually in one second and land a sharp twist."
     },
     {
-      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_2",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_2",
       "title": "The Backward Stopwatch on Bus Twelve",
       "topic": "In this town, a ticking stopwatch on the morning bus rewinds every spoken excuse by ten seconds",
       "hook": "In this town, excuses rewind the bus clock.",
@@ -461,7 +626,7 @@
       "prompt_hint": "Keep it playful, visual, and completely self-contained for first-time Shorts viewers."
     },
     {
-      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_3",
+      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_3",
       "title": "One Chalk Line Across Twilight Plaza",
       "topic": "In this town, nobody may cross a yellow chalk line while holding a secret",
       "hook": "In this town, chalk lines trap hidden secrets.",
@@ -474,13 +639,28 @@
       "parent_episode": 3,
       "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Amber lantern twilight palette with clean natural shadows and instant emotional payoff."
+    },
+    {
+      "id": "backpage_s7_the_clockmaker_s_ledger_ep2_spinoff",
+      "title": "Leo's Detour After Three Locked Envelopes in Room",
+      "topic": "In this town, one small leftover rule from Three Locked Envelopes in Room Nine catches Leo and Maya off guard",
+      "hook": "In this town, nobody touches that rule twice.",
+      "featured_characters": [
+        "leo",
+        "maya"
+      ],
+      "setting": "twilight_plaza",
+      "standalone_premise": "Standalone 50s episode spin-off: Leo and Maya face an immediate visual rule dilemma inspired by 'Three Locked Envelopes in Room Nine', playable cleanly with zero prior episode context.",
+      "parent_episode": 2,
+      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
+      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "leo": {
       "channel_id": "backpage",
       "character_id": "leo",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Leo Vance",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -511,13 +691,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     },
     "maya": {
       "channel_id": "backpage",
       "character_id": "maya",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Maya Chen",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -548,13 +728,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     },
     "owen": {
       "channel_id": "backpage",
       "character_id": "owen",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Owen Brooks",
       "role": "ally",
       "provider": "edge_tts",
@@ -586,13 +766,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     },
     "marta": {
       "channel_id": "backpage",
       "character_id": "marta",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Old Marta Mercer",
       "role": "mentor",
       "provider": "edge_tts",
@@ -624,13 +804,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     },
     "caleb": {
       "channel_id": "backpage",
       "character_id": "caleb",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Councilman Caleb Thorne",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -661,13 +841,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     },
     "narrator": {
       "channel_id": "backpage",
       "character_id": "narrator",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -698,8 +878,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-23T10:43:00.930663+00:00",
-      "updated_at": "2026-12-23T10:43:00.930663+00:00"
+      "created_at": "2026-12-24T07:13:57.979272+00:00",
+      "updated_at": "2026-12-24T07:13:57.979272+00:00"
     }
   }
 }
