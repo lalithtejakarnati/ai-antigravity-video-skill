@@ -1,42 +1,42 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-24T07:14:07.374525+00:00",
-  "total_videos": 62,
+  "generated_at": "2026-12-24T10:51:07.747301+00:00",
+  "total_videos": 63,
   "verified_public_count": 62,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
-      "count": 35,
+      "count": 36,
       "total_views": 317,
       "total_likes": 18,
-      "avg_views": 9.1,
-      "damped_views": 8.2,
+      "avg_views": 8.8,
+      "damped_views": 7.9,
       "like_rate": 0.0568,
       "avg_retention_pct": null,
-      "score": 12.78
+      "score": 12.4
     },
     "short": {
       "count": 27,
-      "total_views": 6188,
-      "total_likes": 61,
-      "avg_views": 229.2,
-      "damped_views": 193.4,
-      "like_rate": 0.0099,
+      "total_views": 6191,
+      "total_likes": 62,
+      "avg_views": 229.3,
+      "damped_views": 193.6,
+      "like_rate": 0.01,
       "avg_retention_pct": null,
-      "score": 212.51
+      "score": 212.94
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 22,
-      "total_views": 4939,
-      "total_likes": 44,
-      "avg_views": 224.5,
-      "damped_views": 179.4,
-      "like_rate": 0.0089,
+      "count": 23,
+      "total_views": 4942,
+      "total_likes": 45,
+      "avg_views": 214.9,
+      "damped_views": 171.0,
+      "like_rate": 0.0091,
       "avg_retention_pct": null,
-      "score": 195.44
+      "score": 186.62
     },
     {
       "style": "inside-out",
@@ -153,13 +153,13 @@
     {
       "theme": "money_and_wealth",
       "count": 14,
-      "total_views": 2650,
-      "total_likes": 16,
-      "avg_views": 189.3,
-      "damped_views": 108.3,
-      "like_rate": 0.006,
+      "total_views": 2653,
+      "total_likes": 17,
+      "avg_views": 189.5,
+      "damped_views": 108.6,
+      "like_rate": 0.0064,
       "avg_retention_pct": null,
-      "score": 114.87
+      "score": 115.54
     },
     {
       "theme": "category_1",
@@ -218,14 +218,14 @@
     },
     {
       "theme": "ai_and_simulation",
-      "count": 18,
+      "count": 19,
       "total_views": 1292,
       "total_likes": 20,
-      "avg_views": 71.8,
-      "damped_views": 12.1,
+      "avg_views": 68.0,
+      "damped_views": 11.4,
       "like_rate": 0.0155,
       "avg_retention_pct": null,
-      "score": 14.0
+      "score": 13.18
     },
     {
       "theme": "in_this_city_rules",
@@ -287,35 +287,35 @@
     {
       "tag": "floating",
       "count": 1,
-      "total_views": 869,
-      "total_likes": 5,
-      "avg_views": 869.0,
-      "damped_views": 869.0,
-      "like_rate": 0.0058,
+      "total_views": 872,
+      "total_likes": 6,
+      "avg_views": 872.0,
+      "damped_views": 872.0,
+      "like_rate": 0.0069,
       "avg_retention_pct": null,
-      "score": 919.0
+      "score": 932.0
     },
     {
       "tag": "prices",
       "count": 1,
-      "total_views": 869,
-      "total_likes": 5,
-      "avg_views": 869.0,
-      "damped_views": 869.0,
-      "like_rate": 0.0058,
+      "total_views": 872,
+      "total_likes": 6,
+      "avg_views": 872.0,
+      "damped_views": 872.0,
+      "like_rate": 0.0069,
       "avg_retention_pct": null,
-      "score": 919.0
+      "score": 932.0
     },
     {
       "tag": "people",
       "count": 1,
-      "total_views": 869,
-      "total_likes": 5,
-      "avg_views": 869.0,
-      "damped_views": 869.0,
-      "like_rate": 0.0058,
+      "total_views": 872,
+      "total_likes": 6,
+      "avg_views": 872.0,
+      "damped_views": 872.0,
+      "like_rate": 0.0069,
       "avg_retention_pct": null,
-      "score": 919.0
+      "score": 932.0
     },
     {
       "tag": "infinite",
@@ -443,8 +443,8 @@
       "title": "You See Floating Prices Over People #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 869,
-      "likes": 5,
+      "views": 872,
+      "likes": 6,
       "avg_view_percentage": null,
       "verified_public": true
     },
@@ -470,7 +470,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=179.4, score=195.44).",
+    "Top visual style is 'block-story' (damped_views=171.0, score=186.62).",
     "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
