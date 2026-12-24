@@ -1,8 +1,8 @@
 {
   "channel_id": "backpage",
-  "generated_at": "2026-12-24T07:13:56.998570+00:00",
-  "total_videos": 63,
-  "verified_public_count": 62,
+  "generated_at": "2026-12-24T10:50:58.195856+00:00",
+  "total_videos": 64,
+  "verified_public_count": 63,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "short": {
@@ -16,27 +16,27 @@
       "score": 662.48
     },
     "long": {
-      "count": 31,
+      "count": 32,
       "total_views": 1196,
       "total_likes": 21,
-      "avg_views": 38.6,
-      "damped_views": 34.5,
+      "avg_views": 37.4,
+      "damped_views": 33.4,
       "like_rate": 0.0176,
       "avg_retention_pct": null,
-      "score": 40.58
+      "score": 39.23
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 34,
+      "count": 35,
       "total_views": 13858,
       "total_likes": 141,
-      "avg_views": 407.6,
-      "damped_views": 389.3,
+      "avg_views": 395.9,
+      "damped_views": 377.5,
       "like_rate": 0.0102,
       "avg_retention_pct": null,
-      "score": 428.96
+      "score": 415.96
     },
     {
       "style": "inside-out",
@@ -207,14 +207,14 @@
     },
     {
       "theme": "category_4",
-      "count": 20,
+      "count": 21,
       "total_views": 3959,
       "total_likes": 51,
-      "avg_views": 197.9,
-      "damped_views": 150.7,
+      "avg_views": 188.5,
+      "damped_views": 142.8,
       "like_rate": 0.0129,
       "avg_retention_pct": null,
-      "score": 170.14
+      "score": 161.18
     },
     {
       "theme": "category_8",
@@ -492,7 +492,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=389.3, score=428.96).",
+    "Top visual style is 'block-story' (damped_views=377.5, score=415.96).",
     "Highest-performing story motif is 'general' (672.6 avg views across 5 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
