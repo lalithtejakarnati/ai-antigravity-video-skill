@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T10:53:30.127842+00:00",
+  "generated_at": "2026-12-24T10:28:11.345438+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -36,18 +36,18 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "10:00:00",
-          "next_utc": "2026-12-24T10:00:00Z",
-          "next_local": "2026-12-24 03:30 PM IST",
+          "next_utc": "2026-12-25T10:00:00Z",
+          "next_local": "2026-12-25 03:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1386.5
+          "minutes_until": 1411.8
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "11:45:00",
           "next_utc": "2026-12-24T11:45:00Z",
           "next_local": "2026-12-24 05:15 PM IST",
-          "today_covered": true,
-          "minutes_until": 1491.5
+          "today_covered": false,
+          "minutes_until": 76.8
         }
       },
       "series": {
@@ -55,9 +55,9 @@
         "series_title": "The Clockmaker's Ledger",
         "series_style": "block-story",
         "series_playlist_id": null,
-        "current_episode": 2,
+        "current_episode": 3,
         "total_episodes": 5,
-        "episodes_completed": 1,
+        "episodes_completed": 2,
         "episode_outline": [
           {
             "episode": 1,
@@ -277,8 +277,8 @@
         ],
         "unresolved_plot_points": [
           "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
-          "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
-          "How Maya's missing older brother's compass ended up inside Marta's archive"
+          "How Maya's missing older brother's compass ended up inside Marta's archive",
+          "Aftermath from Three Locked Envelopes in Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 3 plays automatically next."
         ],
         "aesthetic": "warm mystery amber and twilight slate",
         "summary": "5 recurring characters \u00b7 3 world rules."
@@ -303,16 +303,37 @@
         "long_items": []
       },
       "uploads": {
-        "total_videos": 63,
+        "total_videos": 64,
         "shorts_count": 32,
-        "long_count": 31,
-        "verified_public_count": 61,
+        "long_count": 32,
+        "verified_public_count": 62,
         "scheduled_waiting_count": 1,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
-        "total_views": 20415,
+        "total_views": 20436,
         "total_likes": 252,
         "recent": [
+          {
+            "channel_id": "backpage",
+            "channel_name": "The Back Page",
+            "video_id": "tj58wK7VxLA",
+            "title": "Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5)",
+            "format": "long",
+            "style": "block-story",
+            "privacy": "private",
+            "publish_at": "2026-12-24T10:42:20Z",
+            "published_at": "2026-12-24T10:27:35.921908+00:00",
+            "verified_public": false,
+            "verified_at": "2026-12-24T10:28:10.458524+00:00",
+            "verification_status": "SCHEDULED_WAITING",
+            "verification_error": null,
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "avg_view_percentage": null,
+            "url": "https://youtu.be/tj58wK7VxLA",
+            "studio_url": "https://studio.youtube.com/video/tj58wK7VxLA/edit"
+          },
           {
             "channel_id": "backpage",
             "channel_name": "The Back Page",
@@ -320,12 +341,12 @@
             "title": "In This World You Swap Lives Daily #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-23T11:45:00Z",
             "published_at": "2026-12-23T10:52:44.309444+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-23T10:53:29.027115+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -345,10 +366,10 @@
             "publish_at": "2026-12-23T10:00:00Z",
             "published_at": "2026-12-23T09:12:39.722845+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 2,
+            "views": 18,
             "likes": 0,
             "comments": 0,
             "avg_view_percentage": null,
@@ -366,7 +387,7 @@
             "publish_at": "2026-12-22T10:00:00Z",
             "published_at": "2026-12-22T08:30:19.381072+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 23,
@@ -387,10 +408,10 @@
             "publish_at": "2026-12-21T11:20:00Z",
             "published_at": "2026-12-21T11:11:05.586009+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 898,
+            "views": 900,
             "likes": 9,
             "comments": 0,
             "avg_view_percentage": null,
@@ -408,10 +429,10 @@
             "publish_at": "2026-12-19T11:45:00Z",
             "published_at": "2026-12-19T09:41:01.573125+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 972,
+            "views": 974,
             "likes": 12,
             "comments": 0,
             "avg_view_percentage": null,
@@ -429,7 +450,7 @@
             "publish_at": "2026-12-17T11:45:00Z",
             "published_at": "2026-12-17T10:32:16.354561+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1399,
@@ -450,7 +471,7 @@
             "publish_at": "2026-12-17T10:00:00Z",
             "published_at": "2026-12-17T07:52:41.058348+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 115,
@@ -471,7 +492,7 @@
             "publish_at": "2026-12-16T11:45:00Z",
             "published_at": "2026-12-16T10:32:13.002517+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1233,
@@ -492,7 +513,7 @@
             "publish_at": "2026-12-16T10:00:00Z",
             "published_at": "2026-12-16T07:52:19.012833+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 40,
@@ -513,7 +534,7 @@
             "publish_at": "2026-12-15T11:45:00Z",
             "published_at": "2026-12-15T09:37:31.250617+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1119,
@@ -534,7 +555,7 @@
             "publish_at": "2026-12-15T10:00:00Z",
             "published_at": "2026-12-15T07:53:04.783425+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
+            "verified_at": "2026-12-24T07:13:56.998570+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 152,
@@ -543,69 +564,48 @@
             "avg_view_percentage": null,
             "url": "https://youtu.be/g4NsOJrNyv4",
             "studio_url": "https://studio.youtube.com/video/g4NsOJrNyv4/edit"
-          },
-          {
-            "channel_id": "backpage",
-            "channel_name": "The Back Page",
-            "video_id": "O41xcOdjvXQ",
-            "title": "Hold Your Breath Past Noon (6 Town Stories) | In This World: Unbroken Secret Rules (Ep. 1/5)",
-            "format": "long",
-            "style": "block-story",
-            "privacy": "public",
-            "publish_at": "2026-12-14T10:00:00Z",
-            "published_at": "2026-12-14T07:48:41.958416+00:00",
-            "verified_public": true,
-            "verified_at": "2026-12-23T10:43:00.586741+00:00",
-            "verification_status": "VERIFIED_PUBLIC",
-            "verification_error": null,
-            "views": 129,
-            "likes": 1,
-            "comments": 0,
-            "avg_view_percentage": null,
-            "url": "https://youtu.be/O41xcOdjvXQ",
-            "studio_url": "https://studio.youtube.com/video/O41xcOdjvXQ/edit"
           }
         ]
       },
       "analytics_insights": {
         "channel_id": "backpage",
-        "generated_at": "2026-12-23T10:43:00.586741+00:00",
-        "total_videos": 62,
-        "verified_public_count": 61,
+        "generated_at": "2026-12-24T07:13:56.998570+00:00",
+        "total_videos": 63,
+        "verified_public_count": 62,
         "analytics_api_enabled": false,
         "format_breakdown": {
           "short": {
-            "count": 31,
-            "total_views": 19236,
+            "count": 32,
+            "total_views": 19240,
             "total_likes": 231,
-            "avg_views": 620.5,
-            "damped_views": 611.7,
+            "avg_views": 601.2,
+            "damped_views": 591.5,
             "like_rate": 0.012,
             "avg_retention_pct": null,
-            "score": 685.18
+            "score": 662.48
           },
           "long": {
             "count": 31,
-            "total_views": 1179,
+            "total_views": 1196,
             "total_likes": 21,
-            "avg_views": 38.0,
-            "damped_views": 33.9,
-            "like_rate": 0.0178,
+            "avg_views": 38.6,
+            "damped_views": 34.5,
+            "like_rate": 0.0176,
             "avg_retention_pct": null,
-            "score": 39.97
+            "score": 40.58
           }
         },
         "top_styles": [
           {
             "style": "block-story",
-            "count": 33,
-            "total_views": 13837,
+            "count": 34,
+            "total_views": 13858,
             "total_likes": 141,
-            "avg_views": 419.3,
-            "damped_views": 401.2,
+            "avg_views": 407.6,
+            "damped_views": 389.3,
             "like_rate": 0.0102,
             "avg_retention_pct": null,
-            "score": 442.11
+            "score": 428.96
           },
           {
             "style": "inside-out",
@@ -722,13 +722,13 @@
           {
             "theme": "in_this_town_rules",
             "count": 10,
-            "total_views": 5766,
+            "total_views": 5770,
             "total_likes": 60,
-            "avg_views": 576.6,
-            "damped_views": 564.9,
+            "avg_views": 577.0,
+            "damped_views": 565.4,
             "like_rate": 0.0104,
             "avg_retention_pct": null,
-            "score": 623.65
+            "score": 624.17
           },
           {
             "theme": "sleep_and_midnight",
@@ -743,14 +743,14 @@
           },
           {
             "theme": "in_this_world_rules",
-            "count": 8,
+            "count": 9,
             "total_views": 4150,
             "total_likes": 32,
-            "avg_views": 518.8,
-            "damped_views": 454.7,
+            "avg_views": 461.1,
+            "damped_views": 393.0,
             "like_rate": 0.0077,
             "avg_retention_pct": null,
-            "score": 489.73
+            "score": 423.3
           },
           {
             "theme": "forbidden_warnings",
@@ -766,24 +766,24 @@
           {
             "theme": "lies_and_truth",
             "count": 9,
-            "total_views": 2715,
+            "total_views": 2731,
             "total_likes": 25,
-            "avg_views": 301.7,
-            "damped_views": 220.3,
+            "avg_views": 303.4,
+            "damped_views": 220.7,
             "like_rate": 0.0092,
             "avg_retention_pct": null,
-            "score": 240.57
+            "score": 240.92
           },
           {
             "theme": "category_4",
             "count": 20,
-            "total_views": 3958,
+            "total_views": 3959,
             "total_likes": 51,
             "avg_views": 197.9,
             "damped_views": 150.7,
             "like_rate": 0.0129,
             "avg_retention_pct": null,
-            "score": 170.08
+            "score": 170.14
           },
           {
             "theme": "category_8",
@@ -1061,7 +1061,7 @@
           }
         ],
         "recommendations": [
-          "Top visual style is 'block-story' (damped_views=401.2, score=442.11).",
+          "Top visual style is 'block-story' (damped_views=389.3, score=428.96).",
           "Highest-performing story motif is 'general' (672.6 avg views across 5 videos).",
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
@@ -1086,7 +1086,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1107,7 +1107,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1128,7 +1128,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1149,7 +1149,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1170,7 +1170,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -1191,7 +1191,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         }
       ]
     },
@@ -1232,18 +1232,18 @@
         "next_long": {
           "configured": true,
           "slot_utc_hhmmss": "14:30:00",
-          "next_utc": "2026-12-24T14:30:00Z",
-          "next_local": "2026-12-24 08:00 PM IST",
+          "next_utc": "2026-12-25T14:30:00Z",
+          "next_local": "2026-12-25 08:00 PM IST",
           "today_covered": true,
-          "minutes_until": 1656.5
+          "minutes_until": 1681.8
         },
         "next_short": {
           "configured": true,
           "slot_utc_hhmmss": "17:00:00",
           "next_utc": "2026-12-24T17:00:00Z",
           "next_local": "2026-12-24 10:30 PM IST",
-          "today_covered": true,
-          "minutes_until": 1806.5
+          "today_covered": false,
+          "minutes_until": 391.8
         }
       },
       "series": {
@@ -1251,9 +1251,9 @@
         "series_title": "The Daylight Ledger",
         "series_style": "block-story",
         "series_playlist_id": null,
-        "current_episode": 2,
+        "current_episode": 3,
         "total_episodes": 5,
-        "episodes_completed": 1,
+        "episodes_completed": 2,
         "episode_outline": [
           {
             "episode": 1,
@@ -1473,7 +1473,8 @@
         "unresolved_plot_points": [
           "Who swapped Liam's clean deployment script for a rigged metric multiplier",
           "Why Nora erased her own name from Meridian Commons' founding architecture",
-          "How the city's central daylight scheduler decides whose hours count double"
+          "How the city's central daylight scheduler decides whose hours count double",
+          "Aftermath from Todd Locked the Daylight Server at Noon: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 3 plays automatically next."
         ],
         "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
         "summary": "5 recurring characters \u00b7 3 world rules."
@@ -1498,16 +1499,37 @@
         "long_items": []
       },
       "uploads": {
-        "total_videos": 62,
+        "total_videos": 63,
         "shorts_count": 27,
-        "long_count": 35,
-        "verified_public_count": 60,
-        "scheduled_waiting_count": 2,
+        "long_count": 36,
+        "verified_public_count": 62,
+        "scheduled_waiting_count": 1,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
-        "total_views": 5633,
-        "total_likes": 74,
+        "total_views": 6505,
+        "total_likes": 79,
         "recent": [
+          {
+            "channel_id": "promptlogic",
+            "channel_name": "Practical Tech & Career Lab",
+            "video_id": "bsY_MjvJBg0",
+            "title": "Todd Locked the Daylight Server at Noon | The Daylight Ledger (Ep. 2/5)",
+            "format": "long",
+            "style": "block-story",
+            "privacy": "private",
+            "publish_at": "2026-12-24T14:30:00Z",
+            "published_at": "2026-12-24T10:16:23.354314+00:00",
+            "verified_public": false,
+            "verified_at": "2026-12-24T10:28:10.458524+00:00",
+            "verification_status": "SCHEDULED_WAITING",
+            "verification_error": null,
+            "views": 0,
+            "likes": 0,
+            "comments": 0,
+            "avg_view_percentage": null,
+            "url": "https://youtu.be/bsY_MjvJBg0",
+            "studio_url": "https://studio.youtube.com/video/bsY_MjvJBg0/edit"
+          },
           {
             "channel_id": "promptlogic",
             "channel_name": "Practical Tech & Career Lab",
@@ -1515,15 +1537,15 @@
             "title": "You See Floating Prices Over People #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-23T17:00:00Z",
             "published_at": "2026-12-23T10:48:41.896578+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-23T10:53:29.027115+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 0,
-            "likes": 0,
+            "views": 869,
+            "likes": 5,
             "comments": 0,
             "avg_view_percentage": null,
             "url": "https://youtu.be/y5iIjpUmqIQ",
@@ -1536,12 +1558,12 @@
             "title": "When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5)",
             "format": "long",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-23T14:30:00Z",
             "published_at": "2026-12-23T09:07:34.721683+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-23T10:53:29.027115+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -1561,10 +1583,10 @@
             "publish_at": "2026-12-22T14:30:00Z",
             "published_at": "2026-12-22T08:40:55.915983+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
-            "views": 6,
+            "views": 8,
             "likes": 1,
             "comments": 0,
             "avg_view_percentage": null,
@@ -1582,7 +1604,7 @@
             "publish_at": "2026-12-20T17:00:00Z",
             "published_at": "2026-12-20T09:47:29.089639+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 858,
@@ -1603,7 +1625,7 @@
             "publish_at": "2026-12-18T17:00:00Z",
             "published_at": "2026-12-18T04:21:35.926868+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 1098,
@@ -1624,7 +1646,7 @@
             "publish_at": "2026-12-17T17:00:00Z",
             "published_at": "2026-12-17T10:34:22.896350+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 376,
@@ -1645,7 +1667,7 @@
             "publish_at": "2026-12-17T14:30:00Z",
             "published_at": "2026-12-17T08:25:30.143354+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 6,
@@ -1666,7 +1688,7 @@
             "publish_at": "2026-12-16T17:00:00Z",
             "published_at": "2026-12-16T10:34:21.725585+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 19,
@@ -1687,7 +1709,7 @@
             "publish_at": "2026-12-16T14:30:00Z",
             "published_at": "2026-12-16T08:25:54.043110+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 3,
@@ -1708,7 +1730,7 @@
             "publish_at": "2026-12-15T17:00:00Z",
             "published_at": "2026-12-15T09:38:57.060727+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 227,
@@ -1729,7 +1751,7 @@
             "publish_at": "2026-12-15T14:30:00Z",
             "published_at": "2026-12-15T08:29:19.216167+00:00",
             "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
+            "verified_at": "2026-12-24T07:14:07.374525+00:00",
             "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 4,
@@ -1738,69 +1760,48 @@
             "avg_view_percentage": null,
             "url": "https://youtu.be/pSFWEphWdk8",
             "studio_url": "https://studio.youtube.com/video/pSFWEphWdk8/edit"
-          },
-          {
-            "channel_id": "promptlogic",
-            "channel_name": "Practical Tech & Career Lab",
-            "video_id": "DDX7u_GLe2A",
-            "title": "Buy Extra Hours From The Future (6 Stories) | In This World: Hidden Simulation Laws (Ep. 1/5)",
-            "format": "long",
-            "style": "block-story",
-            "privacy": "public",
-            "publish_at": "2026-12-14T14:30:00Z",
-            "published_at": "2026-12-14T08:21:15.997452+00:00",
-            "verified_public": true,
-            "verified_at": "2026-12-23T10:42:42.840029+00:00",
-            "verification_status": "VERIFIED_PUBLIC",
-            "verification_error": null,
-            "views": 2,
-            "likes": 1,
-            "comments": 0,
-            "avg_view_percentage": null,
-            "url": "https://youtu.be/DDX7u_GLe2A",
-            "studio_url": "https://studio.youtube.com/video/DDX7u_GLe2A/edit"
           }
         ]
       },
       "analytics_insights": {
         "channel_id": "promptlogic",
-        "generated_at": "2026-12-23T10:42:42.840029+00:00",
-        "total_videos": 61,
-        "verified_public_count": 60,
+        "generated_at": "2026-12-24T07:14:07.374525+00:00",
+        "total_videos": 62,
+        "verified_public_count": 62,
         "analytics_api_enabled": false,
         "format_breakdown": {
           "long": {
             "count": 35,
-            "total_views": 314,
+            "total_views": 317,
             "total_likes": 18,
-            "avg_views": 9.0,
-            "damped_views": 8.1,
-            "like_rate": 0.0573,
+            "avg_views": 9.1,
+            "damped_views": 8.2,
+            "like_rate": 0.0568,
             "avg_retention_pct": null,
-            "score": 12.68
+            "score": 12.78
           },
           "short": {
-            "count": 26,
-            "total_views": 5319,
-            "total_likes": 56,
-            "avg_views": 204.6,
-            "damped_views": 165.3,
-            "like_rate": 0.0105,
+            "count": 27,
+            "total_views": 6188,
+            "total_likes": 61,
+            "avg_views": 229.2,
+            "damped_views": 193.4,
+            "like_rate": 0.0099,
             "avg_retention_pct": null,
-            "score": 182.69
+            "score": 212.51
           }
         },
         "top_styles": [
           {
             "style": "block-story",
-            "count": 21,
-            "total_views": 4068,
-            "total_likes": 39,
-            "avg_views": 193.7,
-            "damped_views": 143.1,
-            "like_rate": 0.0096,
+            "count": 22,
+            "total_views": 4939,
+            "total_likes": 44,
+            "avg_views": 224.5,
+            "damped_views": 179.4,
+            "like_rate": 0.0089,
             "avg_retention_pct": null,
-            "score": 156.77
+            "score": 195.44
           },
           {
             "style": "inside-out",
@@ -1860,13 +1861,13 @@
           {
             "style": "paint-dude",
             "count": 22,
-            "total_views": 341,
+            "total_views": 342,
             "total_likes": 11,
             "avg_views": 15.5,
-            "damped_views": 10.5,
-            "like_rate": 0.0323,
+            "damped_views": 10.6,
+            "like_rate": 0.0322,
             "avg_retention_pct": null,
-            "score": 13.89
+            "score": 13.94
           },
           {
             "style": "primate-econ",
@@ -1915,6 +1916,17 @@
             "score": 1299.0
           },
           {
+            "theme": "money_and_wealth",
+            "count": 14,
+            "total_views": 2650,
+            "total_likes": 16,
+            "avg_views": 189.3,
+            "damped_views": 108.3,
+            "like_rate": 0.006,
+            "avg_retention_pct": null,
+            "score": 114.87
+          },
+          {
             "theme": "category_1",
             "count": 9,
             "total_views": 1168,
@@ -1926,26 +1938,15 @@
             "score": 51.49
           },
           {
-            "theme": "money_and_wealth",
-            "count": 13,
-            "total_views": 1781,
-            "total_likes": 11,
-            "avg_views": 137.0,
-            "damped_views": 39.2,
-            "like_rate": 0.0062,
-            "avg_retention_pct": null,
-            "score": 41.6
-          },
-          {
             "theme": "in_this_world_rules",
             "count": 10,
-            "total_views": 675,
+            "total_views": 677,
             "total_likes": 6,
-            "avg_views": 67.5,
-            "damped_views": 37.1,
+            "avg_views": 67.7,
+            "damped_views": 37.4,
             "like_rate": 0.0089,
             "avg_retention_pct": null,
-            "score": 40.42
+            "score": 40.69
           },
           {
             "theme": "sleep_and_midnight",
@@ -1972,24 +1973,24 @@
           {
             "theme": "category_4",
             "count": 14,
-            "total_views": 290,
+            "total_views": 291,
             "total_likes": 11,
-            "avg_views": 20.7,
-            "damped_views": 18.4,
-            "like_rate": 0.0379,
+            "avg_views": 20.8,
+            "damped_views": 18.5,
+            "like_rate": 0.0378,
             "avg_retention_pct": null,
-            "score": 25.4
+            "score": 25.49
           },
           {
             "theme": "ai_and_simulation",
             "count": 18,
-            "total_views": 1290,
+            "total_views": 1292,
             "total_likes": 20,
-            "avg_views": 71.7,
-            "damped_views": 12.0,
+            "avg_views": 71.8,
+            "damped_views": 12.1,
             "like_rate": 0.0155,
             "avg_retention_pct": null,
-            "score": 13.86
+            "score": 14.0
           },
           {
             "theme": "in_this_city_rules",
@@ -2005,13 +2006,13 @@
           {
             "theme": "lies_and_truth",
             "count": 5,
-            "total_views": 176,
+            "total_views": 178,
             "total_likes": 4,
-            "avg_views": 35.2,
-            "damped_views": 4.3,
-            "like_rate": 0.0227,
+            "avg_views": 35.6,
+            "damped_views": 5.0,
+            "like_rate": 0.0225,
             "avg_retention_pct": null,
-            "score": 5.32
+            "score": 6.12
           }
         ],
         "top_tags": [
@@ -2047,6 +2048,39 @@
             "like_rate": 0.0073,
             "avg_retention_pct": null,
             "score": 1178.0
+          },
+          {
+            "tag": "floating",
+            "count": 1,
+            "total_views": 869,
+            "total_likes": 5,
+            "avg_views": 869.0,
+            "damped_views": 869.0,
+            "like_rate": 0.0058,
+            "avg_retention_pct": null,
+            "score": 919.0
+          },
+          {
+            "tag": "prices",
+            "count": 1,
+            "total_views": 869,
+            "total_likes": 5,
+            "avg_views": 869.0,
+            "damped_views": 869.0,
+            "like_rate": 0.0058,
+            "avg_retention_pct": null,
+            "score": 919.0
+          },
+          {
+            "tag": "people",
+            "count": 1,
+            "total_views": 869,
+            "total_likes": 5,
+            "avg_views": 869.0,
+            "damped_views": 869.0,
+            "like_rate": 0.0058,
+            "avg_retention_pct": null,
+            "score": 919.0
           },
           {
             "tag": "infinite",
@@ -2146,39 +2180,6 @@
             "like_rate": 0.0027,
             "avg_retention_pct": null,
             "score": 386.0
-          },
-          {
-            "tag": "real",
-            "count": 1,
-            "total_views": 376,
-            "total_likes": 1,
-            "avg_views": 376.0,
-            "damped_views": 376.0,
-            "like_rate": 0.0027,
-            "avg_retention_pct": null,
-            "score": 386.0
-          },
-          {
-            "tag": "cash",
-            "count": 1,
-            "total_views": 376,
-            "total_likes": 1,
-            "avg_views": 376.0,
-            "damped_views": 376.0,
-            "like_rate": 0.0027,
-            "avg_retention_pct": null,
-            "score": 386.0
-          },
-          {
-            "tag": "hours",
-            "count": 4,
-            "total_views": 1094,
-            "total_likes": 15,
-            "avg_views": 273.5,
-            "damped_views": 117.0,
-            "like_rate": 0.0137,
-            "avg_retention_pct": null,
-            "score": 133.04
           }
         ],
         "top_videos": [
@@ -2203,6 +2204,16 @@
             "verified_public": true
           },
           {
+            "video_id": "y5iIjpUmqIQ",
+            "title": "You See Floating Prices Over People #shorts",
+            "format": "short",
+            "style": "block-story",
+            "views": 869,
+            "likes": 5,
+            "avg_view_percentage": null,
+            "verified_public": true
+          },
+          {
             "video_id": "If7jdl6hHqw",
             "title": "You Get 24 Hours Of Infinite IQ #shorts",
             "format": "short",
@@ -2221,20 +2232,10 @@
             "likes": 3,
             "avg_view_percentage": null,
             "verified_public": true
-          },
-          {
-            "video_id": "6Sa5WCUSdIE",
-            "title": "In This World Errors Charge Real Cash #shorts",
-            "format": "short",
-            "style": "block-story",
-            "views": 376,
-            "likes": 1,
-            "avg_view_percentage": null,
-            "verified_public": true
           }
         ],
         "recommendations": [
-          "Top visual style is 'block-story' (damped_views=143.1, score=156.77).",
+          "Top visual style is 'block-story' (damped_views=179.4, score=195.44).",
           "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
           "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
         ]
@@ -2259,7 +2260,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2280,7 +2281,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2301,7 +2302,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2322,7 +2323,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2343,7 +2344,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -2364,18 +2365,62 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         }
       ]
     }
   },
   "uploads": {
-    "total": 125,
-    "verified_public_count": 121,
-    "scheduled_waiting_count": 3,
+    "total": 127,
+    "verified_public_count": 124,
+    "scheduled_waiting_count": 2,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
+      {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
+        "video_id": "bsY_MjvJBg0",
+        "title": "Todd Locked the Daylight Server at Noon | The Daylight Ledger (Ep. 2/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-24T14:30:00Z",
+        "published_at": "2026-12-24T10:16:23.354314+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-24T10:28:10.458524+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/bsY_MjvJBg0",
+        "studio_url": "https://studio.youtube.com/video/bsY_MjvJBg0/edit"
+      },
+      {
+        "channel_id": "backpage",
+        "channel_name": "The Back Page",
+        "video_id": "tj58wK7VxLA",
+        "title": "Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-24T10:42:20Z",
+        "published_at": "2026-12-24T10:27:35.921908+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-24T10:28:10.458524+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/tj58wK7VxLA",
+        "studio_url": "https://studio.youtube.com/video/tj58wK7VxLA/edit"
+      }
+    ],
+    "verified_public": [
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -2383,15 +2428,15 @@
         "title": "You See Floating Prices Over People #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T17:00:00Z",
         "published_at": "2026-12-23T10:48:41.896578+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 0,
-        "likes": 0,
+        "views": 869,
+        "likes": 5,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/y5iIjpUmqIQ",
@@ -2404,12 +2449,12 @@
         "title": "When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5)",
         "format": "long",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T14:30:00Z",
         "published_at": "2026-12-23T09:07:34.721683+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2425,12 +2470,12 @@
         "title": "In This World You Swap Lives Daily #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T11:45:00Z",
         "published_at": "2026-12-23T10:52:44.309444+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2438,9 +2483,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/B8Y3oU0vWRo",
         "studio_url": "https://studio.youtube.com/video/B8Y3oU0vWRo/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2452,10 +2495,10 @@
         "publish_at": "2026-12-23T10:00:00Z",
         "published_at": "2026-12-23T09:12:39.722845+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 2,
+        "views": 18,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2473,10 +2516,10 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 6,
+        "views": 8,
         "likes": 1,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2494,7 +2537,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 23,
@@ -2515,10 +2558,10 @@
         "publish_at": "2026-12-21T11:20:00Z",
         "published_at": "2026-12-21T11:11:05.586009+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 898,
+        "views": 900,
         "likes": 9,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2536,7 +2579,7 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 858,
@@ -2557,10 +2600,10 @@
         "publish_at": "2026-12-19T11:45:00Z",
         "published_at": "2026-12-19T09:41:01.573125+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 972,
+        "views": 974,
         "likes": 12,
         "comments": 0,
         "avg_view_percentage": null,
@@ -2578,7 +2621,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1098,
@@ -2599,7 +2642,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -2620,7 +2663,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -2641,7 +2684,7 @@
         "publish_at": "2026-12-17T11:45:00Z",
         "published_at": "2026-12-17T10:32:16.354561+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1399,
@@ -2662,7 +2705,7 @@
         "publish_at": "2026-12-17T10:00:00Z",
         "published_at": "2026-12-17T07:52:41.058348+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 115,
@@ -2683,7 +2726,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -2704,7 +2747,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -2725,7 +2768,7 @@
         "publish_at": "2026-12-16T11:45:00Z",
         "published_at": "2026-12-16T10:32:13.002517+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1233,
@@ -2746,7 +2789,7 @@
         "publish_at": "2026-12-16T10:00:00Z",
         "published_at": "2026-12-16T07:52:19.012833+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 40,
@@ -2767,7 +2810,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -2788,7 +2831,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -2809,7 +2852,7 @@
         "publish_at": "2026-12-15T11:45:00Z",
         "published_at": "2026-12-15T09:37:31.250617+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1119,
@@ -2830,7 +2873,7 @@
         "publish_at": "2026-12-15T10:00:00Z",
         "published_at": "2026-12-15T07:53:04.783425+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 152,
@@ -2851,7 +2894,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -2872,7 +2915,7 @@
         "publish_at": "2026-12-14T10:00:00Z",
         "published_at": "2026-12-14T07:48:41.958416+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 129,
@@ -2893,7 +2936,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -2914,7 +2957,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -2935,7 +2978,7 @@
         "publish_at": "2026-12-13T11:45:00Z",
         "published_at": "2026-12-13T10:33:32.629883+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1224,
@@ -2956,7 +2999,7 @@
         "publish_at": "2026-12-13T10:00:00Z",
         "published_at": "2026-12-13T07:50:26.266118+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 195,
@@ -2977,7 +3020,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -2998,7 +3041,7 @@
         "publish_at": "2026-12-12T11:45:00Z",
         "published_at": "2026-12-12T10:32:41.142468+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1171,
@@ -3007,69 +3050,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/qWAFPPvThFc",
         "studio_url": "https://studio.youtube.com/video/qWAFPPvThFc/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "kH6a7OAUk0s",
-        "title": "Your Shadow Controls You (Finale Compilation) | In This Town: Forbidden World Rules (Ep. 5/5)",
-        "format": "long",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-12T10:00:00Z",
-        "published_at": "2026-12-12T07:38:37.152494+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 110,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/kH6a7OAUk0s",
-        "studio_url": "https://studio.youtube.com/video/kH6a7OAUk0s/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "yXucHbQZC08",
-        "title": "In This World Deleting Files Erases You #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-11T17:00:00Z",
-        "published_at": "2026-12-11T10:31:38.707508+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 45,
-        "likes": 0,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/yXucHbQZC08",
-        "studio_url": "https://studio.youtube.com/video/yXucHbQZC08/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "V0mBa72J218",
-        "title": "Your Phone Shows Tomorrow (6 Surreal Stories) | In This Simulation: Unreal World Rules (Ep. 4/5)",
-        "format": "long",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-11T14:30:00Z",
-        "published_at": "2026-12-11T08:20:03.783359+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 15,
-        "likes": 0,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/V0mBa72J218",
-        "studio_url": "https://studio.youtube.com/video/V0mBa72J218/edit"
       }
     ],
     "stuck_private": [],
@@ -3078,19 +3058,61 @@
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
-        "video_id": "y5iIjpUmqIQ",
-        "title": "You See Floating Prices Over People #shorts",
-        "format": "short",
+        "video_id": "bsY_MjvJBg0",
+        "title": "Todd Locked the Daylight Server at Noon | The Daylight Ledger (Ep. 2/5)",
+        "format": "long",
         "style": "block-story",
         "privacy": "private",
-        "publish_at": "2026-12-23T17:00:00Z",
-        "published_at": "2026-12-23T10:48:41.896578+00:00",
+        "publish_at": "2026-12-24T14:30:00Z",
+        "published_at": "2026-12-24T10:16:23.354314+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
+        "verified_at": "2026-12-24T10:28:10.458524+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
         "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/bsY_MjvJBg0",
+        "studio_url": "https://studio.youtube.com/video/bsY_MjvJBg0/edit"
+      },
+      {
+        "channel_id": "backpage",
+        "channel_name": "The Back Page",
+        "video_id": "tj58wK7VxLA",
+        "title": "Three Locked Envelopes in Room Nine | The Clockmaker's Ledger (Ep. 2/5)",
+        "format": "long",
+        "style": "block-story",
+        "privacy": "private",
+        "publish_at": "2026-12-24T10:42:20Z",
+        "published_at": "2026-12-24T10:27:35.921908+00:00",
+        "verified_public": false,
+        "verified_at": "2026-12-24T10:28:10.458524+00:00",
+        "verification_status": "SCHEDULED_WAITING",
+        "verification_error": null,
+        "views": 0,
+        "likes": 0,
+        "comments": 0,
+        "avg_view_percentage": null,
+        "url": "https://youtu.be/tj58wK7VxLA",
+        "studio_url": "https://studio.youtube.com/video/tj58wK7VxLA/edit"
+      },
+      {
+        "channel_id": "promptlogic",
+        "channel_name": "Practical Tech & Career Lab",
+        "video_id": "y5iIjpUmqIQ",
+        "title": "You See Floating Prices Over People #shorts",
+        "format": "short",
+        "style": "block-story",
+        "privacy": "public",
+        "publish_at": "2026-12-23T17:00:00Z",
+        "published_at": "2026-12-23T10:48:41.896578+00:00",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
+        "verification_error": null,
+        "views": 869,
+        "likes": 5,
         "comments": 0,
         "avg_view_percentage": null,
         "url": "https://youtu.be/y5iIjpUmqIQ",
@@ -3103,12 +3125,12 @@
         "title": "When Every Honest Hour Shows Overhead | The Daylight Ledger (Ep. 1/5)",
         "format": "long",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T14:30:00Z",
         "published_at": "2026-12-23T09:07:34.721683+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -3124,12 +3146,12 @@
         "title": "In This World You Swap Lives Daily #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-23T11:45:00Z",
         "published_at": "2026-12-23T10:52:44.309444+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-23T10:53:29.027115+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -3149,10 +3171,10 @@
         "publish_at": "2026-12-23T10:00:00Z",
         "published_at": "2026-12-23T09:12:39.722845+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 2,
+        "views": 18,
         "likes": 0,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3170,10 +3192,10 @@
         "publish_at": "2026-12-22T14:30:00Z",
         "published_at": "2026-12-22T08:40:55.915983+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 6,
+        "views": 8,
         "likes": 1,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3191,7 +3213,7 @@
         "publish_at": "2026-12-22T10:00:00Z",
         "published_at": "2026-12-22T08:30:19.381072+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 23,
@@ -3212,10 +3234,10 @@
         "publish_at": "2026-12-21T11:20:00Z",
         "published_at": "2026-12-21T11:11:05.586009+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 898,
+        "views": 900,
         "likes": 9,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3233,7 +3255,7 @@
         "publish_at": "2026-12-20T17:00:00Z",
         "published_at": "2026-12-20T09:47:29.089639+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 858,
@@ -3254,10 +3276,10 @@
         "publish_at": "2026-12-19T11:45:00Z",
         "published_at": "2026-12-19T09:41:01.573125+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
-        "views": 972,
+        "views": 974,
         "likes": 12,
         "comments": 0,
         "avg_view_percentage": null,
@@ -3275,7 +3297,7 @@
         "publish_at": "2026-12-18T17:00:00Z",
         "published_at": "2026-12-18T04:21:35.926868+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1098,
@@ -3296,7 +3318,7 @@
         "publish_at": "2026-12-17T17:00:00Z",
         "published_at": "2026-12-17T10:34:22.896350+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 376,
@@ -3317,7 +3339,7 @@
         "publish_at": "2026-12-17T14:30:00Z",
         "published_at": "2026-12-17T08:25:30.143354+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 6,
@@ -3338,7 +3360,7 @@
         "publish_at": "2026-12-17T11:45:00Z",
         "published_at": "2026-12-17T10:32:16.354561+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1399,
@@ -3359,7 +3381,7 @@
         "publish_at": "2026-12-17T10:00:00Z",
         "published_at": "2026-12-17T07:52:41.058348+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 115,
@@ -3380,7 +3402,7 @@
         "publish_at": "2026-12-16T17:00:00Z",
         "published_at": "2026-12-16T10:34:21.725585+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3401,7 +3423,7 @@
         "publish_at": "2026-12-16T14:30:00Z",
         "published_at": "2026-12-16T08:25:54.043110+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 3,
@@ -3422,7 +3444,7 @@
         "publish_at": "2026-12-16T11:45:00Z",
         "published_at": "2026-12-16T10:32:13.002517+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1233,
@@ -3443,7 +3465,7 @@
         "publish_at": "2026-12-16T10:00:00Z",
         "published_at": "2026-12-16T07:52:19.012833+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 40,
@@ -3464,7 +3486,7 @@
         "publish_at": "2026-12-15T17:00:00Z",
         "published_at": "2026-12-15T09:38:57.060727+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 227,
@@ -3485,7 +3507,7 @@
         "publish_at": "2026-12-15T14:30:00Z",
         "published_at": "2026-12-15T08:29:19.216167+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3506,7 +3528,7 @@
         "publish_at": "2026-12-15T11:45:00Z",
         "published_at": "2026-12-15T09:37:31.250617+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1119,
@@ -3527,7 +3549,7 @@
         "publish_at": "2026-12-15T10:00:00Z",
         "published_at": "2026-12-15T07:53:04.783425+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 152,
@@ -3548,7 +3570,7 @@
         "publish_at": "2026-12-14T14:30:00Z",
         "published_at": "2026-12-14T08:21:15.997452+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3569,7 +3591,7 @@
         "publish_at": "2026-12-14T10:00:00Z",
         "published_at": "2026-12-14T07:48:41.958416+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 129,
@@ -3590,7 +3612,7 @@
         "publish_at": "2026-12-13T17:00:00Z",
         "published_at": "2026-12-13T10:37:37.664562+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 26,
@@ -3611,7 +3633,7 @@
         "publish_at": "2026-12-13T14:30:00Z",
         "published_at": "2026-12-13T08:25:37.774466+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1,
@@ -3632,7 +3654,7 @@
         "publish_at": "2026-12-13T11:45:00Z",
         "published_at": "2026-12-13T10:33:32.629883+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1224,
@@ -3653,7 +3675,7 @@
         "publish_at": "2026-12-13T10:00:00Z",
         "published_at": "2026-12-13T07:50:26.266118+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 195,
@@ -3674,7 +3696,7 @@
         "publish_at": "2026-12-12T17:00:00Z",
         "published_at": "2026-12-12T10:35:14.161849+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1350,
@@ -3695,7 +3717,7 @@
         "publish_at": "2026-12-12T11:45:00Z",
         "published_at": "2026-12-12T10:32:41.142468+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1171,
@@ -3716,7 +3738,7 @@
         "publish_at": "2026-12-12T10:00:00Z",
         "published_at": "2026-12-12T07:38:37.152494+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 110,
@@ -3737,7 +3759,7 @@
         "publish_at": "2026-12-11T17:00:00Z",
         "published_at": "2026-12-11T10:31:38.707508+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 45,
@@ -3758,7 +3780,7 @@
         "publish_at": "2026-12-11T14:30:00Z",
         "published_at": "2026-12-11T08:20:03.783359+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -3779,7 +3801,7 @@
         "publish_at": "2026-12-11T10:00:00Z",
         "published_at": "2026-12-11T07:51:00.678316+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 120,
@@ -3821,7 +3843,7 @@
         "publish_at": null,
         "published_at": "2026-12-10T17:53:34.837245+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1116,
@@ -3842,7 +3864,7 @@
         "publish_at": "2026-12-10T17:00:00Z",
         "published_at": "2026-12-10T10:33:13.145943+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 19,
@@ -3863,7 +3885,7 @@
         "publish_at": "2026-12-10T14:30:00Z",
         "published_at": "2026-12-10T08:11:31.720456+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -3884,7 +3906,7 @@
         "publish_at": "2026-12-10T11:45:00Z",
         "published_at": "2026-12-10T10:32:00.453580+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1246,
@@ -3905,7 +3927,7 @@
         "publish_at": "2026-12-10T10:00:00Z",
         "published_at": "2026-12-10T07:47:28.113169+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 11,
@@ -3926,7 +3948,7 @@
         "publish_at": "2026-12-09T17:00:00Z",
         "published_at": "2026-12-09T10:33:59.754529+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 5,
@@ -3947,7 +3969,7 @@
         "publish_at": "2026-12-09T14:30:00Z",
         "published_at": "2026-12-09T08:19:31.765522+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 4,
@@ -3968,7 +3990,7 @@
         "publish_at": "2026-12-09T11:45:00Z",
         "published_at": "2026-12-09T10:32:42.248583+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1236,
@@ -3989,7 +4011,7 @@
         "publish_at": "2026-12-09T10:00:00Z",
         "published_at": "2026-12-09T07:55:48.169340+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 15,
@@ -4010,7 +4032,7 @@
         "publish_at": "2026-12-08T17:00:00Z",
         "published_at": "2026-12-08T15:19:30.506626+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 2,
@@ -4031,7 +4053,7 @@
         "publish_at": null,
         "published_at": "2026-12-08T12:11:22.207037+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 1068,
@@ -4052,7 +4074,7 @@
         "publish_at": null,
         "published_at": "2026-12-08T12:02:08.596778+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
+        "verified_at": "2026-12-24T07:13:56.998570+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 55,
@@ -4073,7 +4095,7 @@
         "publish_at": "2026-12-07T17:00:00Z",
         "published_at": "2026-12-07T14:04:34.654593+00:00",
         "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
+        "verified_at": "2026-12-24T07:14:07.374525+00:00",
         "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 9,
@@ -4082,61 +4104,193 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/SgVs5rv2zSE",
         "studio_url": "https://studio.youtube.com/video/SgVs5rv2zSE/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "_jfXRO3X21M",
-        "title": "Day 1: Building a Free AI Agent That Works Overnight | Zero to AI Income Engine (Ep. 1/5)",
-        "format": "long",
-        "style": "paint-dude",
-        "privacy": "public",
-        "publish_at": "2026-12-07T14:30:00Z",
-        "published_at": "2026-12-07T09:59:13.905436+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T10:42:42.840029+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 0,
-        "likes": 0,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/_jfXRO3X21M",
-        "studio_url": "https://studio.youtube.com/video/_jfXRO3X21M/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "1naTAglsCtY",
-        "title": "Why Your Own Voice Sounds Completely #shorts",
-        "format": "short",
-        "style": "inside-out",
-        "privacy": "public",
-        "publish_at": "2026-12-07T14:15:00Z",
-        "published_at": "2026-12-07T14:02:45.719518+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-23T10:43:00.586741+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 1037,
-        "likes": 11,
-        "comments": 1,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/1naTAglsCtY",
-        "studio_url": "https://studio.youtube.com/video/1naTAglsCtY/edit"
       }
     ]
   },
   "jobs": {
     "summary": {
-      "total": 22,
+      "total": 24,
       "succeeded": 0,
       "failed": 11,
-      "running": 11,
+      "running": 13,
       "retrying": 0
     },
     "active_job": null,
     "recent": [
+      {
+        "job_id": "job_ec69fb80e697",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "The Clockmaker's Ledger",
+        "episode": 2,
+        "idempotency_key": "backpage:long:2026-12-24:The Clockmaker's Ledger",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-24T07:13:57.416804+00:00",
+          "story_bible": "2026-12-24T07:15:28.904511+00:00",
+          "script": "2026-12-24T07:15:28.911864+00:00",
+          "continuity": "2026-12-24T07:15:28.918586+00:00",
+          "tts": "2026-12-24T07:16:02.617018+00:00",
+          "words": "2026-12-24T07:19:04.308236+00:00",
+          "mix": "2026-12-24T07:19:42.438758+00:00",
+          "render": "2026-12-24T10:26:39.570792+00:00",
+          "thumbnail": "2026-12-24T10:26:43.167315+00:00",
+          "qa": "2026-12-24T10:27:20.916817+00:00",
+          "upload": "2026-12-24T10:27:35.856520+00:00"
+        },
+        "metadata": {
+          "topic": "Three Unopened Envelopes in Room Nine",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "tj58wK7VxLA"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-24T07:13:57.381083+00:00",
+        "updated_at": "2026-12-24T10:27:35.856520+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_0ca2a0849788",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "The Daylight Ledger",
+        "episode": 2,
+        "idempotency_key": "promptlogic:long:2026-12-24:The Daylight Ledger",
+        "status": "running",
+        "current_stage": "verify_public",
+        "next_stage": "verify_public",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix",
+          "render",
+          "thumbnail",
+          "qa",
+          "upload"
+        ],
+        "remaining_stages": [
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/mix.wav",
+          "video_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/renders/promptlogic-why-todd-locked-the-daylight-server.mp4",
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/renders/promptlogic-why-todd-locked-the-daylight-server_thumb.jpg"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/data/mix.wav"
+          },
+          "render": {
+            "video_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/renders/promptlogic-why-todd-locked-the-daylight-server.mp4"
+          },
+          "thumbnail": {
+            "thumb_path": "/home/runner/faceless-shorts/promptlogic-why-todd-locked-the-daylight-server/renders/promptlogic-why-todd-locked-the-daylight-server_thumb.jpg"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-24T07:14:07.769653+00:00",
+          "story_bible": "2026-12-24T07:14:46.985246+00:00",
+          "script": "2026-12-24T07:14:46.990619+00:00",
+          "continuity": "2026-12-24T07:14:46.994674+00:00",
+          "tts": "2026-12-24T07:15:32.067468+00:00",
+          "words": "2026-12-24T07:18:30.851564+00:00",
+          "mix": "2026-12-24T07:19:08.521770+00:00",
+          "render": "2026-12-24T10:15:27.082794+00:00",
+          "thumbnail": "2026-12-24T10:15:30.385950+00:00",
+          "qa": "2026-12-24T10:16:06.923193+00:00",
+          "upload": "2026-12-24T10:16:23.286204+00:00"
+        },
+        "metadata": {
+          "topic": "Why Todd Locked the Daylight Server",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          },
+          "qa_passed": true,
+          "video_id": "bsY_MjvJBg0"
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-24T07:14:07.752905+00:00",
+        "updated_at": "2026-12-24T10:16:23.286204+00:00",
+        "completed_at": null
+      },
       {
         "job_id": "job_bd3b5e6bb506",
         "channel_id": "backpage",
@@ -7235,37 +7389,13 @@
       "channel_id": "backpage",
       "channel_name": "The Back Page",
       "handle": "@onthebackpage",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "10:00:00",
-      "next_utc": "2026-12-24T10:00:00Z",
-      "next_local": "2026-12-24 03:30 PM IST",
-      "today_covered": true,
-      "minutes_until": 1386.5
-    },
-    {
-      "channel_id": "backpage",
-      "channel_name": "The Back Page",
-      "handle": "@onthebackpage",
       "format": "short",
       "configured": true,
       "slot_utc_hhmmss": "11:45:00",
       "next_utc": "2026-12-24T11:45:00Z",
       "next_local": "2026-12-24 05:15 PM IST",
-      "today_covered": true,
-      "minutes_until": 1491.5
-    },
-    {
-      "channel_id": "promptlogic",
-      "channel_name": "Practical Tech & Career Lab",
-      "handle": "@promptlogiclab",
-      "format": "long",
-      "configured": true,
-      "slot_utc_hhmmss": "14:30:00",
-      "next_utc": "2026-12-24T14:30:00Z",
-      "next_local": "2026-12-24 08:00 PM IST",
-      "today_covered": true,
-      "minutes_until": 1656.5
+      "today_covered": false,
+      "minutes_until": 76.8
     },
     {
       "channel_id": "promptlogic",
@@ -7276,8 +7406,32 @@
       "slot_utc_hhmmss": "17:00:00",
       "next_utc": "2026-12-24T17:00:00Z",
       "next_local": "2026-12-24 10:30 PM IST",
+      "today_covered": false,
+      "minutes_until": 391.8
+    },
+    {
+      "channel_id": "backpage",
+      "channel_name": "The Back Page",
+      "handle": "@onthebackpage",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "10:00:00",
+      "next_utc": "2026-12-25T10:00:00Z",
+      "next_local": "2026-12-25 03:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1806.5
+      "minutes_until": 1411.8
+    },
+    {
+      "channel_id": "promptlogic",
+      "channel_name": "Practical Tech & Career Lab",
+      "handle": "@promptlogiclab",
+      "format": "long",
+      "configured": true,
+      "slot_utc_hhmmss": "14:30:00",
+      "next_utc": "2026-12-25T14:30:00Z",
+      "next_local": "2026-12-25 08:00 PM IST",
+      "today_covered": true,
+      "minutes_until": 1681.8
     }
   ],
   "style_winners": {
@@ -7359,7 +7513,7 @@
     ]
   },
   "voice_providers": {
-    "fetched_at": "2026-12-23T07:00:18.370721+00:00",
+    "fetched_at": "2026-12-24T07:14:08.567934+00:00",
     "total_voices": 74,
     "available_provider_count": 3,
     "providers": {
@@ -7437,7 +7591,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7458,7 +7612,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7479,7 +7633,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7500,7 +7654,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7521,7 +7675,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         },
         {
           "channel_id": "backpage",
@@ -7542,7 +7696,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:43:00.930663+00:00"
+          "updated_at": "2026-12-24T07:13:57.979272+00:00"
         }
       ],
       "promptlogic": [
@@ -7565,7 +7719,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7586,7 +7740,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7607,7 +7761,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7628,7 +7782,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7649,7 +7803,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         },
         {
           "channel_id": "promptlogic",
@@ -7670,7 +7824,7 @@
           "youtube_monetization_ok": true,
           "status": "active",
           "locked": true,
-          "updated_at": "2026-12-23T10:42:43.195898+00:00"
+          "updated_at": "2026-12-24T07:14:08.574072+00:00"
         }
       ]
     },
@@ -7694,7 +7848,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7715,7 +7869,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7736,7 +7890,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7757,7 +7911,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7778,7 +7932,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "backpage",
@@ -7799,7 +7953,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:43:00.930663+00:00"
+        "updated_at": "2026-12-24T07:13:57.979272+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7820,7 +7974,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7841,7 +7995,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7862,7 +8016,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7883,7 +8037,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7904,7 +8058,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       },
       {
         "channel_id": "promptlogic",
@@ -7925,7 +8079,7 @@
         "youtube_monetization_ok": true,
         "status": "active",
         "locked": true,
-        "updated_at": "2026-12-23T10:42:43.195898+00:00"
+        "updated_at": "2026-12-24T07:14:08.574072+00:00"
       }
     ]
   },
