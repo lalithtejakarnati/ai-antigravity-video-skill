@@ -3246,15 +3246,15 @@
     "comments": 0,
     "published_at": "2026-12-25T11:06:27.673136+00:00",
     "publish_at": "2026-12-25T11:15:00Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/zG85ki_8o9E",
     "studio_url": "https://studio.youtube.com/video/zG85ki_8o9E/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-25T11:09:46.951314+00:00",
+    "verified_at": "2026-12-25T11:35:00.744793+00:00",
     "upload_status": "processed"
   },
   {
@@ -3279,7 +3279,7 @@
     "url": "https://youtu.be/CI5sSGYXtFU",
     "studio_url": "https://studio.youtube.com/video/CI5sSGYXtFU/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-25T11:34:22.332603+00:00",
-    "upload_status": "uploaded"
+    "verified_at": "2026-12-25T11:35:00.744793+00:00",
+    "upload_status": "processed"
   }
 ]
