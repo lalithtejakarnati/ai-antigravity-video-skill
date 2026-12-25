@@ -1,8 +1,8 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "series_number": 1,
-  "series_id": "promptlogic_s1_the_daylight_ledger",
+  "series_number": 7,
+  "series_id": "promptlogic_s7_the_daylight_ledger",
   "series_title": "The Daylight Ledger",
   "tone_profile": {
     "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
@@ -253,36 +253,197 @@
     },
     {
       "episode": 3,
-      "title": "Nora's Unlisted Whiteboard Blueprint",
+      "title": "The Blueprint Nora Hid From Director Todd",
       "act_role": "Episode 3: Revelations & Relationship Shift",
-      "summary": "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open.",
+      "summary": "In this world, breaking Nora's Unlisted Whiteboard Blueprint changes everything you own. Amid rising stakes, No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon! Ultimately, Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next.",
       "key_events": [
-        "Kai Patel confronts the episode 3 threshold in The Daylight Ledger.",
-        "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open."
+        "In this world, breaking Nora's Unlisted Whiteboard Blueprint changes everything you own.",
+        "No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!",
+        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
+        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!",
+        "Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next."
       ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
+      "closed_events": [
+        "Episode 3 arc 'The Blueprint Nora Hid From Director Todd' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next.",
+        "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Why Nora erased her own name from Meridian Commons' founding architecture",
+        "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Aftermath from The Blueprint Nora Hid From Director Todd | The Daylight Ledger (Ep. 3/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next."
+      ],
+      "resolved_plot_points": [
+        "Episode 3 arc 'The Blueprint Nora Hid From Director Todd' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next.",
+        "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Why Nora erased her own name from Meridian Commons' founding architecture",
+        "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Aftermath from The Blueprint Nora Hid From Director Todd | The Daylight Ledger (Ep. 3/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next."
+      ],
+      "dialogue_highlights": [
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!"
+        },
+        {
+          "speaker": "kai",
+          "emotion": "scared",
+          "text": "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
+        },
+        {
+          "speaker": "kai",
+          "emotion": "scared",
+          "text": "Twelve seconds left on the clockface! Director is lunging toward Zoe's side of the pedestal!"
+        },
+        {
+          "speaker": "kai",
+          "emotion": "scared",
+          "text": "Nine, eight, seven\u2014my compass core is seated on the east side. Align yours on the west!"
+        },
+        {
+          "speaker": "zoe",
+          "emotion": "twist",
+          "text": "Wait\u2014if we turn both keys right now, Director's keyboard override stays active unless we speak the missing charter truth aloud!"
+        }
+      ],
       "emotional_arc": {
         "stages": [
+          "hook",
+          "curious",
           "tense",
-          "sad",
+          "smug",
+          "happy",
+          "smug",
+          "curious",
+          "happy",
+          "tense",
+          "curious",
+          "determined",
+          "tense",
+          "scared",
+          "determined",
+          "warm",
+          "happy",
+          "tense",
+          "curious",
+          "tense",
+          "curious",
+          "tense",
+          "curious",
+          "tense",
+          "happy",
+          "warm",
+          "curious",
+          "tense",
           "curious",
           "twist",
-          "determined"
+          "scared",
+          "curious",
+          "tense",
+          "smug",
+          "tense",
+          "warm",
+          "happy",
+          "curious",
+          "sad",
+          "warm",
+          "determined",
+          "warm",
+          "scared",
+          "curious",
+          "tense",
+          "curious",
+          "determined",
+          "tense",
+          "scared",
+          "determined",
+          "curious",
+          "scared",
+          "tense",
+          "sad",
+          "twist",
+          "sad",
+          "curious",
+          "determined",
+          "sad",
+          "determined",
+          "scared",
+          "warm",
+          "determined",
+          "curious",
+          "twist",
+          "curious",
+          "warm",
+          "scared",
+          "determined",
+          "tense",
+          "determined",
+          "scared",
+          "tense",
+          "curious",
+          "warm",
+          "determined",
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "scared",
+          "determined",
+          "scared",
+          "smug",
+          "sad",
+          "determined",
+          "curious",
+          "determined",
+          "scared",
+          "determined",
+          "tense",
+          "scared",
+          "twist",
+          "determined",
+          "tense",
+          "triumph",
+          "twist",
+          "warm",
+          "twist",
+          "happy",
+          "warm",
+          "neutral",
+          "warm",
+          "triumph",
+          "curious",
+          "warm",
+          "curious",
+          "twist",
+          "curious",
+          "warm",
+          "sad",
+          "determined",
+          "happy",
+          "warm",
+          "triumph",
+          "happy",
+          "warm",
+          "twist",
+          "curious",
+          "hook",
+          "warm"
         ],
-        "opening": "tense",
-        "turning_point": "curious",
-        "closing": "determined"
+        "opening": "hook",
+        "turning_point": "twist",
+        "closing": "warm",
+        "min_tension": 0.22,
+        "peak_tension": 0.98
       },
       "characters_featured": [
         "kai",
-        "zoe",
         "liam",
         "nora",
-        "todd"
+        "todd",
+        "zoe"
       ],
-      "status": "planned"
+      "character_voices": {
+        "kai": "en-US-GuyNeural",
+        "zoe": "en-US-AvaNeural",
+        "liam": "en-AU-WilliamMultilingualNeural",
+        "nora": "en-CA-ClaraNeural",
+        "todd": "en-US-EricNeural"
+      },
+      "status": "completed"
     },
     {
       "episode": 4,
@@ -352,11 +513,14 @@
     }
   ],
   "unresolved_plot_points": [
-    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
-    "Why Nora erased her own name from Meridian Commons' founding architecture",
-    "How the city's central daylight scheduler decides whose hours count double"
+    "How the city's central daylight scheduler decides whose hours count double",
+    "Aftermath from The Blueprint Nora Hid From Director Todd: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next."
   ],
-  "resolved_plot_points": [],
+  "resolved_plot_points": [
+    "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd | The Daylight Ledger (Ep. 3/5)): Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Why Nora erased her own name from Meridian Commons' founding architecture",
+    "Resolved in Episode 3 (The Blueprint Nora Hid From Director Todd): Aftermath from The Blueprint Nora Hid From Director Todd | The Daylight Ledger (Ep. 3/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 4 plays automatically next."
+  ],
   "timeline": [
     {
       "episode": 1,
@@ -388,16 +552,21 @@
     },
     {
       "episode": 3,
-      "title": "Nora's Unlisted Whiteboard Blueprint",
+      "title": "The Blueprint Nora Hid From Director Todd",
       "act_role": "Episode 3: Revelations & Relationship Shift",
-      "status": "planned",
+      "status": "completed",
       "events": [
-        "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open."
+        "In this world, breaking Nora's Unlisted Whiteboard Blueprint changes everything you own.",
+        "No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!",
+        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
+        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
       ],
       "characters_featured": [
         "kai",
-        "zoe",
-        "liam"
+        "liam",
+        "nora",
+        "todd",
+        "zoe"
       ]
     },
     {
@@ -431,7 +600,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_1",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_1",
       "title": "Kai's Sixty-Second Whiteboard Glitch",
       "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
       "hook": "In this world, stealing credit locks every door.",
@@ -446,7 +615,7 @@
       "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
     },
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_2",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_2",
       "title": "The Honest Timer on the Morning Bus",
       "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
       "hook": "In this world, fake bragging weighs down bags.",
@@ -461,7 +630,7 @@
       "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
     },
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_3",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_3",
       "title": "Two Badges on the Park Bench",
       "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
       "hook": "In this world, teaching strangers unlocks golden gates.",
@@ -474,13 +643,28 @@
       "parent_episode": 3,
       "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
+    },
+    {
+      "id": "promptlogic_s7_the_daylight_ledger_ep3_spinoff",
+      "title": "Kai's Detour After The Blueprint Nora Hid From Di",
+      "topic": "In this world, one small leftover rule from The Blueprint Nora Hid From Director Todd catches Kai and Zoe off guard",
+      "hook": "In this world, nobody touches that rule twice.",
+      "featured_characters": [
+        "kai",
+        "zoe"
+      ],
+      "setting": "lab_studio",
+      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'The Blueprint Nora Hid From Director Todd', playable cleanly with zero prior episode context.",
+      "parent_episode": 3,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "kai": {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -511,13 +695,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -548,13 +732,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -586,13 +770,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
@@ -623,13 +807,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -660,13 +844,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -697,8 +881,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-24T10:51:08.090484+00:00",
-      "updated_at": "2026-12-24T10:51:08.090484+00:00"
+      "created_at": "2026-12-25T07:32:40.014714+00:00",
+      "updated_at": "2026-12-25T07:32:40.014714+00:00"
     }
   }
 }

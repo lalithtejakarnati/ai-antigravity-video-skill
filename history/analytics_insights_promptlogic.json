@@ -1,42 +1,42 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-24T10:51:07.747301+00:00",
-  "total_videos": 63,
-  "verified_public_count": 62,
+  "generated_at": "2026-12-25T07:32:39.048141+00:00",
+  "total_videos": 64,
+  "verified_public_count": 64,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
       "count": 36,
-      "total_views": 317,
+      "total_views": 340,
       "total_likes": 18,
-      "avg_views": 8.8,
-      "damped_views": 7.9,
-      "like_rate": 0.0568,
+      "avg_views": 9.4,
+      "damped_views": 8.6,
+      "like_rate": 0.0529,
       "avg_retention_pct": null,
-      "score": 12.4
+      "score": 13.13
     },
     "short": {
-      "count": 27,
-      "total_views": 6191,
+      "count": 28,
+      "total_views": 6368,
       "total_likes": 62,
-      "avg_views": 229.3,
-      "damped_views": 193.6,
-      "like_rate": 0.01,
+      "avg_views": 227.4,
+      "damped_views": 192.9,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 212.94
+      "score": 211.71
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 23,
-      "total_views": 4942,
+      "count": 24,
+      "total_views": 5141,
       "total_likes": 45,
-      "avg_views": 214.9,
-      "damped_views": 171.0,
-      "like_rate": 0.0091,
+      "avg_views": 214.2,
+      "damped_views": 172.3,
+      "like_rate": 0.0088,
       "avg_retention_pct": null,
-      "score": 186.62
+      "score": 187.4
     },
     {
       "style": "inside-out",
@@ -96,13 +96,13 @@
     {
       "style": "paint-dude",
       "count": 22,
-      "total_views": 342,
+      "total_views": 343,
       "total_likes": 11,
-      "avg_views": 15.5,
+      "avg_views": 15.6,
       "damped_views": 10.6,
-      "like_rate": 0.0322,
+      "like_rate": 0.0321,
       "avg_retention_pct": null,
-      "score": 13.94
+      "score": 14.0
     },
     {
       "style": "primate-econ",
@@ -153,13 +153,13 @@
     {
       "theme": "money_and_wealth",
       "count": 14,
-      "total_views": 2653,
+      "total_views": 2670,
       "total_likes": 17,
-      "avg_views": 189.5,
-      "damped_views": 108.6,
+      "avg_views": 190.7,
+      "damped_views": 110.0,
       "like_rate": 0.0064,
       "avg_retention_pct": null,
-      "score": 115.54
+      "score": 117.0
     },
     {
       "theme": "category_1",
@@ -173,15 +173,26 @@
       "score": 51.49
     },
     {
+      "theme": "lies_and_truth",
+      "count": 6,
+      "total_views": 338,
+      "total_likes": 4,
+      "avg_views": 56.3,
+      "damped_views": 43.8,
+      "like_rate": 0.0118,
+      "avg_retention_pct": null,
+      "score": 48.93
+    },
+    {
       "theme": "in_this_world_rules",
       "count": 10,
-      "total_views": 677,
+      "total_views": 678,
       "total_likes": 6,
-      "avg_views": 67.7,
-      "damped_views": 37.4,
-      "like_rate": 0.0089,
+      "avg_views": 67.8,
+      "damped_views": 37.5,
+      "like_rate": 0.0088,
       "avg_retention_pct": null,
-      "score": 40.69
+      "score": 40.82
     },
     {
       "theme": "sleep_and_midnight",
@@ -208,24 +219,24 @@
     {
       "theme": "category_4",
       "count": 14,
-      "total_views": 291,
+      "total_views": 292,
       "total_likes": 11,
-      "avg_views": 20.8,
-      "damped_views": 18.5,
-      "like_rate": 0.0378,
+      "avg_views": 20.9,
+      "damped_views": 18.6,
+      "like_rate": 0.0377,
       "avg_retention_pct": null,
-      "score": 25.49
+      "score": 25.58
     },
     {
       "theme": "ai_and_simulation",
-      "count": 19,
-      "total_views": 1292,
+      "count": 20,
+      "total_views": 1474,
       "total_likes": 20,
-      "avg_views": 68.0,
-      "damped_views": 11.4,
-      "like_rate": 0.0155,
+      "avg_views": 73.7,
+      "damped_views": 20.9,
+      "like_rate": 0.0136,
       "avg_retention_pct": null,
-      "score": 13.18
+      "score": 23.72
     },
     {
       "theme": "in_this_city_rules",
@@ -237,17 +248,6 @@
       "like_rate": 0.0769,
       "avg_retention_pct": null,
       "score": 8.85
-    },
-    {
-      "theme": "lies_and_truth",
-      "count": 5,
-      "total_views": 178,
-      "total_likes": 4,
-      "avg_views": 35.6,
-      "damped_views": 5.0,
-      "like_rate": 0.0225,
-      "avg_retention_pct": null,
-      "score": 6.12
     }
   ],
   "top_tags": [
@@ -287,35 +287,35 @@
     {
       "tag": "floating",
       "count": 1,
-      "total_views": 872,
+      "total_views": 889,
       "total_likes": 6,
-      "avg_views": 872.0,
-      "damped_views": 872.0,
-      "like_rate": 0.0069,
+      "avg_views": 889.0,
+      "damped_views": 889.0,
+      "like_rate": 0.0067,
       "avg_retention_pct": null,
-      "score": 932.0
+      "score": 949.0
     },
     {
       "tag": "prices",
       "count": 1,
-      "total_views": 872,
+      "total_views": 889,
       "total_likes": 6,
-      "avg_views": 872.0,
-      "damped_views": 872.0,
-      "like_rate": 0.0069,
+      "avg_views": 889.0,
+      "damped_views": 889.0,
+      "like_rate": 0.0067,
       "avg_retention_pct": null,
-      "score": 932.0
+      "score": 949.0
     },
     {
       "tag": "people",
       "count": 1,
-      "total_views": 872,
+      "total_views": 889,
       "total_likes": 6,
-      "avg_views": 872.0,
-      "damped_views": 872.0,
-      "like_rate": 0.0069,
+      "avg_views": 889.0,
+      "damped_views": 889.0,
+      "like_rate": 0.0067,
       "avg_retention_pct": null,
-      "score": 932.0
+      "score": 949.0
     },
     {
       "tag": "infinite",
@@ -331,13 +331,13 @@
     {
       "tag": "knows",
       "count": 2,
-      "total_views": 1101,
+      "total_views": 1102,
       "total_likes": 9,
-      "avg_views": 550.5,
-      "damped_views": 550.5,
+      "avg_views": 551.0,
+      "damped_views": 551.0,
       "like_rate": 0.0082,
       "avg_retention_pct": null,
-      "score": 595.5
+      "score": 596.0
     },
     {
       "tag": "account",
@@ -386,13 +386,13 @@
     {
       "tag": "code",
       "count": 3,
-      "total_views": 1179,
+      "total_views": 1180,
       "total_likes": 10,
-      "avg_views": 393.0,
+      "avg_views": 393.3,
       "damped_views": 78.0,
       "like_rate": 0.0085,
       "avg_retention_pct": null,
-      "score": 84.62
+      "score": 84.61
     },
     {
       "tag": "errors",
@@ -443,7 +443,7 @@
       "title": "You See Floating Prices Over People #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 872,
+      "views": 889,
       "likes": 6,
       "avg_view_percentage": null,
       "verified_public": true
@@ -470,7 +470,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=171.0, score=186.62).",
+    "Top visual style is 'block-story' (damped_views=172.3, score=187.4).",
     "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
