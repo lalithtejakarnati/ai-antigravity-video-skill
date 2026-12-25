@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T11:06:27.668202+00:00",
+  "updated_at": "2026-12-25T11:08:49.285200+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 28,
+  "total_jobs": 29,
   "counts": {
     "pending": 0,
-    "running": 17,
+    "running": 18,
     "completed": 0,
     "failed": 11,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_479d94b186b8",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-25:In This City Pings Weigh Five Pounds Eac",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/renders/promptlogic-in-this-city-pings-weigh-five-pounds-eac.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/renders/promptlogic-in-this-city-pings-weigh-five-pounds-eac_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/renders/promptlogic-in-this-city-pings-weigh-five-pounds-eac.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-in-this-city-pings-weigh-five-pounds-eac/renders/promptlogic-in-this-city-pings-weigh-five-pounds-eac_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-25T11:00:25.960820+00:00",
+        "story_bible": "2026-12-25T11:01:06.600443+00:00",
+        "script": "2026-12-25T11:01:06.611139+00:00",
+        "continuity": "2026-12-25T11:01:06.616734+00:00",
+        "tts": "2026-12-25T11:01:12.195424+00:00",
+        "words": "2026-12-25T11:01:26.907225+00:00",
+        "mix": "2026-12-25T11:01:31.542770+00:00",
+        "render": "2026-12-25T11:08:36.078298+00:00",
+        "thumbnail": "2026-12-25T11:08:39.745324+00:00",
+        "qa": "2026-12-25T11:08:43.573888+00:00",
+        "upload": "2026-12-25T11:08:49.283097+00:00"
+      },
+      "metadata": {
+        "topic": "In This City Pings Weigh Five Pounds Each",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "NZ6DavAXHOA"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-25T11:00:25.940352+00:00",
+      "updated_at": "2026-12-25T11:08:49.283097+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_3244a6d5c2ef",
       "channel_id": "backpage",
@@ -108,6 +195,93 @@
       "next_retry_at": null,
       "created_at": "2026-12-25T11:00:17.600898+00:00",
       "updated_at": "2026-12-25T11:06:27.666469+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_4023d81019ee",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "The Daylight Ledger",
+      "episode": 3,
+      "idempotency_key": "promptlogic:long:2026-12-25:The Daylight Ledger",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-25T07:32:39.380008+00:00",
+        "story_bible": "2026-12-25T07:33:12.759304+00:00",
+        "script": "2026-12-25T07:33:12.768174+00:00",
+        "continuity": "2026-12-25T07:33:12.773017+00:00",
+        "tts": "2026-12-25T07:34:21.894735+00:00",
+        "words": "2026-12-25T07:38:41.343346+00:00",
+        "mix": "2026-12-25T07:39:19.557088+00:00",
+        "render": "2026-12-25T09:59:17.243966+00:00",
+        "thumbnail": "2026-12-25T09:59:20.162256+00:00",
+        "qa": "2026-12-25T09:59:58.963244+00:00",
+        "upload": "2026-12-25T10:00:18.655732+00:00"
+      },
+      "metadata": {
+        "topic": "Nora's Unlisted Whiteboard Blueprint",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "y4-qFa53we4"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-25T07:32:39.360215+00:00",
+      "updated_at": "2026-12-25T10:00:18.655732+00:00",
       "completed_at": null
     },
     {
@@ -2324,93 +2498,6 @@
       "next_retry_at": null,
       "created_at": "2026-12-18T04:14:26.969920+00:00",
       "updated_at": "2026-12-18T04:21:35.914475+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_4023d81019ee",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "The Daylight Ledger",
-      "episode": 3,
-      "idempotency_key": "promptlogic:long:2026-12-25:The Daylight Ledger",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-nora-s-unlisted-whiteboard-blueprint/renders/promptlogic-nora-s-unlisted-whiteboard-blueprint_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-25T07:32:39.380008+00:00",
-        "story_bible": "2026-12-25T07:33:12.759304+00:00",
-        "script": "2026-12-25T07:33:12.768174+00:00",
-        "continuity": "2026-12-25T07:33:12.773017+00:00",
-        "tts": "2026-12-25T07:34:21.894735+00:00",
-        "words": "2026-12-25T07:38:41.343346+00:00",
-        "mix": "2026-12-25T07:39:19.557088+00:00",
-        "render": "2026-12-25T09:59:17.243966+00:00",
-        "thumbnail": "2026-12-25T09:59:20.162256+00:00",
-        "qa": "2026-12-25T09:59:58.963244+00:00",
-        "upload": "2026-12-25T10:00:18.655732+00:00"
-      },
-      "metadata": {
-        "topic": "Nora's Unlisted Whiteboard Blueprint",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "y4-qFa53we4"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-25T07:32:39.360215+00:00",
-      "updated_at": "2026-12-25T10:00:18.655732+00:00",
       "completed_at": null
     }
   ]
