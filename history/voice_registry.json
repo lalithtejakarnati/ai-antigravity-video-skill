@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25T11:00:26.001688+00:00",
+  "updated_at": "2026-12-25T07:32:48.815245+00:00",
   "total_characters": 12,
   "characters": [
     {
       "channel_id": "backpage",
       "character_id": "caleb",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Councilman Caleb Thorne",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -36,13 +36,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "backpage",
       "character_id": "leo",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Leo Vance",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -73,13 +73,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "backpage",
       "character_id": "marta",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Old Marta Mercer",
       "role": "mentor",
       "provider": "edge_tts",
@@ -111,13 +111,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "backpage",
       "character_id": "maya",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Maya Chen",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -148,13 +148,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "backpage",
       "character_id": "narrator",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -185,13 +185,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "backpage",
       "character_id": "owen",
-      "series_id": "backpage_s1_the_clockmaker_s_ledger",
+      "series_id": "backpage_s7_the_clockmaker_s_ledger",
       "character_name": "Owen Brooks",
       "role": "ally",
       "provider": "edge_tts",
@@ -223,8 +223,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-25T11:00:17.637361+00:00",
-      "updated_at": "2026-12-25T11:00:17.637361+00:00"
+      "created_at": "2026-12-25T07:32:48.808773+00:00",
+      "updated_at": "2026-12-25T07:32:48.808773+00:00"
     },
     {
       "channel_id": "promptlogic",

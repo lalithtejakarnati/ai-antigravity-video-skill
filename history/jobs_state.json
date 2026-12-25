@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T11:08:49.285200+00:00",
+  "updated_at": "2026-12-25T11:34:22.264966+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 29,
+  "total_jobs": 30,
   "counts": {
     "pending": 0,
-    "running": 18,
+    "running": 19,
     "completed": 0,
     "failed": 11,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_f6f4aba94a2a",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "The Clockmaker's Ledger",
+      "episode": 3,
+      "idempotency_key": "backpage:long:2026-12-25:The Clockmaker's Ledger",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/renders/backpage-why-marta-hid-the-brass-key.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/renders/backpage-why-marta-hid-the-brass-key_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/renders/backpage-why-marta-hid-the-brass-key.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-why-marta-hid-the-brass-key/renders/backpage-why-marta-hid-the-brass-key_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-25T07:32:48.424816+00:00",
+        "story_bible": "2026-12-25T07:33:12.492459+00:00",
+        "script": "2026-12-25T07:33:12.498043+00:00",
+        "continuity": "2026-12-25T07:33:12.502858+00:00",
+        "tts": "2026-12-25T07:33:44.870325+00:00",
+        "words": "2026-12-25T07:37:33.763512+00:00",
+        "mix": "2026-12-25T07:38:17.978627+00:00",
+        "render": "2026-12-25T11:33:17.149711+00:00",
+        "thumbnail": "2026-12-25T11:33:21.148810+00:00",
+        "qa": "2026-12-25T11:34:08.284929+00:00",
+        "upload": "2026-12-25T11:34:22.262821+00:00"
+      },
+      "metadata": {
+        "topic": "Why Marta Hid the Brass Key",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "CI5sSGYXtFU"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-25T07:32:48.413296+00:00",
+      "updated_at": "2026-12-25T11:34:22.262821+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_479d94b186b8",
       "channel_id": "promptlogic",
