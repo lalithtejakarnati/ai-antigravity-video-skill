@@ -1,8 +1,8 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "series_number": 1,
-  "series_id": "promptlogic_s1_the_daylight_ledger",
+  "series_number": 7,
+  "series_id": "promptlogic_s7_the_daylight_ledger",
   "series_title": "The Daylight Ledger",
   "tone_profile": {
     "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
@@ -286,36 +286,216 @@
     },
     {
       "episode": 4,
-      "title": "Sixty Seconds Before the Audit Rollback",
+      "title": "Sixty Seconds Before Studio Four Wipes",
       "act_role": "Episode 4: Climax & Hard Choices",
-      "summary": "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety.",
+      "summary": "In this town, every second of work is carved into glass. Amid rising stakes, I am patching your lines into my terminal right now, Kai. Holding the surge steady. Ultimately, Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 5 plays automatically next.",
       "key_events": [
-        "Kai Patel confronts the episode 4 threshold in The Daylight Ledger.",
-        "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety."
+        "In this town, every second of work is carved into glass.",
+        "I am patching your lines into my terminal right now, Kai. Holding the surge steady.",
+        "This is it for Studio Four.",
+        "Three, two, one, initiate the merge.",
+        "Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 5 plays automatically next."
       ],
-      "closed_events": [],
-      "resolved_plot_points": [],
-      "dialogue_highlights": [],
+      "closed_events": [
+        "Episode 4 arc 'Sixty Seconds Before Studio Four Wipes' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 5 plays automatically next.",
+        "Resolved in Episode 4 (Sixty Seconds Before Studio Four Wipes): Why Nora erased her own name from Meridian Commons' founding architecture"
+      ],
+      "resolved_plot_points": [
+        "Episode 4 arc 'Sixty Seconds Before Studio Four Wipes' completed: Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 5 plays automatically next.",
+        "Resolved in Episode 4 (Sixty Seconds Before Studio Four Wipes): Why Nora erased her own name from Meridian Commons' founding architecture"
+      ],
+      "dialogue_highlights": [
+        {
+          "speaker": "zoe",
+          "emotion": "scared",
+          "text": "This is it for Studio Four."
+        },
+        {
+          "speaker": "nora",
+          "emotion": "triumph",
+          "text": "Three, two, one, initiate the merge."
+        },
+        {
+          "speaker": "kai",
+          "emotion": "twist",
+          "text": "The glass is turning pitch black."
+        },
+        {
+          "speaker": "nora",
+          "emotion": "scared",
+          "text": "It's converting every hour into debt."
+        },
+        {
+          "speaker": "kai",
+          "emotion": "twist",
+          "text": "Todd didn't lock us out, Nora."
+        }
+      ],
       "emotional_arc": {
         "stages": [
+          "hook",
+          "tense",
+          "determined",
+          "curious",
+          "scared",
+          "sad",
+          "determined",
+          "tense",
+          "determined",
+          "triumph",
+          "tense",
+          "determined",
+          "curious",
+          "determined",
+          "happy",
+          "tense",
+          "determined",
+          "warm",
+          "determined",
+          "tense",
+          "smug",
+          "tense",
+          "determined",
+          "tense",
+          "scared",
+          "triumph",
+          "twist",
+          "curious",
+          "scared",
+          "twist",
+          "scared",
+          "twist",
+          "sad",
+          "triumph",
+          "curious",
+          "neutral",
+          "triumph",
+          "curious",
+          "determined",
+          "happy",
+          "warm",
+          "scared",
+          "tense",
+          "scared",
+          "twist",
+          "tense",
+          "determined",
+          "tense",
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "curious",
+          "sad",
+          "twist",
+          "determined",
+          "warm",
+          "neutral",
+          "tense",
+          "triumph",
+          "happy",
+          "warm",
+          "tense",
+          "determined",
           "tense",
           "scared",
           "sad",
           "determined",
-          "twist"
+          "scared",
+          "tense",
+          "determined",
+          "tense",
+          "determined",
+          "tense",
+          "determined",
+          "triumph",
+          "happy",
+          "triumph",
+          "determined",
+          "twist",
+          "curious",
+          "twist",
+          "determined",
+          "smug",
+          "triumph",
+          "warm",
+          "tense",
+          "curious",
+          "warm",
+          "sad",
+          "determined",
+          "happy",
+          "warm",
+          "triumph",
+          "happy",
+          "warm",
+          "determined",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "determined",
+          "curious",
+          "warm",
+          "happy",
+          "triumph",
+          "warm",
+          "curious",
+          "warm",
+          "happy",
+          "curious",
+          "determined",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "tense",
+          "warm",
+          "determined",
+          "happy",
+          "triumph",
+          "curious",
+          "warm",
+          "happy",
+          "hook",
+          "warm"
         ],
-        "opening": "tense",
-        "turning_point": "sad",
-        "closing": "twist"
+        "opening": "hook",
+        "turning_point": "twist",
+        "closing": "warm",
+        "min_tension": 0.1,
+        "peak_tension": 1.0
       },
       "characters_featured": [
         "kai",
-        "zoe",
         "liam",
         "nora",
-        "todd"
+        "todd",
+        "zoe"
       ],
-      "status": "planned"
+      "character_voices": {
+        "kai": "en-US-GuyNeural",
+        "zoe": "en-US-AvaNeural",
+        "liam": "en-AU-WilliamMultilingualNeural",
+        "nora": "en-CA-ClaraNeural",
+        "todd": "en-US-EricNeural"
+      },
+      "status": "completed"
     },
     {
       "episode": 5,
@@ -352,11 +532,13 @@
     }
   ],
   "unresolved_plot_points": [
-    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
-    "Why Nora erased her own name from Meridian Commons' founding architecture",
-    "How the city's central daylight scheduler decides whose hours count double"
+    "How the city's central daylight scheduler decides whose hours count double",
+    "Aftermath from Sixty Seconds Before Studio Four Wipes | The Daylight Ledger (Ep. 4/5): Subscribe to Practical Tech & Career Lab and save the The Daylight Ledger playlist so Episode 5 plays automatically next."
   ],
-  "resolved_plot_points": [],
+  "resolved_plot_points": [
+    "Resolved in Episode 4 (Sixty Seconds Before Studio Four Wipes | The Daylight Ledger (Ep. 4/5)): Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Resolved in Episode 4 (Sixty Seconds Before Studio Four Wipes): Why Nora erased her own name from Meridian Commons' founding architecture"
+  ],
   "timeline": [
     {
       "episode": 1,
@@ -402,16 +584,21 @@
     },
     {
       "episode": 4,
-      "title": "Sixty Seconds Before the Audit Rollback",
+      "title": "Sixty Seconds Before Studio Four Wipes",
       "act_role": "Episode 4: Climax & Hard Choices",
-      "status": "planned",
+      "status": "completed",
       "events": [
-        "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety."
+        "In this town, every second of work is carved into glass.",
+        "I am patching your lines into my terminal right now, Kai. Holding the surge steady.",
+        "This is it for Studio Four.",
+        "Three, two, one, initiate the merge."
       ],
       "characters_featured": [
         "kai",
-        "zoe",
-        "liam"
+        "liam",
+        "nora",
+        "todd",
+        "zoe"
       ]
     },
     {
@@ -431,7 +618,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_1",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_1",
       "title": "Kai's Sixty-Second Whiteboard Glitch",
       "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
       "hook": "In this world, stealing credit locks every door.",
@@ -446,7 +633,7 @@
       "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
     },
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_2",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_2",
       "title": "The Honest Timer on the Morning Bus",
       "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
       "hook": "In this world, fake bragging weighs down bags.",
@@ -461,7 +648,7 @@
       "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
     },
     {
-      "id": "promptlogic_s1_the_daylight_ledger_spinoff_3",
+      "id": "promptlogic_s7_the_daylight_ledger_spinoff_3",
       "title": "Two Badges on the Park Bench",
       "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
       "hook": "In this world, teaching strangers unlocks golden gates.",
@@ -474,13 +661,28 @@
       "parent_episode": 3,
       "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
+    },
+    {
+      "id": "promptlogic_s7_the_daylight_ledger_ep4_spinoff",
+      "title": "Kai's Detour After Sixty Seconds Before Studio Fo",
+      "topic": "In this world, one small leftover rule from Sixty Seconds Before Studio Four Wipes catches Kai and Zoe off guard",
+      "hook": "In this world, nobody touches that rule twice.",
+      "featured_characters": [
+        "kai",
+        "zoe"
+      ],
+      "setting": "lab_studio",
+      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'Sixty Seconds Before Studio Four Wipes', playable cleanly with zero prior episode context.",
+      "parent_episode": 4,
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "kai": {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -511,13 +713,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -548,13 +750,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -586,13 +788,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
@@ -623,13 +825,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -660,13 +862,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s1_the_daylight_ledger",
+      "series_id": "promptlogic_s7_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -697,8 +899,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-25T11:00:25.995173+00:00",
-      "updated_at": "2026-12-25T11:00:25.995173+00:00"
+      "created_at": "2026-12-26T07:07:01.745135+00:00",
+      "updated_at": "2026-12-26T07:07:01.745135+00:00"
     }
   }
 }
