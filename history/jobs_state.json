@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T10:41:44.493121+00:00",
+  "updated_at": "2026-12-26T11:12:33.608535+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,120 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 33,
+  "total_jobs": 34,
   "counts": {
     "pending": 0,
     "running": 22,
     "completed": 0,
-    "failed": 11,
+    "failed": 12,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_e358f08fba79",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "The Clockmaker's Ledger",
+      "episode": 4,
+      "idempotency_key": "backpage:long:2026-12-26:The Clockmaker's Ledger",
+      "status": "failed",
+      "current_stage": "qa",
+      "next_stage": "qa",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail"
+      ],
+      "remaining_stages": [
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-26T07:06:28.707428+00:00",
+        "story_bible": "2026-12-26T07:09:04.822213+00:00",
+        "script": "2026-12-26T07:09:04.827798+00:00",
+        "continuity": "2026-12-26T07:09:04.833003+00:00",
+        "tts": "2026-12-26T07:10:18.630878+00:00",
+        "words": "2026-12-26T07:14:11.588166+00:00",
+        "mix": "2026-12-26T07:14:56.842030+00:00",
+        "render": "2026-12-26T11:11:43.909182+00:00",
+        "thumbnail": "2026-12-26T11:11:47.891888+00:00"
+      },
+      "metadata": {
+        "topic": "Midnight Strike at the Amber Plaza",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): How Maya's missing older brother's compass ended up inside Marta's archive': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): How Maya's missing older brother's compass ended up inside Marta's archive': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine): Aftermath from The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine): Aftermath from The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Episode 3 arc 'The Secret Marta Hid Under Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Episode 3 arc 'The Secret Marta Hid Under Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'"
+          ],
+          "warnings": [
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): How Maya's missing older brother's compass ended up inside Marta's archive': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): How Maya's missing older brother's compass ended up inside Marta's archive': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine): Aftermath from The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine): Aftermath from The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5): Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 16 contradicts closed event 'Episode 3 arc 'The Secret Marta Hid Under Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+            "Line 78 contradicts closed event 'Episode 3 arc 'The Secret Marta Hid Under Room Nine' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'"
+          ]
+        }
+      },
+      "retry_count": 1,
+      "max_retries": 4,
+      "last_error": "CONTINUITY VIOLATION: Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'; CONTINUITY VIOLATION: Line 78 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'I didn't know what else to do! Councilman promised to erase my family's late fee coins if I turned in whoever asked about Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'; CONTINUITY VIOLATION: Line 16 contradicts closed event 'Resolved in Episode 3 (The Secret Marta Hid Under Room Nine | The Clockmaker's Ledger (Ep. 3/5)): Who forged Councilman Caleb's signature on the original Cedar Creek charter': 'This chapter was never a random rule. Somebody built Midnight Strike at the Amber Plaza specifically to bury Aftermath from The Secret Marta Hid Under Room Nine: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.!'",
+      "failed_stage": "qa",
+      "next_retry_at": "2026-12-26T11:13:03.606119+00:00",
+      "created_at": "2026-12-26T07:06:28.696020+00:00",
+      "updated_at": "2026-12-26T11:12:33.606119+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_387a0c863524",
       "channel_id": "backpage",
