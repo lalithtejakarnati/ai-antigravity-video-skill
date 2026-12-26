@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-26T07:07:01.749146+00:00",
+  "updated_at": "2026-12-26T10:31:09.121905+00:00",
   "total_characters": 6,
   "characters": [
     {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -36,13 +36,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     },
     {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -74,13 +74,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     },
     {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -111,13 +111,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     },
     {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
@@ -148,13 +148,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     },
     {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -185,13 +185,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     },
     {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -222,8 +222,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-26T07:07:01.745135+00:00",
-      "updated_at": "2026-12-26T07:07:01.745135+00:00"
+      "created_at": "2026-12-26T10:31:09.115553+00:00",
+      "updated_at": "2026-12-26T10:31:09.115553+00:00"
     }
   ]
 }
