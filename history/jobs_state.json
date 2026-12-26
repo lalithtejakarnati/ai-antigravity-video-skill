@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T10:41:12.938579+00:00",
+  "updated_at": "2026-12-26T10:41:44.493121+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 32,
+  "total_jobs": 33,
   "counts": {
     "pending": 0,
-    "running": 21,
+    "running": 22,
     "completed": 0,
     "failed": 11,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_387a0c863524",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-26:In This World Rain Falls Up When You Lie",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/renders/backpage-in-this-world-rain-falls-up-when-you-lie.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/renders/backpage-in-this-world-rain-falls-up-when-you-lie_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/renders/backpage-in-this-world-rain-falls-up-when-you-lie.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-world-rain-falls-up-when-you-lie/renders/backpage-in-this-world-rain-falls-up-when-you-lie_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-26T10:31:13.606283+00:00",
+        "story_bible": "2026-12-26T10:31:57.824129+00:00",
+        "script": "2026-12-26T10:31:57.829787+00:00",
+        "continuity": "2026-12-26T10:31:57.834841+00:00",
+        "tts": "2026-12-26T10:32:16.841104+00:00",
+        "words": "2026-12-26T10:32:30.410820+00:00",
+        "mix": "2026-12-26T10:32:35.217789+00:00",
+        "render": "2026-12-26T10:41:31.686753+00:00",
+        "thumbnail": "2026-12-26T10:41:35.389021+00:00",
+        "qa": "2026-12-26T10:41:39.216339+00:00",
+        "upload": "2026-12-26T10:41:44.491004+00:00"
+      },
+      "metadata": {
+        "topic": "In This World Rain Falls Up When You Lie",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "1Xh0xl_fWkM"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-26T10:31:13.595173+00:00",
+      "updated_at": "2026-12-26T10:41:44.491004+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_ab2f5b7b47f7",
       "channel_id": "promptlogic",
@@ -108,6 +195,93 @@
       "next_retry_at": null,
       "created_at": "2026-12-26T10:31:09.067470+00:00",
       "updated_at": "2026-12-26T10:41:12.936510+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_44c049fc5faf",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "The Daylight Ledger",
+      "episode": 4,
+      "idempotency_key": "promptlogic:long:2026-12-26:The Daylight Ledger",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-26T07:07:00.967828+00:00",
+        "story_bible": "2026-12-26T07:07:38.551470+00:00",
+        "script": "2026-12-26T07:07:38.555752+00:00",
+        "continuity": "2026-12-26T07:07:38.559138+00:00",
+        "tts": "2026-12-26T07:09:23.541631+00:00",
+        "words": "2026-12-26T07:15:43.496763+00:00",
+        "mix": "2026-12-26T07:16:15.157076+00:00",
+        "render": "2026-12-26T09:11:33.395849+00:00",
+        "thumbnail": "2026-12-26T09:11:35.809417+00:00",
+        "qa": "2026-12-26T09:12:07.471843+00:00",
+        "upload": "2026-12-26T09:12:23.747199+00:00"
+      },
+      "metadata": {
+        "topic": "Sixty Seconds Before the Audit Rollback",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "E8iee4xDHbk"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-26T07:07:00.960798+00:00",
+      "updated_at": "2026-12-26T09:12:23.747199+00:00",
       "completed_at": null
     },
     {
@@ -2672,93 +2846,6 @@
       "next_retry_at": null,
       "created_at": "2026-12-18T04:14:26.969920+00:00",
       "updated_at": "2026-12-18T04:21:35.914475+00:00",
-      "completed_at": null
-    },
-    {
-      "job_id": "job_44c049fc5faf",
-      "channel_id": "promptlogic",
-      "format": "long",
-      "series_id": "The Daylight Ledger",
-      "episode": 4,
-      "idempotency_key": "promptlogic:long:2026-12-26:The Daylight Ledger",
-      "status": "running",
-      "current_stage": "verify_public",
-      "next_stage": "verify_public",
-      "completed_stages": [
-        "research",
-        "story_bible",
-        "script",
-        "continuity",
-        "tts",
-        "words",
-        "mix",
-        "render",
-        "thumbnail",
-        "qa",
-        "upload"
-      ],
-      "remaining_stages": [
-        "verify_public"
-      ],
-      "artifacts": {
-        "script_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/script.json",
-        "narration_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/narration.wav",
-        "words_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/words.json",
-        "mix_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/mix.wav",
-        "video_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback.mp4",
-        "thumb_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback_thumb.jpg"
-      },
-      "stage_artifacts": {
-        "script": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/script.json"
-        },
-        "tts": {
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/narration.wav"
-        },
-        "words": {
-          "words_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/words.json"
-        },
-        "mix": {
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/data/mix.wav"
-        },
-        "render": {
-          "video_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback.mp4"
-        },
-        "thumbnail": {
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-sixty-seconds-before-the-audit-rollback/renders/promptlogic-sixty-seconds-before-the-audit-rollback_thumb.jpg"
-        }
-      },
-      "stage_timestamps": {
-        "research": "2026-12-26T07:07:00.967828+00:00",
-        "story_bible": "2026-12-26T07:07:38.551470+00:00",
-        "script": "2026-12-26T07:07:38.555752+00:00",
-        "continuity": "2026-12-26T07:07:38.559138+00:00",
-        "tts": "2026-12-26T07:09:23.541631+00:00",
-        "words": "2026-12-26T07:15:43.496763+00:00",
-        "mix": "2026-12-26T07:16:15.157076+00:00",
-        "render": "2026-12-26T09:11:33.395849+00:00",
-        "thumbnail": "2026-12-26T09:11:35.809417+00:00",
-        "qa": "2026-12-26T09:12:07.471843+00:00",
-        "upload": "2026-12-26T09:12:23.747199+00:00"
-      },
-      "metadata": {
-        "topic": "Sixty Seconds Before the Audit Rollback",
-        "style": "block-story",
-        "continuity": {
-          "passed": true,
-          "errors": [],
-          "warnings": []
-        },
-        "qa_passed": true,
-        "video_id": "E8iee4xDHbk"
-      },
-      "retry_count": 0,
-      "max_retries": 4,
-      "last_error": null,
-      "failed_stage": null,
-      "next_retry_at": null,
-      "created_at": "2026-12-26T07:07:00.960798+00:00",
-      "updated_at": "2026-12-26T09:12:23.747199+00:00",
       "completed_at": null
     }
   ]
