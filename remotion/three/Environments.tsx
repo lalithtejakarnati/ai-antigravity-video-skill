@@ -2,12 +2,31 @@ import React, { useEffect, useMemo } from 'react';
 import '@react-three/fiber';
 import * as THREE from 'three';
 import { ChannelTheme, SettingId, seededRandom } from '../types';
+import {
+  computeVehicleSuspension,
+  createAsphaltPBR,
+  createBrickPBR,
+  createCobblePBR,
+  createGrassPBR,
+  createSnowPBR,
+  createWoodPBR,
+  subdivideAndSmooth,
+  syncUv2,
+} from './ProceduralPBR';
+import {
+  DeformableSnowField,
+  ProceduralTerrain,
+  RaytracedWaterDisc,
+  SnowDeformTrack,
+  VolumetricAtmosphere,
+} from './TerrainAndSnow';
 
 export type EnvironmentProps = {
   setting: SettingId;
   theme: ChannelTheme;
   timeSec: number;
   tension?: number;
+  castTracks?: SnowDeformTrack[];
 };
 
 type ResourceBag = {
@@ -83,27 +102,29 @@ function createSkyShaderMat(bag: ResourceBag, topHex: string, horHex: string, bo
   );
 }
 
-export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeSec }) => {
+export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeSec, castTracks = [] }) => {
   const isPL = theme.isDaylight;
 
   const res = useMemo(() => {
     const bag = makeBag();
     const std = (opts: THREE.MeshStandardMaterialParameters) =>
       trackMat(bag, new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0.05, ...opts }));
+    const phys = (opts: THREE.MeshPhysicalMaterialParameters) =>
+      trackMat(bag, new THREE.MeshPhysicalMaterial({ roughness: 0.55, metalness: 0.05, envMapIntensity: 1.15, ...opts }));
     const basic = (opts: THREE.MeshBasicMaterialParameters) =>
       trackMat(bag, new THREE.MeshBasicMaterial({ toneMapped: false, ...opts }));
 
-    // Common reusable unit geometries
-    const skySphere = trackGeo(bag, new THREE.SphereGeometry(220, 24, 16));
-    const unitBox = trackGeo(bag, new THREE.BoxGeometry(1, 1, 1));
-    const unitCyl = trackGeo(bag, new THREE.CylinderGeometry(1, 1, 1, 12));
-    const unitSphere = trackGeo(bag, new THREE.SphereGeometry(1, 14, 10));
-    const unitCone = trackGeo(bag, new THREE.ConeGeometry(1, 1, 12));
-    const unitDisc = trackGeo(bag, new THREE.CircleGeometry(1, 20));
-    const groundPlane = trackGeo(bag, new THREE.PlaneGeometry(140, 140));
-    const roadPlane = trackGeo(bag, new THREE.PlaneGeometry(7.2, 120));
-    const interiorFloorPlane = trackGeo(bag, new THREE.PlaneGeometry(26, 28));
-    const sunSphere = trackGeo(bag, new THREE.SphereGeometry(4.6, 20, 14));
+    // Common reusable subdivided & UV2-synced geometries
+    const skySphere = trackGeo(bag, new THREE.SphereGeometry(220, 28, 18));
+    const unitBox = trackGeo(bag, syncUv2(new THREE.BoxGeometry(1, 1, 1)));
+    const unitCyl = trackGeo(bag, syncUv2(new THREE.CylinderGeometry(1, 1, 1, 18)));
+    const unitSphere = trackGeo(bag, subdivideAndSmooth(new THREE.SphereGeometry(1, 24, 18), 0.045, 31));
+    const unitCone = trackGeo(bag, new THREE.ConeGeometry(1, 1, 16));
+    const unitDisc = trackGeo(bag, new THREE.CircleGeometry(1, 24));
+    const groundPlane = trackGeo(bag, syncUv2(new THREE.PlaneGeometry(140, 140)));
+    const roadPlane = trackGeo(bag, syncUv2(new THREE.PlaneGeometry(7.2, 120)));
+    const interiorFloorPlane = trackGeo(bag, syncUv2(new THREE.PlaneGeometry(26, 28)));
+    const sunSphere = trackGeo(bag, new THREE.SphereGeometry(4.6, 22, 16));
 
     // Pitched Roof Prism for houses
     const roofShape = new THREE.Shape();
@@ -111,7 +132,20 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     roofShape.lineTo(0, 1.9);
     roofShape.lineTo(2.85, 0);
     roofShape.closePath();
-    const roofGeo = trackGeo(bag, new THREE.ExtrudeGeometry(roofShape, { depth: 4.85, bevelEnabled: false }));
+    const roofGeo = trackGeo(bag, syncUv2(new THREE.ExtrudeGeometry(roofShape, { depth: 4.85, bevelEnabled: false })));
+
+    // Full PBR Texture Sets (Albedo + Tangent Normal + Roughness + Ambient Occlusion)
+    const trackPBR = (pbr: ReturnType<typeof createGrassPBR>) => {
+      pbr.textures.forEach((t) => trackTex(bag, t));
+      return pbr;
+    };
+    const grassPBR = trackPBR(createGrassPBR(isPL, [24, 24]));
+    const roadPBR = trackPBR(createAsphaltPBR([1, 14]));
+    const snowPBR = trackPBR(createSnowPBR([12, 12]));
+    const cobblePBR = trackPBR(createCobblePBR([14, 14]));
+    const brickSlatePBR = trackPBR(createBrickPBR('#3B4252', [2, 2]));
+    const brickWarmPBR = trackPBR(createBrickPBR('#7C4735', [2, 2]));
+    const woodPBR = trackPBR(createWoodPBR('#B87B4B', [5, 5]));
 
     // Procedural PBR Textures
     const grassTex = createCanvasTexture(
@@ -384,57 +418,57 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
 
     const mats = {
       skyMat,
-      grass: std({ map: grassTex, roughness: 0.92 }),
-      road: std({ map: roadTex, roughness: 0.86 }),
-      curb: std({ map: sidewalkTex, roughness: 0.82 }),
-      cloud: basic({ color: '#FFFFFF' }),
+      grass: phys({ map: grassPBR.map, normalMap: grassPBR.normalMap, roughnessMap: grassPBR.roughnessMap, aoMap: grassPBR.aoMap, roughness: 0.90, clearcoat: 0.08 }),
+      road: phys({ map: roadPBR.map, normalMap: roadPBR.normalMap, roughnessMap: roadPBR.roughnessMap, aoMap: roadPBR.aoMap, aoMapIntensity: 0.85, roughness: 0.78, clearcoat: 0.22, clearcoatRoughness: 0.42 }),
+      curb: phys({ map: sidewalkTex, roughness: 0.78, aoMap: cobblePBR.aoMap, aoMapIntensity: 0.35 }),
+      cloud: std({ color: '#FFFFFF', roughness: 0.92, metalness: 0.0 }),
       trunk: std({ color: '#6D4C41', roughness: 0.88 }),
-      pineA: std({ color: isPL ? '#16A34A' : '#2E7D32', roughness: 0.84 }),
-      pineB: std({ color: isPL ? '#10B981' : '#388E3C', roughness: 0.82 }),
-      leafC: std({ color: isPL ? '#22C55E' : '#43A047', roughness: 0.80 }),
-      houseA: std({ map: sidingTex(isPL ? '#2563EB' : '#D96B4E'), roughness: 0.78 }),
-      houseB: std({ map: sidingTex(isPL ? '#10B981' : '#4A6FA5'), roughness: 0.78 }),
-      houseC: std({ map: sidingTex(isPL ? '#F59E0B' : '#C98A3C'), roughness: 0.78 }),
-      roofSlate: std({ map: shingleTex('#334155'), roughness: 0.86 }),
-      roofWarm: std({ map: shingleTex('#7C2D12'), roughness: 0.86 }),
-      winDay: std({ map: glassTex, roughness: 0.22, metalness: 0.14 }),
+      pineA: phys({ color: isPL ? '#16A34A' : '#2E7D32', roughness: 0.82, clearcoat: 0.14, clearcoatRoughness: 0.55 }),
+      pineB: phys({ color: isPL ? '#10B981' : '#388E3C', roughness: 0.80, clearcoat: 0.14, clearcoatRoughness: 0.55 }),
+      leafC: phys({ color: isPL ? '#22C55E' : '#43A047', roughness: 0.78, clearcoat: 0.16, clearcoatRoughness: 0.5 }),
+      houseA: phys({ map: sidingTex(isPL ? '#2563EB' : '#D96B4E'), normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.74, aoMap: woodPBR.aoMap, aoMapIntensity: 0.35 }),
+      houseB: phys({ map: sidingTex(isPL ? '#10B981' : '#4A6FA5'), normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.74, aoMap: woodPBR.aoMap, aoMapIntensity: 0.35 }),
+      houseC: phys({ map: sidingTex(isPL ? '#F59E0B' : '#C98A3C'), normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.74, aoMap: woodPBR.aoMap, aoMapIntensity: 0.35 }),
+      roofSlate: phys({ map: shingleTex('#334155'), normalMap: brickSlatePBR.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.84 }),
+      roofWarm: phys({ map: shingleTex('#7C2D12'), normalMap: brickWarmPBR.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.84 }),
+      winDay: phys({ map: glassTex, roughness: 0.08, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.04, ior: 1.5, reflectivity: 0.95, envMapIntensity: 1.65 }),
       winAmber: basic({ color: '#FBBF24' }),
-      doorWood: std({ color: '#9A3412', roughness: 0.65 }),
-      doorAmber: std({ color: '#E5A93C', roughness: 0.60 }),
-      brass: std({ color: '#D4A03E', roughness: 0.32, metalness: 0.68 }),
-      whiteTrim: std({ color: '#F8FAFC', roughness: 0.60 }),
-      classFloor: std({ map: checkerTex('#E2E8F0', '#4D72A8', [12, 12]), roughness: 0.48 }),
+      doorWood: phys({ color: '#9A3412', normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.55, clearcoat: 0.32, clearcoatRoughness: 0.3 }),
+      doorAmber: phys({ color: '#E5A93C', normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.50, clearcoat: 0.35, clearcoatRoughness: 0.28 }),
+      brass: phys({ color: '#D4A03E', roughness: 0.22, metalness: 0.82, clearcoat: 0.88, clearcoatRoughness: 0.12, envMapIntensity: 1.45 }),
+      whiteTrim: phys({ color: '#F8FAFC', roughness: 0.48, clearcoat: 0.25 }),
+      classFloor: phys({ map: checkerTex('#E2E8F0', '#4D72A8', [12, 12]), roughness: 0.28, clearcoat: 0.72, clearcoatRoughness: 0.16, envMapIntensity: 1.25 }),
       classWall: std({ color: isPL ? '#EFF6FF' : '#FEF3C7', roughness: 0.82 }),
       chalkboard: std({ color: '#14532D', roughness: 0.8 }),
-      deskTop: std({ color: '#D97706', roughness: 0.68 }),
-      deskMetal: std({ color: '#475569', roughness: 0.5, metalness: 0.3 }),
+      deskTop: phys({ color: '#D97706', normalMap: woodPBR.normalMap, roughness: 0.52, clearcoat: 0.45, clearcoatRoughness: 0.25 }),
+      deskMetal: phys({ color: '#475569', roughness: 0.35, metalness: 0.55, clearcoat: 0.6 }),
       curtainRed: std({ color: '#B83A4B', roughness: 0.82 }),
       clockFace: basic({ color: '#FFFFFF' }),
-      darkInk: std({ color: '#1E293B', roughness: 0.5 }),
-      busShell: std({ color: isPL ? '#F59E0B' : '#D97706', roughness: 0.55 }),
+      darkInk: phys({ color: '#1E293B', roughness: 0.38, metalness: 0.3, clearcoat: 0.55 }),
+      busShell: phys({ color: isPL ? '#F59E0B' : '#D97706', roughness: 0.26, metalness: 0.18, clearcoat: 0.92, clearcoatRoughness: 0.08, envMapIntensity: 1.45 }),
       busInner: std({ color: '#F1F5F9', roughness: 0.75 }),
-      busFloor: std({ color: '#334155', roughness: 0.75 }),
-      busSeat: std({ color: '#2563EB', roughness: 0.7 }),
-      busRail: std({ color: '#CBD5E1', roughness: 0.3, metalness: 0.65 }),
-      cobble: std({ map: cobbleTex, roughness: 0.74 }),
-      brickSlate: std({ map: brickTex('#3B4252'), roughness: 0.84 }),
-      brickWarm: std({ map: brickTex('#7C4735'), roughness: 0.84 }),
+      busFloor: phys({ color: '#334155', roughness: 0.72, aoMap: roadPBR.aoMap }),
+      busSeat: phys({ color: '#2563EB', roughness: 0.62, sheen: 0.3 }),
+      busRail: phys({ color: '#CBD5E1', roughness: 0.2, metalness: 0.82, clearcoat: 0.8, envMapIntensity: 1.4 }),
+      cobble: phys({ map: cobblePBR.map, normalMap: cobblePBR.normalMap, normalScale: new THREE.Vector2(1.15, 1.15), roughnessMap: cobblePBR.roughnessMap, aoMap: cobblePBR.aoMap, aoMapIntensity: 0.85, roughness: 0.64, clearcoat: 0.28, clearcoatRoughness: 0.35 }),
+      brickSlate: phys({ map: brickSlatePBR.map, normalMap: brickSlatePBR.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughnessMap: brickSlatePBR.roughnessMap, aoMap: brickSlatePBR.aoMap, aoMapIntensity: 0.82, roughness: 0.78 }),
+      brickWarm: phys({ map: brickWarmPBR.map, normalMap: brickWarmPBR.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughnessMap: brickWarmPBR.roughnessMap, aoMap: brickWarmPBR.aoMap, aoMapIntensity: 0.82, roughness: 0.78 }),
       moonCream: basic({ color: '#FEF3C7' }),
-      waterPool: std({ color: '#60A5FA', roughness: 0.16, metalness: 0.25 }),
-      carRed: std({ color: '#C84B31', roughness: 0.34, metalness: 0.22 }),
-      carBlue: std({ color: '#2B5B84', roughness: 0.34, metalness: 0.22 }),
-      studioFloor: std({ map: checkerTex('#EFF6FF', '#CBD5E1', [12, 12]), roughness: 0.45 }),
+      waterPool: phys({ color: '#60A5FA', roughness: 0.10, metalness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 1.6 }),
+      carRed: phys({ color: '#C84B31', roughness: 0.18, metalness: 0.25, clearcoat: 0.96, clearcoatRoughness: 0.05, envMapIntensity: 1.55 }),
+      carBlue: phys({ color: '#2563EB', roughness: 0.18, metalness: 0.25, clearcoat: 0.96, clearcoatRoughness: 0.05, envMapIntensity: 1.55 }),
+      studioFloor: phys({ map: checkerTex('#EFF6FF', '#CBD5E1', [12, 12]), roughness: 0.24, clearcoat: 0.78, clearcoatRoughness: 0.12, envMapIntensity: 1.35 }),
       studioWall: std({ color: '#FFFFFF', roughness: 0.78 }),
-      cobalt: std({ color: '#2563EB', roughness: 0.55 }),
-      emerald: std({ color: '#10B981', roughness: 0.6 }),
-      amber: std({ color: '#F59E0B', roughness: 0.5 }),
+      cobalt: phys({ color: '#2563EB', roughness: 0.32, clearcoat: 0.7 }),
+      emerald: phys({ color: '#10B981', roughness: 0.38, clearcoat: 0.5 }),
+      amber: phys({ color: '#F59E0B', roughness: 0.34, clearcoat: 0.65 }),
       whiteboard: basic({ map: whiteboardTex }),
-      hardwood: std({ map: woodFloorTex, roughness: 0.62 }),
+      hardwood: phys({ map: woodPBR.map, normalMap: woodPBR.normalMap, normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: woodPBR.roughnessMap, aoMap: woodPBR.aoMap, aoMapIntensity: 0.7, roughness: 0.42, clearcoat: 0.58, clearcoatRoughness: 0.22, envMapIntensity: 1.2 }),
       homeWall: std({ color: isPL ? '#F8FAFC' : '#F4EBD9', roughness: 0.8 }),
-      rug: std({ color: isPL ? '#2563EB' : '#B83A4B', roughness: 0.9 }),
-      sofa: std({ color: isPL ? '#3B82F6' : '#334155', roughness: 0.85 }),
-      gravel: std({ map: gravelTex, roughness: 0.9 }),
-      benchWood: std({ color: '#C2783C', roughness: 0.78 }),
+      rug: std({ color: isPL ? '#2563EB' : '#B83A4B', roughness: 0.92 }),
+      sofa: phys({ color: isPL ? '#3B82F6' : '#334155', roughness: 0.82, sheen: 0.45 }),
+      gravel: phys({ map: gravelTex, normalMap: cobblePBR.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.88 }),
+      benchWood: phys({ color: '#C2783C', normalMap: woodPBR.normalMap, roughness: 0.58, clearcoat: 0.32 }),
       flowerAmber: std({ color: '#F59E0B', roughness: 0.7 }),
       flowerCoral: std({ color: '#EC4899', roughness: 0.7 }),
       flowerBlue: std({ color: '#3B82F6', roughness: 0.7 }),
@@ -443,6 +477,7 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
 
     return {
       bag,
+      pbr: { grassPBR, snowPBR },
       geos: {
         skySphere,
         unitBox,
@@ -468,7 +503,7 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     };
   }, [res]);
 
-  const { geos, mats } = res;
+  const { geos, mats, pbr } = res;
 
   if (setting === 'classroom_warm') {
     const clockRot = -timeSec * 0.35;
@@ -530,10 +565,11 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
 
   if (setting === 'bus_interior') {
     const scrollZ = (timeSec * 8) % 24;
-    const strapSway = Math.sin(timeSec * 3.2) * 0.12;
+    const susp = computeVehicleSuspension(timeSec, 5.2, 16.0, 0.24, 19);
+    const strapSway = Math.sin(timeSec * 3.2) * 0.12 + susp.rollZ * 1.4;
     return (
       <group>
-        <mesh geometry={geos.skySphere} material={mats.skyMat} />
+        <VolumetricAtmosphere isDaylight={isPL} isTwilight={false} timeSec={timeSec} />
         {/* Moving organic trees visible through bus windows */}
         {[0, 1, 2, 3, 4].map((i) => {
           const z = ((i * 12 + scrollZ) % 60) - 35;
@@ -549,64 +585,69 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
           );
         })}
 
-        {/* Bus Floor, Ceiling, Lower Walls & Pillar Frames */}
-        <mesh geometry={geos.unitBox} material={mats.busFloor} position={[0, 0, -2]} scale={[3.8, 0.2, 16]} receiveShadow />
-        <mesh geometry={geos.unitBox} material={mats.busInner} position={[0, 3.3, -2]} scale={[3.8, 0.22, 16]} />
-        <mesh geometry={geos.unitBox} material={mats.busShell} position={[-1.85, 0.65, -2]} scale={[0.18, 1.3, 16]} receiveShadow />
-        <mesh geometry={geos.unitBox} material={mats.busShell} position={[1.85, 0.65, -2]} scale={[0.18, 1.3, 16]} receiveShadow />
-        <mesh geometry={geos.unitBox} material={mats.busShell} position={[0, 1.65, -9.8]} scale={[3.8, 3.3, 0.3]} />
+        {/* Spring-Damper Bus Cabin Suspension Chassis */}
+        <group position={[0, susp.chassisY * 0.65, 0]} rotation={[susp.pitchX * 0.55, 0, susp.rollZ * 0.7]}>
+          {/* Bus Floor, Ceiling, Lower Walls & Pillar Frames */}
+          <mesh geometry={geos.unitBox} material={mats.busFloor} position={[0, 0, -2]} scale={[3.8, 0.2, 16]} receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.busInner} position={[0, 3.3, -2]} scale={[3.8, 0.22, 16]} />
+          <mesh geometry={geos.unitBox} material={mats.busShell} position={[-1.85, 0.65, -2]} scale={[0.18, 1.3, 16]} receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.busShell} position={[1.85, 0.65, -2]} scale={[0.18, 1.3, 16]} receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.busShell} position={[0, 1.65, -9.8]} scale={[3.8, 3.3, 0.3]} />
 
-        {/* Window Pillars */}
-        {[-7, -4, -1, 2, 5].map((z) => (
-          <group key={`pillar_${z}`}>
-            <mesh geometry={geos.unitBox} material={mats.busInner} position={[-1.85, 2.25, z]} scale={[0.18, 2.0, 0.32]} />
-            <mesh geometry={geos.unitBox} material={mats.busInner} position={[1.85, 2.25, z]} scale={[0.18, 2.0, 0.32]} />
-          </group>
-        ))}
+          {/* Window Pillars */}
+          {[-7, -4, -1, 2, 5].map((z) => (
+            <group key={`pillar_${z}`}>
+              <mesh geometry={geos.unitBox} material={mats.busInner} position={[-1.85, 2.25, z]} scale={[0.18, 2.0, 0.32]} />
+              <mesh geometry={geos.unitBox} material={mats.busInner} position={[1.85, 2.25, z]} scale={[0.18, 2.0, 0.32]} />
+            </group>
+          ))}
 
-        {/* Overhead Handrails & Swaying Straps */}
-        <mesh geometry={geos.unitCyl} material={mats.busRail} position={[-0.75, 2.85, -2]} rotation={[Math.PI / 2, 0, 0]} scale={[0.04, 14, 0.04]} />
-        <mesh geometry={geos.unitCyl} material={mats.busRail} position={[0.75, 2.85, -2]} rotation={[Math.PI / 2, 0, 0]} scale={[0.04, 14, 0.04]} />
-        {[-4, -1.5, 1.0].map((z, idx) => (
-          <mesh
-            key={`strap_${idx}`}
-            geometry={geos.unitBox}
-            material={mats.darkInk}
-            position={[-0.75, 2.55, z]}
-            rotation={[strapSway, 0, strapSway * 0.6]}
-            scale={[0.08, 0.45, 0.08]}
-          />
-        ))}
+          {/* Overhead Handrails & Swaying Straps */}
+          <mesh geometry={geos.unitCyl} material={mats.busRail} position={[-0.75, 2.85, -2]} rotation={[Math.PI / 2, 0, 0]} scale={[0.04, 14, 0.04]} />
+          <mesh geometry={geos.unitCyl} material={mats.busRail} position={[0.75, 2.85, -2]} rotation={[Math.PI / 2, 0, 0]} scale={[0.04, 14, 0.04]} />
+          {[-4, -1.5, 1.0].map((z, idx) => (
+            <mesh
+              key={`strap_${idx}`}
+              geometry={geos.unitBox}
+              material={mats.darkInk}
+              position={[-0.75, 2.55, z]}
+              rotation={[strapSway, 0, strapSway * 0.6]}
+              scale={[0.08, 0.45, 0.08]}
+            />
+          ))}
 
-        {/* Rows of Bus Seats (flanked along windows, clear foreground stage for cast) */}
-        {[-6.4, -4.0, -1.6].map((z) => (
-          <group key={`seat_row_${z}`}>
-            {/* Left Window Seat */}
-            <mesh geometry={geos.unitBox} material={mats.busSeat} position={[-1.42, 0.55, z]} scale={[0.74, 0.25, 0.85]} castShadow receiveShadow />
-            <mesh geometry={geos.unitBox} material={mats.busSeat} position={[-1.42, 1.05, z - 0.34]} scale={[0.74, 0.95, 0.16]} castShadow />
-            {/* Right Window Seat */}
-            <mesh geometry={geos.unitBox} material={mats.busSeat} position={[1.42, 0.55, z]} scale={[0.74, 0.25, 0.85]} castShadow receiveShadow />
-            <mesh geometry={geos.unitBox} material={mats.busSeat} position={[1.42, 1.05, z - 0.34]} scale={[0.74, 0.95, 0.16]} castShadow />
-          </group>
-        ))}
+          {/* Rows of Bus Seats (flanked along windows, clear foreground stage for cast) */}
+          {[-6.4, -4.0, -1.6].map((z) => (
+            <group key={`seat_row_${z}`}>
+              {/* Left Window Seat */}
+              <mesh geometry={geos.unitBox} material={mats.busSeat} position={[-1.42, 0.55, z]} scale={[0.74, 0.25, 0.85]} castShadow receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.busSeat} position={[-1.42, 1.05, z - 0.34]} scale={[0.74, 0.95, 0.16]} castShadow />
+              {/* Right Window Seat */}
+              <mesh geometry={geos.unitBox} material={mats.busSeat} position={[1.42, 0.55, z]} scale={[0.74, 0.25, 0.85]} castShadow receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.busSeat} position={[1.42, 1.05, z - 0.34]} scale={[0.74, 0.95, 0.16]} castShadow />
+            </group>
+          ))}
+        </group>
       </group>
     );
   }
 
   if (setting === 'twilight_plaza') {
-    const fountainRipple = 1.0 + Math.sin(timeSec * 2.6) * 0.04;
     return (
       <group>
-        <fog attach="fog" args={['#242938', 22, 78]} />
-        <mesh geometry={geos.skySphere} material={mats.skyMat} />
-        <mesh geometry={geos.sunSphere} material={mats.moonCream} position={[8, 22, -62]} />
+        <fogExp2 attach="fog" args={['#1B2848', 0.015]} />
+        <VolumetricAtmosphere isDaylight={isPL} isTwilight={true} timeSec={timeSec} sunDirection={[0.35, 0.42, -0.82]} />
 
-        {/* Cobblestone Plaza Ground */}
+        {/* Cobblestone Plaza Ground with Normal + AO Relief */}
         <mesh geometry={geos.groundPlane} material={mats.cobble} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
 
-        {/* Tiered Stone Fountain with Shimmering Water Basin */}
+        {/* Soft Snow Drift Pockets along Outer Plaza Borders with Real Deformation */}
+        <DeformableSnowField snowPBR={pbr.snowPBR} position={[-5.2, 0.02, -4.5]} width={3.6} depth={14} timeSec={timeSec} tracks={castTracks} />
+        <DeformableSnowField snowPBR={pbr.snowPBR} position={[5.2, 0.02, -4.5]} width={3.6} depth={14} timeSec={timeSec} tracks={castTracks} />
+
+        {/* Tiered Stone Fountain with Ray-Traced Fresnel Water Basin */}
         <mesh geometry={geos.unitCyl} material={mats.curb} position={[0, 0.35, -6.2]} scale={[2.55, 0.7, 2.55]} castShadow receiveShadow />
-        <mesh geometry={geos.unitDisc} material={mats.waterPool} position={[0, 0.72, -6.2]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.25 * fountainRipple, 2.25 * fountainRipple, 1]} />
+        <RaytracedWaterDisc position={[0, 0.72, -6.2]} radius={2.28} timeSec={timeSec} />
         <mesh geometry={geos.unitCyl} material={mats.curb} position={[0, 1.15, -6.2]} scale={[0.55, 1.3, 0.55]} castShadow />
         <mesh geometry={geos.unitSphere} material={mats.brass} position={[0, 1.95, -6.2]} scale={[0.28, 0.28, 0.28]} castShadow />
 
@@ -736,10 +777,10 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     const cloudShift = (timeSec * 0.45) % 48;
     return (
       <group>
-        <fog attach="fog" args={[isPL ? '#CFE9FF' : '#B9D6F2', 28, 90]} />
-        <mesh geometry={geos.skySphere} material={mats.skyMat} />
+        <fogExp2 attach="fog" args={[isPL ? '#93C5FD' : '#7CB9F2', 0.011]} />
+        <VolumetricAtmosphere isDaylight={isPL} isTwilight={false} timeSec={timeSec} />
 
-        {/* Drifting Fluffy Volumetric Clouds */}
+        {/* Drifting Fluffy Subdivided Volumetric Clouds */}
         {[-20, -6, 8, 22].map((x, idx) => {
           const cx = ((x + cloudShift + 28) % 56) - 28;
           const cy = 16 + (idx % 2) * 2.5;
@@ -753,9 +794,13 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
           );
         })}
 
-        {/* Grass & Gravel Park Footpath */}
-        <mesh geometry={geos.groundPlane} material={mats.grass} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
+        {/* Displaced Procedural FBM Terrain + Gravel Footpath */}
+        <ProceduralTerrain grassPBR={pbr.grassPBR} isDaylight={isPL} />
         <mesh geometry={geos.unitBox} material={mats.gravel} position={[0, 0.02, -8]} scale={[3.8, 0.04, 110]} receiveShadow />
+
+        {/* Interactive Deformable Snowdrifts along Park Path Verges */}
+        <DeformableSnowField snowPBR={pbr.snowPBR} position={[-2.9, 0.02, -1.5]} width={3.4} depth={14} timeSec={timeSec} tracks={castTracks} />
+        <DeformableSnowField snowPBR={pbr.snowPBR} position={[2.9, 0.02, -1.5]} width={3.4} depth={14} timeSec={timeSec} tracks={castTracks} />
 
         {/* Detailed Slatted Park Bench */}
         <group position={[2.2, 0, -2.4]} rotation={[0, -0.35, 0]}>
@@ -792,12 +837,14 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     );
   }
 
-  // Default: 'daylight_town' — rich stylized neighborhood with gabled houses, windows, cars & organic trees
+  // Default: 'daylight_town' — rich stylized neighborhood with FBM terrain, snow drifts, clearcoat cars w/ suspension
   const cloudDrift = (timeSec * 0.4) % 48;
+  const car1Susp = computeVehicleSuspension(timeSec, 1.4, 15.0, 0.3, 5);
+  const car2Susp = computeVehicleSuspension(timeSec + 0.7, 1.4, 14.5, 0.3, 13);
   return (
     <group>
-      <fog attach="fog" args={[isPL ? '#BFE7FF' : '#CBDCEB', 26, 86]} />
-      <mesh geometry={geos.skySphere} material={mats.skyMat} />
+      <fogExp2 attach="fog" args={[isPL ? '#93C5FD' : '#8CC2F0', 0.011]} />
+      <VolumetricAtmosphere isDaylight={isPL} isTwilight={false} timeSec={timeSec} />
 
       {/* Drifting Fluffy Volumetric Clouds */}
       {[-22, -9, 4, 17].map((x, idx) => {
@@ -813,32 +860,46 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         );
       })}
 
-      {/* Grass, Paved Road & Textured Sidewalks */}
-      <mesh geometry={geos.groundPlane} material={mats.grass} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
+      {/* Procedural FBM Rolling Hills + Normal-Mapped Asphalt Road + Textured Sidewalks */}
+      <ProceduralTerrain grassPBR={pbr.grassPBR} isDaylight={isPL} />
       <mesh geometry={geos.roadPlane} material={mats.road} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -10]} receiveShadow />
       <mesh geometry={geos.unitBox} material={mats.curb} position={[-4.05, 0.06, -10]} scale={[1.1, 0.12, 120]} receiveShadow />
       <mesh geometry={geos.unitBox} material={mats.curb} position={[4.05, 0.06, -10]} scale={[1.1, 0.12, 120]} receiveShadow />
 
-      {/* Stylized Parked Neighborhood Cars for Street Scale */}
+      {/* Soft Deformable Yard Snow Banks along Lawn Margins */}
+      <DeformableSnowField snowPBR={pbr.snowPBR} position={[-5.1, 0.02, -2.5]} width={2.8} depth={16} timeSec={timeSec} tracks={castTracks} />
+      <DeformableSnowField snowPBR={pbr.snowPBR} position={[5.1, 0.02, -2.5]} width={2.8} depth={16} timeSec={timeSec} tracks={castTracks} />
+
+      {/* Clearcoat Neighborhood Sedans with Spring-Damper Suspension Physics */}
       <group position={[-2.45, 0, -5.8]}>
-        <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
-        <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
-        <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
-        {[-0.72, 0.72].map((wx) =>
-          [-0.95, 0.95].map((wz) => (
-            <mesh key={`w1_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24, wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
-          ))
-        )}
+        <group position={[0, car1Susp.chassisY, 0]} rotation={[car1Susp.pitchX, 0, car1Susp.rollZ]}>
+          <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
+          <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
+        </group>
+        {[
+          [-0.72, -0.95, 0],
+          [0.72, -0.95, 1],
+          [-0.72, 0.95, 2],
+          [0.72, 0.95, 3],
+        ].map(([wx, wz, wi]) => (
+          <mesh key={`w1_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24 + car1Susp.wheelBounce[wi], wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
+        ))}
       </group>
       <group position={[2.45, 0, -14.2]} rotation={[0, Math.PI, 0]}>
-        <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
-        <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
-        <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
-        {[-0.72, 0.72].map((wx) =>
-          [-0.95, 0.95].map((wz) => (
-            <mesh key={`w2_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24, wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
-          ))
-        )}
+        <group position={[0, car2Susp.chassisY, 0]} rotation={[car2Susp.pitchX, 0, car2Susp.rollZ]}>
+          <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
+          <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
+        </group>
+        {[
+          [-0.72, -0.95, 0],
+          [0.72, -0.95, 1],
+          [-0.72, 0.95, 2],
+          [0.72, 0.95, 3],
+        ].map(([wx, wz, wi]) => (
+          <mesh key={`w2_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24 + car2Susp.wheelBounce[wi], wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
+        ))}
       </group>
 
       {/* Suburban Houses (Gabled Shingled Roofs, Chimneys, Mullioned Windows, Porch Steps) & Organic Trees */}

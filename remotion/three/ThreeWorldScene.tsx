@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useMemo } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo } from 'react';
 import '@react-three/fiber';
 import { useFrame, useThree } from '@react-three/fiber';
 import { ThreeCanvas } from '@remotion/three';
@@ -28,6 +28,30 @@ import {
 import { CaptionOverlay } from '../components/CaptionOverlay';
 import { CastRig, PoseHint } from './CastRig';
 import { Environments } from './Environments';
+import { createProceduralHDREnvTexture } from './ProceduralPBR';
+
+const EnvironmentMapRig: React.FC<{ isDaylight: boolean; isTwilight: boolean }> = ({
+  isDaylight,
+  isTwilight,
+}) => {
+  const { gl, scene } = useThree();
+  const envTex = useMemo(
+    () => createProceduralHDREnvTexture(gl, isDaylight, isTwilight),
+    [gl, isDaylight, isTwilight]
+  );
+
+  useEffect(() => {
+    scene.environment = envTex;
+    return () => {
+      if (scene.environment === envTex) {
+        scene.environment = null;
+      }
+      envTex.dispose();
+    };
+  }, [scene, envTex]);
+
+  return null;
+};
 
 export type ThreeWorldSceneProps = BlockStoryProps & {
   overrideLineIndex?: number;
@@ -88,16 +112,16 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
   if (setting === 'twilight_plaza') {
     return {
       keyColor: '#FDE2B8',
-      keyIntensity: 2.15,
+      keyIntensity: 2.25,
       keyPos: [7, 13, 8] as [number, number, number],
-      fillColor: '#F6D2A2',
-      fillIntensity: 0.44,
-      skyColor: '#64748B',
+      fillColor: '#60A5FA', // Immersive twilight blue fill contrast against warm tungsten lights
+      fillIntensity: 0.48,
+      skyColor: '#1E3A8A',
       groundColor: '#1E293B',
-      hemiIntensity: 1.0,
-      rimColor: '#E5A93C',
-      rimIntensity: 0.78,
-      exposure: 1.06,
+      hemiIntensity: 1.05,
+      rimColor: '#93C5FD',
+      rimIntensity: 0.85,
+      exposure: 1.08,
     };
   }
   if (setting === 'lab_studio') {
@@ -105,43 +129,43 @@ function getLightProfile(setting: SettingId, isDaylight: boolean) {
       keyColor: '#FFFFFF',
       keyIntensity: 2.65,
       keyPos: [6, 12, 9] as [number, number, number],
-      fillColor: '#FFF8EB',
-      fillIntensity: 0.38,
-      skyColor: '#EFF6FF',
-      groundColor: '#94A3B8',
+      fillColor: '#DBEAFE',
+      fillIntensity: 0.42,
+      skyColor: '#93C5FD',
+      groundColor: '#64748B',
       hemiIntensity: 1.25,
-      rimColor: '#93C5FD',
-      rimIntensity: 0.68,
+      rimColor: '#60A5FA',
+      rimIntensity: 0.72,
       exposure: 1.08,
     };
   }
   if (setting === 'classroom_warm' || setting === 'home_living') {
     return {
       keyColor: '#FFF4DE',
-      keyIntensity: 2.45,
+      keyIntensity: 2.5,
       keyPos: [-5, 10, 7] as [number, number, number],
-      fillColor: '#FDE8C8',
-      fillIntensity: 0.45,
-      skyColor: isDaylight ? '#E0F2FE' : '#FEF3C7',
+      fillColor: '#DBEAFE',
+      fillIntensity: 0.44,
+      skyColor: isDaylight ? '#93C5FD' : '#60A5FA',
       groundColor: '#78350F',
       hemiIntensity: 1.15,
-      rimColor: '#BAE6FD',
-      rimIntensity: 0.65,
+      rimColor: '#93C5FD',
+      rimIntensity: 0.68,
       exposure: 1.06,
     };
   }
   return {
     keyColor: '#FFF7E0',
-    keyIntensity: 2.8,
+    keyIntensity: 2.85,
     keyPos: [9, 15, 10] as [number, number, number],
-    fillColor: '#FEF0D1',
-    fillIntensity: 0.40,
-    skyColor: '#CFE9FF',
-    groundColor: '#5B6B4F',
-    hemiIntensity: 1.18,
-    rimColor: '#BAE6FD',
-    rimIntensity: 0.74,
-    exposure: 1.08,
+    fillColor: '#93C5FD', // Immersive sky blue cool shadow fill contrasting warm sunlight
+    fillIntensity: 0.44,
+    skyColor: '#3B82F6',
+    groundColor: '#4B6B4F',
+    hemiIntensity: 1.22,
+    rimColor: '#93C5FD',
+    rimIntensity: 0.78,
+    exposure: 1.09,
   };
 }
 
@@ -492,88 +516,119 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
   const activeSpeakerItem = stagedCast.find((s) => s.isSpeaker);
   const lights = getLightProfile(setting, theme.isDaylight);
 
+  // Analytical Camera/Subject Velocity Motion Blur during whip transitions & sprints (zero render penalty)
+  const isTransitionBlur = !thumbnailHeroFraming && activeIdx > 0 && shotElapsed < 0.14;
+  const hasRunner = stagedCast.some((s) => s.charPose === 'run');
+  const motionBlurPx = isTransitionBlur
+    ? Number((1.8 * (1 - shotElapsed / 0.14)).toFixed(2))
+    : hasRunner && !thumbnailHeroFraming
+      ? 0.45
+      : 0;
+
+  const castTracks = useMemo(
+    () =>
+      stagedCast.map((item) => ({
+        x: item.pos[0],
+        z: item.pos[2],
+        isMoving: item.charPose === 'walk' || item.charPose === 'run',
+      })),
+    [stagedCast]
+  );
+
   return (
     <AbsoluteFill style={{ backgroundColor: theme.bg }}>
       {audioSrc && !thumbnailHeroFraming ? <Audio src={audioSrc} /> : null}
 
-      <ThreeCanvas
-        width={width}
-        height={height}
-        dpr={1}
-        shadows="soft"
-        gl={{
-          antialias: true,
-          preserveDrawingBuffer: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: lights.exposure,
-          powerPreference: 'high-performance',
-        }}
-        camera={{
-          fov,
-          near: 0.1,
-          far: 320,
-          position: camPos,
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          filter: motionBlurPx > 0 ? `blur(${motionBlurPx}px)` : undefined,
+          transform: motionBlurPx > 0.6 ? 'scale(1.012)' : undefined,
         }}
       >
-        <CameraRig position={camPos} lookAt={camLook} fov={fov} tiltZ={tiltZ} />
+        <ThreeCanvas
+          width={width}
+          height={height}
+          dpr={1}
+          shadows="soft"
+          gl={{
+            antialias: true,
+            preserveDrawingBuffer: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: lights.exposure,
+            powerPreference: 'high-performance',
+          }}
+          camera={{
+            fov,
+            near: 0.1,
+            far: 320,
+            position: camPos,
+          }}
+        >
+          <EnvironmentMapRig isDaylight={theme.isDaylight} isTwilight={setting === 'twilight_plaza'} />
+          <CameraRig position={camPos} lookAt={camLook} fov={fov} tiltZ={tiltZ} />
 
-        {/* Natural Key + Warm Fill + Sky Hemisphere + Subtle Rim Separation Lighting (Zero Neon) */}
-        <directionalLight
-          color={lights.keyColor}
-          intensity={lights.keyIntensity}
-          position={lights.keyPos}
-          castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-bias={-0.0004}
-          shadow-normalBias={0.02}
-          shadow-camera-left={-12}
-          shadow-camera-right={12}
-          shadow-camera-top={12}
-          shadow-camera-bottom={-12}
-          shadow-camera-near={0.5}
-          shadow-camera-far={45}
-        />
-        <directionalLight
-          color={lights.fillColor}
-          intensity={lights.fillIntensity}
-          position={[-6, 4.2, 8]}
-        />
-        <hemisphereLight
-          args={[lights.skyColor, lights.groundColor, lights.hemiIntensity]}
-        />
-        <directionalLight
-          color={lights.rimColor}
-          intensity={lights.rimIntensity}
-          position={[-8, 6, -9]}
-        />
-
-        <Environments
-          setting={setting}
-          theme={theme}
-          timeSec={timeSec}
-          tension={tension}
-        />
-
-        {stagedCast.map((item) => (
-          <CastRig
-            key={item.app.id}
-            appearance={item.app}
-            emotion={item.charEmotion}
-            tension={tension}
-            mouthOpen={item.isSpeaker ? mouth.open : 0}
-            mouthWide={item.isSpeaker ? mouth.wide : 0}
-            timeSec={timeSec}
-            shotElapsed={shotElapsed}
-            position={item.pos}
-            rotationY={item.rotY}
-            poseHint={item.charPose}
-            heldProp={item.charProp}
-            isSpeaking={item.isSpeaker}
-            speakerPosition={activeSpeakerItem ? activeSpeakerItem.pos : null}
-            speakerMouthOpen={activeSpeakerItem ? mouth.open : 0}
+          {/* HDR Key + Immersive Blue Sky Fill + Soft PCF Shadows + Rim Separation */}
+          <directionalLight
+            color={lights.keyColor}
+            intensity={lights.keyIntensity}
+            position={lights.keyPos}
+            castShadow
+            shadow-mapSize={[1024, 1024]}
+            shadow-bias={-0.0004}
+            shadow-normalBias={0.025}
+            shadow-radius={3.5}
+            shadow-camera-left={-12}
+            shadow-camera-right={12}
+            shadow-camera-top={12}
+            shadow-camera-bottom={-12}
+            shadow-camera-near={0.5}
+            shadow-camera-far={45}
           />
-        ))}
-      </ThreeCanvas>
+          <directionalLight
+            color={lights.fillColor}
+            intensity={lights.fillIntensity}
+            position={[-6, 4.2, 8]}
+          />
+          <hemisphereLight
+            args={[lights.skyColor, lights.groundColor, lights.hemiIntensity]}
+          />
+          <directionalLight
+            color={lights.rimColor}
+            intensity={lights.rimIntensity}
+            position={[-8, 6, -9]}
+          />
+
+          <Environments
+            setting={setting}
+            theme={theme}
+            timeSec={timeSec}
+            tension={tension}
+            castTracks={castTracks}
+          />
+
+          {stagedCast.map((item) => (
+            <CastRig
+              key={item.app.id}
+              appearance={item.app}
+              emotion={item.charEmotion}
+              tension={tension}
+              mouthOpen={item.isSpeaker ? mouth.open : 0}
+              mouthWide={item.isSpeaker ? mouth.wide : 0}
+              timeSec={timeSec}
+              shotElapsed={shotElapsed}
+              position={item.pos}
+              rotationY={item.rotY}
+              poseHint={item.charPose}
+              heldProp={item.charProp}
+              isSpeaking={item.isSpeaker}
+              speakerPosition={activeSpeakerItem ? activeSpeakerItem.pos : null}
+              speakerMouthOpen={activeSpeakerItem ? mouth.open : 0}
+            />
+          ))}
+        </ThreeCanvas>
+      </div>
 
       {showCaptions ? (
         <CaptionOverlay

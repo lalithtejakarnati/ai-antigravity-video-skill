@@ -10,6 +10,7 @@ import {
   hashString,
   seededRandom,
 } from '../types';
+import { buildPBRTextureSet, computeSpringOffset, fbm2D, subdivideAndSmooth, syncUv2 } from './ProceduralPBR';
 
 export type PoseHint = 'idle' | 'walk' | 'run' | 'sit' | 'celebrate' | 'panic' | 'point';
 
@@ -636,37 +637,37 @@ export const CastRig: React.FC<CastRigProps> = ({
   const faceKeyRef = useRef<string>('');
   const lastMatsRef = useRef<unknown>(null);
 
-  // Shared Articulated Geometries (allocated once per mount, disposed cleanly on unmount)
+  // Shared High-Polymesh & Subdivided Geometries (allocated once per mount, disposed cleanly)
   const geos = useMemo(() => {
     return {
-      shadowDisc: new THREE.CircleGeometry(0.62, 18),
-      torso: new THREE.CylinderGeometry(0.36, 0.33, 0.76, 20),
-      collarBand: new THREE.CylinderGeometry(0.16, 0.20, 0.07, 16),
-      belt: new THREE.CylinderGeometry(0.335, 0.34, 0.075, 20),
+      shadowDisc: new THREE.CircleGeometry(0.64, 24),
+      torso: syncUv2(new THREE.CylinderGeometry(0.36, 0.33, 0.76, 28, 2)),
+      collarBand: new THREE.CylinderGeometry(0.16, 0.20, 0.07, 22),
+      belt: new THREE.CylinderGeometry(0.335, 0.34, 0.075, 24),
       beltBuckle: new THREE.BoxGeometry(0.11, 0.085, 0.05),
-      neck: new THREE.CylinderGeometry(0.125, 0.145, 0.16, 16),
-      head: new THREE.SphereGeometry(0.315, 22, 16),
-      ear: new THREE.SphereGeometry(0.065, 10, 8),
-      nose: new THREE.SphereGeometry(0.036, 10, 8),
+      neck: new THREE.CylinderGeometry(0.125, 0.145, 0.16, 20),
+      head: syncUv2(new THREE.SphereGeometry(0.315, 28, 20)),
+      ear: new THREE.SphereGeometry(0.065, 14, 10),
+      nose: new THREE.SphereGeometry(0.036, 12, 10),
       facePlane: makeCurvedFacePatch(),
-      shoulderJoint: new THREE.SphereGeometry(0.138, 12, 10),
-      upperArm: new THREE.CylinderGeometry(0.125, 0.112, 0.34, 14),
-      elbowJoint: new THREE.SphereGeometry(0.112, 10, 8),
-      forearm: new THREE.CylinderGeometry(0.108, 0.092, 0.28, 14),
-      palm: new THREE.SphereGeometry(0.102, 12, 10),
-      thumb: new THREE.CylinderGeometry(0.032, 0.028, 0.09, 8),
-      thigh: new THREE.CylinderGeometry(0.145, 0.122, 0.40, 14),
-      kneeJoint: new THREE.SphereGeometry(0.118, 10, 8),
-      shin: new THREE.CylinderGeometry(0.116, 0.096, 0.30, 14),
-      shoeUpper: new THREE.SphereGeometry(0.145, 14, 10),
-      shoeToe: new THREE.SphereGeometry(0.135, 12, 10),
-      sole: new THREE.CylinderGeometry(0.155, 0.165, 0.065, 14),
-      hairDome: new THREE.SphereGeometry(0.324, 20, 14),
-      hairLock: new THREE.SphereGeometry(0.13, 12, 10),
-      hairBack: new THREE.SphereGeometry(0.26, 14, 10),
-      hairSide: new THREE.CylinderGeometry(0.088, 0.078, 0.44, 12),
-      hairBun: new THREE.SphereGeometry(0.13, 14, 10),
-      capDome: new THREE.SphereGeometry(0.33, 20, 14),
+      shoulderJoint: new THREE.SphereGeometry(0.138, 16, 12),
+      upperArm: syncUv2(new THREE.CylinderGeometry(0.125, 0.112, 0.34, 18)),
+      elbowJoint: new THREE.SphereGeometry(0.112, 14, 10),
+      forearm: syncUv2(new THREE.CylinderGeometry(0.108, 0.092, 0.28, 18)),
+      palm: new THREE.SphereGeometry(0.102, 16, 12),
+      thumb: new THREE.CylinderGeometry(0.032, 0.028, 0.09, 10),
+      thigh: syncUv2(new THREE.CylinderGeometry(0.145, 0.122, 0.40, 18)),
+      kneeJoint: new THREE.SphereGeometry(0.118, 14, 10),
+      shin: syncUv2(new THREE.CylinderGeometry(0.116, 0.096, 0.30, 18)),
+      shoeUpper: new THREE.SphereGeometry(0.145, 18, 12),
+      shoeToe: new THREE.SphereGeometry(0.135, 16, 12),
+      sole: new THREE.CylinderGeometry(0.155, 0.165, 0.065, 18),
+      hairDome: subdivideAndSmooth(new THREE.SphereGeometry(0.324, 24, 16), 0.014, 13),
+      hairLock: subdivideAndSmooth(new THREE.SphereGeometry(0.13, 16, 12), 0.018, 29),
+      hairBack: subdivideAndSmooth(new THREE.SphereGeometry(0.26, 18, 12), 0.012, 37),
+      hairSide: new THREE.CylinderGeometry(0.088, 0.078, 0.44, 16),
+      hairBun: subdivideAndSmooth(new THREE.SphereGeometry(0.13, 16, 12), 0.012, 41),
+      capDome: new THREE.SphereGeometry(0.33, 24, 16),
       capBrim: new THREE.CylinderGeometry(0.25, 0.27, 0.035, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
       glassLens: new THREE.TorusGeometry(0.082, 0.016, 8, 16),
       glassBridge: new THREE.BoxGeometry(0.08, 0.025, 0.03),
@@ -734,21 +735,99 @@ export const CastRig: React.FC<CastRigProps> = ({
       toneMapped: false,
     });
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: appearance.skin, roughness: 0.56, metalness: 0.03 });
-    const shirtMat = new THREE.MeshStandardMaterial({ map: shirtTex, roughness: 0.72, metalness: 0.04 });
-    const sleeveMat = new THREE.MeshStandardMaterial({ map: sleeveTex, roughness: 0.74, metalness: 0.04 });
-    const pantsMat = new THREE.MeshStandardMaterial({ map: pantsTex, roughness: 0.76, metalness: 0.04 });
-    const shoeMat = new THREE.MeshStandardMaterial({ color: appearance.shoes, roughness: 0.52, metalness: 0.06 });
-    const soleMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.65, metalness: 0.02 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: appearance.hair, roughness: 0.80, metalness: 0.03 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: appearance.trimCol || '#1E293B', roughness: 0.55, metalness: 0.15 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: '#1E293B', roughness: 0.45, metalness: 0.25 });
+    const fabricWeave = buildPBRTextureSet(
+      64,
+      [3, 3],
+      (u, v) => {
+        const w = Math.sin(u * 90) * Math.sin(v * 90) * 0.15 + fbm2D(u * 14, v * 14, 2, 17) * 0.85;
+        return {
+          height: w,
+          roughness: 0.72 + (1 - w) * 0.18,
+          ao: 0.84 + w * 0.16,
+          r: 255,
+          g: 255,
+          b: 255,
+        };
+      },
+      1.6
+    );
+
+    const skinMat = new THREE.MeshPhysicalMaterial({
+      color: appearance.skin,
+      roughness: 0.54,
+      metalness: 0.02,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.65,
+      sheen: 0.25,
+      sheenRoughness: 0.7,
+    });
+    const shirtMat = new THREE.MeshPhysicalMaterial({
+      map: shirtTex,
+      normalMap: fabricWeave.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughnessMap: fabricWeave.roughnessMap,
+      roughness: 0.76,
+      aoMap: fabricWeave.aoMap,
+      aoMapIntensity: 0.45,
+      sheen: 0.35,
+      sheenRoughness: 0.82,
+    });
+    const sleeveMat = new THREE.MeshPhysicalMaterial({
+      map: sleeveTex,
+      normalMap: fabricWeave.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughnessMap: fabricWeave.roughnessMap,
+      roughness: 0.76,
+      aoMap: fabricWeave.aoMap,
+      aoMapIntensity: 0.45,
+      sheen: 0.3,
+    });
+    const pantsMat = new THREE.MeshPhysicalMaterial({
+      map: pantsTex,
+      normalMap: fabricWeave.normalMap,
+      normalScale: new THREE.Vector2(0.55, 0.55),
+      roughnessMap: fabricWeave.roughnessMap,
+      roughness: 0.78,
+      aoMap: fabricWeave.aoMap,
+      aoMapIntensity: 0.5,
+    });
+    const shoeMat = new THREE.MeshPhysicalMaterial({
+      color: appearance.shoes,
+      roughness: 0.34,
+      metalness: 0.06,
+      clearcoat: 0.78,
+      clearcoatRoughness: 0.18,
+      envMapIntensity: 1.15,
+    });
+    const soleMat = new THREE.MeshPhysicalMaterial({ color: '#F8FAFC', roughness: 0.55, metalness: 0.02, clearcoat: 0.2 });
+    const hairMat = new THREE.MeshPhysicalMaterial({
+      color: appearance.hair,
+      roughness: 0.68,
+      metalness: 0.04,
+      sheen: 0.45,
+      sheenRoughness: 0.5,
+    });
+    const trimMat = new THREE.MeshPhysicalMaterial({
+      color: appearance.trimCol || '#1E293B',
+      roughness: 0.42,
+      metalness: 0.22,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.2,
+    });
+    const darkMat = new THREE.MeshPhysicalMaterial({
+      color: '#1E293B',
+      roughness: 0.32,
+      metalness: 0.35,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.16,
+      envMapIntensity: 1.2,
+    });
     const faceMat = new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, toneMapped: false });
-    const phoneScreenMat = new THREE.MeshStandardMaterial({ color: '#93C5FD', roughness: 0.25, metalness: 0.1 });
+    const phoneScreenMat = new THREE.MeshPhysicalMaterial({ color: '#93C5FD', roughness: 0.12, metalness: 0.1, clearcoat: 0.95, clearcoatRoughness: 0.05 });
     const notebookMat = new THREE.MeshStandardMaterial({ color: '#F59E0B', roughness: 0.65 });
-    const mugMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.4 });
+    const mugMat = new THREE.MeshPhysicalMaterial({ color: '#F8FAFC', roughness: 0.2, clearcoat: 0.9, clearcoatRoughness: 0.08 });
     const moneyMat = new THREE.MeshStandardMaterial({ color: '#10B981', roughness: 0.6 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: '#E5A93C', roughness: 0.3, metalness: 0.65 });
+    const goldMat = new THREE.MeshPhysicalMaterial({ color: '#E5A93C', roughness: 0.24, metalness: 0.78, clearcoat: 0.85, clearcoatRoughness: 0.12, envMapIntensity: 1.35 });
 
     const flashlightLensMat = new THREE.MeshStandardMaterial({ color: '#FEF08A', roughness: 0.25, metalness: 0.1 });
     const compassDialMat = new THREE.MeshStandardMaterial({ color: '#F8FAFC', roughness: 0.35 });
@@ -765,6 +844,7 @@ export const CastRig: React.FC<CastRigProps> = ({
     const ledgerPagesMat = new THREE.MeshStandardMaterial({ color: '#FEF3C7', roughness: 0.85 });
 
     return {
+      fabricWeave,
       shadowTex,
       shadowMat,
       shirtTex,
@@ -812,6 +892,7 @@ export const CastRig: React.FC<CastRigProps> = ({
 
   useEffect(() => {
     return () => {
+      mats.fabricWeave.textures.forEach((t) => t.dispose());
       mats.shadowTex.dispose();
       mats.shadowMat.dispose();
       mats.shirtTex.dispose();
@@ -883,12 +964,13 @@ export const CastRig: React.FC<CastRigProps> = ({
 
     const charPhase = (hashString(appearance.id) % 31) * 0.21;
 
-    // Snappy entrance squash-stretch over first 0.14s of shot
-    const popEnv = shotElapsed < 0.14 ? Math.sin((shotElapsed / 0.14) * Math.PI) * 0.07 : 0;
-    root.scale.set(1 - popEnv * 0.4, 1 + popEnv, 1 - popEnv * 0.4);
+    // Spring-damped secondary suspension bounce + entrance squash-stretch over first 0.16s
+    const springRebound = computeSpringOffset(timeSec, poseHint === 'run' ? 12.5 : 5.2, poseHint === 'run' ? 0.035 : 0.015, 4.4, charPhase);
+    const popEnv = shotElapsed < 0.16 ? Math.sin((shotElapsed / 0.16) * Math.PI) * 0.065 : 0;
+    root.scale.set(1 - popEnv * 0.35, 1 + popEnv - Math.max(0, springRebound) * 0.4, 1 - popEnv * 0.35);
 
     // Reset articulated pivots cleanly
-    hips.position.set(0, 0.72, 0);
+    hips.position.set(0, 0.72 + springRebound * 0.45, 0);
     hips.rotation.set(0, 0, 0);
     torso.rotation.set(0, 0, 0);
     head.rotation.set(0, 0, 0);
