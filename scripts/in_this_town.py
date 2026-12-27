@@ -434,7 +434,7 @@ _VALID_SHOTS = frozenset({
     "establishing", "medium", "closeup", "two_shot", "over_shoulder", "hero_pose",
 })
 _VALID_SFX = frozenset({
-    "whoosh", "pop", "tick", "chime", "alarm", "subdrop", "sparkle", "bam", "huss",
+    "whoosh", "pop", "tick", "chime", "alarm", "subdrop", "sparkle", "bam",
 })
 _TENSION_EMOTIONS = frozenset({"tense", "scared", "sad", "determined", "twist"})
 _WARM_RELEASE_EMOTIONS = frozenset({"happy", "triumph", "warm", "twist", "curious"})

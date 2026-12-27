@@ -52,16 +52,16 @@ _spec.loader.exec_module(voice)
 # ---------------------------------------------------------------- constants
 
 def test_viral_constants():
-    assert voice.VIRAL_VOICE == "en-US-ChristopherNeural"
-    assert voice.VIRAL_RATE == "+15%"
-    assert voice.VIRAL_PITCH == "+18Hz"
-    assert voice.VIRAL_SPEED == 1.15
+    assert voice.VIRAL_VOICE == "en-US-AndrewMultilingualNeural"
+    assert voice.VIRAL_RATE == "+2%"
+    assert voice.VIRAL_PITCH == "+1Hz"
+    assert voice.VIRAL_SPEED == 1.02
 
 
 # ------------------------------------------------------- _normalize_edge_prosody
 
 def test_normalize_edge_prosody_viral_regression():
-    """Regression: pitch clamp was [-10, +10]Hz, truncating +18Hz to +10Hz."""
+    """Widened pitch bounds still allow explicit +/-25Hz if explicitly requested."""
     rate_str, pitch_str, vol_str = voice._normalize_edge_prosody("en-US-ChristopherNeural", 15, 18)
     assert rate_str == "+15%"
     assert pitch_str == "+18Hz"
@@ -85,54 +85,68 @@ def test_normalize_edge_prosody_multilingual_zero_fallback_preserved():
 RETURN_KEYS = {"voice", "rate", "pitch", "speed", "kokoro_voice", "description"}
 
 
-@pytest.mark.parametrize("fmt", ["short", "long"])
-@pytest.mark.parametrize("channel_id", [None, "backpage", "onthebackpage", "promptlogic", "promptlogiclab"])
-def test_resolve_defaults_are_viral(fmt, channel_id):
+@pytest.mark.parametrize(
+    ("channel_id", "fmt", "expected_voice", "expected_rate", "expected_pitch", "expected_speed"),
+    [
+        (None, "short", "en-US-AndrewMultilingualNeural", "+2%", "+1Hz", 1.02),
+        (None, "long", "en-US-AndrewMultilingualNeural", "+0%", "+1Hz", 1.00),
+        ("backpage", "short", "en-US-AndrewMultilingualNeural", "+3%", "+1Hz", 1.03),
+        ("onthebackpage", "long", "en-US-AndrewMultilingualNeural", "+0%", "+1Hz", 1.00),
+        ("promptlogic", "short", "en-US-BrianMultilingualNeural", "+3%", "+1Hz", 1.03),
+        ("promptlogiclab", "long", "en-US-BrianMultilingualNeural", "+0%", "+1Hz", 1.00),
+    ],
+)
+def test_resolve_defaults_are_natural(channel_id, fmt, expected_voice, expected_rate, expected_pitch, expected_speed):
     cfg = voice.resolve_voice_config(channel_id=channel_id, fmt=fmt)
     assert set(cfg) == RETURN_KEYS  # return-dict shape unchanged
-    assert cfg["voice"] == "en-US-ChristopherNeural"
-    assert cfg["rate"] == "+15%"
-    assert cfg["pitch"] == "+18Hz"
-    assert cfg["speed"] == 1.15  # consistent with +15%
+    assert cfg["voice"] == expected_voice
+    assert cfg["rate"] == expected_rate
+    assert cfg["pitch"] == expected_pitch
+    assert cfg["speed"] == expected_speed
 
 
-LEGACY_CONFIGS = [
-    {  # The Back Page legacy (channels/backpage.json values)
+CHANNEL_CONFIGS = [
+    {
         "id": "backpage",
-        "voice": "en-US-AndrewMultilingualNeural", "voice_speed": 1.10,
-        "shorts_voice": "en-US-AndrewMultilingualNeural", "shorts_rate": "+15%",
-        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.15,
-        "long_voice": "en-US-AndrewMultilingualNeural", "long_rate": "+10%",
-        "long_pitch": "+1Hz", "long_voice_speed": 1.10,
+        "voice": "en-US-AndrewMultilingualNeural", "voice_speed": 1.02,
+        "shorts_voice": "en-US-AndrewMultilingualNeural", "shorts_rate": "+3%",
+        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.03,
+        "long_voice": "en-US-AndrewMultilingualNeural", "long_rate": "+0%",
+        "long_pitch": "+1Hz", "long_voice_speed": 1.00,
     },
-    {  # Prompt & Logic Lab legacy (channels/promptlogic.json values)
+    {
         "id": "promptlogic",
-        "voice": "en-US-GuyNeural", "voice_speed": 1.11,
-        "shorts_voice": "en-US-GuyNeural", "shorts_rate": "+15%",
-        "shorts_pitch": "+2Hz", "shorts_voice_speed": 1.15,
-        "long_voice": "en-US-GuyNeural", "long_rate": "+11%",
-        "long_pitch": "+2Hz", "long_voice_speed": 1.11,
+        "voice": "en-US-BrianMultilingualNeural", "voice_speed": 1.02,
+        "shorts_voice": "en-US-BrianMultilingualNeural", "shorts_rate": "+3%",
+        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.03,
+        "long_voice": "en-US-BrianMultilingualNeural", "long_rate": "+0%",
+        "long_pitch": "+1Hz", "long_voice_speed": 1.00,
     },
 ]
 
 
 @pytest.mark.parametrize("fmt", ["short", "long"])
-@pytest.mark.parametrize("channel_config", LEGACY_CONFIGS, ids=["backpage", "promptlogic"])
-def test_resolve_viral_beats_legacy_channel_config(fmt, channel_config):
-    """Precedence: explicit requested_* > VIRAL defaults > legacy channel_config."""
+@pytest.mark.parametrize("channel_config", CHANNEL_CONFIGS, ids=["backpage", "promptlogic"])
+def test_resolve_uses_natural_channel_config(fmt, channel_config):
+    """Natural channel profiles preserve per-channel voice identity across short & long."""
     cfg = voice.resolve_voice_config(fmt=fmt, channel_config=channel_config)
-    assert cfg["voice"] == "en-US-ChristopherNeural"
-    assert cfg["rate"] == "+15%"
-    assert cfg["pitch"] == "+18Hz"
-    assert cfg["speed"] == 1.15
+    expected_voice = "en-US-AndrewMultilingualNeural" if channel_config["id"] == "backpage" else "en-US-BrianMultilingualNeural"
+    assert cfg["voice"] == expected_voice
+    assert cfg["pitch"] == "+1Hz"
+    if fmt == "short":
+        assert cfg["rate"] == "+3%"
+        assert cfg["speed"] == 1.03
+    else:
+        assert cfg["rate"] == "+0%"
+        assert cfg["speed"] == 1.00
 
 
 @pytest.mark.parametrize("fmt", ["short", "long"])
-def test_resolve_viral_beats_legacy_block_story_style(fmt):
+def test_resolve_natural_block_story_style(fmt):
     cfg = voice.resolve_voice_config(
-        channel_config=LEGACY_CONFIGS[0], fmt=fmt, style="block-story")
-    assert cfg["voice"] == "en-US-ChristopherNeural"
-    assert cfg["pitch"] == "+18Hz"
+        channel_config=CHANNEL_CONFIGS[0], fmt=fmt, style="block-story")
+    assert cfg["voice"] == "en-US-AndrewMultilingualNeural"
+    assert cfg["pitch"] == "+1Hz"
 
 
 def test_resolve_explicit_requested_wins():
@@ -146,13 +160,13 @@ def test_resolve_explicit_requested_wins():
     assert cfg["speed"] == 0.95
 
 
-def test_resolve_explicit_voice_only_keeps_viral_rate_pitch():
-    """Explicit overrides are per-dimension: voice only -> viral rate/pitch stay."""
+def test_resolve_explicit_voice_only_keeps_natural_rate_pitch():
+    """Explicit overrides are per-dimension: voice only -> natural channel rate/pitch stay."""
     cfg = voice.resolve_voice_config(fmt="long", requested_voice="en-US-BrianMultilingualNeural")
     assert cfg["voice"] == "en-US-BrianMultilingualNeural"
-    assert cfg["rate"] == "+15%"
-    assert cfg["pitch"] == "+18Hz"
-    assert cfg["speed"] == 1.15
+    assert cfg["rate"] == "+0%"
+    assert cfg["pitch"] == "+1Hz"
+    assert cfg["speed"] == 1.00
 
 
 def test_resolve_explicit_rate_derives_consistent_speed():
@@ -167,7 +181,7 @@ def test_resolve_explicit_rate_derives_consistent_speed():
 def test_effective_line_prosody_clamps_pitch_to_safe_max():
     """Base +18Hz + panic/hook +4Hz must land on the +22Hz safe cap, not above."""
     eff = voice._effective_line_prosody(
-        voice.VIRAL_VOICE, 15, 18, {"rate_d": 7, "pitch_d": 4, "vol_d": 5}, 1.15)
+        "en-US-ChristopherNeural", 15, 18, {"rate_d": 7, "pitch_d": 4, "vol_d": 5}, 1.15)
     assert eff["pitch"] == "+22Hz"
     assert eff["rate"] == "+22%"
     assert eff["speed"] == pytest.approx(1.15 * 1.07)
@@ -175,12 +189,12 @@ def test_effective_line_prosody_clamps_pitch_to_safe_max():
 
 def test_effective_line_prosody_clamps_extreme_deltas():
     eff = voice._effective_line_prosody(
-        voice.VIRAL_VOICE, 15, 18, {"rate_d": 999, "pitch_d": 999}, 1.15)
+        "en-US-ChristopherNeural", 15, 18, {"rate_d": 999, "pitch_d": 999}, 1.15)
     assert eff["pitch"] == "+22Hz"  # safe max, even for absurd deltas
     assert eff["rate"] == "+40%"
     assert eff["speed"] <= 1.32
     eff_lo = voice._effective_line_prosody(
-        voice.VIRAL_VOICE, -20, -20, {"rate_d": -999, "pitch_d": -999}, 1.15)
+        "en-US-ChristopherNeural", -20, -20, {"rate_d": -999, "pitch_d": -999}, 1.15)
     assert eff_lo["pitch"] == "-25Hz"
     assert eff_lo["rate"] == "-25%"
     assert eff_lo["speed"] >= 0.85
@@ -193,8 +207,7 @@ def test_effective_line_prosody_multilingual_zero_fallback():
 
 
 def test_synthesize_batch_passes_clamped_prosody_to_edge(monkeypatch):
-    """Wiring: _synthesize_edge_batch must forward the clamped rate/pitch
-    (what _synthesize_edge_async passes to edge_tts.Communicate) per line."""
+    """Wiring: _synthesize_edge_batch must forward natural clamped rate/pitch per line."""
     captured = {}
 
     async def fake_edge(text, voice=None, speed=None, rate=None, pitch=None,
@@ -203,15 +216,15 @@ def test_synthesize_batch_passes_clamped_prosody_to_edge(monkeypatch):
         return np.zeros(2400)
 
     monkeypatch.setattr(voice, "_synthesize_edge_async", fake_edge)
-    expr = {"expr": "panic", "rate_d": 7, "pitch_d": 4, "vol_d": 5, "pre_pause": 0.0, "q": False}
+    expr = {"expr": "panic", "rate_d": 4, "pitch_d": 2, "vol_d": 2, "pre_pause": 0.0, "q": False}
     jobs = [(0, "Suddenly everything explodes!", expr)]
     out = asyncio.run(voice._synthesize_edge_batch(
-        jobs, voice.VIRAL_VOICE, 15, 18, 1.15))
+        jobs, voice.VIRAL_VOICE, 2, 1, 1.02))
     assert len(out) == 1 and out[0] is not None
-    assert captured["pitch"] == "+22Hz"  # +18 base +4 panic, capped at safe max
-    assert captured["rate"] == "+22%"
-    assert captured["volume"] == "+5%"
-    assert captured["speed"] == pytest.approx(1.15 * 1.07)
+    assert captured["pitch"] == "+3Hz"  # natural +1Hz base +2Hz panic
+    assert captured["rate"] == "+6%"   # natural +2% base +4% panic
+    assert captured["volume"] is None  # Multilingual voices omit volume safely
+    assert captured["speed"] == pytest.approx(1.02 * 1.04)
 
 
 # ---------------------------------------------------------------- strip_dead_air

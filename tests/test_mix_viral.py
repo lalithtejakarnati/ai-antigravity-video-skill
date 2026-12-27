@@ -47,8 +47,8 @@ def build(cuts=(2.5, 5.0), twist=5.0, duration=10.0, bam='bam.mp3', huss='huss.m
 def test_volume_constants():
     assert mix.BGM_VOLUME == 0.22
     assert mix.BAM_VOLUME == 0.85
-    assert mix.HUSS_VOLUME == 1.0
-    assert mix.SFX_FILES == ('bgm.mp3', 'bam.mp3', 'huss.mp3')
+    assert mix.HUSS_VOLUME == 0.0
+    assert mix.SFX_FILES == ('bgm.mp3', 'bam.mp3')
 
 
 def test_bgm_looped_at_022():
@@ -69,16 +69,15 @@ def test_bam_085_with_adelay_per_major_cut():
     assert 'asplit=2' in graph
 
 
-def test_huss_100_at_twist():
-    _, graph = build(twist=5.0)
-    assert 'volume=1.0' in graph
-    assert '[huss]' in graph
-    assert 'adelay=5000|5000' in graph
+def test_huss_disabled_never_plays():
+    argv, graph = build(twist=5.0)
+    assert '[huss]' not in graph
+    assert 'huss.mp3' not in argv
 
 
 def test_mix_graph_amix_normalize0_and_limiter():
     argv, graph = build()
-    assert 'amix=inputs=5:duration=first:dropout_transition=0:normalize=0' in graph
+    assert 'amix=inputs=4:duration=first:dropout_transition=0:normalize=0' in graph
     assert 'alimiter=limit=0.89' in graph
     assert argv[-1] == 'out/mix.wav'
     assert argv[argv.index('-map') + 1] == '[out]'
@@ -96,7 +95,7 @@ def test_builder_drops_cuts_at_or_after_duration():
     _, graph = build(cuts=(2.5, 10.0, 99.0), twist=99.0)
     assert graph.count('volume=0.85') == 1
     assert 'adelay=2500|2500' in graph
-    assert 'volume=1.0' not in graph  # twist beyond duration -> no huss
+    assert '[huss]' not in graph
 
 
 def test_builder_rejects_non_positive_duration():
@@ -153,7 +152,6 @@ def test_resolution_order_and_empty_file_skipped(tmp_path):
     _write(repo_sfx / 'bgm.mp3')
     _write(proj_sfx / 'bgm.mp3')
     _write(proj_sfx / 'bam.mp3')
-    _write(env_sfx / 'huss.mp3')
     _write(env_sfx / 'bgm.mp3', b'')  # empty -> not a hit, repo wins for bgm
 
     dirs = mix.sfx_search_dirs(project_dir=tmp_path / 'proj', repo_dir=tmp_path / 'repo',
@@ -169,7 +167,6 @@ def test_resolution_order_and_empty_file_skipped(tmp_path):
     assert missing == []
     assert present['bgm.mp3'] == repo_sfx / 'bgm.mp3'
     assert present['bam.mp3'] == proj_sfx / 'bam.mp3'
-    assert present['huss.mp3'] == env_sfx / 'huss.mp3'
 
 
 def test_missing_assets_reported(tmp_path, monkeypatch):
@@ -177,7 +174,7 @@ def test_missing_assets_reported(tmp_path, monkeypatch):
     present, missing = mix.find_sfx_assets(
         project_dir=tmp_path / 'proj', repo_dir=tmp_path / 'repo', env={})
     assert present == {}
-    assert missing == ['bgm.mp3', 'bam.mp3', 'huss.mp3']
+    assert missing == ['bgm.mp3', 'bam.mp3']
 
 
 # ---------- main(): viral path mocked, missing-assets fallback ----------
@@ -211,7 +208,7 @@ def test_main_viral_path_runs_one_ffmpeg_mix(tmp_path, monkeypatch):
     joined = ' '.join(argv)
     assert '-stream_loop' in joined and 'volume=0.22' in joined
     assert 'volume=0.85' in joined and 'adelay=2500|2500' in joined
-    assert 'volume=1.0' in joined  # twist = last major cut (5.0)
+    assert 'huss.mp3' not in joined and '[huss]' not in joined
     assert argv[-1] == str(proj / 'data' / 'mix.wav')
 
 
@@ -233,7 +230,7 @@ def test_main_missing_assets_falls_back_with_warning(tmp_path, monkeypatch, caps
                         'warning branch covered by the no-numpy case')
     run.assert_not_called()
     err = capsys.readouterr().err
-    assert 'missing SFX assets: bgm.mp3, bam.mp3, huss.mp3' in err
+    assert 'missing SFX assets: bgm.mp3, bam.mp3' in err
     assert mix.FETCH_SFX_CMD in err
 
 
@@ -282,20 +279,21 @@ def test_fetch_downloads_then_skips_existing(tmp_path):
     result = _run_fetch(script, env, log)
     assert result.returncode == 0, result.stderr
     sfx = fake_repo / 'assets' / 'sfx'
-    for name in ('bgm.mp3', 'bam.mp3', 'huss.mp3'):
+    for name in ('bgm.mp3', 'bam.mp3'):
         assert (sfx / name).stat().st_size > 0
+    assert not (sfx / 'huss.mp3').exists()
     logged = log.read_text(encoding='utf-8')
     assert 'bestaudio' in logged and 'mp3' in logged
     assert 'ytsearch1:Numbers TEMPOREX Instrumental' in logged
     assert 'ytsearch1:Vine Boom Sound Effect original' in logged
-    assert 'ytsearch1:Huss Huss Huss sound effect' in logged
-    assert log.read_text(encoding='utf-8').count('\n') == 3
+    assert 'Huss' not in logged
+    assert log.read_text(encoding='utf-8').count('\n') == 2
 
     # Idempotent: second run skips everything, yt-dlp not called again.
     result2 = _run_fetch(script, env, log)
     assert result2.returncode == 0, result2.stderr
     assert 'skip' in result2.stdout
-    assert log.read_text(encoding='utf-8').count('\n') == 3
+    assert log.read_text(encoding='utf-8').count('\n') == 2
 
 
 def test_fetch_skip_existing_without_calling_ytdlp(tmp_path):
@@ -303,7 +301,7 @@ def test_fetch_skip_existing_without_calling_ytdlp(tmp_path):
     script = fake_repo / 'scripts' / 'fetch_sfx.sh'
     script.parent.mkdir(parents=True)
     script.write_bytes(FETCH_SCRIPT.read_bytes())
-    for name in ('bgm.mp3', 'bam.mp3', 'huss.mp3'):
+    for name in ('bgm.mp3', 'bam.mp3'):
         _write(fake_repo / 'assets' / 'sfx' / name)
     log = tmp_path / 'ytdlp.log'
     env = {'PATH': f"{_stub_bin(tmp_path)}:{os.environ['PATH']}"}

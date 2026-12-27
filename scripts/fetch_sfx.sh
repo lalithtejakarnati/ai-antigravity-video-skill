@@ -5,7 +5,6 @@
 #
 #   bgm.mp3  <- ytsearch1:Numbers TEMPOREX Instrumental   (looped BGM bed)
 #   bam.mp3  <- ytsearch1:Vine Boom Sound Effect original (major-cut sting)
-#   huss.mp3 <- ytsearch1:Huss Huss Huss sound effect     (final-twist sting)
 set -euo pipefail
 
 if [ -n "${SFX_DIR:-}" ]; then
@@ -39,6 +38,5 @@ fetch_one() {
 
 fetch_one bgm.mp3 "ytsearch1:Numbers TEMPOREX Instrumental"
 fetch_one bam.mp3 "ytsearch1:Vine Boom Sound Effect original"
-fetch_one huss.mp3 "ytsearch1:Huss Huss Huss sound effect"
 
 echo "SFX ready in $DEST"

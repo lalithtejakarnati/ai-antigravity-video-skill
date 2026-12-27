@@ -73,7 +73,6 @@ VALID_SFX: Tuple[Optional[str], ...] = (
     "subdrop",
     "sparkle",
     "bam",
-    "huss",
 )
 
 VALID_CONTENT_TIERS: Tuple[str, ...] = ("family_safe", "general")

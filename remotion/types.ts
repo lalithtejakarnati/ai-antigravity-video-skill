@@ -37,8 +37,7 @@ export type SfxType =
   | 'alarm'
   | 'subdrop'
   | 'sparkle'
-  | 'bam'
-  | 'huss';
+  | 'bam';
 
 export type HairStyle = 'spiky' | 'bob' | 'bun' | 'cap' | 'part' | 'curly' | 'short';
 export type AccessoryType = 'glasses' | 'headphones' | 'cap' | 'tie' | 'scarf' | 'badge' | 'none';

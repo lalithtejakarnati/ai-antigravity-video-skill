@@ -71,20 +71,20 @@ script: dict = {}
 # ---------- Viral SFX path (pure helpers: stdlib only, no I/O beyond stat) ----------
 BGM_VOLUME = 0.22
 BAM_VOLUME = 0.85
-HUSS_VOLUME = 1.0
+HUSS_VOLUME = 0.0
 
 BGM_FILE = 'bgm.mp3'
 BAM_FILE = 'bam.mp3'
 HUSS_FILE = 'huss.mp3'
-SFX_FILES = (BGM_FILE, BAM_FILE, HUSS_FILE)
+SFX_FILES = (BGM_FILE, BAM_FILE)
 FETCH_SFX_CMD = 'bash scripts/fetch_sfx.sh'
 
 MAX_BAMS_SHORT = 3
 MAX_BAMS_LONG = 8
 MIN_BAM_SPACING_SHORT = 2.0
 MIN_BAM_SPACING_LONG = 12.0
-MAX_HUSS_SHORT = 2
-MAX_HUSS_LONG = 4
+MAX_HUSS_SHORT = 0
+MAX_HUSS_LONG = 0
 MIN_HUSS_SPACING_SHORT = 8.0
 MIN_HUSS_SPACING_LONG = 25.0
 LONG_FORM_THRESHOLD_S = 120.0
@@ -547,8 +547,8 @@ def choreograph_viral_audio(
     min_sp = float(min_bam_spacing_long if is_long else min_bam_spacing_short)
     bam_times = _budget_bam_candidates(list(bam_map.values()), cap=cap, min_spacing=min_sp)
 
-    # 2. Accurate multi-twist huss placement (NEVER on outro promo lines!)
-    huss_candidates: list[dict[str, Any]] = []
+    # 2. Climax timestamp tracking (huss sound disabled globally per channel audio policy)
+    twist_candidates: list[dict[str, Any]] = []
 
     def _add_huss_cand(t_val: float, tier_score: float, source: str) -> None:
         t_rnd = round(float(t_val), 3)
@@ -558,14 +558,12 @@ def choreograph_viral_audio(
             return
         ln = _line_for_time(t_rnd, timeline) if timeline else None
         tens = float(ln.get('tension', 0.6)) if ln is not None else 0.5
-        huss_candidates.append({'t': t_rnd, 'score': tier_score + tens, 'source': source})
+        twist_candidates.append({'t': t_rnd, 'score': tier_score + tens, 'source': source})
 
     for ln in timeline:
         if ln.get('is_promo'):
             continue
-        if ln.get('sfx') == 'huss':
-            _add_huss_cand(float(ln['start']), 100.0, 'script_sfx_huss')
-        elif ln.get('emotion') == 'twist':
+        if ln.get('emotion') == 'twist':
             _add_huss_cand(float(ln['start']), 80.0, 'script_emotion_twist')
 
     for cue in cues:
@@ -573,7 +571,7 @@ def choreograph_viral_audio(
         if t is None:
             continue
         cue_type = str(cue.get('type', '')).lower()
-        if cue.get('twist') or cue.get('is_twist') or cue_type in ('twist', 'huss'):
+        if cue.get('twist') or cue.get('is_twist') or cue_type == 'twist':
             _add_huss_cand(t, 60.0, 'cue_twist')
 
     for t in _explicit_times(cues_data, 'twist_at', 'twist_time', 'twist'):
@@ -587,23 +585,19 @@ def choreograph_viral_audio(
             if lt is not None and lt > 2.0 and str(ln.get('expr', '')).lower() == 'twist':
                 _add_huss_cand(lt, 40.0, 'lines_expr_twist')
 
-    huss_cap = int(max_huss_long if is_long else max_huss_short)
-    huss_spacing = float(MIN_HUSS_SPACING_LONG if is_long else MIN_HUSS_SPACING_SHORT)
-    huss_times = _budget_bam_candidates(huss_candidates, cap=huss_cap, min_spacing=huss_spacing)
-
-    # Fallback when no explicit twist/huss was authored anywhere: pick peak non-promo climax
-    if not huss_times:
+    twist_marks = _budget_bam_candidates(twist_candidates, cap=max(1, cap), min_spacing=MIN_HUSS_SPACING_SHORT)
+    if not twist_marks:
         non_promo = [ln for ln in timeline if not ln.get('is_promo')]
         if non_promo:
-            # Prefer a genuine climax line in the back half of the story (never promo)
             back_half = [ln for ln in non_promo if float(ln['start']) >= dur * 0.4] or non_promo
             peak_ln = max(back_half, key=lambda ln: (float(ln.get('tension', 0.0)), float(ln['start'])))
-            if float(peak_ln['start']) > 0.0 and float(peak_ln['start']) < dur:
-                huss_times = [round(float(peak_ln['start']), 3)]
+            if 0.0 < float(peak_ln['start']) < dur:
+                twist_marks = [round(float(peak_ln['start']), 3)]
         elif bam_times and not timeline:
-            huss_times = [bam_times[-1]]
+            twist_marks = [bam_times[-1]]
 
-    twist: Optional[float] = huss_times[-1] if huss_times else None
+    huss_times: list[float] = []
+    twist: Optional[float] = twist_marks[-1] if twist_marks else None
 
     # 3. Merge subtle SFX cues from cues.json + script.json "sfx" hints
     subtle_cues: list[dict[str, Any]] = []
@@ -808,7 +802,7 @@ def build_viral_mix_command(
             huss_list = [float(parsed)]
 
     has_bam = bam is not None and bool(cuts)
-    has_huss = huss is not None and bool(huss_list)
+    has_huss = huss is not None and HUSS_VOLUME > 0.0 and bool(huss_list)
     has_extra = extra_audio is not None
     has_amb = ambience_audio is not None
     next_idx = 2
@@ -1957,7 +1951,6 @@ def main() -> None:
 
             major_cuts = choreo['bam_times']
             twist = choreo['twist']
-            huss_times = choreo['huss_times']
             amb_layer = _render_ambience_layer(
                 sfx_plan, speech_windows, DUR, P / 'data' / '_ambience_layer.wav'
             ) if sfx_plan else None
@@ -1973,12 +1966,12 @@ def main() -> None:
                 narration=narration_path,
                 bgm=present[BGM_FILE],
                 bam=present[BAM_FILE],
-                huss=present[HUSS_FILE],
+                huss=None,
                 output=out_wav,
                 duration=DUR,
                 major_cuts=major_cuts,
                 twist=twist,
-                huss_times=huss_times,
+                huss_times=(),
                 extra_audio=sfx_layer,
                 duck_bgm=True,
                 tension_segments=choreo['tension_segments'],
@@ -1995,12 +1988,12 @@ def main() -> None:
                     narration=narration_path,
                     bgm=present[BGM_FILE],
                     bam=present[BAM_FILE],
-                    huss=present[HUSS_FILE],
+                    huss=None,
                     output=out_wav,
                     duration=DUR,
                     major_cuts=major_cuts,
                     twist=twist,
-                    huss_times=huss_times,
+                    huss_times=(),
                     extra_audio=sfx_layer,
                     duck_bgm=False,
                     ambience_audio=amb_layer,
@@ -2033,8 +2026,7 @@ def main() -> None:
                 )
                 print(
                     f"data/mix.wav: {DUR:.2f} s · viral mix · BGM {BGM_FILE} @ {BGM_VOLUME:g} looped (ducked) · "
-                    f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts · huss @ {_fmt_volume(HUSS_VOLUME)} "
-                    f"at twist(s) {huss_times if huss_times else 'n/a'}"
+                    f"bam @ {BAM_VOLUME:g} on {len(major_cuts)} major cuts"
                 )
                 return
         else:
@@ -2045,7 +2037,7 @@ def main() -> None:
                 reasons.append(f"missing narration: {narration_path}")
             print(
                 f"Warning: {'; '.join(reasons)}; using synthesized mix. "
-                f"Fetch viral SFX with: {FETCH_SFX_CMD} (writes assets/sfx/bgm.mp3, bam.mp3, huss.mp3).",
+                f"Fetch viral SFX with: {FETCH_SFX_CMD} (writes assets/sfx/bgm.mp3, bam.mp3).",
                 file=sys.stderr,
             )
 
@@ -2134,8 +2126,6 @@ def main() -> None:
     ]
     for bt in choreo['bam_times']:
         synth_cues.append({'t': bt, 'type': 'boom', 'gain': 0.95})
-    for ht in choreo['huss_times']:
-        synth_cues.append({'t': ht, 'type': 'subdrop', 'gain': 1.0})
 
     for c in synth_cues:
         fn = FX.get(c['type'])

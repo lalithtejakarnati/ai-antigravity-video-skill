@@ -104,7 +104,6 @@ VALID_SFX: Tuple[Optional[str], ...] = (
     "subdrop",
     "sparkle",
     "bam",
-    "huss",
 )
 
 _EMOTION_SYNONYMS: Dict[str, str] = {
@@ -307,7 +306,7 @@ def _norm_sfx(val: Any, emotion: str, idx: int, total: int) -> Optional[str]:
         if v in valid_non_none:
             return v
     if idx == total - 1 and emotion == "twist":
-        return "huss"
+        return "bam"
     if emotion == "twist":
         return "bam"
     if emotion == "scared":
@@ -397,7 +396,7 @@ def _enrich_script_lines(
             if idx == 0:
                 sfx = "whoosh"
             elif emotion == "twist" and idx >= total - 3:
-                sfx = "huss"
+                sfx = "bam"
             elif emotion == "twist":
                 sfx = "bam"
             elif emotion == "scared" and idx % 5 == 0:
@@ -582,7 +581,7 @@ def _generate_gemini_longform_script(
             "'cast' (array of visible character ids), "
             "'setting' (daylight_town|classroom_warm|bus_interior|twilight_plaza|lab_studio|home_living|park_path), "
             "'shot' (establishing|medium|closeup|two_shot|over_shoulder|hero_pose), "
-            "'tension' (float 0.0..1.0), 'sfx' (null|whoosh|pop|tick|chime|alarm|subdrop|sparkle|bam|huss), "
+            "'tension' (float 0.0..1.0), 'sfx' (null|whoosh|pop|tick|chime|alarm|subdrop|sparkle|bam), "
             "'action_cue' (optional physical SFX hint like footsteps/door/notebook/clock/bell/chalk/keyboard/coins).\n"
             "- Return ONLY a valid JSON array.\n"
             + (f"\nFormat reference:\n{town_rules}" if act_num == 1 and town_rules else "")
@@ -922,13 +921,13 @@ def _build_offline_coherent_episode(
         lines.extend([
             L(f"Did you hear that? My {l_prop} just clicked softly once toward the locked northern stairwell!", f"SOFT *CLICK | NORTHERN *STAIR", "twist", lid, [lid, cid_c, aid], s_primary, "closeup", 0.62, "tick", "dialogue", "clock_tick_soft"),
             L(f"The truth they unlocked today only opened the outer gate of {stitle}.", f"OUTER *GATE | ONLY *CHAPTER *{ep_num}", "curious", "narrator", [lid, cid_c], s_primary, "medium", 0.58, None, "transition"),
-            L(f"Up next in Episode {ep_num + 1}: {relay}", f"EPISODE *{ep_num + 1} | {stitle.upper()[:20]}", "hook", "narrator", [lid, cid_c, aid], s_primary, "hero_pose", 0.65, "huss", "transition"),
+            L(f"Up next in Episode {ep_num + 1}: {relay}", f"EPISODE *{ep_num + 1} | {stitle.upper()[:20]}", "hook", "narrator", [lid, cid_c, aid], s_primary, "hero_pose", 0.65, "whoosh", "transition"),
         ])
     else:
         lines.extend([
             L(f"Look around {place_noun}—every locked door from chapter one to tonight finally stands wide open!", f"EVERY *LOCK | WIDE *OPEN", "triumph", lid, [lid, cid_c, aid, mid], s_primary, "establishing", 0.35, "chime", "dialogue", "door_open_creak"),
             L(f"Because {ln}, {cn}, {an}, and {mn} chose honesty over silence, the whole town breathes freely at last.", f"HONESTY *WON | BREATHES *FREELY", "warm", "narrator", [lid, cid_c, aid, mid], s_park, "hero_pose", 0.25, None, "transition"),
-            L(f"Turns out the greatest loophole inside {stitle} was never a secret switch—it was friends refusing to walk away from one another.", f"GREATEST *LOOPHOLE | LOYAL *FRIENDS", "twist", cid_c, [lid, cid_c, aid], s_park, "two_shot", 0.30, "huss"),
+            L(f"Turns out the greatest loophole inside {stitle} was never a secret switch—it was friends refusing to walk away from one another.", f"GREATEST *LOOPHOLE | LOYAL *FRIENDS", "twist", cid_c, [lid, cid_c, aid], s_park, "two_shot", 0.30, "chime"),
         ])
 
     # Expand cleanly with non-repeating character reflections & scene details if below target_words

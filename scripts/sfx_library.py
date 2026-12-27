@@ -315,7 +315,7 @@ def _map_legacy_sfx_token(token: Optional[str]) -> Optional[str]:
         "alarm": "alarm_alert",
         "subdrop": "subdrop_impact",
         "bam": "bam_accent",
-        "huss": "sparkle_discovery",
+        "huss": None,
     }
     return mapping.get(str(token).strip().lower(), str(token).strip().lower())
 

@@ -1395,7 +1395,7 @@ def _generate_gemini_short_script(
         f"  'setting': one of [{allowed_settings}],\n"
         "  'shot': 'establishing'|'medium'|'closeup'|'two_shot'|'hero_pose',\n"
         "  'tension': number 0.0 to 1.0,\n"
-        "  'sfx': null|'whoosh'|'pop'|'tick'|'chime'|'alarm'|'subdrop'|'sparkle'|'bam'|'huss',\n"
+        "  'sfx': null|'whoosh'|'pop'|'tick'|'chime'|'alarm'|'subdrop'|'sparkle'|'bam',\n"
         "  'action_cue': optional SFX hint (footsteps/door/notebook/clock/bell/chalk/keyboard/coins).\n"
     )
     if build_short_prompt:
