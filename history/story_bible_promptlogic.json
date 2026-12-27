@@ -1,8 +1,8 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "series_number": 7,
-  "series_id": "promptlogic_s7_the_daylight_ledger",
+  "series_number": 1,
+  "series_id": "promptlogic_s1_the_daylight_ledger",
   "series_title": "The Daylight Ledger",
   "tone_profile": {
     "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
@@ -319,234 +319,44 @@
     },
     {
       "episode": 5,
-      "title": "How Studio Four Rebuilt the Daylight Ledger",
+      "title": "Glass Doors Open at Noon",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "summary": "In this town, every secret hour earns a debt. Amid rising stakes, Your monopoly trap only works if our individual ledger cards remain separated from the open community pool. Ultimately, You can binge all five episodes in chronological order right now on the official The Daylight Ledger playlist.",
+      "summary": "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
       "key_events": [
-        "In this town, every secret hour earns a debt.",
-        "Your monopoly trap only works if our individual ledger cards remain separated from the open community pool.",
-        "Wait, the clock is spinning backwards.",
-        "He is burning our future credits.",
-        "You can binge all five episodes in chronological order right now on the official The Daylight Ledger playlist."
+        "Kai Patel confronts the episode 5 threshold in The Daylight Ledger.",
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
-      "closed_events": [
-        "Episode 5 arc 'How Studio Four Rebuilt the Daylight Ledger' completed: You can binge all five episodes in chronological order right now on the official The Daylight Ledger playlist."
-      ],
-      "resolved_plot_points": [
-        "Episode 5 arc 'How Studio Four Rebuilt the Daylight Ledger' completed: You can binge all five episodes in chronological order right now on the official The Daylight Ledger playlist."
-      ],
-      "dialogue_highlights": [
-        {
-          "speaker": "liam",
-          "emotion": "scared",
-          "text": "Wait, the clock is spinning backwards."
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "scared",
-          "text": "He is burning our future credits."
-        },
-        {
-          "speaker": "liam",
-          "emotion": "scared",
-          "text": "The glass is turning pitch black."
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "scared",
-          "text": "Look at the main display console because the automated trap is jamming every external credit transfer we attempt."
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "scared",
-          "text": "Kai, do not sacrifice your entire three-year builder record just to keep Studio Four afloat."
-        }
-      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
       "emotional_arc": {
         "stages": [
-          "hook",
-          "tense",
-          "curious",
-          "determined",
-          "scared",
-          "tense",
-          "determined",
-          "scared",
-          "neutral",
-          "determined",
-          "triumph",
-          "curious",
-          "neutral",
-          "triumph",
-          "happy",
-          "tense",
-          "determined",
-          "triumph",
-          "warm",
-          "scared",
-          "tense",
-          "scared",
-          "determined",
-          "scared",
-          "twist",
-          "neutral",
-          "scared",
-          "twist",
-          "curious",
-          "determined",
-          "warm",
-          "curious",
-          "happy",
-          "determined",
-          "triumph",
-          "tense",
-          "scared",
-          "tense",
-          "curious",
-          "twist",
-          "triumph",
-          "neutral",
-          "curious",
           "tense",
           "twist",
-          "tense",
-          "sad",
-          "determined",
-          "tense",
-          "determined",
-          "triumph",
-          "determined",
-          "scared",
-          "determined",
-          "tense",
-          "warm",
-          "triumph",
-          "curious",
-          "tense",
-          "determined",
-          "triumph",
-          "smug",
-          "determined",
-          "scared",
-          "determined",
-          "happy",
-          "triumph",
-          "happy",
-          "determined",
-          "triumph",
-          "tense",
-          "scared",
-          "tense",
-          "determined",
-          "tense",
-          "scared",
-          "smug",
-          "determined",
-          "smug",
-          "tense",
-          "sad",
-          "scared",
-          "determined",
-          "triumph",
-          "scared",
-          "triumph",
-          "happy",
-          "warm",
-          "happy",
-          "triumph",
-          "twist",
-          "smug",
-          "tense",
-          "curious",
-          "determined",
-          "curious",
-          "determined",
-          "smug",
-          "triumph",
-          "scared",
-          "warm",
-          "curious",
-          "happy",
-          "curious",
-          "warm",
-          "sad",
-          "determined",
-          "happy",
-          "warm",
-          "triumph",
-          "happy",
-          "warm",
-          "determined",
-          "warm",
-          "happy",
           "triumph",
           "warm",
-          "determined",
-          "curious",
-          "warm",
-          "happy",
-          "triumph",
-          "warm",
-          "curious",
-          "warm",
-          "happy",
-          "curious",
-          "determined",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "warm",
-          "triumph",
-          "warm"
+          "happy"
         ],
-        "opening": "hook",
-        "turning_point": "twist",
-        "closing": "warm",
-        "min_tension": 0.1,
-        "peak_tension": 1.0
+        "opening": "tense",
+        "turning_point": "triumph",
+        "closing": "happy"
       },
       "characters_featured": [
         "kai",
+        "zoe",
         "liam",
         "nora",
-        "todd",
-        "zoe"
+        "todd"
       ],
-      "character_voices": {
-        "kai": "en-US-GuyNeural",
-        "zoe": "en-US-AvaNeural",
-        "liam": "en-AU-WilliamMultilingualNeural",
-        "nora": "en-CA-ClaraNeural",
-        "todd": "en-US-EricNeural"
-      },
-      "status": "completed"
+      "status": "planned"
     }
   ],
-  "unresolved_plot_points": [],
-  "resolved_plot_points": [
-    "Resolved in finale (How Studio Four Rebuilt the Daylight Ledger | The Daylight Ledger (Ep. 5/5)): Who swapped Liam's clean deployment script for a rigged metric multiplier",
-    "Resolved in finale (How Studio Four Rebuilt the Daylight Ledger | The Daylight Ledger (Ep. 5/5)): Why Nora erased her own name from Meridian Commons' founding architecture",
-    "Resolved in finale (How Studio Four Rebuilt the Daylight Ledger | The Daylight Ledger (Ep. 5/5)): How the city's central daylight scheduler decides whose hours count double"
+  "unresolved_plot_points": [
+    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Why Nora erased her own name from Meridian Commons' founding architecture",
+    "How the city's central daylight scheduler decides whose hours count double"
   ],
+  "resolved_plot_points": [],
   "timeline": [
     {
       "episode": 1,
@@ -606,27 +416,22 @@
     },
     {
       "episode": 5,
-      "title": "How Studio Four Rebuilt the Daylight Ledger",
+      "title": "Glass Doors Open at Noon",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "status": "completed",
+      "status": "planned",
       "events": [
-        "In this town, every secret hour earns a debt.",
-        "Your monopoly trap only works if our individual ledger cards remain separated from the open community pool.",
-        "Wait, the clock is spinning backwards.",
-        "He is burning our future credits."
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
       "characters_featured": [
         "kai",
-        "liam",
-        "nora",
-        "todd",
-        "zoe"
+        "zoe",
+        "liam"
       ]
     }
   ],
   "shorts_spin_offs": [
     {
-      "id": "promptlogic_s7_the_daylight_ledger_spinoff_1",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_1",
       "title": "Kai's Sixty-Second Whiteboard Glitch",
       "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
       "hook": "In this world, stealing credit locks every door.",
@@ -641,7 +446,7 @@
       "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
     },
     {
-      "id": "promptlogic_s7_the_daylight_ledger_spinoff_2",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_2",
       "title": "The Honest Timer on the Morning Bus",
       "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
       "hook": "In this world, fake bragging weighs down bags.",
@@ -656,7 +461,7 @@
       "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
     },
     {
-      "id": "promptlogic_s7_the_daylight_ledger_spinoff_3",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_3",
       "title": "Two Badges on the Park Bench",
       "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
       "hook": "In this world, teaching strangers unlocks golden gates.",
@@ -669,28 +474,13 @@
       "parent_episode": 3,
       "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
-    },
-    {
-      "id": "promptlogic_s7_the_daylight_ledger_ep5_spinoff",
-      "title": "Kai's Detour After How Studio Four Rebuilt the Da",
-      "topic": "In this world, one small leftover rule from How Studio Four Rebuilt the Daylight Ledger catches Kai and Zoe off guard",
-      "hook": "In this world, nobody touches that rule twice.",
-      "featured_characters": [
-        "kai",
-        "zoe"
-      ],
-      "setting": "lab_studio",
-      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'How Studio Four Rebuilt the Daylight Ledger', playable cleanly with zero prior episode context.",
-      "parent_episode": 5,
-      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
-      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "kai": {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -721,13 +511,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -758,13 +548,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -796,13 +586,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
@@ -833,13 +623,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -870,13 +660,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s7_the_daylight_ledger",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -907,8 +697,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:57:48.549374+00:00",
-      "updated_at": "2026-12-27T06:57:48.549374+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     }
   }
 }

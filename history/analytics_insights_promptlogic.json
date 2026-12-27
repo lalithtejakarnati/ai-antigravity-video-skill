@@ -1,19 +1,19 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-27T06:57:47.331924+00:00",
-  "total_videos": 68,
+  "generated_at": "2026-12-27T10:40:22.374581+00:00",
+  "total_videos": 69,
   "verified_public_count": 68,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
-      "count": 38,
+      "count": 39,
       "total_views": 359,
       "total_likes": 18,
-      "avg_views": 9.4,
-      "damped_views": 8.6,
+      "avg_views": 9.2,
+      "damped_views": 8.4,
       "like_rate": 0.0501,
       "avg_retention_pct": null,
-      "score": 12.97
+      "score": 12.62
     },
     "short": {
       "count": 30,
@@ -29,14 +29,14 @@
   "top_styles": [
     {
       "style": "block-story",
-      "count": 28,
+      "count": 29,
       "total_views": 5160,
       "total_likes": 45,
-      "avg_views": 184.3,
-      "damped_views": 146.5,
+      "avg_views": 177.9,
+      "damped_views": 141.1,
       "like_rate": 0.0087,
       "avg_retention_pct": null,
-      "score": 159.32
+      "score": 153.42
     },
     {
       "style": "inside-out",
@@ -206,17 +206,6 @@
       "score": 36.53
     },
     {
-      "theme": "category_2",
-      "count": 8,
-      "total_views": 676,
-      "total_likes": 9,
-      "avg_views": 84.5,
-      "damped_views": 24.3,
-      "like_rate": 0.0133,
-      "avg_retention_pct": null,
-      "score": 27.57
-    },
-    {
       "theme": "category_4",
       "count": 14,
       "total_views": 292,
@@ -226,6 +215,17 @@
       "like_rate": 0.0377,
       "avg_retention_pct": null,
       "score": 25.58
+    },
+    {
+      "theme": "category_2",
+      "count": 9,
+      "total_views": 676,
+      "total_likes": 9,
+      "avg_views": 75.1,
+      "damped_views": 20.9,
+      "like_rate": 0.0133,
+      "avg_retention_pct": null,
+      "score": 23.63
     },
     {
       "theme": "ai_and_simulation",
@@ -470,7 +470,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=146.5, score=159.32).",
+    "Top visual style is 'block-story' (damped_views=141.1, score=153.42).",
     "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]

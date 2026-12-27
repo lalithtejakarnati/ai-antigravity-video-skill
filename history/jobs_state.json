@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T10:39:37.056817+00:00",
+  "updated_at": "2026-12-27T10:47:06.569933+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 36,
+  "total_jobs": 37,
   "counts": {
     "pending": 0,
-    "running": 24,
+    "running": 25,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_57e8136eebc7",
+      "channel_id": "promptlogic",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "promptlogic:short:2026-12-27:What If Procrastination Spawned A Clone",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-27T10:40:22.654258+00:00",
+        "story_bible": "2026-12-27T10:41:49.784212+00:00",
+        "script": "2026-12-27T10:41:49.788564+00:00",
+        "continuity": "2026-12-27T10:41:49.792238+00:00",
+        "tts": "2026-12-27T10:41:52.823898+00:00",
+        "words": "2026-12-27T10:42:02.146944+00:00",
+        "mix": "2026-12-27T10:42:05.586985+00:00",
+        "render": "2026-12-27T10:46:52.788182+00:00",
+        "thumbnail": "2026-12-27T10:46:55.453462+00:00",
+        "qa": "2026-12-27T10:46:58.301786+00:00",
+        "upload": "2026-12-27T10:47:06.568096+00:00"
+      },
+      "metadata": {
+        "topic": "What If Procrastination Spawned A Clone",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "lWWczdsLCYY"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-27T10:40:22.646120+00:00",
+      "updated_at": "2026-12-27T10:47:06.568096+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_41fd5f676248",
       "channel_id": "backpage",
