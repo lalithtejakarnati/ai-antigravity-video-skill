@@ -32,8 +32,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 
 GEMINI_MODELS: Tuple[str, ...] = (
     "gemini-3.1-flash-lite-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-3-flash-preview",
+    "gemini-3.5-flash",
     "gemini-flash-lite-latest",
-    "gemini-3.1-flash-lite",
     "gemini-flash-latest",
 )
 
@@ -710,9 +712,15 @@ def _build_offline_coherent_episode(
     world_rule = (
         ((bible or {}).get("world_rules") or [f"the strict unwritten law governing {clean_topic}"])[0]
     )
-    open_thread = (
-        ((bible or {}).get("unresolved_plot_points") or [f"why nobody admits who wrote {clean_topic} in the first place"])[0]
+    raw_open = next(
+        (
+            str(pt).strip()
+            for pt in ((bible or {}).get("unresolved_plot_points") or [])
+            if str(pt).strip() and "subscribe to" not in str(pt).lower() and "playlist" not in str(pt).lower()
+        ),
+        f"why nobody admits who wrote {clean_topic} in the first place",
     )
+    open_thread = raw_open
 
     lid, cid_c, aid, mid, tid = lead["id"], co["id"], ally["id"], mentor["id"], antag["id"]
 
@@ -1538,13 +1546,25 @@ def build_long_form_script(channel_config, topic_entry):
         desc_blurb = (
             f"{topic}\n\n"
             f"A connected 5-act mystery chapter from Cedar Creek & Maple Bend—packed with character tension, heart, and an unexpected twist.\n"
-            f"Share which character choice surprised you most in the comments!"
+            f"Share which character choice surprised you most in the comments!\n\n"
+            f"Chapters:\n"
+            f"00:00 Act I — The Rule Hook & Stakes\n"
+            f"02:45 Act II — Rising Mystery & Clues\n"
+            f"05:45 Act III — Hidden Truth Exposed\n"
+            f"08:45 Act IV — Countdown Crisis\n"
+            f"11:30 Act V — Twist Payoff & Resolution"
         )
     else:
         desc_blurb = (
             f"{topic}\n\n"
             f"A connected 5-act daylight systems story—where smart engineering, friendship, and honest choices collide.\n"
-            f"Like & subscribe for the next episode in the series!"
+            f"Like & subscribe for the next episode in the series!\n\n"
+            f"Chapters:\n"
+            f"00:00 Act I — The System Glitch Hook\n"
+            f"02:45 Act II — Testing the Loophole\n"
+            f"05:45 Act III — Inside the Ledger\n"
+            f"08:45 Act IV — Override Countdown\n"
+            f"11:30 Act V — Twist Payoff & Next Clue"
         )
 
     # Preserve cold-open hook first, anchor series smoothly after line 3, and close on causal relay baton.

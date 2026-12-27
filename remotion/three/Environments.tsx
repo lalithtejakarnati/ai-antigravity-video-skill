@@ -97,6 +97,9 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     const skySphere = trackGeo(bag, new THREE.SphereGeometry(220, 24, 16));
     const unitBox = trackGeo(bag, new THREE.BoxGeometry(1, 1, 1));
     const unitCyl = trackGeo(bag, new THREE.CylinderGeometry(1, 1, 1, 12));
+    const unitSphere = trackGeo(bag, new THREE.SphereGeometry(1, 14, 10));
+    const unitCone = trackGeo(bag, new THREE.ConeGeometry(1, 1, 12));
+    const unitDisc = trackGeo(bag, new THREE.CircleGeometry(1, 20));
     const groundPlane = trackGeo(bag, new THREE.PlaneGeometry(140, 140));
     const roadPlane = trackGeo(bag, new THREE.PlaneGeometry(7.2, 120));
     const interiorFloorPlane = trackGeo(bag, new THREE.PlaneGeometry(26, 28));
@@ -104,27 +107,36 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
 
     // Pitched Roof Prism for houses
     const roofShape = new THREE.Shape();
-    roofShape.moveTo(-2.7, 0);
-    roofShape.lineTo(0, 1.85);
-    roofShape.lineTo(2.7, 0);
+    roofShape.moveTo(-2.85, 0);
+    roofShape.lineTo(0, 1.9);
+    roofShape.lineTo(2.85, 0);
     roofShape.closePath();
-    const roofGeo = trackGeo(bag, new THREE.ExtrudeGeometry(roofShape, { depth: 4.6, bevelEnabled: false }));
+    const roofGeo = trackGeo(bag, new THREE.ExtrudeGeometry(roofShape, { depth: 4.85, bevelEnabled: false }));
 
-    // Procedural Textures
+    // Procedural PBR Textures
     const grassTex = createCanvasTexture(
       bag,
       256,
       256,
       (g, w, h) => {
-        const base = isPL ? '#4CB944' : '#3E8E41';
+        const base = isPL ? '#4DB346' : '#3E8742';
         g.fillStyle = base;
         g.fillRect(0, 0, w, h);
-        for (let i = 0; i < 450; i++) {
-          g.fillStyle = shadeHex(base, 0.85 + seededRandom(i + 1) * 0.28);
-          g.fillRect(seededRandom(i * 3 + 2) * w, seededRandom(i * 7 + 5) * h, 6, 12);
+        for (let i = 0; i < 900; i++) {
+          g.fillStyle = shadeHex(base, 0.78 + seededRandom(i + 1) * 0.36);
+          const x = seededRandom(i * 3 + 2) * w;
+          const y = seededRandom(i * 7 + 5) * h;
+          g.fillRect(x, y, 3, 9);
+        }
+        // Subtle clover/soil variation
+        for (let i = 0; i < 90; i++) {
+          g.fillStyle = 'rgba(255,255,255,0.06)';
+          g.beginPath();
+          g.arc(seededRandom(i * 19 + 1) * w, seededRandom(i * 23 + 3) * h, 5, 0, Math.PI * 2);
+          g.fill();
         }
       },
-      [24, 24]
+      [28, 28]
     );
 
     const roadTex = createCanvasTexture(
@@ -132,16 +144,122 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
       256,
       256,
       (g, w, h) => {
-        g.fillStyle = '#3B4252';
+        g.fillStyle = '#363C4A';
         g.fillRect(0, 0, w, h);
-        g.fillStyle = '#F8FAFC';
-        g.fillRect(10, 0, 8, h);
-        g.fillRect(w - 18, 0, 8, h);
+        // Fine asphalt mineral aggregate grain
+        for (let i = 0; i < 950; i++) {
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.12)';
+          g.fillRect(seededRandom(i * 5 + 1) * w, seededRandom(i * 9 + 3) * h, 2.5, 2.5);
+        }
+        // Subtle shoulder wear & markings
+        g.fillStyle = 'rgba(248,250,252,0.88)';
+        g.fillRect(10, 0, 7, h);
+        g.fillRect(w - 17, 0, 7, h);
         g.fillStyle = '#F59E0B';
-        g.fillRect(w / 2 - 5, 20, 10, 96);
-        g.fillRect(w / 2 - 5, 148, 10, 96);
+        g.fillRect(w / 2 - 4, 18, 8, 92);
+        g.fillRect(w / 2 - 4, 146, 8, 92);
       },
       [1, 14]
+    );
+
+    const sidewalkTex = createCanvasTexture(
+      bag,
+      128,
+      256,
+      (g, w, h) => {
+        g.fillStyle = '#DCE2E8';
+        g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 240; i++) {
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.06)';
+          g.fillRect(seededRandom(i * 7 + 1) * w, seededRandom(i * 11 + 3) * h, 3, 3);
+        }
+        g.strokeStyle = 'rgba(100,116,139,0.45)';
+        g.lineWidth = 3;
+        for (let y = 32; y < h; y += 64) {
+          g.beginPath();
+          g.moveTo(0, y);
+          g.lineTo(w, y);
+          g.stroke();
+        }
+      },
+      [1, 24]
+    );
+
+    const shingleTex = (col: string) =>
+      createCanvasTexture(
+        bag,
+        128,
+        128,
+        (g, w, h) => {
+          g.fillStyle = col;
+          g.fillRect(0, 0, w, h);
+          for (let r = 0; r < 8; r++) {
+            const y = r * 16;
+            const off = (r % 2) * 16;
+            for (let c = 0; c < 4; c++) {
+              g.fillStyle = shadeHex(col, 0.85 + seededRandom(r * 13 + c * 5) * 0.24);
+              g.fillRect((c * 32 + off) % w, y, 30, 14);
+            }
+            g.fillStyle = 'rgba(0,0,0,0.22)';
+            g.fillRect(0, y + 14, w, 2);
+          }
+        },
+        [3, 3]
+      );
+
+    const brickTex = (col: string) =>
+      createCanvasTexture(
+        bag,
+        128,
+        128,
+        (g, w, h) => {
+          g.fillStyle = shadeHex(col, 0.62);
+          g.fillRect(0, 0, w, h);
+          for (let r = 0; r < 8; r++) {
+            const off = (r % 2) * 16;
+            for (let c = 0; c < 4; c++) {
+              g.fillStyle = shadeHex(col, 0.84 + seededRandom(r * 17 + c * 11) * 0.28);
+              g.fillRect((c * 32 + off) % w, r * 16 + 1, 29, 13);
+            }
+          }
+        },
+        [2, 2]
+      );
+
+    const glassTex = createCanvasTexture(bag, 128, 128, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#E0F2FE');
+      grad.addColorStop(0.55, '#93C5FD');
+      grad.addColorStop(1, '#60A5FA');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+      // Soft diagonal sky sheen + window muntins
+      g.fillStyle = 'rgba(255,255,255,0.34)';
+      g.beginPath();
+      g.moveTo(16, 0);
+      g.lineTo(44, 0);
+      g.lineTo(110, h);
+      g.lineTo(82, h);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#F8FAFC';
+      g.fillRect(w / 2 - 4, 0, 8, h);
+      g.fillRect(0, h / 2 - 4, w, 8);
+    });
+
+    const gravelTex = createCanvasTexture(
+      bag,
+      128,
+      128,
+      (g, w, h) => {
+        g.fillStyle = '#D6CFC2';
+        g.fillRect(0, 0, w, h);
+        for (let i = 0; i < 420; i++) {
+          g.fillStyle = shadeHex('#D6CFC2', 0.8 + seededRandom(i * 9 + 2) * 0.28);
+          g.fillRect(seededRandom(i * 5 + 3) * w, seededRandom(i * 11 + 7) * h, 4, 3);
+        }
+      },
+      [2, 18]
     );
 
     const sidingTex = (col: string) =>
@@ -266,24 +384,26 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
 
     const mats = {
       skyMat,
-      grass: std({ map: grassTex }),
-      road: std({ map: roadTex }),
-      curb: std({ color: '#E2E8F0', roughness: 0.78 }),
+      grass: std({ map: grassTex, roughness: 0.92 }),
+      road: std({ map: roadTex, roughness: 0.86 }),
+      curb: std({ map: sidewalkTex, roughness: 0.82 }),
       cloud: basic({ color: '#FFFFFF' }),
-      trunk: std({ color: '#6D4C41', roughness: 0.85 }),
-      pineA: std({ color: isPL ? '#16A34A' : '#2E7D32', roughness: 0.8 }),
-      pineB: std({ color: isPL ? '#10B981' : '#388E3C', roughness: 0.8 }),
-      houseA: std({ map: sidingTex(isPL ? '#2563EB' : '#D96B4E') }),
-      houseB: std({ map: sidingTex(isPL ? '#10B981' : '#4A6FA5') }),
-      houseC: std({ map: sidingTex(isPL ? '#F59E0B' : '#C98A3C') }),
-      roofSlate: std({ color: '#334155', roughness: 0.85 }),
-      roofWarm: std({ color: '#7C2D12', roughness: 0.85 }),
-      winDay: basic({ color: '#BAE6FD' }),
-      winAmber: basic({ color: '#F59E0B' }),
-      doorWood: std({ color: '#9A3412', roughness: 0.7 }),
-      doorAmber: std({ color: '#E5A93C', roughness: 0.65 }),
-      whiteTrim: std({ color: '#F8FAFC', roughness: 0.65 }),
-      classFloor: std({ map: checkerTex('#E2E8F0', '#4D72A8', [12, 12]), roughness: 0.5 }),
+      trunk: std({ color: '#6D4C41', roughness: 0.88 }),
+      pineA: std({ color: isPL ? '#16A34A' : '#2E7D32', roughness: 0.84 }),
+      pineB: std({ color: isPL ? '#10B981' : '#388E3C', roughness: 0.82 }),
+      leafC: std({ color: isPL ? '#22C55E' : '#43A047', roughness: 0.80 }),
+      houseA: std({ map: sidingTex(isPL ? '#2563EB' : '#D96B4E'), roughness: 0.78 }),
+      houseB: std({ map: sidingTex(isPL ? '#10B981' : '#4A6FA5'), roughness: 0.78 }),
+      houseC: std({ map: sidingTex(isPL ? '#F59E0B' : '#C98A3C'), roughness: 0.78 }),
+      roofSlate: std({ map: shingleTex('#334155'), roughness: 0.86 }),
+      roofWarm: std({ map: shingleTex('#7C2D12'), roughness: 0.86 }),
+      winDay: std({ map: glassTex, roughness: 0.22, metalness: 0.14 }),
+      winAmber: basic({ color: '#FBBF24' }),
+      doorWood: std({ color: '#9A3412', roughness: 0.65 }),
+      doorAmber: std({ color: '#E5A93C', roughness: 0.60 }),
+      brass: std({ color: '#D4A03E', roughness: 0.32, metalness: 0.68 }),
+      whiteTrim: std({ color: '#F8FAFC', roughness: 0.60 }),
+      classFloor: std({ map: checkerTex('#E2E8F0', '#4D72A8', [12, 12]), roughness: 0.48 }),
       classWall: std({ color: isPL ? '#EFF6FF' : '#FEF3C7', roughness: 0.82 }),
       chalkboard: std({ color: '#14532D', roughness: 0.8 }),
       deskTop: std({ color: '#D97706', roughness: 0.68 }),
@@ -296,10 +416,13 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
       busFloor: std({ color: '#334155', roughness: 0.75 }),
       busSeat: std({ color: '#2563EB', roughness: 0.7 }),
       busRail: std({ color: '#CBD5E1', roughness: 0.3, metalness: 0.65 }),
-      cobble: std({ map: cobbleTex, roughness: 0.7 }),
-      brickSlate: std({ color: '#3B4252', roughness: 0.8 }),
-      brickWarm: std({ color: '#5C4033', roughness: 0.8 }),
+      cobble: std({ map: cobbleTex, roughness: 0.74 }),
+      brickSlate: std({ map: brickTex('#3B4252'), roughness: 0.84 }),
+      brickWarm: std({ map: brickTex('#7C4735'), roughness: 0.84 }),
       moonCream: basic({ color: '#FEF3C7' }),
+      waterPool: std({ color: '#60A5FA', roughness: 0.16, metalness: 0.25 }),
+      carRed: std({ color: '#C84B31', roughness: 0.34, metalness: 0.22 }),
+      carBlue: std({ color: '#2B5B84', roughness: 0.34, metalness: 0.22 }),
       studioFloor: std({ map: checkerTex('#EFF6FF', '#CBD5E1', [12, 12]), roughness: 0.45 }),
       studioWall: std({ color: '#FFFFFF', roughness: 0.78 }),
       cobalt: std({ color: '#2563EB', roughness: 0.55 }),
@@ -310,11 +433,12 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
       homeWall: std({ color: isPL ? '#F8FAFC' : '#F4EBD9', roughness: 0.8 }),
       rug: std({ color: isPL ? '#2563EB' : '#B83A4B', roughness: 0.9 }),
       sofa: std({ color: isPL ? '#3B82F6' : '#334155', roughness: 0.85 }),
-      gravel: std({ color: '#D6CFC2', roughness: 0.9 }),
+      gravel: std({ map: gravelTex, roughness: 0.9 }),
       benchWood: std({ color: '#C2783C', roughness: 0.78 }),
       flowerAmber: std({ color: '#F59E0B', roughness: 0.7 }),
       flowerCoral: std({ color: '#EC4899', roughness: 0.7 }),
       flowerBlue: std({ color: '#3B82F6', roughness: 0.7 }),
+      lampGlow: trackMat(bag, new THREE.MeshBasicMaterial({ color: '#FDE68A', transparent: true, opacity: 0.16, depthWrite: false })),
     };
 
     return {
@@ -323,6 +447,9 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         skySphere,
         unitBox,
         unitCyl,
+        unitSphere,
+        unitCone,
+        unitDisc,
         groundPlane,
         roadPlane,
         interiorFloorPlane,
@@ -366,9 +493,10 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         {/* Classroom Door */}
         <mesh geometry={geos.unitBox} material={mats.doorWood} position={[-4.6, 1.9, -7.30]} scale={[1.8, 3.8, 0.2]} />
 
-        {/* Sunlit Window & Curtain */}
-        <mesh geometry={geos.unitBox} material={mats.winDay} position={[7.32, 3.3, -1.5]} scale={[0.15, 3.2, 4.2]} />
-        <mesh geometry={geos.unitBox} material={mats.curtainRed} position={[7.20, 3.3, -0.3]} scale={[0.25, 3.4, 1.6]} />
+        {/* Sunlit Window Frame + Curtain */}
+        <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[7.35, 3.3, -1.5]} scale={[0.14, 3.45, 4.45]} />
+        <mesh geometry={geos.unitBox} material={mats.winDay} position={[7.29, 3.3, -1.5]} scale={[0.12, 3.15, 4.15]} />
+        <mesh geometry={geos.unitBox} material={mats.curtainRed} position={[7.18, 3.3, -0.3]} scale={[0.25, 3.4, 1.6]} />
 
         {/* Wall Clock */}
         <mesh
@@ -406,15 +534,17 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     return (
       <group>
         <mesh geometry={geos.skySphere} material={mats.skyMat} />
-        {/* Moving exterior scenery visible through bus windows */}
+        {/* Moving organic trees visible through bus windows */}
         {[0, 1, 2, 3, 4].map((i) => {
           const z = ((i * 12 + scrollZ) % 60) - 35;
           return (
             <group key={`bus_tree_${i}`}>
-              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[-5.5, 1.0, z]} scale={[0.25, 2.2, 0.25]} />
-              <mesh geometry={geos.unitBox} material={mats.pineA} position={[-5.5, 2.6, z]} scale={[2.2, 1.8, 2.2]} />
-              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[5.5, 1.0, z - 4]} scale={[0.25, 2.2, 0.25]} />
-              <mesh geometry={geos.unitBox} material={mats.pineB} position={[5.5, 2.6, z - 4]} scale={[2.2, 1.8, 2.2]} />
+              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[-5.5, 1.0, z]} scale={[0.24, 2.2, 0.24]} />
+              <mesh geometry={geos.unitSphere} material={mats.pineA} position={[-5.5, 2.7, z]} scale={[1.35, 1.25, 1.35]} />
+              <mesh geometry={geos.unitSphere} material={mats.leafC} position={[-5.1, 3.3, z - 0.3]} scale={[0.95, 0.9, 0.95]} />
+              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[5.5, 1.0, z - 4]} scale={[0.24, 2.2, 0.24]} />
+              <mesh geometry={geos.unitSphere} material={mats.pineB} position={[5.5, 2.7, z - 4]} scale={[1.35, 1.25, 1.35]} />
+              <mesh geometry={geos.unitSphere} material={mats.pineA} position={[5.1, 3.3, z - 4.3]} scale={[0.9, 0.85, 0.9]} />
             </group>
           );
         })}
@@ -464,20 +594,23 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
   }
 
   if (setting === 'twilight_plaza') {
+    const fountainRipple = 1.0 + Math.sin(timeSec * 2.6) * 0.04;
     return (
       <group>
-        <fog attach="fog" args={['#242938', 24, 82]} />
+        <fog attach="fog" args={['#242938', 22, 78]} />
         <mesh geometry={geos.skySphere} material={mats.skyMat} />
         <mesh geometry={geos.sunSphere} material={mats.moonCream} position={[8, 22, -62]} />
 
         {/* Cobblestone Plaza Ground */}
         <mesh geometry={geos.groundPlane} material={mats.cobble} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
 
-        {/* Central Plaza Fountain / Pedestal */}
-        <mesh geometry={geos.unitCyl} material={mats.curb} position={[0, 0.35, -6.2]} scale={[2.4, 0.7, 2.4]} castShadow receiveShadow />
-        <mesh geometry={geos.unitCyl} material={mats.brickSlate} position={[0, 1.1, -6.2]} scale={[0.7, 1.2, 0.7]} castShadow />
+        {/* Tiered Stone Fountain with Shimmering Water Basin */}
+        <mesh geometry={geos.unitCyl} material={mats.curb} position={[0, 0.35, -6.2]} scale={[2.55, 0.7, 2.55]} castShadow receiveShadow />
+        <mesh geometry={geos.unitDisc} material={mats.waterPool} position={[0, 0.72, -6.2]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.25 * fountainRipple, 2.25 * fountainRipple, 1]} />
+        <mesh geometry={geos.unitCyl} material={mats.curb} position={[0, 1.15, -6.2]} scale={[0.55, 1.3, 0.55]} castShadow />
+        <mesh geometry={geos.unitSphere} material={mats.brass} position={[0, 1.95, -6.2]} scale={[0.28, 0.28, 0.28]} castShadow />
 
-        {/* Cozy Brick Storefronts with Warm Amber Windows (Zero Neon) */}
+        {/* Detailed Brick Storefronts with Awnings, Mullioned Windows & Warm Tungsten Interior Glow */}
         {[-1, 1].map((side) =>
           [0, 1, 2].map((idx) => {
             const x = side * 7.8;
@@ -492,29 +625,30 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
                   castShadow
                   receiveShadow
                 />
-                <mesh
-                  geometry={geos.unitBox}
-                  material={mats.winAmber}
-                  position={[side * -2.32, 2.2, -1.1]}
-                  scale={[0.1, 1.1, 1.1]}
-                />
-                <mesh
-                  geometry={geos.unitBox}
-                  material={mats.winAmber}
-                  position={[side * -2.32, 2.2, 1.1]}
-                  scale={[0.1, 1.1, 1.1]}
-                />
+                {/* Cornice Roof Trim */}
+                <mesh geometry={geos.unitBox} material={mats.curb} position={[0, 5.3, 0]} scale={[4.9, 0.28, 5.9]} castShadow />
+                {/* Recessed Mullioned Warm Windows */}
+                <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[side * -2.30, 2.35, -1.25]} scale={[0.14, 1.38, 1.38]} />
+                <mesh geometry={geos.unitBox} material={mats.winAmber} position={[side * -2.34, 2.35, -1.25]} scale={[0.08, 1.15, 1.15]} />
+                <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[side * -2.30, 2.35, 1.25]} scale={[0.14, 1.38, 1.38]} />
+                <mesh geometry={geos.unitBox} material={mats.winAmber} position={[side * -2.34, 2.35, 1.25]} scale={[0.08, 1.15, 1.15]} />
+                {/* Storefront Striped Awning & Recessed Entry Door */}
+                <mesh geometry={geos.unitBox} material={idx % 2 === 0 ? mats.curtainRed : mats.doorAmber} position={[side * -2.65, 2.05, 0]} rotation={[0, 0, side * 0.25]} scale={[0.95, 0.14, 2.6]} castShadow />
+                <mesh geometry={geos.unitBox} material={mats.doorWood} position={[side * -2.32, 0.98, 0]} scale={[0.12, 1.96, 1.05]} />
               </group>
             );
           })
         )}
 
-        {/* Warm Amber Streetlamps */}
+        {/* Cast-Iron Streetlamps with Lantern Caps & Warm Ground Light Pools */}
         {[-4.2, 4.2].map((x) =>
           [-1, -9].map((z) => (
             <group key={`lamp_${x}_${z}`} position={[x, 0, z]}>
-              <mesh geometry={geos.unitCyl} material={mats.darkInk} position={[0, 2.2, 0]} scale={[0.10, 4.4, 0.10]} castShadow />
-              <mesh geometry={geos.unitBox} material={mats.winAmber} position={[0, 4.5, 0]} scale={[0.42, 0.48, 0.42]} />
+              <mesh geometry={geos.unitCyl} material={mats.darkInk} position={[0, 0.35, 0]} scale={[0.20, 0.7, 0.20]} castShadow />
+              <mesh geometry={geos.unitCyl} material={mats.darkInk} position={[0, 2.25, 0]} scale={[0.09, 4.3, 0.09]} castShadow />
+              <mesh geometry={geos.unitSphere} material={mats.winAmber} position={[0, 4.45, 0]} scale={[0.26, 0.32, 0.26]} />
+              <mesh geometry={geos.unitCone} material={mats.darkInk} position={[0, 4.76, 0]} scale={[0.38, 0.24, 0.38]} />
+              <mesh geometry={geos.unitDisc} material={mats.lampGlow} position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[2.6, 2.6, 1]} />
             </group>
           ))
         )}
@@ -552,11 +686,14 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         <mesh geometry={geos.unitBox} material={mats.darkInk} position={[0.75, 1.55, -4.6]} scale={[1.25, 0.8, 0.08]} castShadow />
         <mesh geometry={geos.unitBox} material={mats.emerald} position={[0.75, 1.55, -4.55]} scale={[1.1, 0.66, 0.02]} />
 
-        {/* Potted Studio Plants */}
+        {/* Potted Studio Ficus Plants (curved pot + layered spherical canopy) */}
         {[-4.5, 4.5].map((x) => (
           <group key={`plant_${x}`} position={[x, 0, -5.8]}>
-            <mesh geometry={geos.unitCyl} material={mats.amber} position={[0, 0.35, 0]} scale={[0.42, 0.7, 0.42]} castShadow />
-            <mesh geometry={geos.unitBox} material={mats.emerald} position={[0, 1.05, 0]} scale={[0.85, 0.85, 0.85]} castShadow />
+            <mesh geometry={geos.unitCyl} material={mats.doorWood} position={[0, 0.35, 0]} scale={[0.38, 0.7, 0.38]} castShadow />
+            <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 0.78, 0]} scale={[0.08, 0.4, 0.08]} />
+            <mesh geometry={geos.unitSphere} material={mats.emerald} position={[0, 1.18, 0]} scale={[0.52, 0.48, 0.52]} castShadow />
+            <mesh geometry={geos.unitSphere} material={mats.leafC} position={[0.24, 1.05, 0.18]} scale={[0.34, 0.32, 0.34]} castShadow />
+            <mesh geometry={geos.unitSphere} material={mats.pineA} position={[-0.22, 1.08, -0.14]} scale={[0.32, 0.30, 0.32]} castShadow />
           </group>
         ))}
       </group>
@@ -602,44 +739,50 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         <fog attach="fog" args={[isPL ? '#CFE9FF' : '#B9D6F2', 28, 90]} />
         <mesh geometry={geos.skySphere} material={mats.skyMat} />
 
-        {/* Drifting Stylized Clouds */}
-        {[-20, -6, 8, 22].map((x, idx) => (
-          <mesh
-            key={`pcloud_${idx}`}
-            geometry={geos.unitBox}
-            material={mats.cloud}
-            position={[((x + cloudShift + 28) % 56) - 28, 16 + (idx % 2) * 2.5, -34 - idx * 4]}
-            scale={[6.5, 1.8, 3.0]}
-          />
-        ))}
+        {/* Drifting Fluffy Volumetric Clouds */}
+        {[-20, -6, 8, 22].map((x, idx) => {
+          const cx = ((x + cloudShift + 28) % 56) - 28;
+          const cy = 16 + (idx % 2) * 2.5;
+          const cz = -34 - idx * 4;
+          return (
+            <group key={`pcloud_${idx}`} position={[cx, cy, cz]}>
+              <mesh geometry={geos.unitSphere} material={mats.cloud} scale={[2.8, 1.25, 1.6]} />
+              <mesh geometry={geos.unitSphere} material={mats.cloud} position={[-1.9, -0.2, 0.2]} scale={[1.8, 0.95, 1.3]} />
+              <mesh geometry={geos.unitSphere} material={mats.cloud} position={[2.0, -0.15, -0.1]} scale={[1.9, 1.0, 1.3]} />
+            </group>
+          );
+        })}
 
         {/* Grass & Gravel Park Footpath */}
         <mesh geometry={geos.groundPlane} material={mats.grass} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
         <mesh geometry={geos.unitBox} material={mats.gravel} position={[0, 0.02, -8]} scale={[3.8, 0.04, 110]} receiveShadow />
 
-        {/* Park Bench */}
+        {/* Detailed Slatted Park Bench */}
         <group position={[2.2, 0, -2.4]} rotation={[0, -0.35, 0]}>
-          <mesh geometry={geos.unitBox} material={mats.benchWood} position={[0, 0.52, 0]} scale={[1.9, 0.1, 0.6]} castShadow receiveShadow />
-          <mesh geometry={geos.unitBox} material={mats.benchWood} position={[0, 0.96, -0.26]} scale={[1.9, 0.42, 0.08]} castShadow />
-          <mesh geometry={geos.unitBox} material={mats.darkInk} position={[-0.8, 0.26, 0]} scale={[0.09, 0.52, 0.54]} />
-          <mesh geometry={geos.unitBox} material={mats.darkInk} position={[0.8, 0.26, 0]} scale={[0.09, 0.52, 0.54]} />
+          <mesh geometry={geos.unitBox} material={mats.benchWood} position={[0, 0.52, 0]} scale={[1.95, 0.1, 0.62]} castShadow receiveShadow />
+          <mesh geometry={geos.unitBox} material={mats.benchWood} position={[0, 0.96, -0.26]} scale={[1.95, 0.42, 0.08]} castShadow />
+          <mesh geometry={geos.unitBox} material={mats.darkInk} position={[-0.86, 0.36, 0]} scale={[0.08, 0.72, 0.58]} />
+          <mesh geometry={geos.unitBox} material={mats.darkInk} position={[0.86, 0.36, 0]} scale={[0.08, 0.72, 0.58]} />
         </group>
 
-        {/* Trees & Colorful Flower Patches */}
+        {/* Organic Clustered Foliage Trees & Flowerbeds */}
         {[-1, 1].map((side) =>
           [0, 1, 2, 3].map((i) => {
             const x = side * (4.4 + (i % 2) * 1.4);
             const z = -i * 8 - 1.5;
             return (
               <group key={`ptree_${side}_${i}`} position={[x, 0, z]}>
-                <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 1.0, 0]} scale={[0.3, 2.0, 0.3]} castShadow />
-                <mesh geometry={geos.unitBox} material={i % 2 === 0 ? mats.pineA : mats.pineB} position={[0, 2.4, 0]} scale={[2.4, 1.4, 2.4]} castShadow />
-                <mesh geometry={geos.unitBox} material={mats.pineB} position={[0, 3.4, 0]} scale={[1.6, 1.2, 1.6]} castShadow />
+                <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 1.05, 0]} scale={[0.28, 2.1, 0.28]} castShadow />
+                <mesh geometry={geos.unitSphere} material={i % 2 === 0 ? mats.pineA : mats.pineB} position={[0, 2.55, 0]} scale={[1.42, 1.28, 1.42]} castShadow />
+                <mesh geometry={geos.unitSphere} material={mats.leafC} position={[0.55, 2.25, 0.45]} scale={[0.95, 0.88, 0.95]} castShadow />
+                <mesh geometry={geos.unitSphere} material={mats.pineB} position={[-0.5, 2.95, -0.35]} scale={[0.9, 0.85, 0.9]} castShadow />
+                {/* Leafy Flower Bush + Colored Blossoms */}
+                <mesh geometry={geos.unitSphere} material={mats.pineA} position={[side * -1.4, 0.22, 1.2]} scale={[0.45, 0.3, 0.45]} castShadow />
                 <mesh
-                  geometry={geos.unitBox}
+                  geometry={geos.unitSphere}
                   material={i % 3 === 0 ? mats.flowerAmber : i % 3 === 1 ? mats.flowerCoral : mats.flowerBlue}
-                  position={[side * -1.4, 0.14, 1.2]}
-                  scale={[0.55, 0.28, 0.55]}
+                  position={[side * -1.4, 0.40, 1.2]}
+                  scale={[0.22, 0.16, 0.22]}
                 />
               </group>
             );
@@ -649,31 +792,56 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
     );
   }
 
-  // Default: 'daylight_town'
+  // Default: 'daylight_town' — rich stylized neighborhood with gabled houses, windows, cars & organic trees
   const cloudDrift = (timeSec * 0.4) % 48;
   return (
     <group>
-      <fog attach="fog" args={[isPL ? '#BFE7FF' : '#CBDCEB', 28, 90]} />
+      <fog attach="fog" args={[isPL ? '#BFE7FF' : '#CBDCEB', 26, 86]} />
       <mesh geometry={geos.skySphere} material={mats.skyMat} />
 
-      {/* Drifting Clouds */}
-      {[-22, -9, 4, 17].map((x, idx) => (
-        <mesh
-          key={`cloud_${idx}`}
-          geometry={geos.unitBox}
-          material={mats.cloud}
-          position={[((x + cloudDrift + 28) % 56) - 28, 16 + (idx % 2) * 2.5, -34 - idx * 5]}
-          scale={[6.2, 1.8, 3.0]}
-        />
-      ))}
+      {/* Drifting Fluffy Volumetric Clouds */}
+      {[-22, -9, 4, 17].map((x, idx) => {
+        const cx = ((x + cloudDrift + 28) % 56) - 28;
+        const cy = 16 + (idx % 2) * 2.5;
+        const cz = -34 - idx * 5;
+        return (
+          <group key={`cloud_${idx}`} position={[cx, cy, cz]}>
+            <mesh geometry={geos.unitSphere} material={mats.cloud} scale={[2.7, 1.2, 1.5]} />
+            <mesh geometry={geos.unitSphere} material={mats.cloud} position={[-1.8, -0.2, 0.15]} scale={[1.7, 0.9, 1.2]} />
+            <mesh geometry={geos.unitSphere} material={mats.cloud} position={[1.9, -0.15, -0.1]} scale={[1.8, 0.95, 1.25]} />
+          </group>
+        );
+      })}
 
-      {/* Grass, Road & Sidewalks */}
+      {/* Grass, Paved Road & Textured Sidewalks */}
       <mesh geometry={geos.groundPlane} material={mats.grass} rotation={[-Math.PI / 2, 0, 0]} receiveShadow />
       <mesh geometry={geos.roadPlane} material={mats.road} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -10]} receiveShadow />
-      <mesh geometry={geos.unitBox} material={mats.curb} position={[-3.95, 0.06, -10]} scale={[0.9, 0.12, 120]} receiveShadow />
-      <mesh geometry={geos.unitBox} material={mats.curb} position={[3.95, 0.06, -10]} scale={[0.9, 0.12, 120]} receiveShadow />
+      <mesh geometry={geos.unitBox} material={mats.curb} position={[-4.05, 0.06, -10]} scale={[1.1, 0.12, 120]} receiveShadow />
+      <mesh geometry={geos.unitBox} material={mats.curb} position={[4.05, 0.06, -10]} scale={[1.1, 0.12, 120]} receiveShadow />
 
-      {/* Suburban Houses & Pine Trees */}
+      {/* Stylized Parked Neighborhood Cars for Street Scale */}
+      <group position={[-2.45, 0, -5.8]}>
+        <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
+        <mesh geometry={geos.unitBox} material={mats.carRed} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
+        <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
+        {[-0.72, 0.72].map((wx) =>
+          [-0.95, 0.95].map((wz) => (
+            <mesh key={`w1_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24, wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
+          ))
+        )}
+      </group>
+      <group position={[2.45, 0, -14.2]} rotation={[0, Math.PI, 0]}>
+        <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.42, 0]} scale={[1.45, 0.56, 2.95]} castShadow receiveShadow />
+        <mesh geometry={geos.unitBox} material={mats.carBlue} position={[0, 0.90, -0.12]} scale={[1.22, 0.48, 1.55]} castShadow />
+        <mesh geometry={geos.unitBox} material={mats.winDay} position={[0, 0.90, -0.12]} scale={[1.24, 0.36, 1.32]} />
+        {[-0.72, 0.72].map((wx) =>
+          [-0.95, 0.95].map((wz) => (
+            <mesh key={`w2_${wx}_${wz}`} geometry={geos.unitCyl} material={mats.darkInk} position={[wx, 0.24, wz]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 0.16, 0.24]} castShadow />
+          ))
+        )}
+      </group>
+
+      {/* Suburban Houses (Gabled Shingled Roofs, Chimneys, Mullioned Windows, Porch Steps) & Organic Trees */}
       {[0, 1, 2, 3].map((i) => {
         const wallL = i % 3 === 0 ? mats.houseA : i % 3 === 1 ? mats.houseB : mats.houseC;
         const wallR = (i + 1) % 3 === 0 ? mats.houseA : (i + 1) % 3 === 1 ? mats.houseB : mats.houseC;
@@ -681,34 +849,74 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
         const doorM = i % 2 === 0 ? mats.doorAmber : mats.doorWood;
         return (
           <group key={`block_${i}`}>
-            {/* Left House */}
-            <group position={[-7.6, 0, -i * 9 - 2]} rotation={[0, Math.PI / 2, 0]}>
-              <mesh geometry={geos.unitBox} material={wallL} position={[0, 1.6, 0]} scale={[4.8, 3.2, 4.4]} castShadow receiveShadow />
-              <mesh geometry={geos.roofGeo} material={roofM} position={[0, 3.2, -2.3]} castShadow receiveShadow />
-              <mesh geometry={geos.unitBox} material={doorM} position={[0, 1.0, 2.21]} scale={[1.0, 2.0, 0.12]} />
-              <mesh geometry={geos.unitBox} material={mats.winDay} position={[-1.45, 1.9, 2.22]} scale={[0.78, 0.78, 0.12]} />
-              <mesh geometry={geos.unitBox} material={mats.winDay} position={[1.45, 1.9, 2.22]} scale={[0.78, 0.78, 0.12]} />
+            {/* Left Detailed House */}
+            <group position={[-7.8, 0, -i * 9 - 2]} rotation={[0, Math.PI / 2, 0]}>
+              <mesh geometry={geos.unitBox} material={mats.brickSlate} position={[0, 0.18, 0]} scale={[5.0, 0.36, 4.6]} receiveShadow />
+              <mesh geometry={geos.unitBox} material={wallL} position={[0, 1.78, 0]} scale={[4.8, 3.05, 4.4]} castShadow receiveShadow />
+              <mesh geometry={geos.roofGeo} material={roofM} position={[0, 3.25, -2.42]} castShadow receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.brickWarm} position={[1.4, 4.35, -0.8]} scale={[0.55, 1.2, 0.55]} castShadow />
+              {/* Porch & Paneled Door */}
+              <mesh geometry={geos.unitBox} material={mats.curb} position={[0, 0.12, 2.45]} scale={[1.5, 0.24, 0.7]} receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[0, 1.15, 2.21]} scale={[1.15, 2.05, 0.10]} />
+              <mesh geometry={geos.unitBox} material={doorM} position={[0, 1.12, 2.24]} scale={[0.96, 1.92, 0.12]} />
+              <mesh geometry={geos.unitSphere} material={mats.brass} position={[0.32, 1.05, 2.32]} scale={[0.06, 0.06, 0.06]} />
+              {/* Mullioned Reflective Windows + Flower Sills */}
+              {[-1.45, 1.45].map((wx) => (
+                <group key={`lwin_${wx}`}>
+                  <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[wx, 1.95, 2.21]} scale={[0.96, 0.96, 0.10]} />
+                  <mesh geometry={geos.unitBox} material={mats.winDay} position={[wx, 1.95, 2.24]} scale={[0.80, 0.80, 0.12]} />
+                  <mesh geometry={geos.unitBox} material={mats.trunk} position={[wx, 1.42, 2.32]} scale={[0.94, 0.16, 0.24]} />
+                </group>
+              ))}
             </group>
 
-            {/* Right House */}
-            <group position={[7.6, 0, -i * 9 - 5]} rotation={[0, -Math.PI / 2, 0]}>
-              <mesh geometry={geos.unitBox} material={wallR} position={[0, 1.6, 0]} scale={[4.8, 3.2, 4.4]} castShadow receiveShadow />
-              <mesh geometry={geos.roofGeo} material={roofM} position={[0, 3.2, -2.3]} castShadow receiveShadow />
-              <mesh geometry={geos.unitBox} material={doorM} position={[0, 1.0, 2.21]} scale={[1.0, 2.0, 0.12]} />
-              <mesh geometry={geos.unitBox} material={mats.winDay} position={[-1.45, 1.9, 2.22]} scale={[0.78, 0.78, 0.12]} />
-              <mesh geometry={geos.unitBox} material={mats.winDay} position={[1.45, 1.9, 2.22]} scale={[0.78, 0.78, 0.12]} />
+            {/* Right Detailed House */}
+            <group position={[7.8, 0, -i * 9 - 5]} rotation={[0, -Math.PI / 2, 0]}>
+              <mesh geometry={geos.unitBox} material={mats.brickSlate} position={[0, 0.18, 0]} scale={[5.0, 0.36, 4.6]} receiveShadow />
+              <mesh geometry={geos.unitBox} material={wallR} position={[0, 1.78, 0]} scale={[4.8, 3.05, 4.4]} castShadow receiveShadow />
+              <mesh geometry={geos.roofGeo} material={roofM} position={[0, 3.25, -2.42]} castShadow receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.brickWarm} position={[-1.4, 4.35, -0.8]} scale={[0.55, 1.2, 0.55]} castShadow />
+              <mesh geometry={geos.unitBox} material={mats.curb} position={[0, 0.12, 2.45]} scale={[1.5, 0.24, 0.7]} receiveShadow />
+              <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[0, 1.15, 2.21]} scale={[1.15, 2.05, 0.10]} />
+              <mesh geometry={geos.unitBox} material={doorM} position={[0, 1.12, 2.24]} scale={[0.96, 1.92, 0.12]} />
+              <mesh geometry={geos.unitSphere} material={mats.brass} position={[0.32, 1.05, 2.32]} scale={[0.06, 0.06, 0.06]} />
+              {[-1.45, 1.45].map((wx) => (
+                <group key={`rwin_${wx}`}>
+                  <mesh geometry={geos.unitBox} material={mats.whiteTrim} position={[wx, 1.95, 2.21]} scale={[0.96, 0.96, 0.10]} />
+                  <mesh geometry={geos.unitBox} material={mats.winDay} position={[wx, 1.95, 2.24]} scale={[0.80, 0.80, 0.12]} />
+                  <mesh geometry={geos.unitBox} material={mats.trunk} position={[wx, 1.42, 2.32]} scale={[0.94, 0.16, 0.24]} />
+                </group>
+              ))}
             </group>
 
-            {/* Pine Trees */}
-            <group position={[-5.0, 0, -i * 9 + 2]}>
-              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 0.9, 0]} scale={[0.28, 1.8, 0.28]} castShadow />
-              <mesh geometry={geos.unitBox} material={mats.pineA} position={[0, 2.2, 0]} scale={[2.3, 1.3, 2.3]} castShadow />
-              <mesh geometry={geos.unitBox} material={mats.pineB} position={[0, 3.2, 0]} scale={[1.6, 1.1, 1.6]} castShadow />
+            {/* Layered Organic Neighborhood Trees */}
+            <group position={[-5.1, 0, -i * 9 + 2]}>
+              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 0.95, 0]} scale={[0.26, 1.9, 0.26]} castShadow />
+              {i % 2 === 0 ? (
+                <>
+                  <mesh geometry={geos.unitCone} material={mats.pineA} position={[0, 2.15, 0]} scale={[1.45, 1.65, 1.45]} castShadow />
+                  <mesh geometry={geos.unitCone} material={mats.pineB} position={[0, 3.05, 0]} scale={[1.05, 1.35, 1.05]} castShadow />
+                </>
+              ) : (
+                <>
+                  <mesh geometry={geos.unitSphere} material={mats.pineA} position={[0, 2.45, 0]} scale={[1.35, 1.22, 1.35]} castShadow />
+                  <mesh geometry={geos.unitSphere} material={mats.leafC} position={[0.45, 2.2, 0.3]} scale={[0.85, 0.8, 0.85]} castShadow />
+                </>
+              )}
             </group>
-            <group position={[5.0, 0, -i * 9 - 1]}>
-              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 0.9, 0]} scale={[0.26, 1.7, 0.26]} castShadow />
-              <mesh geometry={geos.unitBox} material={mats.pineB} position={[0, 2.1, 0]} scale={[2.1, 1.2, 2.1]} castShadow />
-              <mesh geometry={geos.unitBox} material={mats.pineA} position={[0, 3.0, 0]} scale={[1.4, 1.0, 1.4]} castShadow />
+            <group position={[5.1, 0, -i * 9 - 1]}>
+              <mesh geometry={geos.unitCyl} material={mats.trunk} position={[0, 0.95, 0]} scale={[0.24, 1.8, 0.24]} castShadow />
+              {i % 2 === 1 ? (
+                <>
+                  <mesh geometry={geos.unitCone} material={mats.pineB} position={[0, 2.05, 0]} scale={[1.35, 1.55, 1.35]} castShadow />
+                  <mesh geometry={geos.unitCone} material={mats.pineA} position={[0, 2.9, 0]} scale={[0.98, 1.25, 0.98]} castShadow />
+                </>
+              ) : (
+                <>
+                  <mesh geometry={geos.unitSphere} material={mats.pineB} position={[0, 2.35, 0]} scale={[1.25, 1.15, 1.25]} castShadow />
+                  <mesh geometry={geos.unitSphere} material={mats.leafC} position={[-0.4, 2.1, 0.25]} scale={[0.8, 0.76, 0.8]} castShadow />
+                </>
+              )}
             </group>
           </group>
         );

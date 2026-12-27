@@ -284,14 +284,25 @@ function computeRawShotState(
   const cubicP = easeOutCubic(shotP);
 
   if (thumbnailHeroFraming) {
-    camPos = [heroPos[0] + (isWide ? 0.55 : 0.22), 1.38, heroPos[2] + (isWide ? 3.85 : 4.45)];
-    camLook = [heroPos[0] + (isWide ? 0.25 : 0), 1.16, heroPos[2]];
-    fov = isWide ? 40 : 48;
-    tiltZ = 0.04;
+    camPos = [heroPos[0] + (isWide ? 0.42 : 0.18), 1.42, heroPos[2] + (isWide ? 3.55 : 4.15)];
+    camLook = [heroPos[0] + (isWide ? 0.18 : 0), 1.24, heroPos[2]];
+    fov = isWide ? 38 : 46;
+    tiltZ = 0.045;
   } else if (shotType === 'establishing') {
-    const panX = lerp(isWide ? -1.1 : -0.55, isWide ? 0.55 : 0.35, cubicP);
-    camPos = [heroPos[0] + panX, lerp(2.25, 1.62, cubicP), heroPos[2] + (isWide ? 6.6 : 7.6)];
-    camLook = [0, isWide ? 1.2 : 1.05, heroPos[2] - 0.5];
+    // Dynamic 0-2.5s scroll-stopping crane-in on lineIdx === 0; smooth pan on mid-story transitions
+    const isOpeningHook = lineIdx === 0;
+    const panX = isOpeningHook
+      ? lerp(isWide ? -0.95 : -0.45, isWide ? 0.22 : 0.12, cubicP)
+      : lerp(isWide ? -1.1 : -0.55, isWide ? 0.55 : 0.35, cubicP);
+    const craneY = isOpeningHook ? lerp(2.05, 1.48, cubicP) : lerp(2.25, 1.62, cubicP);
+    const craneZ = isOpeningHook
+      ? heroPos[2] + lerp(isWide ? 6.2 : 7.0, isWide ? 4.4 : 5.1, cubicP)
+      : heroPos[2] + (isWide ? 6.6 : 7.6);
+    camPos = [heroPos[0] + panX, craneY, craneZ];
+    camLook = [0, isWide ? 1.22 : 1.12, heroPos[2] - 0.35];
+    if (isOpeningHook) {
+      fov = lerp(baseFov + 4, baseFov - 2, cubicP);
+    }
   } else if (shotType === 'closeup') {
     const sway =
       tension > 0.7
@@ -325,10 +336,12 @@ function computeRawShotState(
     camLook = [heroPos[0], isWide ? 1.18 : 1.02, heroPos[2]];
   }
 
-  // Smooth Dutch tilt ease on tense / twist / scared climaxes
+  // Smooth directional push-in on tension & subtle handheld breathing for realism
   if (!thumbnailHeroFraming && (emotion === 'twist' || emotion === 'scared' || tension >= 0.72)) {
     const dirSign = lineIdx % 2 === 0 ? 1 : -1;
-    tiltZ = lerp(0, dirSign * 0.10 * tension, easeInOutHermite(clamp(shotElapsed / 0.28, 0, 1)));
+    tiltZ = lerp(0, dirSign * 0.085 * tension, easeInOutHermite(clamp(shotElapsed / 0.28, 0, 1)));
+  } else if (!thumbnailHeroFraming) {
+    camPos[1] += Math.sin(timeSec * 1.45) * 0.015;
   }
 
   const camera: ShotCameraState = { camPos, camLook, fov, tiltZ };

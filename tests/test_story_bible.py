@@ -715,3 +715,47 @@ def test_in_this_town_prompts_accept_story_bible(tmp_path: Path):
     assert "Leo Vance" in sp
     assert "Leo Vance" in lp
     assert "45-60" not in lp
+
+
+def test_cta_closing_beat_never_triggers_continuity_contradiction(tmp_path: Path):
+    """Regression guard for Dec 26 CI failure: CTA Subscribe line must never poison closed_events/relay_seed."""
+    conf = {"id": "backpage", "name": "The Back Page"}
+    cat = sr.get_channel_series_catalog("backpage", 7, "block-story")
+    bible = sb.get_or_create_story_bible(conf, {"series_number": 7, **cat}, path=tmp_path / "bible.json")
+    ep3_lines = _sample_coherent_lines(bible, ep_num=3)
+    ep3_lines.append({
+        "text": "Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 4 plays automatically next.",
+        "speaker": "narrator",
+        "emotion": "warm",
+        "cast": ["leo"],
+        "setting": "daylight_town",
+        "shot": "hero_pose",
+        "tension": 0.25,
+    })
+    updated = sb.record_episode_completion(
+        bible,
+        episode_num=3,
+        episode_title=cat["episode_outline"][2]["title"],
+        script_lines=ep3_lines,
+        path=tmp_path / "bible.json",
+    )
+    for pt in updated.get("unresolved_plot_points") or []:
+        assert "subscribe to" not in str(pt).lower()
+        assert "playlist" not in str(pt).lower()
+    ep4_entry = {
+        "topic": cat["episode_outline"][3]["title"],
+        "category_tag": cat["category_tag"],
+        "format": "long",
+        "story_bible": updated,
+        "series_info": {
+            "series_number": 7,
+            "series_title": cat["series_title"],
+            "episode": 4,
+            "total_episodes": 5,
+            "cliffhanger": cat["episode_outline"][3]["cliffhanger"],
+        },
+    }
+    res4 = lf.build_long_form_script(conf, ep4_entry)
+    cont = sb.validate_continuity(updated, res4["lines"], episode_num=4, episode_title=ep4_entry["topic"])
+    assert cont["passed"] is True, cont
+

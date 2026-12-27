@@ -107,26 +107,32 @@ export const ThumbnailStill: React.FC<BlockStoryProps> = (props) => {
         </div>
       ) : null}
 
-      {/* Crisp Optional Title Hook (never mid-sentence pop captions) */}
+      {/* Crisp Optional Title Hook (high-contrast gradient scrim for mobile + desktop CTR) */}
       {titleHook ? (
         <div
           style={{
             position: 'absolute',
-            left: margin,
-            right: margin,
-            bottom: isWide ? margin : Math.round(height * 0.12),
+            left: 0,
+            right: 0,
+            bottom: 0,
+            paddingTop: isWide ? 72 : 120,
+            paddingBottom: isWide ? margin : Math.round(height * 0.11),
+            paddingLeft: margin,
+            paddingRight: margin,
+            background:
+              'linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.78) 100%)',
             display: 'flex',
             justifyContent: isWide ? 'flex-start' : 'center',
           }}
         >
           <div
             style={{
-              maxWidth: isWide ? '72%' : '92%',
-              backgroundColor: 'rgba(20, 24, 32, 0.88)',
-              borderLeft: `8px solid ${theme.accent}`,
+              maxWidth: isWide ? '78%' : '94%',
+              backgroundColor: 'rgba(18, 22, 30, 0.92)',
+              borderLeft: `9px solid ${theme.accent}`,
               borderRadius: 16,
-              padding: isWide ? '16px 26px' : '18px 28px',
-              boxShadow: '0 10px 26px rgba(0, 0, 0, 0.4)',
+              padding: isWide ? '18px 28px' : '20px 30px',
+              boxShadow: '0 14px 34px rgba(0, 0, 0, 0.48)',
             }}
           >
             <span
@@ -137,8 +143,8 @@ export const ThumbnailStill: React.FC<BlockStoryProps> = (props) => {
                 fontSize: hookFont,
                 lineHeight: 1.08,
                 color: '#FFFFFF',
-                textShadow: '0 3px 8px rgba(0, 0, 0, 0.55)',
-                letterSpacing: '-0.015em',
+                textShadow: '0 3px 10px rgba(0, 0, 0, 0.65)',
+                letterSpacing: '-0.02em',
               }}
             >
               {titleHook}

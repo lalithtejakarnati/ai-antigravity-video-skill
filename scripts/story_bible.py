@@ -916,9 +916,22 @@ def _keywords_for_event(text: str) -> List[str]:
         "the", "and", "that", "this", "with", "from", "into", "when", "what",
         "where", "their", "there", "about", "after", "before", "under", "over",
         "while", "still", "every", "inside", "outside", "episode", "series",
+        "subscribe", "playlist", "aftermath", "automatically", "channel",
+        "plays", "save", "watch", "resolved", "completed",
     }
     words = re.findall(r"[a-z]{4,}", text.lower())
     return [w for w in words if w not in stop]
+
+
+def _is_cta_or_meta_line(text: str) -> bool:
+    low = str(text or "").strip().lower()
+    return (
+        not low
+        or "subscribe to" in low
+        or "save the " in low and "playlist" in low
+        or "plays automatically" in low
+        or low.startswith("coming up in episode")
+    )
 
 
 def _check_closed_event_contradictions(
@@ -950,9 +963,13 @@ def _check_closed_event_contradictions(
 
     # 1. Unresolved plot points must not contradict or duplicate closed events
     for open_pt in bible.get("unresolved_plot_points") or []:
+        if _is_cta_or_meta_line(str(open_pt)):
+            continue
         open_low = str(open_pt).lower()
         open_kw = set(_keywords_for_event(open_low))
         for closed in seen_closed:
+            if _is_cta_or_meta_line(closed):
+                continue
             closed_low = closed.lower()
             if open_low == closed_low:
                 errors.append(
@@ -1422,9 +1439,10 @@ def record_episode_completion(
         if first and re.search(rf"\b{re.escape(first)}\b", all_text_low):
             speakers_seen.add(str(c["id"]).lower())
 
-    opening_beat = texts[0] if texts else clean_title
-    mid_beat = texts[len(texts) // 2] if len(texts) >= 3 else opening_beat
-    closing_beat = texts[-1] if texts else opening_beat
+    story_texts = [t for t in texts if not _is_cta_or_meta_line(t)]
+    opening_beat = story_texts[0] if story_texts else (texts[0] if texts else clean_title)
+    mid_beat = story_texts[len(story_texts) // 2] if len(story_texts) >= 3 else opening_beat
+    closing_beat = story_texts[-1] if story_texts else opening_beat
     summary_text = f"{opening_beat} Amid rising stakes, {mid_beat} Ultimately, {closing_beat}"
 
     # Pick key events from opening, peak tension, twist/turning point, and resolution
@@ -1433,9 +1451,9 @@ def record_episode_completion(
         if candidate and candidate not in key_events:
             key_events.append(candidate)
 
-    # Identify resolved/closed events for this episode
+    # Identify resolved/closed events for this episode (strictly excluding CTA lines)
     closed_events: List[str] = [f"Episode {ep} arc '{clean_title}' completed: {closing_beat}"]
-    open_pts = list(bible.get("unresolved_plot_points") or [])
+    open_pts = [pt for pt in (bible.get("unresolved_plot_points") or []) if not _is_cta_or_meta_line(str(pt))]
     resolved_all = list(bible.get("resolved_plot_points") or [])
 
     if ep >= 5:
@@ -1453,7 +1471,7 @@ def record_episode_completion(
             matched_closure = any(
                 len(pt_kw & set(_keywords_for_event(t))) >= 2
                 and any(w in t.lower() for w in ("unlocked", "solved", "found", "cracked", "lifted", "confessed", "restored", "truth"))
-                for t in texts[-max(5, len(texts) // 4):]
+                for t in story_texts[-max(5, len(story_texts) // 4):]
             )
             if matched_closure or (idx_pt == 0 and ep >= 3 and len(open_pts) > 1):
                 msg = f"Resolved in Episode {ep} ({clean_title}): {pt}"
@@ -1462,9 +1480,13 @@ def record_episode_completion(
                     resolved_all.append(msg)
             else:
                 remaining_open.append(pt)
-        if ep < 5 and len(texts) >= 2:
-            relay_seed = f"Aftermath from {clean_title}: {closing_beat}"
-            if relay_seed not in remaining_open and not any(clean_title in r for r in remaining_open):
+        if ep < 5 and len(story_texts) >= 2:
+            relay_seed = f"Unresolved mystery heading into Episode {ep + 1}: {mid_beat}"
+            if (
+                not _is_cta_or_meta_line(relay_seed)
+                and relay_seed not in remaining_open
+                and not any(clean_title in r for r in remaining_open)
+            ):
                 remaining_open.append(relay_seed)
 
     ep_voices: Dict[str, str] = {}

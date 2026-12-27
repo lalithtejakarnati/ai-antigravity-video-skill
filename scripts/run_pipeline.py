@@ -854,7 +854,7 @@ def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
                 "contents": [{"parts": [{"text": g_prompt}]}],
                 "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
             }).encode("utf-8")
-            for m_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"):
+            for m_name in ("gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-flash-lite-latest"):
                 u = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
                 req = urllib.request.Request(
                     u,
@@ -864,7 +864,7 @@ def check_and_refill_queue(channel_config, min_threshold=5, target_count=20):
                 )
                 for attempt in range(2):
                     try:
-                        with urllib.request.urlopen(req, timeout=25) as resp:
+                        with urllib.request.urlopen(req, timeout=45) as resp:
                             raw_d = json.loads(resp.read().decode("utf-8"))
                         usage = raw_d.get("usageMetadata") or {}
                         if usage:
@@ -1416,7 +1416,7 @@ def _generate_gemini_short_script(
     except ImportError:
         from longform import _enrich_script_lines
 
-    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"):
+    for model_name in ("gemini-3.1-flash-lite-preview", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-flash-lite-latest"):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         req = urllib.request.Request(
             url,
@@ -1426,7 +1426,7 @@ def _generate_gemini_short_script(
         )
         for attempt in range(2):
             try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
+                with urllib.request.urlopen(req, timeout=50) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 usage = data.get("usageMetadata") or {}
                 if usage:
@@ -1470,7 +1470,7 @@ def _generate_gemini_short_script(
                         row["caps"] = raw_caps
                         clean.append(row)
                 wc = sum(len(x["text"].split()) for x in clean)
-                if wc >= 120:
+                if wc >= 100:
                     clean = _trim_short_lines_to_target(clean, max_words=185)
                     if dialogue_engine is not None:
                         clean = dialogue_engine.promote_narrator_lines_to_dialogue(
@@ -1480,6 +1480,7 @@ def _generate_gemini_short_script(
                     final_wc = sum(len(x["text"].split()) for x in clean)
                     print(f"[{cid}] Generated dynamic Gemini Short script via {model_name} ({final_wc} words, {len(clean)} cuts)")
                     return clean
+                print(f"[{cid}] Gemini Short ({model_name}) returned only {wc} words (<100); trying next model.")
                 break
             except urllib.error.HTTPError as exc:
                 if exc.code in (429, 503) and attempt == 0:
@@ -1559,14 +1560,18 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
             ]
         rules_line = clean_topic_name.rstrip(".?!")
         return [
-            {"text": f"In this town, {rules_line} flips ordinary life upside down.", "caps": "IN *THIS *TOWN | *UPSIDE *DOWN", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
-            {"text": f"Maya, check your notebook—nobody breaks {rules_line} without triggering the square bell!", "caps": "CHECK *NOTEBOOK | SQUARE *BELL", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
-            {"text": "Look at Owen's stopwatch—why is everybody pretending this bizarre law feels normal?", "caps": "WHY *PRETEND | *BIZARRE *LAW", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen", "leo"], "setting": "daylight_town", "shot": "medium", "tension": 0.58, "sfx": None, "action_cue": "clock_tick_soft"},
-            {"text": "I'm stepping past the chalk boundary right now—let's see what happens at sunset!", "caps": "CHALK *BOUNDARY | AT *SUNSET", "emotion": "determined", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "twilight_plaza", "shot": "hero_pose", "tension": 0.72, "sfx": None, "action_cue": "chalk_write"},
-            {"text": "Wait—hear those footsteps and heavy vault doors creaking open behind the clocktower?!", "caps": "VAULT *DOORS | CREAKING *OPEN", "emotion": "scared", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.88, "sfx": "alarm", "action_cue": "door_open_creak"},
-            {"text": "Leo, grab that hidden brass lever beside the bell chime before Caleb reaches the gate!", "caps": "BRASS *LEVER | BELL *CHIME", "emotion": "determined", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo", "caleb"], "setting": "twilight_plaza", "shot": "two_shot", "tension": 0.92, "sfx": "bam", "action_cue": "bell_school"},
-            {"text": f"Wait—turning the lever actually turned {rules_line} into a gift for everyone!", "caps": "ACTUALLY *TURNED | INTO *A *GIFT", "emotion": "twist", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya", "owen"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.42, "sfx": "sparkle"},
-            {"text": "Would you test the rule or play it safe? Drop a comment!", "caps": "TEST *RULE | *COMMENT", "emotion": "warm", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.26, "sfx": None},
+            {"text": f"In this town, {rules_line} changes everything you own.", "caps": "ONE *RULE | *CHANGES *ALL", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.56, "sfx": "whoosh"},
+            {"text": f"Maya, look at Cedar Street—nobody dares break {rules_line} before sunset!", "caps": "CEDAR *STREET | BEFORE *SUNSET", "emotion": "curious", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
+            {"text": "Wait—why is Councilman Caleb smiling behind that chalkboard? Check your compass!", "caps": "CALEB *SMILING | CHECK *COMPASS", "emotion": "tense", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "owen", "leo"], "setting": "daylight_town", "shot": "over_shoulder", "tension": 0.62, "sfx": None, "action_cue": "clock_tick_soft"},
+            {"text": "Every shortcut in Owen's stopwatch ledger leads straight under the Amber Plaza Clocktower.", "caps": "STOPWATCH *LEDGER | *CLOCKTOWER", "emotion": "curious", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "park_path", "shot": "medium", "tension": 0.60, "sfx": None, "action_cue": "footsteps_stone"},
+            {"text": "Hold on—I am stepping across the chalk boundary right now while the bell rings!", "caps": "CHALK *BOUNDARY | *RIGHT *NOW", "emotion": "determined", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya"], "setting": "twilight_plaza", "shot": "hero_pose", "tension": 0.74, "sfx": "pop", "action_cue": "chalk_write"},
+            {"text": "Wait—heavy vault doors just unlocked behind the fountain! Who is standing by the gate?", "caps": "VAULT *DOORS | *UNLOCKED", "emotion": "scared", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.88, "sfx": "alarm", "action_cue": "door_open_creak"},
+            {"text": "Nobody moves unless I sign the evening pass first, Leo!", "caps": "EVENING *PASS | *NOBODY *MOVES", "emotion": "smug", "speaker": "caleb", "line_type": "dialogue", "cast": ["caleb", "leo", "maya"], "setting": "twilight_plaza", "shot": "closeup", "tension": 0.90, "sfx": "bam"},
+            {"text": "Look at the missing page Marta saved in my lantern case—this law was forged!", "caps": "MISSING *PAGE | *FORGED", "emotion": "determined", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "caleb", "leo"], "setting": "twilight_plaza", "shot": "two_shot", "tension": 0.86, "sfx": "chime", "action_cue": "paper_rustle"},
+            {"text": "Wait—pulling that brass switch beside the chime reversed every penalty on the spot!", "caps": "BRASS *SWITCH | *REVERSED", "emotion": "twist", "speaker": "leo", "line_type": "dialogue", "cast": ["leo", "maya", "owen"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.50, "sfx": "sparkle", "action_cue": "bell_school"},
+            {"text": "Every porch lantern just lit up warm gold across the whole neighborhood!", "caps": "WHOLE *NEIGHBORHOOD | *LIT *GOLD", "emotion": "triumph", "speaker": "owen", "line_type": "dialogue", "cast": ["owen", "leo", "maya"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.34, "sfx": "chime"},
+            {"text": "Sometimes the bravest move in town is questioning an unfair rule together.", "caps": "QUESTION *UNFAIR | *TOGETHER", "emotion": "warm", "speaker": "marta", "line_type": "dialogue", "cast": ["marta", "leo", "maya"], "setting": "daylight_town", "shot": "medium", "tension": 0.28, "sfx": None},
+            {"text": "Would you cross that chalk line or stay inside? Comment below!", "caps": "CROSS *LINE | *COMMENT", "emotion": "happy", "speaker": "maya", "line_type": "dialogue", "cast": ["maya", "leo"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.24, "sfx": None},
         ]
 
     # promptlogic (bright colorful daylight simulation — strictly zero neon)
@@ -1615,13 +1620,17 @@ def _get_offline_short_lines(cid: str, clean_topic_name: str, longform_ctx: dict
         ]
     rules_line = clean_topic_name.rstrip(".?!")
     return [
-        {"text": f"In this world, {rules_line} flips every rule upside down.", "caps": "IN *THIS *WORLD | FLIPS *RULES", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "establishing", "tension": 0.48, "sfx": "whoosh"},
-        {"text": f"Zoe, look at the daylight ledger—every citizen obeys {rules_line} without asking why!", "caps": "DAYLIGHT *LEDGER | WITHOUT *ASKING", "emotion": "curious", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
-        {"text": "Wait—spot that tiny loophole on Todd's keyboard before the studio doors seal?", "caps": "TINY *LOOPHOLE | STUDIO *DOORS", "emotion": "tense", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "todd"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.68, "sfx": None, "action_cue": "keyboard_typing"},
-        {"text": "Three seconds on my timer, Kai—tap the emerald override before the alarm sounds!", "caps": "THREE *SECONDS | EMERALD *OVERRIDE", "emotion": "scared", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "kai", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.88, "sfx": "alarm", "action_cue": "clock_tick_soft"},
-        {"text": "Got it! Look at the coin meters flipping from debt straight into shared credits!", "caps": "COIN *METERS | SHARED *CREDITS", "emotion": "triumph", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe", "liam"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.52, "sfx": "chime", "action_cue": "coins_clink"},
-        {"text": "Actually, Nora built that master loophole specifically for teammates who share credit honestly.", "caps": "BUILT *FOR | *TEAMMATES", "emotion": "twist", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "nora", "kai"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.36, "sfx": "sparkle"},
-        {"text": "Would you crack the code or follow the crowd? Comment below!", "caps": "CRACK *CODE | *COMMENT", "emotion": "warm", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.24, "sfx": None},
+        {"text": f"In this world, {rules_line} controls everything.", "caps": "ONE *SYSTEM | *CONTROLS *ALL", "emotion": "hook", "speaker": "narrator", "line_type": "transition", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "hero_pose", "tension": 0.56, "sfx": "whoosh"},
+        {"text": f"Zoe, check the studio ledger—everyone obeys {rules_line} without reading the rules!", "caps": "STUDIO *LEDGER | *READ *RULES", "emotion": "curious", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "lab_studio", "shot": "two_shot", "tension": 0.52, "sfx": "tick", "action_cue": "paper_rustle"},
+        {"text": "Hold on, Kai—zoom into column four on your tablet! Director Todd hid a tiny loophole.", "caps": "TINY *LOOPHOLE | COLUMN *FOUR", "emotion": "tense", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "todd"], "setting": "lab_studio", "shot": "over_shoulder", "tension": 0.68, "sfx": None, "action_cue": "keyboard_typing"},
+        {"text": "No intern touches the production server before my timer hits zero, understood?", "caps": "PRODUCTION *SERVER | *ZERO", "emotion": "smug", "speaker": "todd", "line_type": "dialogue", "cast": ["todd", "kai", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.78, "sfx": "pop"},
+        {"text": "Wait—ten seconds left on the hall clock, Kai! Tap the emerald override right now!", "caps": "TEN *SECONDS | EMERALD *OVERRIDE", "emotion": "scared", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "kai", "zoe"], "setting": "lab_studio", "shot": "closeup", "tension": 0.90, "sfx": "alarm", "action_cue": "clock_tick_soft"},
+        {"text": "Look out—both studio doors just slammed shut and the lights flickered!", "caps": "DOORS *SLAMMED | *FLICKERED", "emotion": "scared", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "liam"], "setting": "lab_studio", "shot": "medium", "tension": 0.92, "sfx": "bam", "action_cue": "door_open_creak"},
+        {"text": "Don't panic! Nora backed up every credit key inside this paper sketchbook yesterday.", "caps": "PAPER *SKETCHBOOK | *CREDIT *KEY", "emotion": "determined", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "classroom_warm", "shot": "hero_pose", "tension": 0.80, "sfx": None, "action_cue": "chalk_write"},
+        {"text": "Entering the offline cipher—listen to the coin counters flipping green across campus!", "caps": "OFFLINE *CIPHER | *FLIPPING *GREEN", "emotion": "triumph", "speaker": "zoe", "line_type": "dialogue", "cast": ["zoe", "kai", "liam"], "setting": "daylight_town", "shot": "hero_pose", "tension": 0.54, "sfx": "chime", "action_cue": "coins_clink"},
+        {"text": "Actually, Nora wrote that emergency key specifically for teammates who share the win!", "caps": "BUILT *FOR | *TEAMMATES", "emotion": "twist", "speaker": "nora", "line_type": "dialogue", "cast": ["nora", "kai", "zoe"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.36, "sfx": "sparkle"},
+        {"text": "Even Director Todd had to clap when every balance turned fair before lunch.", "caps": "EVERY *BALANCE | TURNED *FAIR", "emotion": "happy", "speaker": "liam", "line_type": "dialogue", "cast": ["liam", "todd", "kai"], "setting": "park_path", "shot": "two_shot", "tension": 0.28, "sfx": None},
+        {"text": "What loophole would YOU test first in this simulation? Comment below!", "caps": "YOUR *LOOPHOLE | *COMMENT", "emotion": "warm", "speaker": "kai", "line_type": "dialogue", "cast": ["kai", "zoe"], "setting": "daylight_town", "shot": "two_shot", "tension": 0.24, "sfx": None},
     ]
 
 
@@ -2573,17 +2582,41 @@ def upload_to_youtube(channel_config, build_result, privacy="unlisted", series_i
         print(f"  [dedup] Notice: duplicate check skipped ({exc})")
 
     desc = sanitize_youtube_description(build_result["description"])
-    raw_tags = [
-        re.sub(r"[\x00-\x1f\x7f<>]", "", str(t)).strip()
-        for t in channel_config.get("tags", [])
-        if str(t).strip()
+    stop_tag_words = {
+        "the", "and", "for", "that", "with", "this", "from", "into", "when",
+        "what", "every", "your", "have", "were", "they", "them", "only",
+        "shorts", "town", "world", "city", "episode", "series",
+    }
+    topic_words = [
+        w.lower()
+        for w in re.findall(r"[A-Za-z0-9]{3,}", str(build_result.get("topic") or title))
+        if w.lower() not in stop_tag_words
     ]
+    fmt_tags = (
+        ["shorts", "youtubeshorts", "animatedshorts", "3danimation", "storytime"]
+        if build_result.get("format") == "short"
+        else ["animatedseries", "3danimation", "storytime", "fullstory"]
+    )
+    raw_candidates = (
+        list(dict.fromkeys(topic_words[:6]))
+        + fmt_tags
+        + [
+            re.sub(r"[\x00-\x1f\x7f<>]", "", str(t)).strip()
+            for t in channel_config.get("tags", [])
+            if str(t).strip()
+        ]
+    )
     tags = []
+    seen_tags = set()
     tag_chars = 0
-    for tag in raw_tags:
+    for tag in raw_candidates:
+        tl = tag.lower()
+        if not tl or tl in seen_tags:
+            continue
         extra = len(tag) + (2 if "," in tag or " " in tag else 0) + (1 if tags else 0)
         if tag_chars + extra > 450:
             break
+        seen_tags.add(tl)
         tags.append(tag)
         tag_chars += extra
     category_id = str(channel_config.get("category_id", "22"))
