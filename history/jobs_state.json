@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T10:47:06.569933+00:00",
+  "updated_at": "2026-12-27T10:49:18.050402+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 37,
+  "total_jobs": 38,
   "counts": {
     "pending": 0,
-    "running": 25,
+    "running": 26,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_a9f809e704de",
+      "channel_id": "backpage",
+      "format": "short",
+      "series_id": "",
+      "episode": 0,
+      "idempotency_key": "backpage:short:2026-12-27:In This Town Compliments Turn To Gold",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/renders/backpage-in-this-town-compliments-turn-to-gold.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/renders/backpage-in-this-town-compliments-turn-to-gold_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/renders/backpage-in-this-town-compliments-turn-to-gold.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/backpage-in-this-town-compliments-turn-to-gold/renders/backpage-in-this-town-compliments-turn-to-gold_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-27T10:39:53.792878+00:00",
+        "story_bible": "2026-12-27T10:40:29.284829+00:00",
+        "script": "2026-12-27T10:40:29.292879+00:00",
+        "continuity": "2026-12-27T10:40:29.299258+00:00",
+        "tts": "2026-12-27T10:41:19.830583+00:00",
+        "words": "2026-12-27T10:41:34.827563+00:00",
+        "mix": "2026-12-27T10:41:39.260550+00:00",
+        "render": "2026-12-27T10:49:05.525675+00:00",
+        "thumbnail": "2026-12-27T10:49:09.247087+00:00",
+        "qa": "2026-12-27T10:49:13.099004+00:00",
+        "upload": "2026-12-27T10:49:18.047783+00:00"
+      },
+      "metadata": {
+        "topic": "In This Town Compliments Turn To Gold",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "gA43aGEMo-Q"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-27T10:39:53.712417+00:00",
+      "updated_at": "2026-12-27T10:49:18.047783+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_57e8136eebc7",
       "channel_id": "promptlogic",
