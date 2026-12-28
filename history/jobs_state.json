@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T13:06:31.279653+00:00",
+  "updated_at": "2026-12-28T08:06:12.718598+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,10 +14,10 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 40,
+  "total_jobs": 41,
   "counts": {
     "pending": 0,
-    "running": 28,
+    "running": 29,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
@@ -195,6 +195,79 @@
       "next_retry_at": null,
       "created_at": "2026-12-28T12:12:28.097323+00:00",
       "updated_at": "2026-12-28T12:46:41.135552+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_c4fb2d080dd9",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "Gridline Academy",
+      "episode": 1,
+      "idempotency_key": "promptlogic:long:2026-12-28:Gridline Academy",
+      "status": "running",
+      "current_stage": "render",
+      "next_stage": "render",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix"
+      ],
+      "remaining_stages": [
+        "render",
+        "thumbnail",
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-28T07:54:34.273112+00:00",
+        "story_bible": "2026-12-28T07:56:30.058345+00:00",
+        "script": "2026-12-28T07:56:30.065055+00:00",
+        "continuity": "2026-12-28T07:56:30.070879+00:00",
+        "tts": "2026-12-28T07:58:04.197254+00:00",
+        "words": "2026-12-28T08:05:27.307938+00:00",
+        "mix": "2026-12-28T08:06:12.715531+00:00"
+      },
+      "metadata": {
+        "topic": "The Unshared Equation on Desk Twelve",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-28T07:54:34.262217+00:00",
+      "updated_at": "2026-12-28T08:06:12.715531+00:00",
       "completed_at": null
     },
     {
