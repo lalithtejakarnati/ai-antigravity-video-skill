@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T08:06:12.718598+00:00",
+  "updated_at": "2026-12-28T08:05:08.408354+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,10 +14,10 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 41,
+  "total_jobs": 42,
   "counts": {
     "pending": 0,
-    "running": 29,
+    "running": 30,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
@@ -268,6 +268,83 @@
       "next_retry_at": null,
       "created_at": "2026-12-28T07:54:34.262217+00:00",
       "updated_at": "2026-12-28T08:06:12.715531+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_d5e5814f38d6",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "The Clockmaker's Ledger",
+      "episode": 5,
+      "idempotency_key": "backpage:long:2026-12-28:The Clockmaker's Ledger",
+      "status": "running",
+      "current_stage": "render",
+      "next_stage": "render",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix"
+      ],
+      "remaining_stages": [
+        "render",
+        "thumbnail",
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-28T07:54:34.517367+00:00",
+        "story_bible": "2026-12-28T07:57:01.417773+00:00",
+        "script": "2026-12-28T07:57:01.424475+00:00",
+        "continuity": "2026-12-28T07:57:01.430437+00:00",
+        "tts": "2026-12-28T07:59:40.796539+00:00",
+        "words": "2026-12-28T08:04:20.665516+00:00",
+        "mix": "2026-12-28T08:05:08.405475+00:00"
+      },
+      "metadata": {
+        "topic": "Before the Last Lantern Burns Out",
+        "style": "block-story",
+        "continuity": {
+          "passed": false,
+          "errors": [
+            "Line 141 contradicts closed event 'Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes | The Clockmaker's Ledger (Ep. 4/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'The clocktower begins its slow, resonant tolling of twelve, signaling not just the end of the day, but the end of the Clockmaker\u2019s secrets.'"
+          ],
+          "warnings": [
+            "Line 141 contradicts closed event 'Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes | The Clockmaker's Ledger (Ep. 4/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago': 'The clocktower begins its slow, resonant tolling of twelve, signaling not just the end of the day, but the end of the Clockmaker\u2019s secrets.'"
+          ]
+        }
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-28T07:54:34.504629+00:00",
+      "updated_at": "2026-12-28T08:05:08.405475+00:00",
       "completed_at": null
     },
     {
