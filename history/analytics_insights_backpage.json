@@ -1,42 +1,42 @@
 {
   "channel_id": "backpage",
-  "generated_at": "2026-12-27T10:39:53.241258+00:00",
-  "total_videos": 68,
-  "verified_public_count": 67,
+  "generated_at": "2026-12-28T12:12:33.232719+00:00",
+  "total_videos": 70,
+  "verified_public_count": 69,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "short": {
-      "count": 35,
-      "total_views": 20211,
-      "total_likes": 240,
-      "avg_views": 577.5,
-      "damped_views": 567.1,
-      "like_rate": 0.0119,
+      "count": 36,
+      "total_views": 20228,
+      "total_likes": 242,
+      "avg_views": 561.9,
+      "damped_views": 550.9,
+      "like_rate": 0.012,
       "avg_retention_pct": null,
-      "score": 634.47
+      "score": 616.85
     },
     "long": {
-      "count": 33,
-      "total_views": 1219,
+      "count": 34,
+      "total_views": 1226,
       "total_likes": 21,
-      "avg_views": 36.9,
-      "damped_views": 33.0,
-      "like_rate": 0.0172,
+      "avg_views": 36.1,
+      "damped_views": 32.2,
+      "like_rate": 0.0171,
       "avg_retention_pct": null,
-      "score": 38.72
+      "score": 37.74
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 39,
-      "total_views": 14850,
-      "total_likes": 150,
-      "avg_views": 380.8,
-      "damped_views": 363.5,
-      "like_rate": 0.0101,
+      "count": 41,
+      "total_views": 14874,
+      "total_likes": 152,
+      "avg_views": 362.8,
+      "damped_views": 345.5,
+      "like_rate": 0.0102,
       "avg_retention_pct": null,
-      "score": 400.26
+      "score": 380.82
     },
     {
       "style": "inside-out",
@@ -162,37 +162,37 @@
       "score": 513.11
     },
     {
-      "theme": "in_this_town_rules",
-      "count": 12,
-      "total_views": 5775,
-      "total_likes": 62,
-      "avg_views": 481.2,
-      "damped_views": 453.8,
-      "like_rate": 0.0107,
-      "avg_retention_pct": null,
-      "score": 502.52
-    },
-    {
       "theme": "in_this_world_rules",
       "count": 10,
-      "total_views": 5117,
-      "total_likes": 39,
-      "avg_views": 511.7,
-      "damped_views": 464.8,
-      "like_rate": 0.0076,
+      "total_views": 5130,
+      "total_likes": 41,
+      "avg_views": 513.0,
+      "damped_views": 466.4,
+      "like_rate": 0.008,
       "avg_retention_pct": null,
-      "score": 500.17
+      "score": 503.65
+    },
+    {
+      "theme": "in_this_town_rules",
+      "count": 13,
+      "total_views": 5777,
+      "total_likes": 62,
+      "avg_views": 444.4,
+      "damped_views": 412.7,
+      "like_rate": 0.0107,
+      "avg_retention_pct": null,
+      "score": 457.02
     },
     {
       "theme": "lies_and_truth",
       "count": 11,
-      "total_views": 3711,
-      "total_likes": 32,
-      "avg_views": 337.4,
-      "damped_views": 281.4,
-      "like_rate": 0.0086,
+      "total_views": 3726,
+      "total_likes": 34,
+      "avg_views": 338.7,
+      "damped_views": 282.9,
+      "like_rate": 0.0091,
       "avg_retention_pct": null,
-      "score": 305.71
+      "score": 308.7
     },
     {
       "theme": "forbidden_warnings",
@@ -207,14 +207,14 @@
     },
     {
       "theme": "category_4",
-      "count": 21,
-      "total_views": 3967,
+      "count": 22,
+      "total_views": 3974,
       "total_likes": 51,
-      "avg_views": 188.9,
-      "damped_views": 143.2,
-      "like_rate": 0.0129,
+      "avg_views": 180.6,
+      "damped_views": 136.3,
+      "like_rate": 0.0128,
       "avg_retention_pct": null,
-      "score": 161.62
+      "score": 153.79
     },
     {
       "theme": "category_8",
@@ -320,35 +320,35 @@
     {
       "tag": "person",
       "count": 1,
-      "total_views": 1246,
+      "total_views": 1248,
       "total_likes": 10,
-      "avg_views": 1246.0,
-      "damped_views": 1246.0,
+      "avg_views": 1248.0,
+      "damped_views": 1248.0,
       "like_rate": 0.008,
       "avg_retention_pct": null,
-      "score": 1346.0
+      "score": 1348.0
     },
     {
       "tag": "string",
       "count": 1,
-      "total_views": 1246,
+      "total_views": 1248,
       "total_likes": 10,
-      "avg_views": 1246.0,
-      "damped_views": 1246.0,
+      "avg_views": 1248.0,
+      "damped_views": 1248.0,
       "like_rate": 0.008,
       "avg_retention_pct": null,
-      "score": 1346.0
+      "score": 1348.0
     },
     {
       "tag": "back",
       "count": 1,
-      "total_views": 1246,
+      "total_views": 1248,
       "total_likes": 10,
-      "avg_views": 1246.0,
-      "damped_views": 1246.0,
+      "avg_views": 1248.0,
+      "damped_views": 1248.0,
       "like_rate": 0.008,
       "avg_retention_pct": null,
-      "score": 1346.0
+      "score": 1348.0
     },
     {
       "tag": "nobody",
@@ -465,7 +465,7 @@
       "title": "Every Person Has A String On Their Back #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 1246,
+      "views": 1248,
       "likes": 10,
       "avg_view_percentage": null,
       "verified_public": true
@@ -492,7 +492,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=363.5, score=400.26).",
+    "Top visual style is 'block-story' (damped_views=345.5, score=380.82).",
     "Highest-performing story motif is 'general' (672.8 avg views across 5 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]

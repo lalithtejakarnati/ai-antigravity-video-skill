@@ -1,8 +1,8 @@
 {
   "channel_id": "backpage",
   "channel_name": "The Back Page",
-  "series_number": 7,
-  "series_id": "backpage_s7_the_clockmaker_s_ledger",
+  "series_number": 1,
+  "series_id": "backpage_s1_the_clockmaker_s_ledger",
   "series_title": "The Clockmaker's Ledger",
   "tone_profile": {
     "aesthetic": "warm mystery amber and twilight slate",
@@ -286,230 +286,36 @@
     },
     {
       "episode": 4,
-      "title": "Twelve Seconds Before the Plaza Freezes",
+      "title": "Midnight Strike at the Amber Plaza",
       "act_role": "Episode 4: Climax & Hard Choices",
-      "summary": "In this town, promises glow gold. Amid rising stakes, The golden thread is taking the entire load of the gear assembly, Leo, which means I cannot move without breaking the promise. Ultimately, Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 5 plays automatically next.",
+      "summary": "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety.",
       "key_events": [
-        "In this town, promises glow gold.",
-        "The golden thread is taking the entire load of the gear assembly, Leo, which means I cannot move without breaking the promise.",
-        "Eleven seconds left on the clock.",
-        "Eight seconds until the final strike.",
-        "Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 5 plays automatically next."
+        "Leo Vance confronts the episode 4 threshold in The Clockmaker's Ledger.",
+        "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety."
       ],
-      "closed_events": [
-        "Episode 4 arc 'Twelve Seconds Before the Plaza Freezes' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 5 plays automatically next.",
-        "Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes): Who forged Councilman Caleb's signature on the original Cedar Creek charter"
-      ],
-      "resolved_plot_points": [
-        "Episode 4 arc 'Twelve Seconds Before the Plaza Freezes' completed: Subscribe to The Back Page and save the The Clockmaker's Ledger playlist so Episode 5 plays automatically next.",
-        "Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes): Who forged Councilman Caleb's signature on the original Cedar Creek charter"
-      ],
-      "dialogue_highlights": [
-        {
-          "speaker": "owen",
-          "emotion": "scared",
-          "text": "Eleven seconds left on the clock."
-        },
-        {
-          "speaker": "owen",
-          "emotion": "scared",
-          "text": "Eight seconds until the final strike."
-        },
-        {
-          "speaker": "owen",
-          "emotion": "scared",
-          "text": "Six seconds left on the clock."
-        },
-        {
-          "speaker": "owen",
-          "emotion": "scared",
-          "text": "Three seconds until we are forgotten."
-        },
-        {
-          "speaker": "owen",
-          "emotion": "scared",
-          "text": "One second until the final strike."
-        }
-      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
       "emotional_arc": {
         "stages": [
-          "hook",
-          "neutral",
-          "tense",
-          "curious",
-          "determined",
-          "scared",
-          "tense",
-          "smug",
-          "determined",
-          "tense",
-          "scared",
-          "determined",
-          "smug",
-          "scared",
-          "determined",
-          "smug",
-          "scared",
-          "determined",
-          "twist",
-          "scared",
-          "determined",
-          "scared",
-          "determined",
-          "scared",
-          "determined",
-          "scared",
-          "smug",
-          "scared",
-          "determined",
-          "scared",
-          "twist",
-          "neutral",
-          "curious",
-          "determined",
-          "curious",
-          "warm",
-          "scared",
-          "happy",
-          "neutral",
-          "determined",
-          "curious",
-          "tense",
-          "scared",
-          "tense",
-          "smug",
-          "determined",
-          "smug",
-          "scared",
-          "tense",
-          "twist",
-          "smug",
-          "scared",
-          "tense",
-          "scared",
-          "tense",
-          "sad",
-          "smug",
-          "determined",
           "tense",
           "scared",
           "sad",
-          "tense",
           "determined",
-          "twist",
-          "determined",
-          "hook",
-          "tense",
-          "determined",
-          "smug",
-          "tense",
-          "twist",
-          "scared",
-          "tense",
-          "scared",
-          "determined",
-          "tense",
-          "sad",
-          "tense",
-          "scared",
-          "sad",
-          "tense",
-          "scared",
-          "smug",
-          "tense",
-          "curious",
-          "warm",
-          "sad",
-          "tense",
-          "warm",
-          "tense",
-          "scared",
-          "determined",
-          "smug",
-          "scared",
-          "tense",
-          "warm",
-          "curious",
-          "tense",
-          "warm",
-          "tense",
-          "determined",
-          "curious",
-          "smug",
-          "triumph",
-          "curious",
-          "warm",
-          "sad",
-          "determined",
-          "happy",
-          "warm",
-          "triumph",
-          "happy",
-          "warm",
-          "determined",
-          "warm",
-          "happy",
-          "triumph",
-          "warm",
-          "determined",
-          "curious",
-          "warm",
-          "happy",
-          "triumph",
-          "warm",
-          "curious",
-          "warm",
-          "happy",
-          "curious",
-          "determined",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "happy",
-          "triumph",
-          "curious",
-          "tense",
-          "warm",
-          "determined",
-          "warm",
-          "tense",
-          "hook",
-          "warm"
+          "twist"
         ],
-        "opening": "hook",
-        "turning_point": "twist",
-        "closing": "warm",
-        "min_tension": 0.2,
-        "peak_tension": 1.0
+        "opening": "tense",
+        "turning_point": "sad",
+        "closing": "twist"
       },
       "characters_featured": [
-        "caleb",
         "leo",
-        "marta",
         "maya",
-        "owen"
+        "owen",
+        "marta",
+        "caleb"
       ],
-      "character_voices": {
-        "leo": "en-US-GuyNeural",
-        "maya": "en-US-AvaNeural",
-        "owen": "en-AU-WilliamMultilingualNeural",
-        "marta": "en-CA-ClaraNeural",
-        "caleb": "en-US-EricNeural"
-      },
-      "status": "completed"
+      "status": "planned"
     },
     {
       "episode": 5,
@@ -546,13 +352,11 @@
     }
   ],
   "unresolved_plot_points": [
-    "How Maya's missing older brother's compass ended up inside Marta's archive",
-    "Why Councilman Caleb ordered the Amber Plaza clockvault sealed before the midnight chime"
+    "Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
+    "Who forged Councilman Caleb's signature on the original Cedar Creek charter",
+    "How Maya's missing older brother's compass ended up inside Marta's archive"
   ],
-  "resolved_plot_points": [
-    "Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes | The Clockmaker's Ledger (Ep. 4/5)): Why the Amber Plaza Clocktower stopped at 11:47 PM twenty years ago",
-    "Resolved in Episode 4 (Twelve Seconds Before the Plaza Freezes): Who forged Councilman Caleb's signature on the original Cedar Creek charter"
-  ],
+  "resolved_plot_points": [],
   "timeline": [
     {
       "episode": 1,
@@ -598,19 +402,14 @@
     },
     {
       "episode": 4,
-      "title": "Twelve Seconds Before the Plaza Freezes",
+      "title": "Midnight Strike at the Amber Plaza",
       "act_role": "Episode 4: Climax & Hard Choices",
-      "status": "completed",
+      "status": "planned",
       "events": [
-        "In this town, promises glow gold.",
-        "The golden thread is taking the entire load of the gear assembly, Leo, which means I cannot move without breaking the promise.",
-        "Eleven seconds left on the clock.",
-        "Eight seconds until the final strike."
+        "Stakes hit breaking point at the clock's final countdown; Leo Vance must choose loyalty over safety."
       ],
       "characters_featured": [
-        "caleb",
         "leo",
-        "marta",
         "maya",
         "owen"
       ]
@@ -632,7 +431,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_1",
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_1",
       "title": "Leo's Midnight Locker Detour",
       "topic": "In this town, dropping a borrowed key after dusk locks your favorite locker until sunrise",
       "hook": "In this town, dropped keys freeze lockers shut.",
@@ -647,7 +446,7 @@
       "prompt_hint": "No prior series lore required; introduce Leo Vance and Maya Chen visually in one second and land a sharp twist."
     },
     {
-      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_2",
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_2",
       "title": "The Backward Stopwatch on Bus Twelve",
       "topic": "In this town, a ticking stopwatch on the morning bus rewinds every spoken excuse by ten seconds",
       "hook": "In this town, excuses rewind the bus clock.",
@@ -662,7 +461,7 @@
       "prompt_hint": "Keep it playful, visual, and completely self-contained for first-time Shorts viewers."
     },
     {
-      "id": "backpage_s7_the_clockmaker_s_ledger_spinoff_3",
+      "id": "backpage_s1_the_clockmaker_s_ledger_spinoff_3",
       "title": "One Chalk Line Across Twilight Plaza",
       "topic": "In this town, nobody may cross a yellow chalk line while holding a secret",
       "hook": "In this town, chalk lines trap hidden secrets.",
@@ -675,28 +474,13 @@
       "parent_episode": 3,
       "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
       "prompt_hint": "Amber lantern twilight palette with clean natural shadows and instant emotional payoff."
-    },
-    {
-      "id": "backpage_s7_the_clockmaker_s_ledger_ep4_spinoff",
-      "title": "Leo's Detour After Twelve Seconds Before the Plaz",
-      "topic": "In this town, one small leftover rule from Twelve Seconds Before the Plaza Freezes catches Leo and Maya off guard",
-      "hook": "In this town, nobody touches that rule twice.",
-      "featured_characters": [
-        "leo",
-        "maya"
-      ],
-      "setting": "twilight_plaza",
-      "standalone_premise": "Standalone 50s episode spin-off: Leo and Maya face an immediate visual rule dilemma inspired by 'Twelve Seconds Before the Plaza Freezes', playable cleanly with zero prior episode context.",
-      "parent_episode": 4,
-      "world_rule": "Every promise spoken beneath the Amber Plaza Clocktower binds a visible golden thread around the speaker's wrist until fulfilled or forgiven.",
-      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "leo": {
       "channel_id": "backpage",
       "character_id": "leo",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Leo Vance",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -727,13 +511,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     },
     "maya": {
       "channel_id": "backpage",
       "character_id": "maya",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Maya Chen",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -764,13 +548,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     },
     "owen": {
       "channel_id": "backpage",
       "character_id": "owen",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Owen Brooks",
       "role": "ally",
       "provider": "edge_tts",
@@ -802,13 +586,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     },
     "marta": {
       "channel_id": "backpage",
       "character_id": "marta",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Old Marta Mercer",
       "role": "mentor",
       "provider": "edge_tts",
@@ -840,13 +624,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     },
     "caleb": {
       "channel_id": "backpage",
       "character_id": "caleb",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Councilman Caleb Thorne",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -877,13 +661,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     },
     "narrator": {
       "channel_id": "backpage",
       "character_id": "narrator",
-      "series_id": "backpage_s7_the_clockmaker_s_ledger",
+      "series_id": "backpage_s1_the_clockmaker_s_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -914,8 +698,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-27T06:58:13.013249+00:00",
-      "updated_at": "2026-12-27T06:58:13.013249+00:00"
+      "created_at": "2026-12-28T12:12:34.377323+00:00",
+      "updated_at": "2026-12-28T12:12:34.377323+00:00"
     }
   }
 }
