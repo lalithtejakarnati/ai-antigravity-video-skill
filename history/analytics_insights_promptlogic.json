@@ -1,8 +1,8 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-28T12:12:27.691945+00:00",
-  "total_videos": 70,
-  "verified_public_count": 70,
+  "generated_at": "2026-12-29T11:30:45.468113+00:00",
+  "total_videos": 71,
+  "verified_public_count": 71,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
@@ -16,27 +16,27 @@
       "score": 12.91
     },
     "short": {
-      "count": 31,
-      "total_views": 6910,
+      "count": 32,
+      "total_views": 6914,
       "total_likes": 66,
-      "avg_views": 222.9,
-      "damped_views": 191.7,
-      "like_rate": 0.0096,
+      "avg_views": 216.1,
+      "damped_views": 185.5,
+      "like_rate": 0.0095,
       "avg_retention_pct": null,
-      "score": 210.04
+      "score": 203.17
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 30,
-      "total_views": 5704,
+      "count": 31,
+      "total_views": 5708,
       "total_likes": 50,
-      "avg_views": 190.1,
-      "damped_views": 155.5,
+      "avg_views": 184.1,
+      "damped_views": 150.3,
       "like_rate": 0.0088,
       "avg_retention_pct": null,
-      "score": 169.13
+      "score": 163.44
     },
     {
       "style": "inside-out",
@@ -141,25 +141,25 @@
   "top_themes": [
     {
       "theme": "in_this_town_rules",
-      "count": 2,
-      "total_views": 2448,
+      "count": 3,
+      "total_views": 2451,
       "total_likes": 15,
-      "avg_views": 1224.0,
-      "damped_views": 1224.0,
+      "avg_views": 817.0,
+      "damped_views": 1098.0,
       "like_rate": 0.0061,
       "avg_retention_pct": null,
-      "score": 1299.0
+      "score": 1165.2
     },
     {
       "theme": "category_1",
       "count": 10,
-      "total_views": 1711,
+      "total_views": 1712,
       "total_likes": 23,
-      "avg_views": 171.1,
-      "damped_views": 106.6,
+      "avg_views": 171.2,
+      "damped_views": 106.8,
       "like_rate": 0.0134,
       "avg_retention_pct": null,
-      "score": 120.96
+      "score": 121.09
     },
     {
       "theme": "money_and_wealth",
@@ -171,17 +171,6 @@
       "like_rate": 0.0064,
       "avg_retention_pct": null,
       "score": 117.0
-    },
-    {
-      "theme": "lies_and_truth",
-      "count": 6,
-      "total_views": 320,
-      "total_likes": 4,
-      "avg_views": 53.3,
-      "damped_views": 39.2,
-      "like_rate": 0.0125,
-      "avg_retention_pct": null,
-      "score": 44.16
     },
     {
       "theme": "sleep_and_midnight",
@@ -204,6 +193,17 @@
       "like_rate": 0.0088,
       "avg_retention_pct": null,
       "score": 36.53
+    },
+    {
+      "theme": "lies_and_truth",
+      "count": 7,
+      "total_views": 323,
+      "total_likes": 4,
+      "avg_views": 46.1,
+      "damped_views": 32.0,
+      "like_rate": 0.0124,
+      "avg_retention_pct": null,
+      "score": 35.96
     },
     {
       "theme": "category_4",
@@ -342,35 +342,35 @@
     {
       "tag": "procrastination",
       "count": 1,
-      "total_views": 543,
+      "total_views": 544,
       "total_likes": 4,
-      "avg_views": 543.0,
-      "damped_views": 543.0,
+      "avg_views": 544.0,
+      "damped_views": 544.0,
       "like_rate": 0.0074,
       "avg_retention_pct": null,
-      "score": 583.0
+      "score": 584.0
     },
     {
       "tag": "spawned",
       "count": 1,
-      "total_views": 543,
+      "total_views": 544,
       "total_likes": 4,
-      "avg_views": 543.0,
-      "damped_views": 543.0,
+      "avg_views": 544.0,
+      "damped_views": 544.0,
       "like_rate": 0.0074,
       "avg_retention_pct": null,
-      "score": 583.0
+      "score": 584.0
     },
     {
       "tag": "clone",
       "count": 1,
-      "total_views": 543,
+      "total_views": 544,
       "total_likes": 4,
-      "avg_views": 543.0,
-      "damped_views": 543.0,
+      "avg_views": 544.0,
+      "damped_views": 544.0,
       "like_rate": 0.0074,
       "avg_retention_pct": null,
-      "score": 583.0
+      "score": 584.0
     },
     {
       "tag": "account",
@@ -463,15 +463,15 @@
       "title": "What If Procrastination Spawned A Clone #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 543,
+      "views": 544,
       "likes": 4,
       "avg_view_percentage": null,
       "verified_public": true
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=155.5, score=169.13).",
-    "Highest-performing story motif is 'in_this_town_rules' (1224.0 avg views across 2 videos).",
+    "Top visual style is 'block-story' (damped_views=150.3, score=163.44).",
+    "Highest-performing story motif is 'in_this_town_rules' (817.0 avg views across 3 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
 }
