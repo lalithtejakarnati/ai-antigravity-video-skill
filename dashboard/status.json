@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T12:17:42.997271+00:00",
+  "generated_at": "2026-12-29T13:59:41.510911+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-30T10:00:00Z",
           "next_local": "2026-12-30 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 1302.3
+          "minutes_until": 1200.3
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-30T11:45:00Z",
           "next_local": "2026-12-30 05:15 PM IST",
           "today_covered": true,
-          "minutes_until": 1407.3
+          "minutes_until": 1305.3
         }
       },
       "series": {
@@ -306,8 +306,8 @@
         "total_videos": 72,
         "shorts_count": 38,
         "long_count": 34,
-        "verified_public_count": 70,
-        "scheduled_waiting_count": 1,
+        "verified_public_count": 71,
+        "scheduled_waiting_count": 0,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
         "total_views": 22137,
@@ -320,12 +320,12 @@
             "title": "Every Mirror In Town Shows Twenty #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-29T12:22:27Z",
             "published_at": "2026-12-29T12:07:36.475409+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-29T12:17:41.872231+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-29T13:59:40.499479+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -1235,7 +1235,7 @@
           "next_utc": "2026-12-29T14:30:00Z",
           "next_local": "2026-12-29 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 132.3
+          "minutes_until": 30.3
         },
         "next_short": {
           "configured": true,
@@ -1243,7 +1243,7 @@
           "next_utc": "2026-12-30T17:00:00Z",
           "next_local": "2026-12-30 10:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1722.3
+          "minutes_until": 1620.3
         }
       },
       "series": {
@@ -1519,7 +1519,7 @@
             "publish_at": "2026-12-29T17:00:00Z",
             "published_at": "2026-12-29T12:16:55.287995+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-29T12:17:41.872231+00:00",
+            "verified_at": "2026-12-29T13:59:40.499479+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -2371,8 +2371,8 @@
   },
   "uploads": {
     "total": 144,
-    "verified_public_count": 141,
-    "scheduled_waiting_count": 2,
+    "verified_public_count": 142,
+    "scheduled_waiting_count": 1,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
@@ -2387,7 +2387,7 @@
         "publish_at": "2026-12-29T17:00:00Z",
         "published_at": "2026-12-29T12:16:55.287995+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-29T12:17:41.872231+00:00",
+        "verified_at": "2026-12-29T13:59:40.499479+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2396,7 +2396,9 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/D7BZ5eLutTs",
         "studio_url": "https://studio.youtube.com/video/D7BZ5eLutTs/edit"
-      },
+      }
+    ],
+    "verified_public": [
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2404,12 +2406,12 @@
         "title": "Every Mirror In Town Shows Twenty #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-29T12:22:27Z",
         "published_at": "2026-12-29T12:07:36.475409+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-29T12:17:41.872231+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-29T13:59:40.499479+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2417,9 +2419,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/pQvCABIWCjQ",
         "studio_url": "https://studio.youtube.com/video/pQvCABIWCjQ/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -3028,27 +3028,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/MkDcfmB50M8",
         "studio_url": "https://studio.youtube.com/video/MkDcfmB50M8/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "zLuAooCFsTY",
-        "title": "In This World Your Shadow Controls You #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-17T11:45:00Z",
-        "published_at": "2026-12-17T10:32:16.354561+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-29T11:30:50.421569+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 1399,
-        "likes": 6,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/zLuAooCFsTY",
-        "studio_url": "https://studio.youtube.com/video/zLuAooCFsTY/edit"
       }
     ],
     "stuck_private": [],
@@ -3065,7 +3044,7 @@
         "publish_at": "2026-12-29T17:00:00Z",
         "published_at": "2026-12-29T12:16:55.287995+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-29T12:17:41.872231+00:00",
+        "verified_at": "2026-12-29T13:59:40.499479+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3082,12 +3061,12 @@
         "title": "Every Mirror In Town Shows Twenty #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-29T12:22:27Z",
         "published_at": "2026-12-29T12:07:36.475409+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-29T12:17:41.872231+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-29T13:59:40.499479+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -4108,10 +4087,10 @@
   },
   "jobs": {
     "summary": {
-      "total": 44,
+      "total": 46,
       "succeeded": 0,
       "failed": 12,
-      "running": 32,
+      "running": 34,
       "retrying": 0
     },
     "active_job": null,
@@ -4288,6 +4267,152 @@
         "next_retry_at": null,
         "created_at": "2026-12-29T11:30:50.866271+00:00",
         "updated_at": "2026-12-29T12:07:36.458737+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_c2b326052036",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "Gridline Academy",
+        "episode": 1,
+        "idempotency_key": "promptlogic:long:2026-12-29:Gridline Academy",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-29T07:59:43.121913+00:00",
+          "story_bible": "2026-12-29T08:00:13.068583+00:00",
+          "script": "2026-12-29T08:00:13.076114+00:00",
+          "continuity": "2026-12-29T08:00:13.082640+00:00",
+          "tts": "2026-12-29T08:01:42.183859+00:00",
+          "words": "2026-12-29T08:10:54.424304+00:00",
+          "mix": "2026-12-29T08:11:34.552684+00:00"
+        },
+        "metadata": {
+          "topic": "The Unshared Equation on Desk Twelve",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-29T07:59:43.111293+00:00",
+        "updated_at": "2026-12-29T08:11:34.552684+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_f53d27198f22",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "The Clockmaker's Ledger",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-29:The Clockmaker's Ledger",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-29T07:59:48.524253+00:00",
+          "story_bible": "2026-12-29T08:00:28.082870+00:00",
+          "script": "2026-12-29T08:00:28.090761+00:00",
+          "continuity": "2026-12-29T08:00:28.096981+00:00",
+          "tts": "2026-12-29T08:03:24.067757+00:00",
+          "words": "2026-12-29T08:07:16.788578+00:00",
+          "mix": "2026-12-29T08:08:00.444057+00:00"
+        },
+        "metadata": {
+          "topic": "Before the Last Lantern Burns Out",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-29T07:59:48.511990+00:00",
+        "updated_at": "2026-12-29T08:08:00.444057+00:00",
         "completed_at": null
       },
       {
@@ -6110,180 +6235,6 @@
         "created_at": "2026-12-23T10:43:00.868437+00:00",
         "updated_at": "2026-12-23T10:52:44.296361+00:00",
         "completed_at": null
-      },
-      {
-        "job_id": "job_1aef8ff847db",
-        "channel_id": "promptlogic",
-        "format": "short",
-        "series_id": "",
-        "episode": 0,
-        "idempotency_key": "promptlogic:short:2026-12-23:You See Floating Prices Over People",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/script.json",
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/promptlogic-you-see-floating-prices-over-people/renders/promptlogic-you-see-floating-prices-over-people_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-23T10:42:43.166158+00:00",
-          "story_bible": "2026-12-23T10:43:23.131115+00:00",
-          "script": "2026-12-23T10:43:23.135314+00:00",
-          "continuity": "2026-12-23T10:43:23.138573+00:00",
-          "tts": "2026-12-23T10:43:27.466041+00:00",
-          "words": "2026-12-23T10:43:36.777996+00:00",
-          "mix": "2026-12-23T10:43:40.359942+00:00",
-          "render": "2026-12-23T10:48:28.771484+00:00",
-          "thumbnail": "2026-12-23T10:48:31.404397+00:00",
-          "qa": "2026-12-23T10:48:34.127978+00:00",
-          "upload": "2026-12-23T10:48:41.882968+00:00"
-        },
-        "metadata": {
-          "topic": "You See Floating Prices Over People",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "y5iIjpUmqIQ"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-23T10:42:43.159298+00:00",
-        "updated_at": "2026-12-23T10:48:41.882968+00:00",
-        "completed_at": null
-      },
-      {
-        "job_id": "job_ce39a73c23df",
-        "channel_id": "backpage",
-        "format": "long",
-        "series_id": "The Clockmaker's Ledger",
-        "episode": 1,
-        "idempotency_key": "backpage:long:2026-12-23:The Clockmaker's Ledger",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/script.json",
-          "narration_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/renders/backpage-the-golden-thread-on-cedar-street.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/renders/backpage-the-golden-thread-on-cedar-street_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/renders/backpage-the-golden-thread-on-cedar-street.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/backpage-the-golden-thread-on-cedar-street/renders/backpage-the-golden-thread-on-cedar-street_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-23T06:59:24.802606+00:00",
-          "story_bible": "2026-12-23T07:00:16.840773+00:00",
-          "script": "2026-12-23T07:00:16.845093+00:00",
-          "continuity": "2026-12-23T07:00:16.848196+00:00",
-          "tts": "2026-12-23T07:01:16.970387+00:00",
-          "words": "2026-12-23T07:03:32.843835+00:00",
-          "mix": "2026-12-23T07:04:00.392357+00:00",
-          "render": "2026-12-23T09:11:45.203659+00:00",
-          "thumbnail": "2026-12-23T09:11:47.876446+00:00",
-          "qa": "2026-12-23T09:12:20.140989+00:00",
-          "upload": "2026-12-23T09:12:39.655254+00:00"
-        },
-        "metadata": {
-          "topic": "The Golden Thread on Cedar Street",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "t7kNENEqrXw"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-23T06:59:24.797033+00:00",
-        "updated_at": "2026-12-23T09:12:39.655254+00:00",
-        "completed_at": null
       }
     ],
     "failed": [
@@ -6701,7 +6652,7 @@
       "next_utc": "2026-12-29T14:30:00Z",
       "next_local": "2026-12-29 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 132.3
+      "minutes_until": 30.3
     },
     {
       "channel_id": "backpage",
@@ -6713,7 +6664,7 @@
       "next_utc": "2026-12-30T10:00:00Z",
       "next_local": "2026-12-30 03:30 PM IST",
       "today_covered": false,
-      "minutes_until": 1302.3
+      "minutes_until": 1200.3
     },
     {
       "channel_id": "backpage",
@@ -6725,7 +6676,7 @@
       "next_utc": "2026-12-30T11:45:00Z",
       "next_local": "2026-12-30 05:15 PM IST",
       "today_covered": true,
-      "minutes_until": 1407.3
+      "minutes_until": 1305.3
     },
     {
       "channel_id": "promptlogic",
@@ -6737,7 +6688,7 @@
       "next_utc": "2026-12-30T17:00:00Z",
       "next_local": "2026-12-30 10:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1722.3
+      "minutes_until": 1620.3
     }
   ],
   "style_winners": {
