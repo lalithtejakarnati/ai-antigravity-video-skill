@@ -573,10 +573,10 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
         <ThreeCanvas
           width={width}
           height={height}
-          dpr={1}
-          shadows="soft"
+          dpr={isWide && durationSeconds > 120 && !thumbnailHeroFraming ? 0.75 : 1}
+          shadows
           gl={{
-            antialias: true,
+            antialias: !(isWide && durationSeconds > 120 && !thumbnailHeroFraming),
             preserveDrawingBuffer: true,
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: lights.exposure,
@@ -598,10 +598,10 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
             intensity={lights.keyIntensity}
             position={lights.keyPos}
             castShadow
-            shadow-mapSize={[1024, 1024]}
-            shadow-bias={-0.0004}
+            shadow-mapSize={[512, 512]}
+            shadow-bias={-0.0005}
             shadow-normalBias={0.025}
-            shadow-radius={3.5}
+            shadow-radius={2.2}
             shadow-camera-left={-12}
             shadow-camera-right={12}
             shadow-camera-top={12}

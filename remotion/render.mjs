@@ -464,6 +464,9 @@ async function main() {
       : typeof frameRange === 'number'
         ? 1
         : composition.durationInFrames;
+    const isLongCI = isCI && aspect === '16:9' && durationSeconds > 120;
+    const effConcurrency =
+      opts.concurrency || (isLongCI ? Math.max(2, Math.min(4, os.cpus().length)) : null);
     let framesRendered = 0;
     const t0 = Date.now();
     await renderMedia({
@@ -474,13 +477,13 @@ async function main() {
       inputProps,
       timeoutInMilliseconds: 120000,
       ...(frameRange !== null ? { frameRange } : {}),
-      crf: opts.draft ? 28 : 18,
-      x264Preset: opts.draft ? 'ultrafast' : 'veryfast',
-      jpegQuality: opts.draft ? 80 : 92,
+      crf: opts.draft ? 28 : isLongCI ? 20 : 18,
+      x264Preset: opts.draft ? 'ultrafast' : isLongCI ? 'superfast' : 'veryfast',
+      jpegQuality: opts.draft ? 80 : isLongCI ? 84 : 92,
       imageFormat: 'jpeg',
       pixelFormat: 'yuv420p',
       overwrite: true,
-      ...(opts.concurrency ? { concurrency: opts.concurrency } : {}),
+      ...(effConcurrency ? { concurrency: effConcurrency } : {}),
       ...(browserExecutable ? { browserExecutable } : {}),
       chromiumOptions,
       onProgress: ({ renderedFrames, encodedFrames }) => {
