@@ -3751,15 +3751,15 @@
     "comments": 0,
     "published_at": "2026-12-30T11:50:55.206843+00:00",
     "publish_at": "2026-12-30T12:05:45Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/633HqxpO4gM",
     "studio_url": "https://studio.youtube.com/video/633HqxpO4gM/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-30T11:51:40.627009+00:00",
+    "verified_at": "2026-12-30T13:46:57.841090+00:00",
     "upload_status": "processed"
   }
 ]

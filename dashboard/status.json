@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T11:51:41.578737+00:00",
+  "generated_at": "2026-12-30T13:46:59.022603+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2026-12-31T10:00:00Z",
           "next_local": "2026-12-31 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 1328.3
+          "minutes_until": 1213.0
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2026-12-31T11:45:00Z",
           "next_local": "2026-12-31 05:15 PM IST",
           "today_covered": true,
-          "minutes_until": 1433.3
+          "minutes_until": 1318.0
         }
       },
       "series": {
@@ -306,8 +306,8 @@
         "total_videos": 73,
         "shorts_count": 39,
         "long_count": 34,
-        "verified_public_count": 71,
-        "scheduled_waiting_count": 1,
+        "verified_public_count": 72,
+        "scheduled_waiting_count": 0,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
         "total_views": 22773,
@@ -320,12 +320,12 @@
             "title": "In This World Lying Shrinks Your Shadow #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2026-12-30T12:05:45Z",
             "published_at": "2026-12-30T11:50:55.206843+00:00",
-            "verified_public": false,
-            "verified_at": "2026-12-30T11:51:40.627009+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2026-12-30T13:46:57.841090+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -1235,7 +1235,7 @@
           "next_utc": "2026-12-30T14:30:00Z",
           "next_local": "2026-12-30 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 158.3
+          "minutes_until": 43.0
         },
         "next_short": {
           "configured": true,
@@ -1243,7 +1243,7 @@
           "next_utc": "2026-12-31T17:00:00Z",
           "next_local": "2026-12-31 10:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1748.3
+          "minutes_until": 1633.0
         }
       },
       "series": {
@@ -1519,7 +1519,7 @@
             "publish_at": "2026-12-30T17:00:00Z",
             "published_at": "2026-12-30T11:33:09.346350+00:00",
             "verified_public": false,
-            "verified_at": "2026-12-30T11:51:40.627009+00:00",
+            "verified_at": "2026-12-30T13:46:57.841090+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -2371,8 +2371,8 @@
   },
   "uploads": {
     "total": 146,
-    "verified_public_count": 143,
-    "scheduled_waiting_count": 2,
+    "verified_public_count": 144,
+    "scheduled_waiting_count": 1,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
@@ -2387,7 +2387,7 @@
         "publish_at": "2026-12-30T17:00:00Z",
         "published_at": "2026-12-30T11:33:09.346350+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-30T11:51:40.627009+00:00",
+        "verified_at": "2026-12-30T13:46:57.841090+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2396,7 +2396,9 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/BOD9mcGznKY",
         "studio_url": "https://studio.youtube.com/video/BOD9mcGznKY/edit"
-      },
+      }
+    ],
+    "verified_public": [
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2404,12 +2406,12 @@
         "title": "In This World Lying Shrinks Your Shadow #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-30T12:05:45Z",
         "published_at": "2026-12-30T11:50:55.206843+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-30T11:51:40.627009+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-30T13:46:57.841090+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2417,9 +2419,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/633HqxpO4gM",
         "studio_url": "https://studio.youtube.com/video/633HqxpO4gM/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -3028,27 +3028,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/xcEeICWM93c",
         "studio_url": "https://studio.youtube.com/video/xcEeICWM93c/edit"
-      },
-      {
-        "channel_id": "promptlogic",
-        "channel_name": "Practical Tech & Career Lab",
-        "video_id": "6Sa5WCUSdIE",
-        "title": "In This World Errors Charge Real Cash #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-17T17:00:00Z",
-        "published_at": "2026-12-17T10:34:22.896350+00:00",
-        "verified_public": true,
-        "verified_at": "2026-12-30T11:09:18.377374+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 376,
-        "likes": 1,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/6Sa5WCUSdIE",
-        "studio_url": "https://studio.youtube.com/video/6Sa5WCUSdIE/edit"
       }
     ],
     "stuck_private": [],
@@ -3065,7 +3044,7 @@
         "publish_at": "2026-12-30T17:00:00Z",
         "published_at": "2026-12-30T11:33:09.346350+00:00",
         "verified_public": false,
-        "verified_at": "2026-12-30T11:51:40.627009+00:00",
+        "verified_at": "2026-12-30T13:46:57.841090+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3082,12 +3061,12 @@
         "title": "In This World Lying Shrinks Your Shadow #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2026-12-30T12:05:45Z",
         "published_at": "2026-12-30T11:50:55.206843+00:00",
-        "verified_public": false,
-        "verified_at": "2026-12-30T11:51:40.627009+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2026-12-30T13:46:57.841090+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -4108,10 +4087,10 @@
   },
   "jobs": {
     "summary": {
-      "total": 48,
+      "total": 50,
       "succeeded": 0,
       "failed": 12,
-      "running": 36,
+      "running": 38,
       "retrying": 0
     },
     "active_job": null,
@@ -4288,6 +4267,152 @@
         "next_retry_at": null,
         "created_at": "2026-12-30T11:09:18.830973+00:00",
         "updated_at": "2026-12-30T11:33:09.336401+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_57560ed3adc3",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "Gridline Academy",
+        "episode": 1,
+        "idempotency_key": "promptlogic:long:2026-12-30:Gridline Academy",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-30T07:46:53.656914+00:00",
+          "story_bible": "2026-12-30T07:50:33.661602+00:00",
+          "script": "2026-12-30T07:50:33.667411+00:00",
+          "continuity": "2026-12-30T07:50:33.672788+00:00",
+          "tts": "2026-12-30T07:55:18.506568+00:00",
+          "words": "2026-12-30T07:58:08.004897+00:00",
+          "mix": "2026-12-30T07:58:44.183627+00:00"
+        },
+        "metadata": {
+          "topic": "The Unshared Equation on Desk Twelve",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-30T07:46:53.644011+00:00",
+        "updated_at": "2026-12-30T07:58:44.183627+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_861a193c7571",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "The Clockmaker's Ledger",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2026-12-30:The Clockmaker's Ledger",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2026-12-30T07:46:51.637312+00:00",
+          "story_bible": "2026-12-30T07:49:42.059400+00:00",
+          "script": "2026-12-30T07:49:42.065251+00:00",
+          "continuity": "2026-12-30T07:49:42.070710+00:00",
+          "tts": "2026-12-30T07:50:19.107287+00:00",
+          "words": "2026-12-30T07:53:08.608292+00:00",
+          "mix": "2026-12-30T07:53:44.262718+00:00"
+        },
+        "metadata": {
+          "topic": "Before the Last Lantern Burns Out",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2026-12-30T07:46:51.622694+00:00",
+        "updated_at": "2026-12-30T07:53:44.262718+00:00",
         "completed_at": null
       },
       {
@@ -6082,180 +6207,6 @@
         "created_at": "2026-12-24T10:50:58.470456+00:00",
         "updated_at": "2026-12-24T11:00:21.484476+00:00",
         "completed_at": null
-      },
-      {
-        "job_id": "job_f62a1e438abe",
-        "channel_id": "promptlogic",
-        "format": "short",
-        "series_id": "",
-        "episode": 0,
-        "idempotency_key": "promptlogic:short:2026-12-24:What If Every Lie Subtracted One Level",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/script.json",
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/renders/promptlogic-what-if-every-lie-subtracted-one-level.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/renders/promptlogic-what-if-every-lie-subtracted-one-level_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/renders/promptlogic-what-if-every-lie-subtracted-one-level.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-every-lie-subtracted-one-level/renders/promptlogic-what-if-every-lie-subtracted-one-level_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-24T10:51:08.065968+00:00",
-          "story_bible": "2026-12-24T10:51:53.067168+00:00",
-          "script": "2026-12-24T10:51:53.070714+00:00",
-          "continuity": "2026-12-24T10:51:53.073758+00:00",
-          "tts": "2026-12-24T10:52:02.502182+00:00",
-          "words": "2026-12-24T10:52:12.155216+00:00",
-          "mix": "2026-12-24T10:52:15.551772+00:00",
-          "render": "2026-12-24T10:57:20.331465+00:00",
-          "thumbnail": "2026-12-24T10:57:22.848305+00:00",
-          "qa": "2026-12-24T10:57:25.559201+00:00",
-          "upload": "2026-12-24T10:57:32.206543+00:00"
-        },
-        "metadata": {
-          "topic": "What If Every Lie Subtracted One Level",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "f_fu9omh9jE"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-24T10:51:08.057848+00:00",
-        "updated_at": "2026-12-24T10:57:32.206543+00:00",
-        "completed_at": null
-      },
-      {
-        "job_id": "job_ec69fb80e697",
-        "channel_id": "backpage",
-        "format": "long",
-        "series_id": "The Clockmaker's Ledger",
-        "episode": 2,
-        "idempotency_key": "backpage:long:2026-12-24:The Clockmaker's Ledger",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/script.json",
-          "narration_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/backpage-three-unopened-envelopes-in-room-nine/renders/backpage-three-unopened-envelopes-in-room-nine_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-24T07:13:57.416804+00:00",
-          "story_bible": "2026-12-24T07:15:28.904511+00:00",
-          "script": "2026-12-24T07:15:28.911864+00:00",
-          "continuity": "2026-12-24T07:15:28.918586+00:00",
-          "tts": "2026-12-24T07:16:02.617018+00:00",
-          "words": "2026-12-24T07:19:04.308236+00:00",
-          "mix": "2026-12-24T07:19:42.438758+00:00",
-          "render": "2026-12-24T10:26:39.570792+00:00",
-          "thumbnail": "2026-12-24T10:26:43.167315+00:00",
-          "qa": "2026-12-24T10:27:20.916817+00:00",
-          "upload": "2026-12-24T10:27:35.856520+00:00"
-        },
-        "metadata": {
-          "topic": "Three Unopened Envelopes in Room Nine",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "tj58wK7VxLA"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-24T07:13:57.381083+00:00",
-        "updated_at": "2026-12-24T10:27:35.856520+00:00",
-        "completed_at": null
       }
     ],
     "failed": [
@@ -6673,7 +6624,7 @@
       "next_utc": "2026-12-30T14:30:00Z",
       "next_local": "2026-12-30 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 158.3
+      "minutes_until": 43.0
     },
     {
       "channel_id": "backpage",
@@ -6685,7 +6636,7 @@
       "next_utc": "2026-12-31T10:00:00Z",
       "next_local": "2026-12-31 03:30 PM IST",
       "today_covered": false,
-      "minutes_until": 1328.3
+      "minutes_until": 1213.0
     },
     {
       "channel_id": "backpage",
@@ -6697,7 +6648,7 @@
       "next_utc": "2026-12-31T11:45:00Z",
       "next_local": "2026-12-31 05:15 PM IST",
       "today_covered": true,
-      "minutes_until": 1433.3
+      "minutes_until": 1318.0
     },
     {
       "channel_id": "promptlogic",
@@ -6709,7 +6660,7 @@
       "next_utc": "2026-12-31T17:00:00Z",
       "next_local": "2026-12-31 10:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1748.3
+      "minutes_until": 1633.0
     }
   ],
   "style_winners": {
