@@ -38,18 +38,65 @@ function shadeHex(hex: string, factor: number): string {
 }
 
 function makeCurvedFacePatch(): THREE.BufferGeometry {
-  const geo = new THREE.PlaneGeometry(0.45, 0.45, 10, 10);
+  const geo = new THREE.PlaneGeometry(0.45, 0.42, 12, 6);
   const pos = geo.attributes.position;
-  const R = 0.35;
+  const R = 0.292;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
-    const y = pos.getY(i);
-    const zCurve = Math.sqrt(Math.max(0.01, R * R - x * x * 0.82 - y * y * 0.52)) - R;
-    pos.setZ(i, zCurve + 0.312);
+    const zCurve = Math.sqrt(Math.max(0.008, R * R - x * x * 0.92)) - R;
+    pos.setZ(i, zCurve + 0.292);
   }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
   return geo;
+}
+
+function makeRoundedBoxGeo(w: number, h: number, d: number, r = 0.028): THREE.BufferGeometry {
+  const bw = Math.max(0.04, w - r * 2);
+  const bh = Math.max(0.04, d - r * 2);
+  const shape = new THREE.Shape();
+  const hw = bw / 2;
+  const hh = bh / 2;
+  const rad = Math.min(r, hw * 0.45, hh * 0.45);
+  shape.moveTo(-hw + rad, -hh);
+  shape.lineTo(hw - rad, -hh);
+  shape.quadraticCurveTo(hw, -hh, hw, -hh + rad);
+  shape.lineTo(hw, hh - rad);
+  shape.quadraticCurveTo(hw, hh, hw - rad, hh);
+  shape.lineTo(-hw + rad, hh);
+  shape.quadraticCurveTo(-hw, hh, -hw, hh - rad);
+  shape.lineTo(-hw, -hh + rad);
+  shape.quadraticCurveTo(-hw, -hh, -hw + rad, -hh);
+  const extrudeH = Math.max(0.02, h - rad * 2);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: extrudeH,
+    bevelEnabled: true,
+    bevelThickness: rad,
+    bevelSize: rad,
+    bevelSegments: 2,
+    curveSegments: 4,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.center();
+  return syncUv2(geo);
+}
+
+function makeRobloxHeadGeo(r = 0.285, h = 0.54): THREE.BufferGeometry {
+  const hh = h / 2;
+  const bev = 0.068;
+  const pts: THREE.Vector2[] = [
+    new THREE.Vector2(0.0, -hh),
+    new THREE.Vector2(r - bev, -hh),
+    new THREE.Vector2(r - bev * 0.28, -hh + bev * 0.28),
+    new THREE.Vector2(r, -hh + bev),
+    new THREE.Vector2(r, hh - bev),
+    new THREE.Vector2(r - bev * 0.28, hh - bev * 0.28),
+    new THREE.Vector2(r - bev, hh),
+    new THREE.Vector2(0.0, hh),
+  ];
+  const geo = new THREE.LatheGeometry(pts, 28);
+  geo.computeVertexNormals();
+  return syncUv2(geo);
 }
 
 function drawContactShadowCanvas(): HTMLCanvasElement {
@@ -416,53 +463,35 @@ function paintFaceCanvas(
       drawLashes(ex, idx === 1);
     });
   } else {
-    // hook, curious, sad, warm, neutral — expressive animated-film sclera + iris + pupil
-    const irisPalette = ['#3B5E8C', '#4D6A3B', '#6B4226', '#2D6A73'];
-    const irisCol = irisPalette[hashString(appearance.id) % irisPalette.length];
+    // hook, curious, sad, warm, neutral — iconic crisp Roblox cartoon glossy eyes with anime shine
     [exL, exR].forEach((ex, idx) => {
-      const rx = emotion === 'curious' && idx === 1 ? 20 : 21;
+      const rx = emotion === 'curious' && idx === 1 ? 15 : 16;
       const ry = emotion === 'curious' && idx === 1 ? 20 : 25;
-      const blinkScaleY = 1 - partialBlink * 0.84;
+      const blinkScaleY = 1 - partialBlink * 0.86;
       const effRy = Math.max(4, ry * blinkScaleY);
       const eyAdj = ey + (emotion === 'sad' ? 4 : 0) + partialBlink * 6;
 
-      // Clean bright sclera + soft shadow outline
-      g.fillStyle = '#FFFFFF';
-      g.strokeStyle = ink;
-      g.lineWidth = 6.5;
-      g.beginPath();
-      g.ellipse(ex, eyAdj, rx, effRy, 0, 0, Math.PI * 2);
-      g.fill();
-      g.stroke();
-
-      if (partialBlink < 0.65) {
-        const irisR = Math.min(13.5, effRy * 0.68);
-        g.fillStyle = irisCol;
-        g.beginPath();
-        g.ellipse(ex + 1, eyAdj + 1, irisR, Math.min(irisR, effRy * 0.82), 0, 0, Math.PI * 2);
-        g.fill();
-
-        g.fillStyle = ink;
-        g.beginPath();
-        g.ellipse(ex + 1, eyAdj + 1, irisR * 0.56, Math.min(irisR * 0.56, effRy * 0.52), 0, 0, Math.PI * 2);
-        g.fill();
-
-        // Crisp upper lid line
+      if (partialBlink >= 0.72) {
         g.strokeStyle = ink;
-        g.lineWidth = 7.5;
+        g.lineWidth = 8.5;
         g.lineCap = 'round';
         g.beginPath();
-        g.moveTo(ex - rx + 1, eyAdj - effRy * 0.45);
-        g.quadraticCurveTo(ex, eyAdj - effRy * 1.05, ex + rx - 1, eyAdj - effRy * 0.45);
+        g.moveTo(ex - 18, eyAdj);
+        g.quadraticCurveTo(ex, eyAdj + 4, ex + 18, eyAdj);
         g.stroke();
+      } else {
+        g.fillStyle = ink;
+        g.beginPath();
+        g.ellipse(ex, eyAdj, rx, effRy, 0, 0, Math.PI * 2);
+        g.fill();
 
-        // Dual glossy specular catchlights
+        // Crisp Roblox glossy shine dots
         g.fillStyle = '#FFFFFF';
         g.beginPath();
-        g.arc(ex - 4, eyAdj - 6 * blinkScaleY, 5.2, 0, Math.PI * 2);
+        g.arc(ex - 5, eyAdj - 7 * blinkScaleY, 5.2, 0, Math.PI * 2);
         g.fill();
         g.beginPath();
-        g.arc(ex + 4.5, eyAdj + 5 * blinkScaleY, 2.6, 0, Math.PI * 2);
+        g.arc(ex + 5.5, eyAdj + 6.5 * blinkScaleY, 2.5, 0, Math.PI * 2);
         g.fill();
       }
       drawLashes(ex, idx === 1);
@@ -640,39 +669,38 @@ export const CastRig: React.FC<CastRigProps> = ({
   // Shared High-Polymesh & Subdivided Geometries (allocated once per mount, disposed cleanly)
   const geos = useMemo(() => {
     return {
-      shadowDisc: new THREE.CircleGeometry(0.64, 24),
-      torso: syncUv2(new THREE.CylinderGeometry(0.36, 0.33, 0.76, 28, 2)),
-      collarBand: new THREE.CylinderGeometry(0.16, 0.20, 0.07, 22),
-      belt: new THREE.CylinderGeometry(0.335, 0.34, 0.075, 24),
+      shadowDisc: new THREE.CircleGeometry(0.68, 24),
+      torso: makeRoundedBoxGeo(0.74, 0.76, 0.40, 0.032),
+      collarBand: new THREE.CylinderGeometry(0.15, 0.19, 0.06, 20),
+      belt: makeRoundedBoxGeo(0.76, 0.08, 0.42, 0.02),
       beltBuckle: new THREE.BoxGeometry(0.11, 0.085, 0.05),
-      neck: new THREE.CylinderGeometry(0.125, 0.145, 0.16, 20),
-      head: syncUv2(new THREE.SphereGeometry(0.315, 28, 20)),
-      ear: new THREE.SphereGeometry(0.065, 14, 10),
-      nose: new THREE.SphereGeometry(0.036, 12, 10),
+      neck: new THREE.CylinderGeometry(0.115, 0.125, 0.14, 18),
+      head: makeRobloxHeadGeo(0.285, 0.54),
       facePlane: makeCurvedFacePatch(),
-      shoulderJoint: new THREE.SphereGeometry(0.138, 16, 12),
-      upperArm: syncUv2(new THREE.CylinderGeometry(0.125, 0.112, 0.34, 18)),
-      elbowJoint: new THREE.SphereGeometry(0.112, 14, 10),
-      forearm: syncUv2(new THREE.CylinderGeometry(0.108, 0.092, 0.28, 18)),
-      palm: new THREE.SphereGeometry(0.102, 16, 12),
-      thumb: new THREE.CylinderGeometry(0.032, 0.028, 0.09, 10),
-      thigh: syncUv2(new THREE.CylinderGeometry(0.145, 0.122, 0.40, 18)),
-      kneeJoint: new THREE.SphereGeometry(0.118, 14, 10),
-      shin: syncUv2(new THREE.CylinderGeometry(0.116, 0.096, 0.30, 18)),
-      shoeUpper: new THREE.SphereGeometry(0.145, 18, 12),
-      shoeToe: new THREE.SphereGeometry(0.135, 16, 12),
-      sole: new THREE.CylinderGeometry(0.155, 0.165, 0.065, 18),
-      hairDome: subdivideAndSmooth(new THREE.SphereGeometry(0.324, 24, 16), 0.014, 13),
-      hairLock: subdivideAndSmooth(new THREE.SphereGeometry(0.13, 16, 12), 0.018, 29),
-      hairBack: subdivideAndSmooth(new THREE.SphereGeometry(0.26, 18, 12), 0.012, 37),
-      hairSide: new THREE.CylinderGeometry(0.088, 0.078, 0.44, 16),
-      hairBun: subdivideAndSmooth(new THREE.SphereGeometry(0.13, 16, 12), 0.012, 41),
-      capDome: new THREE.SphereGeometry(0.33, 24, 16),
-      capBrim: new THREE.CylinderGeometry(0.25, 0.27, 0.035, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
-      glassLens: new THREE.TorusGeometry(0.082, 0.016, 8, 16),
-      glassBridge: new THREE.BoxGeometry(0.08, 0.025, 0.03),
-      headphoneBand: new THREE.TorusGeometry(0.34, 0.032, 8, 20, Math.PI),
-      headphoneCup: new THREE.CylinderGeometry(0.125, 0.125, 0.08, 14),
+      shoulderJoint: new THREE.SphereGeometry(0.095, 14, 10),
+      upperArm: makeRoundedBoxGeo(0.28, 0.35, 0.28, 0.024),
+      elbowJoint: new THREE.SphereGeometry(0.095, 12, 10),
+      forearm: makeRoundedBoxGeo(0.26, 0.31, 0.26, 0.024),
+      palm: makeRoundedBoxGeo(0.24, 0.16, 0.24, 0.022),
+      thumb: new THREE.CylinderGeometry(0.03, 0.026, 0.08, 10),
+      thigh: makeRoundedBoxGeo(0.33, 0.40, 0.34, 0.024),
+      kneeJoint: new THREE.SphereGeometry(0.10, 12, 10),
+      shin: makeRoundedBoxGeo(0.31, 0.31, 0.32, 0.024),
+      shoeUpper: makeRoundedBoxGeo(0.33, 0.12, 0.38, 0.024),
+      shoeToe: makeRoundedBoxGeo(0.31, 0.09, 0.14, 0.02),
+      sole: makeRoundedBoxGeo(0.35, 0.06, 0.41, 0.018),
+      hairDome: subdivideAndSmooth(new THREE.SphereGeometry(0.315, 24, 16), 0.014, 13),
+      hairLock: makeRoundedBoxGeo(0.19, 0.11, 0.22, 0.035),
+      hairBang: makeRoundedBoxGeo(0.58, 0.12, 0.22, 0.038),
+      hairBack: makeRoundedBoxGeo(0.60, 0.42, 0.22, 0.045),
+      hairSide: makeRoundedBoxGeo(0.14, 0.42, 0.28, 0.032),
+      hairBun: subdivideAndSmooth(new THREE.SphereGeometry(0.135, 16, 12), 0.012, 41),
+      capDome: new THREE.SphereGeometry(0.312, 24, 16),
+      capBrim: new THREE.CylinderGeometry(0.24, 0.26, 0.035, 16, 1, false, -Math.PI * 0.42, Math.PI * 0.84),
+      glassLens: new THREE.TorusGeometry(0.078, 0.015, 8, 16),
+      glassBridge: new THREE.BoxGeometry(0.076, 0.024, 0.03),
+      headphoneBand: new THREE.TorusGeometry(0.32, 0.03, 8, 20, Math.PI),
+      headphoneCup: new THREE.CylinderGeometry(0.12, 0.12, 0.075, 14),
       propPhone: new THREE.BoxGeometry(0.17, 0.29, 0.028),
       propScreen: new THREE.BoxGeometry(0.14, 0.24, 0.032),
       propNotebook: new THREE.BoxGeometry(0.28, 0.36, 0.04),
@@ -1185,70 +1213,70 @@ export const CastRig: React.FC<CastRigProps> = ({
       />
 
       <group ref={hipsRef} position={[0, 0.72, 0]}>
-        {/* Sculpted Waist Belt & Buckle (snug to tapered torso waist) */}
-        <mesh geometry={geos.belt} material={mats.darkMat} position={[0, 0.06, 0]} scale={[1.08, 1.0, 0.67]} castShadow />
-        <mesh geometry={geos.beltBuckle} material={mats.goldMat} position={[0, 0.06, 0.225]} />
+        {/* Crisp R6 Waist Belt & Buckle */}
+        <mesh geometry={geos.belt} material={mats.darkMat} position={[0, 0.055, 0]} castShadow />
+        <mesh geometry={geos.beltBuckle} material={mats.goldMat} position={[0, 0.055, 0.205]} />
 
-        {/* Smooth Sculpted Elliptical Torso */}
+        {/* Classic R6 Beveled Blocky Torso */}
         <group ref={torsoRef} position={[0, 0.42, 0]}>
-          <mesh geometry={geos.torso} material={mats.shirtMat} scale={[1.08, 1.0, 0.66]} castShadow receiveShadow />
+          <mesh geometry={geos.torso} material={mats.shirtMat} castShadow receiveShadow />
           <mesh geometry={geos.collarBand} material={mats.trimMat} position={[0, 0.37, 0]} />
 
-          {/* Sculpted 3D Head */}
-          <group ref={headRef} position={[0, 0.69, 0]}>
-            <mesh geometry={geos.neck} material={mats.skinMat} position={[0, -0.29, 0]} />
-            <mesh geometry={geos.head} material={mats.skinMat} scale={[0.98, 1.07, 0.94]} castShadow />
-            {/* 3D Sculpted Ears & Nose Bridge */}
-            <mesh geometry={geos.ear} material={mats.skinMat} position={[-0.30, -0.01, -0.01]} scale={[0.72, 1.05, 0.75]} />
-            <mesh geometry={geos.ear} material={mats.skinMat} position={[0.30, -0.01, -0.01]} scale={[0.72, 1.05, 0.75]} />
-            <mesh geometry={geos.nose} material={mats.skinMat} position={[0, -0.035, 0.302]} scale={[0.8, 0.85, 0.95]} />
-            <mesh geometry={geos.facePlane} material={mats.faceMat} position={[0, 0.015, 0.002]} />
+          {/* Classic R6 Roblox Head & Clean Cartoon Face */}
+          <group ref={headRef} position={[0, 0.68, 0]}>
+            <mesh geometry={geos.neck} material={mats.skinMat} position={[0, -0.28, 0]} />
+            <mesh geometry={geos.head} material={mats.skinMat} castShadow />
+            <mesh geometry={geos.facePlane} material={mats.faceMat} position={[0, -0.01, 0.002]} />
 
-            {/* Solid 3D Hair Crown / Cap — solid sphere dome tucked above hairline so zero crescent gaps or eye clipping */}
+            {/* Stylish Sculpted Roblox Hair Crown + Layered Front Bangs (frames brows cleanly) */}
             {appearance.hairStyle === 'spiky' && (
               <>
-                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.155, -0.08]} scale={[0.99, 0.94, 0.94]} castShadow />
-                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, -0.01, -0.17]} scale={[0.96, 1.0, 0.62]} />
-                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[-0.13, 0.35, 0.06]} scale={[0.85, 1.05, 0.82]} rotation={[0.1, 0, 0.32]} />
-                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[0.11, 0.37, 0.05]} scale={[0.82, 1.1, 0.82]} rotation={[0.1, 0, -0.28]} />
-                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[0, 0.36, 0.10]} scale={[0.9, 0.85, 0.8]} rotation={[0.15, 0, 0]} />
+                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.17, -0.05]} scale={[1.02, 0.82, 1.02]} castShadow />
+                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, 0.02, -0.22]} />
+                <mesh geometry={geos.hairBang} material={mats.hairMat} position={[0, 0.24, 0.18]} rotation={[0.18, 0, -0.08]} castShadow />
+                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[-0.14, 0.26, 0.21]} rotation={[0.26, -0.22, 0.34]} castShadow />
+                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[0.12, 0.27, 0.21]} rotation={[0.24, 0.22, -0.30]} castShadow />
+                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[0.02, 0.34, 0.05]} rotation={[0.1, 0, -0.15]} scale={[1.1, 1.15, 1.1]} />
               </>
             )}
             {appearance.hairStyle === 'bob' && (
               <>
-                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.145, -0.075]} scale={[1.03, 0.98, 0.96]} castShadow />
-                <mesh geometry={geos.hairSide} material={mats.hairMat} position={[-0.27, -0.02, -0.12]} scale={[1.0, 1.08, 1.18]} />
-                <mesh geometry={geos.hairSide} material={mats.hairMat} position={[0.27, -0.02, -0.12]} scale={[1.0, 1.08, 1.18]} />
-                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, -0.02, -0.18]} scale={[1.06, 1.1, 0.68]} />
+                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.16, -0.05]} scale={[1.04, 0.86, 1.02]} castShadow />
+                <mesh geometry={geos.hairBang} material={mats.hairMat} position={[0, 0.23, 0.17]} rotation={[0.20, 0, 0.06]} castShadow />
+                <mesh geometry={geos.hairSide} material={mats.hairMat} position={[-0.27, -0.01, -0.04]} rotation={[0, 0, 0.06]} castShadow />
+                <mesh geometry={geos.hairSide} material={mats.hairMat} position={[0.27, -0.01, -0.04]} rotation={[0, 0, -0.06]} castShadow />
+                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, -0.02, -0.21]} castShadow />
               </>
             )}
             {appearance.hairStyle === 'bun' && (
               <>
-                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.145, -0.08]} scale={[1.0, 0.95, 0.94]} castShadow />
-                <mesh geometry={geos.hairBun} material={mats.hairMat} position={[0, 0.31, -0.26]} scale={[1.0, 0.95, 1.0]} castShadow />
+                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.16, -0.05]} scale={[1.02, 0.84, 1.0]} castShadow />
+                <mesh geometry={geos.hairBang} material={mats.hairMat} position={[0, 0.24, 0.16]} rotation={[0.18, 0, -0.05]} castShadow />
+                <mesh geometry={geos.hairBun} material={mats.hairMat} position={[0, 0.29, -0.28]} castShadow />
               </>
             )}
             {(appearance.hairStyle === 'cap' || appearance.accessory === 'cap') && (
               <>
-                <mesh geometry={geos.capDome} material={mats.trimMat} position={[0, 0.15, -0.05]} scale={[1.02, 0.95, 0.96]} castShadow />
-                <mesh geometry={geos.capBrim} material={mats.trimMat} position={[0, 0.21, 0.25]} rotation={[0.08, 0, 0]} castShadow />
+                <mesh geometry={geos.capDome} material={mats.trimMat} position={[0, 0.15, -0.05]} scale={[1.02, 0.92, 0.98]} castShadow />
+                <mesh geometry={geos.capBrim} material={mats.trimMat} position={[0, 0.20, 0.25]} rotation={[0.08, 0, 0]} castShadow />
               </>
             )}
             {(appearance.hairStyle === 'part' ||
               appearance.hairStyle === 'curly' ||
               appearance.hairStyle === 'short') && (
               <>
-                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.15, -0.08]} scale={[1.0, 0.95, 0.94]} castShadow />
-                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[-0.11, 0.33, 0.08]} scale={[1.0, 0.65, 0.8]} />
-                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, -0.01, -0.17]} scale={[0.98, 1.0, 0.64]} />
+                <mesh geometry={geos.hairDome} material={mats.hairMat} position={[0, 0.165, -0.05]} scale={[1.02, 0.84, 1.0]} castShadow />
+                <mesh geometry={geos.hairBang} material={mats.hairMat} position={[0, 0.23, 0.18]} rotation={[0.22, 0, -0.10]} castShadow />
+                <mesh geometry={geos.hairLock} material={mats.hairMat} position={[-0.16, 0.24, 0.19]} rotation={[0.22, -0.18, 0.22]} />
+                <mesh geometry={geos.hairBack} material={mats.hairMat} position={[0, 0.01, -0.21]} />
               </>
             )}
 
             {/* Glasses Accessory (rounded frames) */}
             {appearance.accessory === 'glasses' && (
-              <group position={[0, 0.05, 0.312]}>
-                <mesh geometry={geos.glassLens} material={mats.darkMat} position={[-0.105, 0, 0]} />
-                <mesh geometry={geos.glassLens} material={mats.darkMat} position={[0.105, 0, 0]} />
+              <group position={[0, 0.04, 0.296]}>
+                <mesh geometry={geos.glassLens} material={mats.darkMat} position={[-0.098, 0, 0]} />
+                <mesh geometry={geos.glassLens} material={mats.darkMat} position={[0.098, 0, 0]} />
                 <mesh geometry={geos.glassBridge} material={mats.darkMat} position={[0, 0.01, 0]} />
               </group>
             )}
@@ -1260,43 +1288,41 @@ export const CastRig: React.FC<CastRigProps> = ({
                 <mesh
                   geometry={geos.headphoneCup}
                   material={mats.trimMat}
-                  position={[-0.33, 0.0, 0]}
+                  position={[-0.305, 0.0, 0]}
                   rotation={[0, 0, Math.PI / 2]}
                 />
                 <mesh
                   geometry={geos.headphoneCup}
                   material={mats.trimMat}
-                  position={[0.33, 0.0, 0]}
+                  position={[0.305, 0.0, 0]}
                   rotation={[0, 0, Math.PI / 2]}
                 />
               </group>
             )}
           </group>
 
-          {/* Left Articulated Arm (Shoulder + Upper Arm + Elbow + Forearm + Hand) */}
-          <group ref={armLRef} position={[-0.45, 0.26, 0]}>
-            <mesh geometry={geos.shoulderJoint} material={mats.sleeveMat} castShadow />
-            <mesh geometry={geos.upperArm} material={mats.sleeveMat} position={[0, -0.17, 0]} castShadow />
-            <group ref={elbowLRef} position={[0, -0.34, 0]}>
+          {/* Left Articulated R6 Arm */}
+          <group ref={armLRef} position={[-0.51, 0.23, 0]}>
+            <mesh geometry={geos.shoulderJoint} material={mats.sleeveMat} position={[0, -0.03, 0]} castShadow />
+            <mesh geometry={geos.upperArm} material={mats.sleeveMat} position={[0, -0.12, 0]} castShadow />
+            <group ref={elbowLRef} position={[0, -0.32, 0]}>
               <mesh geometry={geos.elbowJoint} material={mats.sleeveMat} castShadow />
               <mesh geometry={geos.forearm} material={mats.sleeveMat} position={[0, -0.14, 0]} castShadow />
-              <group position={[0, -0.31, 0]}>
-                <mesh geometry={geos.palm} material={mats.skinMat} scale={[0.92, 1.08, 0.78]} castShadow />
-                <mesh geometry={geos.thumb} material={mats.skinMat} position={[0.07, 0.02, 0.04]} rotation={[0, 0, -0.5]} />
+              <group position={[0, -0.32, 0]}>
+                <mesh geometry={geos.palm} material={mats.skinMat} castShadow />
               </group>
             </group>
           </group>
 
-          {/* Right Articulated Arm + Held Story Prop */}
-          <group ref={armRRef} position={[0.45, 0.26, 0]}>
-            <mesh geometry={geos.shoulderJoint} material={mats.sleeveMat} castShadow />
-            <mesh geometry={geos.upperArm} material={mats.sleeveMat} position={[0, -0.17, 0]} castShadow />
-            <group ref={elbowRRef} position={[0, -0.34, 0]}>
+          {/* Right Articulated R6 Arm + Held Story Prop */}
+          <group ref={armRRef} position={[0.51, 0.23, 0]}>
+            <mesh geometry={geos.shoulderJoint} material={mats.sleeveMat} position={[0, -0.03, 0]} castShadow />
+            <mesh geometry={geos.upperArm} material={mats.sleeveMat} position={[0, -0.12, 0]} castShadow />
+            <group ref={elbowRRef} position={[0, -0.32, 0]}>
               <mesh geometry={geos.elbowJoint} material={mats.sleeveMat} castShadow />
               <mesh geometry={geos.forearm} material={mats.sleeveMat} position={[0, -0.14, 0]} castShadow />
-              <group position={[0, -0.31, 0]}>
-                <mesh geometry={geos.palm} material={mats.skinMat} scale={[0.92, 1.08, 0.78]} castShadow />
-                <mesh geometry={geos.thumb} material={mats.skinMat} position={[-0.07, 0.02, 0.04]} rotation={[0, 0, 0.5]} />
+              <group position={[0, -0.32, 0]}>
+                <mesh geometry={geos.palm} material={mats.skinMat} castShadow />
               </group>
 
               <group ref={propGroupRef} position={[0, -0.38, 0.12]}>
@@ -1376,30 +1402,30 @@ export const CastRig: React.FC<CastRigProps> = ({
           </group>
         </group>
 
-        {/* Left Articulated Leg (Thigh + Knee + Shin + Sculpted Sneaker) */}
-        <group ref={legLRef} position={[-0.20, 0.02, 0]}>
+        {/* Left Articulated R6 Leg */}
+        <group ref={legLRef} position={[-0.19, 0.02, 0]}>
           <mesh geometry={geos.thigh} material={mats.pantsMat} position={[0, -0.18, 0]} castShadow receiveShadow />
           <group ref={kneeLRef} position={[0, -0.34, 0]}>
             <mesh geometry={geos.kneeJoint} material={mats.pantsMat} castShadow />
             <mesh geometry={geos.shin} material={mats.pantsMat} position={[0, -0.15, 0]} castShadow receiveShadow />
-            <group position={[0, -0.31, 0]}>
-              <mesh geometry={geos.shoeUpper} material={mats.shoeMat} position={[0, 0.01, 0.01]} scale={[0.92, 0.72, 1.15]} castShadow receiveShadow />
-              <mesh geometry={geos.shoeToe} material={mats.shoeMat} position={[0, -0.01, 0.13]} scale={[0.9, 0.6, 0.95]} castShadow />
-              <mesh geometry={geos.sole} material={mats.soleMat} position={[0, -0.04, 0.06]} scale={[0.98, 1.0, 1.38]} castShadow receiveShadow />
+            <group position={[0, -0.31, 0.02]}>
+              <mesh geometry={geos.shoeUpper} material={mats.shoeMat} position={[0, 0.01, 0.01]} castShadow receiveShadow />
+              <mesh geometry={geos.shoeToe} material={mats.shoeMat} position={[0, -0.01, 0.14]} castShadow />
+              <mesh geometry={geos.sole} material={mats.soleMat} position={[0, -0.055, 0.02]} castShadow receiveShadow />
             </group>
           </group>
         </group>
 
-        {/* Right Articulated Leg (Thigh + Knee + Shin + Sculpted Sneaker) */}
-        <group ref={legRRef} position={[0.20, 0.02, 0]}>
+        {/* Right Articulated R6 Leg */}
+        <group ref={legRRef} position={[0.19, 0.02, 0]}>
           <mesh geometry={geos.thigh} material={mats.pantsMat} position={[0, -0.18, 0]} castShadow receiveShadow />
           <group ref={kneeRRef} position={[0, -0.34, 0]}>
             <mesh geometry={geos.kneeJoint} material={mats.pantsMat} castShadow />
             <mesh geometry={geos.shin} material={mats.pantsMat} position={[0, -0.15, 0]} castShadow receiveShadow />
-            <group position={[0, -0.31, 0]}>
-              <mesh geometry={geos.shoeUpper} material={mats.shoeMat} position={[0, 0.01, 0.01]} scale={[0.92, 0.72, 1.15]} castShadow receiveShadow />
-              <mesh geometry={geos.shoeToe} material={mats.shoeMat} position={[0, -0.01, 0.13]} scale={[0.9, 0.6, 0.95]} castShadow />
-              <mesh geometry={geos.sole} material={mats.soleMat} position={[0, -0.04, 0.06]} scale={[0.98, 1.0, 1.38]} castShadow receiveShadow />
+            <group position={[0, -0.31, 0.02]}>
+              <mesh geometry={geos.shoeUpper} material={mats.shoeMat} position={[0, 0.01, 0.01]} castShadow receiveShadow />
+              <mesh geometry={geos.shoeToe} material={mats.shoeMat} position={[0, -0.01, 0.14]} castShadow />
+              <mesh geometry={geos.sole} material={mats.soleMat} position={[0, -0.055, 0.02]} castShadow receiveShadow />
             </group>
           </group>
         </group>

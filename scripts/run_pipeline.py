@@ -1379,10 +1379,11 @@ def _generate_gemini_short_script(
         "Strict rules:\n"
         "- Make it 100% understandable to someone who has never seen the long-form series.\n"
         "- LINE 1 MUST start with 'In this town,' or 'In this world,' in 4-7 words setting the rule immediately.\n"
-        "- MULTI-CHARACTER DIALOGUE (>=70%): characters speak directly to each other using explicit 'speaker' character IDs (never a single narrator reading the whole story). Reserve 'narrator' strictly for line 1 hook and brief transitions.\n"
+        "- MULTI-CHARACTER DIALOGUE (>=70%): characters speak directly to each other using explicit 'speaker' character IDs (2-8 word punchy replies like 'Use your words.' / 'Breathe, kid.' / 'We've got you.'). Reserve 'narrator' strictly for line 1 hook and crisp 4-7 word transitions.\n"
         "- NO REPORTING TAGS: write ONLY spoken dialogue in 'text' (never 'Maya warns' or 'Owen whispers').\n"
+        "- RAPID VISUAL CUTS (1.2-2.2s per beat): alternate 'shot' dynamically across 'establishing', 'closeup', 'over_shoulder', 'two_shot', and 'hero_pose' every line with vivid emotion transitions.\n"
         "- CONTEXTUAL ACTION CUES: weave physical actions (footsteps, door, notebook, clock, bell, chalk, keyboard, coins) for foley SFX.\n"
-        "- Write 20 to 25 crisp lines totaling 135 to 170 spoken words (6 to 8 words/line).\n"
+        "- Write 22 to 28 crisp fast-paced lines totaling 140 to 175 spoken words.\n"
         "- Write numbers cleanly the way they are spoken ('one million', 'three AM', 'one hundred dollars').\n"
         "- Avoid generic labels like 'Story 1' or 'Story 2' and avoid neon/cyberpunk aesthetics.\n"
         "- Return ONLY a JSON array of objects with keys:\n"
@@ -1835,11 +1836,11 @@ def generate_channel_script(channel_config, topic_entry, style=None, dry_run=Fal
         except Exception:
             pass
 
-    voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 1.11 if not is_long else 1.07)
+    voice_speed = vcfg.get("speed") or channel_config.get("voice_speed", 1.06 if not is_long else 1.03)
     is_block3d = (style == "block-story")
-    gap = 0.16 if (not is_long and is_block3d) else (0.20 if (is_long and is_block3d) else (0.32 if not is_long else channel_config.get("gap", 0.48)))
-    lead = 0.18 if is_block3d else channel_config.get("lead", 0.45)
-    outro = 0.50 if (not is_long and is_block3d) else (0.90 if not is_long else channel_config.get("outro", 1.0))
+    gap = 0.08 if (not is_long and is_block3d) else (0.12 if (is_long and is_block3d) else (0.20 if not is_long else channel_config.get("gap", 0.25)))
+    lead = 0.10 if is_block3d else channel_config.get("lead", 0.20)
+    outro = 0.35 if (not is_long and is_block3d) else (0.55 if not is_long else channel_config.get("outro", 0.65))
 
     if is_long:
         tags_str = "#stories #animation #inthisworld #inthistown #storytime"

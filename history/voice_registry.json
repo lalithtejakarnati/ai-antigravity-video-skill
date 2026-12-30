@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T11:30:46.444978+00:00",
+  "updated_at": "2026-12-27T10:39:54.151662+00:00",
   "total_characters": 12,
   "characters": [
     {
@@ -16,8 +16,8 @@
       "accent": "en-US",
       "timbre": "rational",
       "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
+      "rate_base_pct": 2,
+      "pitch_base_hz": -5,
       "personality_tags": [
         "antagonist"
       ],
@@ -36,8 +36,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "backpage",
@@ -53,8 +53,8 @@
       "accent": "en-US",
       "timbre": "passion",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 6,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "curious"
       ],
@@ -73,8 +73,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "backpage",
@@ -90,8 +90,8 @@
       "accent": "en-CA",
       "timbre": "friendly_positive",
       "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
+      "rate_base_pct": 1,
+      "pitch_base_hz": -1,
       "personality_tags": [
         "mentor",
         "guarded"
@@ -111,8 +111,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "backpage",
@@ -128,8 +128,8 @@
       "accent": "en-US",
       "timbre": "expressive_caring",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 5,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "sharp"
       ],
@@ -148,8 +148,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "backpage",
@@ -158,15 +158,15 @@
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AndrewNeural",
+      "provider_voice_id": "en-US-AndrewMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
       "gender": "male",
       "age_group": "adult",
       "accent": "en-US",
       "timbre": "warm_confident",
       "pitch_tier": "mid",
-      "rate_base_pct": 7,
-      "pitch_base_hz": 0,
+      "rate_base_pct": 5,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "warm"
       ],
@@ -179,14 +179,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AndrewNeural",
+      "fallback_voice_id": "en-US-AndrewMultilingualNeural",
       "kokoro_fallback_voice": "bm_george",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "backpage",
@@ -202,8 +202,8 @@
       "accent": "en-AU",
       "timbre": "friendly_positive",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 4,
+      "pitch_base_hz": 0,
       "personality_tags": [
         "anxious",
         "humor"
@@ -223,8 +223,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:52.305210+00:00",
-      "updated_at": "2026-12-29T11:30:52.305210+00:00"
+      "created_at": "2026-12-27T10:39:54.143427+00:00",
+      "updated_at": "2026-12-27T10:39:54.143427+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -240,8 +240,8 @@
       "accent": "en-US",
       "timbre": "passion",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 6,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "clever"
       ],
@@ -260,8 +260,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -277,8 +277,8 @@
       "accent": "en-AU",
       "timbre": "friendly_positive",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 4,
+      "pitch_base_hz": 0,
       "personality_tags": [
         "warm",
         "loyal"
@@ -298,8 +298,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -308,15 +308,15 @@
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
-      "provider_voice_id": "en-US-AriaNeural",
+      "provider_voice_id": "en-US-BrianMultilingualNeural",
       "voice_model_id": "ms-edge-neural",
-      "gender": "female",
+      "gender": "male",
       "age_group": "adult",
       "accent": "en-US",
       "timbre": "positive_confident",
       "pitch_tier": "mid",
-      "rate_base_pct": 7,
-      "pitch_base_hz": 0,
+      "rate_base_pct": 5,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "warm"
       ],
@@ -329,14 +329,14 @@
         "twist": "surprised, wide"
       },
       "fallback_provider": "edge_tts",
-      "fallback_voice_id": "en-US-AriaNeural",
+      "fallback_voice_id": "en-US-BrianMultilingualNeural",
       "kokoro_fallback_voice": "af_heart",
       "sample_audio_path": "",
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -352,8 +352,8 @@
       "accent": "en-CA",
       "timbre": "friendly_positive",
       "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
+      "rate_base_pct": 1,
+      "pitch_base_hz": -1,
       "personality_tags": [
         "mentor"
       ],
@@ -372,8 +372,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -389,8 +389,8 @@
       "accent": "en-US",
       "timbre": "rational",
       "pitch_tier": "low",
-      "rate_base_pct": 4,
-      "pitch_base_hz": -2,
+      "rate_base_pct": 2,
+      "pitch_base_hz": -5,
       "personality_tags": [
         "antagonist"
       ],
@@ -409,8 +409,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     },
     {
       "channel_id": "promptlogic",
@@ -426,8 +426,8 @@
       "accent": "en-US",
       "timbre": "expressive_caring",
       "pitch_tier": "mid_high",
-      "rate_base_pct": 8,
-      "pitch_base_hz": 2,
+      "rate_base_pct": 5,
+      "pitch_base_hz": 1,
       "personality_tags": [
         "sharp"
       ],
@@ -446,8 +446,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": true,
       "status": "active",
-      "created_at": "2026-12-29T11:30:46.441416+00:00",
-      "updated_at": "2026-12-29T11:30:46.441416+00:00"
+      "created_at": "2026-12-27T10:40:22.679321+00:00",
+      "updated_at": "2026-12-27T10:40:22.679321+00:00"
     }
   ]
 }

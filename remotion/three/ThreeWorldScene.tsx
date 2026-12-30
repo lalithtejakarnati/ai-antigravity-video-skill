@@ -329,30 +329,32 @@ function computeRawShotState(
     }
   } else if (shotType === 'closeup') {
     const sway =
-      tension > 0.7
-        ? Math.sin(timeSec * 3.1) * 0.018 * tension + Math.cos(timeSec * 1.9) * 0.012 * tension
+      tension > 0.6
+        ? Math.sin(timeSec * 3.4) * 0.016 * tension + Math.cos(timeSec * 2.1) * 0.011 * tension
         : 0;
-    const pushZ = lerp(0.18, -0.08, cubicP);
+    const pushZ = lerp(0.16, -0.14, cubicP);
+    const sideSign = lineIdx % 2 === 0 ? 1 : -1;
     camPos = [
-      heroPos[0] + (isWide ? 0.25 : 0.14) + sway,
-      heroPos[1] + 1.62,
-      heroPos[2] + (isWide ? 3.1 : 3.85) + pushZ,
+      heroPos[0] + sideSign * (isWide ? 0.22 : 0.12) + sway,
+      heroPos[1] + 1.56,
+      heroPos[2] + (isWide ? 2.25 : 2.55) + pushZ,
     ];
-    camLook = [heroPos[0], heroPos[1] + 1.42, heroPos[2]];
-    fov = isWide ? 38 : 46;
+    camLook = [heroPos[0], heroPos[1] + 1.46, heroPos[2]];
+    fov = isWide ? 34 : 40;
   } else if (shotType === 'two_shot') {
-    const driftX = Math.sin((smoothP - 0.5) * 0.9) * (isWide ? 0.32 : 0.18);
-    camPos = [driftX, 1.62, (isWide ? 5.6 : 6.65) - cubicP * 0.18];
-    camLook = [0, isWide ? 1.18 : 1.0, 0.35];
+    const driftX = Math.sin((smoothP - 0.5) * 1.1) * (isWide ? 0.42 : 0.24);
+    camPos = [driftX, 1.56, (isWide ? 4.8 : 5.5) - cubicP * 0.24];
+    camLook = [0, isWide ? 1.24 : 1.12, 0.35];
   } else if (shotType === 'over_shoulder') {
-    const driftX = lerp(0, isWide ? 0.18 : 0.12, smoothP);
-    camPos = [(isWide ? -1.45 : -1.05) + driftX, 1.72, (isWide ? 3.45 : 3.85) - cubicP * 0.14];
-    camLook = [heroPos[0] * 0.5, 1.28, heroPos[2] - 0.2];
+    const driftX = lerp(0, isWide ? 0.22 : 0.15, smoothP);
+    const side = lineIdx % 2 === 0 ? -1 : 1;
+    camPos = [side * (isWide ? 1.32 : 0.96) + driftX, 1.66, (isWide ? 2.95 : 3.25) - cubicP * 0.18];
+    camLook = [heroPos[0] * 0.45, 1.34, heroPos[2] - 0.2];
   } else if (shotType === 'hero_pose') {
-    const arcX = lerp(isWide ? 0.72 : 0.48, isWide ? 0.52 : 0.34, smoothP);
-    camPos = [heroPos[0] + arcX, lerp(0.92, 1.02, cubicP), heroPos[2] + (isWide ? 4.35 : 5.2) - cubicP * 0.22];
-    camLook = [heroPos[0], 1.38, heroPos[2]];
-    fov = isWide ? 40 : 48;
+    const arcX = lerp(isWide ? 0.65 : 0.42, isWide ? 0.42 : 0.26, smoothP);
+    camPos = [heroPos[0] + arcX, lerp(0.84, 0.96, cubicP), heroPos[2] + (isWide ? 3.55 : 4.15) - cubicP * 0.28];
+    camLook = [heroPos[0], 1.42, heroPos[2]];
+    fov = isWide ? 38 : 44;
   } else {
     // medium
     const orbit = Math.sin(smoothP * 0.8 - 0.4) * (isWide ? 0.6 : 0.35);
@@ -516,7 +518,7 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
   const activeSpeakerItem = stagedCast.find((s) => s.isSpeaker);
   const lights = getLightProfile(setting, theme.isDaylight);
 
-  // Analytical Camera/Subject Velocity Motion Blur during whip transitions & sprints (zero render penalty)
+  // Analytical Camera/Subject Velocity Motion Blur + Climax B&W Impact Beat & Light Flicker
   const isTransitionBlur = !thumbnailHeroFraming && activeIdx > 0 && shotElapsed < 0.14;
   const hasRunner = stagedCast.some((s) => s.charPose === 'run');
   const motionBlurPx = isTransitionBlur
@@ -524,6 +526,23 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
     : hasRunner && !thumbnailHeroFraming
       ? 0.45
       : 0;
+
+  const isClimaxImpactWindow =
+    !thumbnailHeroFraming &&
+    (currState.emotion === 'twist' || tension >= 0.88) &&
+    activeIdx >= Math.max(2, lines.length - 3) &&
+    shotElapsed < 0.34;
+  const isLightFlicker =
+    !thumbnailHeroFraming &&
+    currState.emotion === 'tense' &&
+    tension >= 0.72 &&
+    ((shotElapsed >= 0.06 && shotElapsed <= 0.14) || (shotElapsed >= 0.22 && shotElapsed <= 0.29));
+
+  const filterParts: string[] = [];
+  if (motionBlurPx > 0) filterParts.push(`blur(${motionBlurPx}px)`);
+  if (isClimaxImpactWindow) filterParts.push('grayscale(100%) contrast(155%) brightness(1.12)');
+  else if (isLightFlicker) filterParts.push('brightness(0.68) contrast(115%)');
+  const canvasFilter = filterParts.length > 0 ? filterParts.join(' ') : undefined;
 
   const castTracks = useMemo(
     () =>
@@ -543,8 +562,12 @@ export const ThreeWorldScene: React.FC<ThreeWorldSceneProps> = (props) => {
         style={{
           width: '100%',
           height: '100%',
-          filter: motionBlurPx > 0 ? `blur(${motionBlurPx}px)` : undefined,
-          transform: motionBlurPx > 0.6 ? 'scale(1.012)' : undefined,
+          filter: canvasFilter,
+          transform: isClimaxImpactWindow
+            ? 'scale(1.035)'
+            : motionBlurPx > 0.6
+              ? 'scale(1.012)'
+              : undefined,
         }}
       >
         <ThreeCanvas

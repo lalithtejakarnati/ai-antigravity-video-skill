@@ -67,9 +67,9 @@ _KOKORO_CACHE = {}
 # resolve_voice_config for precedence: explicit requested_* > channel_config
 # overrides > channel/format natural profile > these VIRAL_* defaults.
 VIRAL_VOICE = "en-US-AndrewMultilingualNeural"
-VIRAL_RATE = "+2%"
+VIRAL_RATE = "+5%"
 VIRAL_PITCH = "+1Hz"
-VIRAL_SPEED = 1.02  # natural conversational cadence (no chipmunk pitch shift)
+VIRAL_SPEED = 1.05  # punchy natural storytelling cadence (no chipmunk pitch shift)
 
 # Edge-TTS prosody bounds. Pitch is normalised to [-25, +25] Hz (the old
 # [-10, +10] Hz clamp silently truncated the viral +18Hz); per-line expressive
@@ -1305,7 +1305,7 @@ def _normalize_cast_voice_spec(
         pass  # Keep per-character IDs unless already mapped to that provider
 
     if rate_base is None:
-        rate_base = int(default_rate_pct) if (cid == "narrator" and vid == default_voice) else 2
+        rate_base = int(default_rate_pct) if (cid == "narrator" and vid == default_voice) else 5
     if pitch_base is None:
         pitch_base = int(default_pitch_hz) if (cid == "narrator" and vid == default_voice) else 0
 
@@ -1872,39 +1872,39 @@ def resolve_voice_config(channel_id=None, fmt="short", style=None, requested_voi
     if is_long:
         if cid in ("backpage", "onthebackpage"):
             voice = _safe_cfg_val(channel_config, "long_voice") or "en-US-AndrewMultilingualNeural"
-            rate = _safe_cfg_val(channel_config, "long_rate") or "+0%"
+            rate = _safe_cfg_val(channel_config, "long_rate") or "+3%"
             pitch = _safe_cfg_val(channel_config, "long_pitch") or "+1Hz"
-            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.00
+            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.03
             kokoro_voice = "am_michael"
             desc = "warm, natural human storyteller (The Back Page Long-Form)"
         elif cid in ("promptlogic", "promptlogiclab"):
             voice = _safe_cfg_val(channel_config, "long_voice") or "en-US-BrianMultilingualNeural"
-            rate = _safe_cfg_val(channel_config, "long_rate") or "+0%"
+            rate = _safe_cfg_val(channel_config, "long_rate") or "+3%"
             pitch = _safe_cfg_val(channel_config, "long_pitch") or "+1Hz"
-            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.00
+            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.03
             kokoro_voice = "am_adam"
             desc = "clear, conversational host (Prompt & Logic Lab Long-Form)"
         else:
             voice = _safe_cfg_val(channel_config, "long_voice") or requested_voice or VIRAL_VOICE
-            rate = _safe_cfg_val(channel_config, "long_rate") or "+0%"
+            rate = _safe_cfg_val(channel_config, "long_rate") or "+3%"
             pitch = _safe_cfg_val(channel_config, "long_pitch") or VIRAL_PITCH
-            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.00
+            speed = _safe_cfg_val(channel_config, "long_voice_speed") or 1.03
             kokoro_voice = "am_michael"
             desc = "natural long-form storyteller"
     else:
         # Shorts (--format short)
         if cid in ("backpage", "onthebackpage"):
             voice = _safe_cfg_val(channel_config, "shorts_voice") or "en-US-AndrewMultilingualNeural"
-            rate = _safe_cfg_val(channel_config, "shorts_rate") or "+3%"
+            rate = _safe_cfg_val(channel_config, "shorts_rate") or "+6%"
             pitch = _safe_cfg_val(channel_config, "shorts_pitch") or "+1Hz"
-            speed = _safe_cfg_val(channel_config, "shorts_voice_speed") or 1.03
+            speed = _safe_cfg_val(channel_config, "shorts_voice_speed") or 1.06
             kokoro_voice = "am_michael"
             desc = "natural engaging storyteller (The Back Page Shorts)"
         elif cid in ("promptlogic", "promptlogiclab"):
             voice = _safe_cfg_val(channel_config, "shorts_voice") or "en-US-BrianMultilingualNeural"
-            rate = _safe_cfg_val(channel_config, "shorts_rate") or "+3%"
+            rate = _safe_cfg_val(channel_config, "shorts_rate") or "+6%"
             pitch = _safe_cfg_val(channel_config, "shorts_pitch") or "+1Hz"
-            speed = _safe_cfg_val(channel_config, "shorts_voice_speed") or 1.03
+            speed = _safe_cfg_val(channel_config, "shorts_voice_speed") or 1.06
             kokoro_voice = "am_adam"
             desc = "crisp, friendly conversational host (Prompt & Logic Lab Shorts)"
         else:
@@ -2158,7 +2158,7 @@ def main():
     ]
 
     turn_results = batch_stats.get('turn_results') or {}
-    out = [np.zeros(int(S.get('lead', 0.4) * SR))]; t = len(out[0]) / SR; lines = [None] * len(script_lines)
+    out = [np.zeros(int(float(S.get('lead', 0.12)) * SR))]; t = len(out[0]) / SR; lines = [None] * len(script_lines)
     for idx, g in enumerate(groups):
         expr_cfg = group_exprs[idx]
         t_res = turn_results.get(idx) or {
@@ -2215,9 +2215,9 @@ def main():
                 'scene_id': scene_id,
             }
             print(f'{i:2d} {lines[i]["start"]:6.2f}-{lines[i]["end"]:6.2f} [{expr_cfg["expr"]:13s}] ({used_provider}:{used_voice_id}) {ln_raw["text"]}', flush=True)
-        gap = np.zeros(int(float(script_lines[g[-1]].get('gap', S.get('gap', 0.3))) * SR))
+        gap = np.zeros(int(float(script_lines[g[-1]].get('gap', S.get('gap', 0.10))) * SR))
         out += [x, gap]; t += (len(x) + len(gap)) / SR
-    outro = np.zeros(int(float(S.get('outro', 0.9)) * SR)); out.append(outro)
+    outro = np.zeros(int(float(S.get('outro', 0.35)) * SR)); out.append(outro)
     y = np.concatenate(out); y = y / (np.abs(y).max() + 1e-9) * 0.9
     (P / 'data').mkdir(exist_ok=True)
     wavfile.write(P / 'data/narration.wav', SR, (y * 32767).astype(np.int16))

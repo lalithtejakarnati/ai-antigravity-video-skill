@@ -53,9 +53,9 @@ _spec.loader.exec_module(voice)
 
 def test_viral_constants():
     assert voice.VIRAL_VOICE == "en-US-AndrewMultilingualNeural"
-    assert voice.VIRAL_RATE == "+2%"
+    assert voice.VIRAL_RATE == "+5%"
     assert voice.VIRAL_PITCH == "+1Hz"
-    assert voice.VIRAL_SPEED == 1.02
+    assert voice.VIRAL_SPEED == 1.05
 
 
 # ------------------------------------------------------- _normalize_edge_prosody
@@ -88,12 +88,12 @@ RETURN_KEYS = {"voice", "rate", "pitch", "speed", "kokoro_voice", "description"}
 @pytest.mark.parametrize(
     ("channel_id", "fmt", "expected_voice", "expected_rate", "expected_pitch", "expected_speed"),
     [
-        (None, "short", "en-US-AndrewMultilingualNeural", "+2%", "+1Hz", 1.02),
-        (None, "long", "en-US-AndrewMultilingualNeural", "+0%", "+1Hz", 1.00),
-        ("backpage", "short", "en-US-AndrewMultilingualNeural", "+3%", "+1Hz", 1.03),
-        ("onthebackpage", "long", "en-US-AndrewMultilingualNeural", "+0%", "+1Hz", 1.00),
-        ("promptlogic", "short", "en-US-BrianMultilingualNeural", "+3%", "+1Hz", 1.03),
-        ("promptlogiclab", "long", "en-US-BrianMultilingualNeural", "+0%", "+1Hz", 1.00),
+        (None, "short", "en-US-AndrewMultilingualNeural", "+5%", "+1Hz", 1.05),
+        (None, "long", "en-US-AndrewMultilingualNeural", "+3%", "+1Hz", 1.03),
+        ("backpage", "short", "en-US-AndrewMultilingualNeural", "+6%", "+1Hz", 1.06),
+        ("onthebackpage", "long", "en-US-AndrewMultilingualNeural", "+3%", "+1Hz", 1.03),
+        ("promptlogic", "short", "en-US-BrianMultilingualNeural", "+6%", "+1Hz", 1.06),
+        ("promptlogiclab", "long", "en-US-BrianMultilingualNeural", "+3%", "+1Hz", 1.03),
     ],
 )
 def test_resolve_defaults_are_natural(channel_id, fmt, expected_voice, expected_rate, expected_pitch, expected_speed):
@@ -108,19 +108,19 @@ def test_resolve_defaults_are_natural(channel_id, fmt, expected_voice, expected_
 CHANNEL_CONFIGS = [
     {
         "id": "backpage",
-        "voice": "en-US-AndrewMultilingualNeural", "voice_speed": 1.02,
-        "shorts_voice": "en-US-AndrewMultilingualNeural", "shorts_rate": "+3%",
-        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.03,
-        "long_voice": "en-US-AndrewMultilingualNeural", "long_rate": "+0%",
-        "long_pitch": "+1Hz", "long_voice_speed": 1.00,
+        "voice": "en-US-AndrewMultilingualNeural", "voice_speed": 1.05,
+        "shorts_voice": "en-US-AndrewMultilingualNeural", "shorts_rate": "+6%",
+        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.06,
+        "long_voice": "en-US-AndrewMultilingualNeural", "long_rate": "+3%",
+        "long_pitch": "+1Hz", "long_voice_speed": 1.03,
     },
     {
         "id": "promptlogic",
-        "voice": "en-US-BrianMultilingualNeural", "voice_speed": 1.02,
-        "shorts_voice": "en-US-BrianMultilingualNeural", "shorts_rate": "+3%",
-        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.03,
-        "long_voice": "en-US-BrianMultilingualNeural", "long_rate": "+0%",
-        "long_pitch": "+1Hz", "long_voice_speed": 1.00,
+        "voice": "en-US-BrianMultilingualNeural", "voice_speed": 1.05,
+        "shorts_voice": "en-US-BrianMultilingualNeural", "shorts_rate": "+6%",
+        "shorts_pitch": "+1Hz", "shorts_voice_speed": 1.06,
+        "long_voice": "en-US-BrianMultilingualNeural", "long_rate": "+3%",
+        "long_pitch": "+1Hz", "long_voice_speed": 1.03,
     },
 ]
 
@@ -134,11 +134,11 @@ def test_resolve_uses_natural_channel_config(fmt, channel_config):
     assert cfg["voice"] == expected_voice
     assert cfg["pitch"] == "+1Hz"
     if fmt == "short":
+        assert cfg["rate"] == "+6%"
+        assert cfg["speed"] == 1.06
+    else:
         assert cfg["rate"] == "+3%"
         assert cfg["speed"] == 1.03
-    else:
-        assert cfg["rate"] == "+0%"
-        assert cfg["speed"] == 1.00
 
 
 @pytest.mark.parametrize("fmt", ["short", "long"])
@@ -164,9 +164,9 @@ def test_resolve_explicit_voice_only_keeps_natural_rate_pitch():
     """Explicit overrides are per-dimension: voice only -> natural channel rate/pitch stay."""
     cfg = voice.resolve_voice_config(fmt="long", requested_voice="en-US-BrianMultilingualNeural")
     assert cfg["voice"] == "en-US-BrianMultilingualNeural"
-    assert cfg["rate"] == "+0%"
+    assert cfg["rate"] == "+3%"
     assert cfg["pitch"] == "+1Hz"
-    assert cfg["speed"] == 1.00
+    assert cfg["speed"] == 1.03
 
 
 def test_resolve_explicit_rate_derives_consistent_speed():

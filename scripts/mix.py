@@ -69,7 +69,7 @@ cj: dict = {}
 script: dict = {}
 
 # ---------- Viral SFX path (pure helpers: stdlib only, no I/O beyond stat) ----------
-BGM_VOLUME = 0.22
+BGM_VOLUME = 0.18
 BAM_VOLUME = 0.85
 HUSS_VOLUME = 0.0
 
@@ -880,7 +880,7 @@ def build_viral_mix_command(
         f'{mix_inputs}amix=inputs={len(labels)}:duration=first:dropout_transition=0:normalize=0[mixraw]'
     )
     if apply_loudnorm:
-        filters.append(f'[mixraw]loudnorm=I=-14:TP=-2.0:LRA=9,aresample={SR},alimiter=limit=0.89[out]')
+        filters.append(f'[mixraw]loudnorm=I=-16:TP=-1.5:LRA=7,aresample={SR},alimiter=limit=0.89[out]')
     else:
         filters.append('[mixraw]alimiter=limit=0.89[out]')
 

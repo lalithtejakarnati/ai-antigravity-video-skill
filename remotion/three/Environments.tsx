@@ -450,7 +450,7 @@ export const Environments: React.FC<EnvironmentProps> = ({ setting, theme, timeS
       busFloor: phys({ color: '#334155', roughness: 0.72, aoMap: roadPBR.aoMap }),
       busSeat: phys({ color: '#2563EB', roughness: 0.62, sheen: 0.3 }),
       busRail: phys({ color: '#CBD5E1', roughness: 0.2, metalness: 0.82, clearcoat: 0.8, envMapIntensity: 1.4 }),
-      cobble: phys({ map: cobblePBR.map, normalMap: cobblePBR.normalMap, normalScale: new THREE.Vector2(1.15, 1.15), roughnessMap: cobblePBR.roughnessMap, aoMap: cobblePBR.aoMap, aoMapIntensity: 0.85, roughness: 0.64, clearcoat: 0.28, clearcoatRoughness: 0.35 }),
+      cobble: phys({ map: cobblePBR.map, normalMap: cobblePBR.normalMap, normalScale: new THREE.Vector2(0.32, 0.32), roughnessMap: cobblePBR.roughnessMap, aoMap: cobblePBR.aoMap, aoMapIntensity: 0.55, roughness: 0.86, clearcoat: 0.08, clearcoatRoughness: 0.55 }),
       brickSlate: phys({ map: brickSlatePBR.map, normalMap: brickSlatePBR.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughnessMap: brickSlatePBR.roughnessMap, aoMap: brickSlatePBR.aoMap, aoMapIntensity: 0.82, roughness: 0.78 }),
       brickWarm: phys({ map: brickWarmPBR.map, normalMap: brickWarmPBR.normalMap, normalScale: new THREE.Vector2(1.1, 1.1), roughnessMap: brickWarmPBR.roughnessMap, aoMap: brickWarmPBR.aoMap, aoMapIntensity: 0.82, roughness: 0.78 }),
       moonCream: basic({ color: '#FEF3C7' }),

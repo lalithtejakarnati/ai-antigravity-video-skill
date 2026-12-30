@@ -48,62 +48,63 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
   const isWide = width > height;
   const elapsed = Math.max(0, timeSec - active.s);
   const popScale =
-    elapsed < 0.08
-      ? interpolate(elapsed, [0, 0.08], [0.84, 1.04], {
+    elapsed < 0.07
+      ? interpolate(elapsed, [0, 0.07], [0.88, 1.05], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         })
-      : elapsed < 0.14
-        ? interpolate(elapsed, [0.08, 0.14], [1.04, 1.0], {
+      : elapsed < 0.13
+        ? interpolate(elapsed, [0.07, 0.13], [1.05, 1.0], {
             extrapolateLeft: 'clamp',
             extrapolateRight: 'clamp',
           })
         : 1.0;
 
-  // Responsive typography + strict safe width clamping (max 84% frame width for 16:9 & 9:16)
-  const maxWidthPx = Math.round(width * 0.84);
-  const layoutMaxWidthPx = Math.floor(maxWidthPx / 1.04);
-  const baseFontSize = isWide ? 68 : 78;
+  // Responsive punchy lower-third typography (clean bold text with heavy ink outline, no boxed pills)
+  const maxWidthPx = Math.round(width * 0.86);
+  const layoutMaxWidthPx = Math.floor(maxWidthPx / 1.05);
+  const baseFontSize = isWide ? 72 : 84;
   const fullText = active.words.map((w) => w.txt).join(' ');
   const longestWordLen = active.words.reduce((mx, w) => Math.max(mx, w.txt.length), 1);
   const estimatedWidth = Math.max(
     1,
-    fullText.length * baseFontSize * 0.66,
+    fullText.length * baseFontSize * 0.64,
     longestWordLen * baseFontSize * 0.72
   );
   const fitScale = Math.min(1, layoutMaxWidthPx / estimatedWidth);
-  const fontSize = Math.max(32, Math.round(baseFontSize * fitScale));
-  const strokePx = Math.max(7, Math.round(fontSize * 0.20));
-  const bottomSafePx = isWide ? Math.round(height * 0.085) : Math.round(height * 0.165);
+  const fontSize = Math.max(34, Math.round(baseFontSize * fitScale));
+  const strokePx = Math.max(8, Math.round(fontSize * 0.22));
+  const bottomSafePx = isWide ? Math.round(height * 0.09) : Math.round(height * 0.235);
 
-  // Subtle speaker badge chip for non-narrator dialogue lines
+  // Speaker color coding (clean visual speaker distinction without dark floating pills)
   const activeLine = script?.lines?.[active.line];
   const rawSpeakerId = String(activeLine?.character_id || activeLine?.speaker || '').trim();
+  const speakerLow = rawSpeakerId.toLowerCase();
   const lineType = String(activeLine?.line_type || '').trim().toLowerCase();
-  const isNarrator =
-    !rawSpeakerId || rawSpeakerId.toLowerCase() === 'narrator' || lineType === 'narration';
+  const isNarrator = !speakerLow || speakerLow === 'narrator' || lineType === 'narration';
 
-  let speakerFirstName = '';
-  let speakerAccentColor = theme.accent;
+  let baseWordColor = '#FFFFFF';
   if (!isNarrator) {
     const resolvedBible = storyBible ?? script?.story_bible ?? null;
     const resolvedChannel = channelId ?? script?.channel;
     const app = resolveCharacterAppearance(rawSpeakerId, resolvedBible, resolvedChannel);
-    const rawDisplay = String(activeLine?.speaker_name || app.name || rawSpeakerId).trim();
-    const tokens = rawDisplay.split(/\s+/).filter(Boolean);
-    const TITLES = new Set(['old', 'councilman', 'director', 'dr.', 'dr', 'prof.', 'prof', 'elder', 'mr.', 'ms.', 'mrs.']);
-    const picked =
-      tokens.length > 1 && TITLES.has(tokens[0].toLowerCase()) ? tokens[1] : (tokens[0] || '');
-    if (picked && picked.toLowerCase() !== 'narrator') {
-      speakerFirstName = picked;
-      speakerAccentColor = app.jacket || app.shirt || theme.accent;
+    const roleLow = String(app.role || '').toLowerCase();
+    if (
+      roleLow.includes('antagonist') ||
+      speakerLow === 'caleb' ||
+      speakerLow === 'todd' ||
+      speakerLow === 'demon' ||
+      speakerLow === 'hunter'
+    ) {
+      baseWordColor = '#F87171';
+    } else if (roleLow.includes('mentor') || speakerLow === 'marta' || speakerLow === 'nora') {
+      baseWordColor = '#7DD3FC';
+    } else if (roleLow.includes('protagonist') || speakerLow === 'leo' || speakerLow === 'kai') {
+      baseWordColor = '#FFFFFF';
+    } else {
+      baseWordColor = '#FACC15';
     }
   }
-
-  const badgeFontSize = Math.max(16, Math.round((isWide ? 24 : 26) * Math.max(0.82, fitScale)));
-  const badgeDotSize = Math.max(8, Math.round(badgeFontSize * 0.44));
-  const badgePadY = Math.max(4, Math.round(badgeFontSize * 0.26));
-  const badgePadX = Math.max(10, Math.round(badgeFontSize * 0.62));
 
   return (
     <div
@@ -116,57 +117,12 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
         flexDirection: 'column',
         justifyContent: 'flex-end',
         alignItems: 'center',
-        gap: `${Math.round(fontSize * 0.16)}px`,
         pointerEvents: 'none',
-        paddingLeft: Math.round(width * 0.08),
-        paddingRight: Math.round(width * 0.08),
+        paddingLeft: Math.round(width * 0.07),
+        paddingRight: Math.round(width * 0.07),
         boxSizing: 'border-box',
       }}
     >
-      {speakerFirstName ? (
-        <div
-          style={{
-            maxWidth: `${maxWidthPx}px`,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: `${Math.round(badgeFontSize * 0.4)}px`,
-            backgroundColor: 'rgba(18, 22, 30, 0.78)',
-            border: `1.5px solid ${speakerAccentColor}`,
-            borderRadius: '999px',
-            padding: `${badgePadY}px ${badgePadX}px`,
-            boxShadow: '0 4px 12px rgba(10, 12, 18, 0.42)',
-            boxSizing: 'border-box',
-            overflow: 'hidden',
-          }}
-        >
-          <span
-            style={{
-              width: `${badgeDotSize}px`,
-              height: `${badgeDotSize}px`,
-              borderRadius: '50%',
-              backgroundColor: speakerAccentColor,
-              flexShrink: 0,
-            }}
-          />
-          <span
-            style={{
-              fontFamily:
-                'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-              fontWeight: 800,
-              fontSize: `${badgeFontSize}px`,
-              lineHeight: 1.1,
-              color: '#F8FAFC',
-              letterSpacing: '0.04em',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {speakerFirstName}
-          </span>
-        </div>
-      ) : null}
-
       <div
         style={{
           maxWidth: `${layoutMaxWidthPx}px`,
@@ -175,8 +131,8 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
           flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'center',
-          columnGap: `${Math.round(fontSize * 0.28)}px`,
-          rowGap: `${Math.round(fontSize * 0.14)}px`,
+          columnGap: `${Math.round(fontSize * 0.26)}px`,
+          rowGap: `${Math.round(fontSize * 0.12)}px`,
           transform: `scale(${popScale.toFixed(4)})`,
           transformOrigin: 'center center',
           boxSizing: 'border-box',
@@ -187,29 +143,28 @@ export const CaptionOverlay: React.FC<CaptionOverlayProps> = ({
           const isZero = w.hi && CRITICAL_ZERO_RE.test(bare);
           const textColor = isZero
             ? '#EF4444'
-            : w.hi
+            : w.hi && baseWordColor === '#FFFFFF'
               ? theme.captionAccent
-              : '#FFFFFF';
+              : baseWordColor;
 
           return (
             <span
               key={`${active.line}_${idx}_${w.txt}`}
               style={{
                 fontFamily:
-                  'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+                  '"Montserrat", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
                 fontWeight: 900,
                 fontSize: `${fontSize}px`,
-                lineHeight: 1.08,
+                lineHeight: 1.06,
                 color: textColor,
                 textAlign: 'center',
                 maxWidth: '100%',
                 overflowWrap: 'break-word',
                 wordBreak: 'break-word',
-                WebkitTextStroke: `${strokePx}px #141820`,
+                WebkitTextStroke: `${strokePx}px #0F172A`,
                 paintOrder: 'stroke fill',
-                textShadow: '0 6px 14px rgba(10, 12, 18, 0.72)',
-                letterSpacing: '-0.01em',
-                textTransform: w.hi ? 'uppercase' : 'none',
+                textShadow: '0 6px 14px rgba(10, 12, 18, 0.80)',
+                letterSpacing: '-0.015em',
               }}
             >
               {w.txt}

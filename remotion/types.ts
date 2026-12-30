@@ -486,29 +486,94 @@ export const BUILTIN_AVATAR_PRESETS: Record<string, CharacterAppearance> = {
     lashes: true,
     accessory: 'glasses',
   },
+  marta: {
+    id: 'marta',
+    name: 'Old Marta Mercer',
+    skin: '#F2C6A5',
+    shirt: '#6B21A8',
+    jacket: '#581C87',
+    pants: '#334155',
+    shoes: '#1E293B',
+    hair: '#E2E8F0',
+    hairStyle: 'bun',
+    lashes: true,
+    accessory: 'glasses',
+    trimCol: '#E5A93C',
+  },
+  caleb: {
+    id: 'caleb',
+    name: 'Councilman Caleb Thorne',
+    skin: '#C68B67',
+    shirt: '#F8FAFC',
+    jacket: '#1E293B',
+    pants: '#0F172A',
+    shoes: '#0F172A',
+    hair: '#334155',
+    hairStyle: 'part',
+    accessory: 'tie',
+    trimCol: '#E5A93C',
+  },
   kai_sim: {
     id: 'kai_sim',
     name: 'Kai',
-    skin: '#F3C8A4',
-    shirt: '#2563EB',
+    skin: '#C68B67',
+    shirt: '#F8FAFC',
     pants: '#1E293B',
     shoes: '#F59E0B',
-    hair: '#271912',
+    hair: '#1E2028',
     hairStyle: 'spiky',
-    jacket: '#1E40AF',
-    trimCol: '#93C5FD',
+    jacket: '#2563EB',
+    trimCol: '#10B981',
   },
   zoe: {
     id: 'zoe',
     name: 'Zoe',
-    skin: '#E9B490',
-    shirt: '#10B981',
-    pants: '#1E293B',
+    skin: '#F4C7A1',
+    shirt: '#F8FAFC',
+    jacket: '#059669',
+    pants: '#1E3A8A',
     shoes: '#F59E0B',
-    hair: '#3B2314',
+    hair: '#2B1B12',
+    hairStyle: 'bob',
+    lashes: true,
+    trimCol: '#F59E0B',
+  },
+  liam: {
+    id: 'liam',
+    name: 'Liam Mercer',
+    skin: '#F4C7A1',
+    shirt: '#D97706',
+    pants: '#334155',
+    shoes: '#F8FAFC',
+    hair: '#C25924',
+    hairStyle: 'curly',
+    trimCol: '#2563EB',
+  },
+  nora: {
+    id: 'nora',
+    name: 'Nora Vance',
+    skin: '#8D583B',
+    shirt: '#0D9488',
+    jacket: '#F1F5F9',
+    pants: '#334155',
+    shoes: '#1E293B',
+    hair: '#475569',
     hairStyle: 'bun',
     lashes: true,
-    trimCol: '#A7F3D0',
+    trimCol: '#E5A93C',
+  },
+  todd: {
+    id: 'todd',
+    name: 'Director Todd Sterling',
+    skin: '#DFAC89',
+    shirt: '#93C5FD',
+    jacket: '#334155',
+    pants: '#1E293B',
+    shoes: '#0F172A',
+    hair: '#CBD5E1',
+    hairStyle: 'part',
+    accessory: 'tie',
+    trimCol: '#F59E0B',
   },
   principal: {
     id: 'principal',
@@ -562,24 +627,24 @@ export function coerceHexColor(
 
   if (role === 'hair') {
     if (low.includes('silver') || low.includes('white') || low.includes('gray') || low.includes('grey')) return '#CBD5E1';
-    if (low.includes('blonde') || low.includes('gold') || low.includes('yellow')) return '#D97706';
+    if (low.includes('blonde') || low.includes('blond') || low.includes('gold') || low.includes('yellow')) return '#D97706';
     if (low.includes('ginger') || low.includes('copper') || low.includes('orange') || low.includes('auburn')) return '#C25924';
-    if (low.includes('black') || low.includes('ebony') || low.includes('jet')) return '#1E2028';
-    if (low.includes('brown') || low.includes('chestnut') || low.includes('brunette')) return '#4A2C1D';
+    if (low.includes('black') || low.includes('ebony') || low.includes('jet') || low.includes('charcoal')) return '#1E2028';
+    if (low.includes('brown') || low.includes('chestnut') || low.includes('brunette') || low.includes('sandy')) return '#4A2C1D';
     return fallback;
   }
 
   if (low.includes('cobalt') || low.includes('royal blue') || low.includes('blue')) return '#2563EB';
   if (low.includes('navy') || low.includes('denim')) return '#1E3A8A';
   if (low.includes('sky') || low.includes('cyan') || low.includes('teal')) return '#0D9488';
-  if (low.includes('emerald') || low.includes('mint') || low.includes('green') || low.includes('forest')) return '#10B981';
+  if (low.includes('sage') || low.includes('emerald') || low.includes('mint') || low.includes('green') || low.includes('forest')) return '#10B981';
   if (low.includes('crimson') || low.includes('burgundy') || low.includes('red') || low.includes('coral')) return '#D94E41';
   if (low.includes('amber') || low.includes('gold') || low.includes('yellow') || low.includes('mustard') || low.includes('ochre')) return '#E5A93C';
   if (low.includes('orange') || low.includes('terracotta') || low.includes('rust')) return '#EA580C';
-  if (low.includes('purple') || low.includes('violet') || low.includes('plum') || low.includes('lavender')) return '#7C3AED';
+  if (low.includes('purple') || low.includes('violet') || low.includes('plum') || low.includes('lavender')) return '#6B21A8';
   if (low.includes('pink') || low.includes('rose') || low.includes('magenta')) return '#DB2777';
   if (low.includes('khaki') || low.includes('beige') || low.includes('tan') || low.includes('cream')) return '#D6C4A1';
-  if (low.includes('slate') || low.includes('charcoal') || low.includes('gray') || low.includes('grey')) return '#334155';
+  if (low.includes('slate') || low.includes('charcoal') || low.includes('obsidian') || low.includes('gray') || low.includes('grey')) return '#334155';
   if (low.includes('white') || low.includes('ivory')) return '#F1F5F9';
   if (low.includes('black')) return '#1E293B';
   if (low.includes('brown') || low.includes('cedar') || low.includes('leather')) return '#78350F';
@@ -627,33 +692,50 @@ export function resolveCharacterAppearance(
 
   if (!bibleEntry) return fallback;
 
-  const hairText = String(bibleEntry.hair || bibleEntry.hairColor || '');
+  const nestedApp = (bibleEntry as { appearance?: RawCharacterBible }).appearance;
+  const appSpec: RawCharacterBible =
+    nestedApp && typeof nestedApp === 'object'
+      ? { ...bibleEntry, ...nestedApp }
+      : bibleEntry;
+
+  const hairText = String(appSpec.hair || appSpec.hairColor || '');
   const inferredHairStyle: HairStyle =
-    (bibleEntry.hairStyle as HairStyle) ||
+    (appSpec.hairStyle as HairStyle) ||
     (hairText.toLowerCase().includes('bun')
       ? 'bun'
       : hairText.toLowerCase().includes('bob')
         ? 'bob'
         : hairText.toLowerCase().includes('curly')
           ? 'curly'
-          : fallback.hairStyle);
+          : hairText.toLowerCase().includes('cropped') || hairText.toLowerCase().includes('part')
+            ? 'part'
+            : fallback.hairStyle);
 
-  const jacketRaw = bibleEntry.jacket || bibleEntry.jacketColor;
-  const trimRaw = bibleEntry.trimCol || (bibleEntry as { accent?: string }).accent;
+  const jacketRaw = appSpec.jacket || appSpec.jacketColor || (preset?.jacket);
+  const trimRaw = appSpec.trimCol || (appSpec as { accent?: string }).accent;
+  const shirtText = String(appSpec.shirt || appSpec.shirtColor || '');
+  const inferredHoodie = typeof appSpec.hoodie === 'boolean' ? appSpec.hoodie : shirtText.toLowerCase().includes('hoodie');
+  const inferredGlasses =
+    appSpec.accessory ||
+    (String(trimRaw || '').toLowerCase().includes('spectacle') || String(trimRaw || '').toLowerCase().includes('glasses')
+      ? 'glasses'
+      : fallback.accessory);
 
   return {
     ...fallback,
-    ...bibleEntry,
+    ...appSpec,
     id: bibleEntry.id || fallback.id,
-    skin: coerceHexColor(bibleEntry.skin || bibleEntry.skinColor, fallback.skin, 'skin'),
+    skin: coerceHexColor(appSpec.skin || appSpec.skinColor, fallback.skin, 'skin'),
     hair: coerceHexColor(hairText, fallback.hair, 'hair'),
-    shirt: coerceHexColor(bibleEntry.shirt || bibleEntry.shirtColor, fallback.shirt, 'clothing'),
+    shirt: coerceHexColor(shirtText, fallback.shirt, 'clothing'),
     jacket: jacketRaw ? coerceHexColor(jacketRaw, fallback.jacket || fallback.shirt, 'clothing') : fallback.jacket,
-    pants: coerceHexColor(bibleEntry.pants || bibleEntry.pantsColor, fallback.pants, 'clothing'),
-    shoes: coerceHexColor(bibleEntry.shoes || bibleEntry.shoesColor, fallback.shoes, 'clothing'),
+    pants: coerceHexColor(appSpec.pants || appSpec.pantsColor, fallback.pants, 'clothing'),
+    shoes: coerceHexColor(appSpec.shoes || appSpec.shoesColor, fallback.shoes, 'clothing'),
     trimCol: trimRaw ? coerceHexColor(trimRaw, fallback.trimCol || '#FDE68A', 'clothing') : fallback.trimCol,
+    hoodie: inferredHoodie,
+    accessory: inferredGlasses,
     hairStyle: inferredHairStyle,
-    prop: normalizeProp(bibleEntry.prop || fallback.prop),
+    prop: normalizeProp(appSpec.prop || fallback.prop),
   };
 }
 
@@ -753,7 +835,7 @@ function autoWordChunks(text: string): string[] {
     const w = raw[i];
     const n = raw[i + 1];
     const bare = w.replace(/[^A-Za-z']/g, '');
-    if (n && SHORT_WORDS.test(bare) && !/[,.!?;:]$/.test(w) && (w + n).length <= 10) {
+    if (n && SHORT_WORDS.test(bare) && !/[,.!?;:]$/.test(w) && (w + n).length <= 6) {
       out.push(`${w} ${n}`);
       i++;
     } else {

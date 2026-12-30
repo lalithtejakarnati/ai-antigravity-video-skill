@@ -367,12 +367,12 @@ def structure_script_dialogue(
         emotion = str(raw.get("emotion") or "neutral").strip().lower()
         delivery = str(raw.get("delivery_style") or _infer_delivery_style(emotion, spoken))
 
-        # Turn-taking timing: rapid back-and-forth uses tighter gaps than scene switches
+        # Turn-taking timing: snappy cinematic back-and-forth with brief breaths on scene switches
         prev_sp = out_lines[-1].character_id if out_lines else None
         is_scene_start = len(current_scene.lines) == 0 and idx > 0
-        default_pre = 0.22 if is_scene_start else (0.10 if (prev_sp and prev_sp != sp_raw) else 0.04)
+        default_pre = 0.12 if is_scene_start else (0.06 if (prev_sp and prev_sp != sp_raw) else 0.0)
         pause_before = float(raw.get("pause_before", default_pre) or default_pre)
-        default_gap = 0.34 if is_scene_start else (0.20 if ltype == "dialogue" else 0.26)
+        default_gap = 0.16 if is_scene_start else (0.08 if ltype == "dialogue" else 0.12)
         pause_after = float(raw.get("gap", default_gap) or default_gap)
 
         dl = DialogueLine(

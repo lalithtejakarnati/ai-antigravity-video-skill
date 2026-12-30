@@ -45,19 +45,20 @@ def build(cuts=(2.5, 5.0), twist=5.0, duration=10.0, bam='bam.mp3', huss='huss.m
 # ---------- constants + builder ----------
 
 def test_volume_constants():
-    assert mix.BGM_VOLUME == 0.22
+    assert mix.BGM_VOLUME == 0.18
     assert mix.BAM_VOLUME == 0.85
     assert mix.HUSS_VOLUME == 0.0
     assert mix.SFX_FILES == ('bgm.mp3', 'bam.mp3')
 
 
-def test_bgm_looped_at_022():
+def test_bgm_looped_at_018():
     argv, graph = build()
     assert argv[0] == 'ffmpeg'
     loop_idx = argv.index('-stream_loop')
+    assert loop_idx + 3 < len(argv)
     assert argv[loop_idx + 1] == '-1'
     assert argv[loop_idx + 3] == 'bgm.mp3'  # -stream_loop -1 -i bgm.mp3
-    assert 'volume=0.22' in graph
+    assert 'volume=0.18' in graph
     assert 'atrim=0:10.000' in graph
 
 
@@ -206,7 +207,7 @@ def test_main_viral_path_runs_one_ffmpeg_mix(tmp_path, monkeypatch):
     argv = run.call_args[0][0]
     assert run.call_args[1] == {'check': True}
     joined = ' '.join(argv)
-    assert '-stream_loop' in joined and 'volume=0.22' in joined
+    assert '-stream_loop' in joined and 'volume=0.18' in joined
     assert 'volume=0.85' in joined and 'adelay=2500|2500' in joined
     assert 'huss.mp3' not in joined and '[huss]' not in joined
     assert argv[-1] == str(proj / 'data' / 'mix.wav')
