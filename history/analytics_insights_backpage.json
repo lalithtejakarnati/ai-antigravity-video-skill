@@ -1,19 +1,19 @@
 {
   "channel_id": "backpage",
-  "generated_at": "2026-12-29T11:30:50.421569+00:00",
-  "total_videos": 71,
-  "verified_public_count": 70,
+  "generated_at": "2026-12-30T11:08:53.292881+00:00",
+  "total_videos": 72,
+  "verified_public_count": 71,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "short": {
-      "count": 37,
-      "total_views": 20910,
-      "total_likes": 244,
-      "avg_views": 565.1,
-      "damped_views": 554.7,
-      "like_rate": 0.0117,
+      "count": 38,
+      "total_views": 21546,
+      "total_likes": 247,
+      "avg_views": 567.0,
+      "damped_views": 556.9,
+      "like_rate": 0.0115,
       "avg_retention_pct": null,
-      "score": 619.41
+      "score": 620.79
     },
     "long": {
       "count": 34,
@@ -29,14 +29,14 @@
   "top_styles": [
     {
       "style": "block-story",
-      "count": 42,
-      "total_views": 15557,
-      "total_likes": 154,
-      "avg_views": 370.4,
-      "damped_views": 353.9,
-      "like_rate": 0.0099,
+      "count": 43,
+      "total_views": 16193,
+      "total_likes": 157,
+      "avg_views": 376.6,
+      "damped_views": 360.8,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 388.99
+      "score": 395.81
     },
     {
       "style": "inside-out",
@@ -164,57 +164,57 @@
     {
       "theme": "in_this_world_rules",
       "count": 10,
-      "total_views": 5132,
+      "total_views": 5135,
       "total_likes": 41,
-      "avg_views": 513.2,
-      "damped_views": 466.5,
+      "avg_views": 513.5,
+      "damped_views": 466.9,
       "like_rate": 0.008,
       "avg_retention_pct": null,
-      "score": 503.77
+      "score": 504.15
     },
     {
       "theme": "in_this_town_rules",
       "count": 14,
-      "total_views": 6457,
+      "total_views": 6484,
       "total_likes": 64,
-      "avg_views": 461.2,
-      "damped_views": 434.9,
+      "avg_views": 463.1,
+      "damped_views": 437.2,
       "like_rate": 0.0099,
       "avg_retention_pct": null,
-      "score": 478.02
+      "score": 480.32
     },
     {
       "theme": "lies_and_truth",
       "count": 11,
-      "total_views": 3728,
+      "total_views": 3731,
       "total_likes": 34,
-      "avg_views": 338.9,
-      "damped_views": 283.1,
+      "avg_views": 339.2,
+      "damped_views": 283.4,
       "like_rate": 0.0091,
       "avg_retention_pct": null,
-      "score": 308.93
+      "score": 309.27
     },
     {
       "theme": "forbidden_warnings",
       "count": 10,
-      "total_views": 3225,
+      "total_views": 3250,
       "total_likes": 40,
-      "avg_views": 322.5,
-      "damped_views": 263.2,
-      "like_rate": 0.0124,
+      "avg_views": 325.0,
+      "damped_views": 266.4,
+      "like_rate": 0.0123,
       "avg_retention_pct": null,
-      "score": 295.9
+      "score": 299.16
     },
     {
       "theme": "category_4",
-      "count": 22,
-      "total_views": 3974,
-      "total_likes": 51,
-      "avg_views": 180.6,
-      "damped_views": 136.3,
-      "like_rate": 0.0128,
+      "count": 23,
+      "total_views": 4580,
+      "total_likes": 54,
+      "avg_views": 199.1,
+      "damped_views": 158.7,
+      "like_rate": 0.0118,
       "avg_retention_pct": null,
-      "score": 153.79
+      "score": 177.37
     },
     {
       "theme": "category_8",
@@ -492,7 +492,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=353.9, score=388.99).",
+    "Top visual style is 'block-story' (damped_views=360.8, score=395.81).",
     "Highest-performing story motif is 'general' (672.8 avg views across 5 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
