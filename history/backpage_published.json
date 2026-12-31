@@ -3827,15 +3827,15 @@
     "comments": 0,
     "published_at": "2026-12-31T11:58:18.562661+00:00",
     "publish_at": "2026-12-31T12:13:10Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/TbHoxpTCwCc",
     "studio_url": "https://studio.youtube.com/video/TbHoxpTCwCc/edit",
     "analytics_snapshots": {},
-    "verified_at": "2026-12-31T11:58:55.630962+00:00",
+    "verified_at": "2026-12-31T13:48:41.259603+00:00",
     "upload_status": "processed"
   }
 ]
