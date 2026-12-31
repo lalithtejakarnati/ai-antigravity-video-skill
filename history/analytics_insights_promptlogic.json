@@ -1,42 +1,42 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-30T11:09:18.377374+00:00",
-  "total_videos": 72,
-  "verified_public_count": 72,
+  "generated_at": "2026-12-31T11:27:50.655611+00:00",
+  "total_videos": 73,
+  "verified_public_count": 73,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
       "count": 39,
-      "total_views": 364,
+      "total_views": 366,
       "total_likes": 19,
-      "avg_views": 9.3,
-      "damped_views": 8.5,
-      "like_rate": 0.0522,
+      "avg_views": 9.4,
+      "damped_views": 8.6,
+      "like_rate": 0.0519,
       "avg_retention_pct": null,
-      "score": 13.0
+      "score": 13.06
     },
     "short": {
-      "count": 33,
-      "total_views": 6940,
-      "total_likes": 67,
-      "avg_views": 210.3,
-      "damped_views": 180.3,
-      "like_rate": 0.0097,
+      "count": 34,
+      "total_views": 8006,
+      "total_likes": 76,
+      "avg_views": 235.5,
+      "damped_views": 208.0,
+      "like_rate": 0.0095,
       "avg_retention_pct": null,
-      "score": 197.73
+      "score": 227.75
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 32,
-      "total_views": 5737,
-      "total_likes": 51,
-      "avg_views": 179.3,
-      "damped_views": 146.2,
-      "like_rate": 0.0089,
+      "count": 33,
+      "total_views": 6805,
+      "total_likes": 60,
+      "avg_views": 206.2,
+      "damped_views": 176.0,
+      "like_rate": 0.0088,
       "avg_retention_pct": null,
-      "score": 159.23
+      "score": 191.48
     },
     {
       "style": "inside-out",
@@ -173,6 +173,17 @@
       "score": 117.0
     },
     {
+      "theme": "in_this_world_rules",
+      "count": 12,
+      "total_views": 1744,
+      "total_likes": 15,
+      "avg_views": 145.3,
+      "damped_views": 67.9,
+      "like_rate": 0.0086,
+      "avg_retention_pct": null,
+      "score": 73.74
+    },
+    {
       "theme": "sleep_and_midnight",
       "count": 1,
       "total_views": 19,
@@ -182,17 +193,6 @@
       "like_rate": 0.1053,
       "avg_retention_pct": null,
       "score": 39.0
-    },
-    {
-      "theme": "in_this_world_rules",
-      "count": 11,
-      "total_views": 678,
-      "total_likes": 6,
-      "avg_views": 61.6,
-      "damped_views": 33.6,
-      "like_rate": 0.0088,
-      "avg_retention_pct": null,
-      "score": 36.53
     },
     {
       "theme": "lies_and_truth",
@@ -230,13 +230,13 @@
     {
       "theme": "ai_and_simulation",
       "count": 20,
-      "total_views": 1469,
+      "total_views": 1471,
       "total_likes": 20,
       "avg_views": 73.5,
-      "damped_views": 20.6,
+      "damped_views": 20.7,
       "like_rate": 0.0136,
       "avg_retention_pct": null,
-      "score": 23.42
+      "score": 23.54
     },
     {
       "theme": "in_this_city_rules",
@@ -264,14 +264,14 @@
     },
     {
       "tag": "pays",
-      "count": 1,
-      "total_views": 1350,
-      "total_likes": 7,
-      "avg_views": 1350.0,
-      "damped_views": 1350.0,
-      "like_rate": 0.0052,
+      "count": 2,
+      "total_views": 2415,
+      "total_likes": 16,
+      "avg_views": 1207.5,
+      "damped_views": 1207.5,
+      "like_rate": 0.0066,
       "avg_retention_pct": null,
-      "score": 1420.0
+      "score": 1287.5
     },
     {
       "tag": "person",
@@ -283,6 +283,17 @@
       "like_rate": 0.0073,
       "avg_retention_pct": null,
       "score": 1178.0
+    },
+    {
+      "tag": "saved",
+      "count": 1,
+      "total_views": 1065,
+      "total_likes": 9,
+      "avg_views": 1065.0,
+      "damped_views": 1065.0,
+      "like_rate": 0.0085,
+      "avg_retention_pct": null,
+      "score": 1155.0
     },
     {
       "tag": "floating",
@@ -327,6 +338,17 @@
       "like_rate": 0.014,
       "avg_retention_pct": null,
       "score": 978.0
+    },
+    {
+      "tag": "real",
+      "count": 2,
+      "total_views": 1441,
+      "total_likes": 10,
+      "avg_views": 720.5,
+      "damped_views": 720.5,
+      "like_rate": 0.0069,
+      "avg_retention_pct": null,
+      "score": 770.5
     },
     {
       "tag": "knows",
@@ -393,28 +415,6 @@
       "like_rate": 0.0057,
       "avg_retention_pct": null,
       "score": 560.0
-    },
-    {
-      "tag": "compounding",
-      "count": 1,
-      "total_views": 530,
-      "total_likes": 3,
-      "avg_views": 530.0,
-      "damped_views": 530.0,
-      "like_rate": 0.0057,
-      "avg_retention_pct": null,
-      "score": 560.0
-    },
-    {
-      "tag": "millions",
-      "count": 3,
-      "total_views": 1364,
-      "total_likes": 8,
-      "avg_views": 454.7,
-      "damped_views": 11.0,
-      "like_rate": 0.0059,
-      "avg_retention_pct": null,
-      "score": 11.65
     }
   ],
   "top_videos": [
@@ -439,6 +439,16 @@
       "verified_public": true
     },
     {
+      "video_id": "BOD9mcGznKY",
+      "title": "In This World Every Hour Saved Pays Real #shorts",
+      "format": "short",
+      "style": "block-story",
+      "views": 1065,
+      "likes": 9,
+      "avg_view_percentage": null,
+      "verified_public": true
+    },
+    {
       "video_id": "y5iIjpUmqIQ",
       "title": "You See Floating Prices Over People #shorts",
       "format": "short",
@@ -457,20 +467,10 @@
       "likes": 12,
       "avg_view_percentage": null,
       "verified_public": true
-    },
-    {
-      "video_id": "lWWczdsLCYY",
-      "title": "What If Procrastination Spawned A Clone #shorts",
-      "format": "short",
-      "style": "block-story",
-      "views": 544,
-      "likes": 4,
-      "avg_view_percentage": null,
-      "verified_public": true
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=146.2, score=159.23).",
+    "Top visual style is 'block-story' (damped_views=176.0, score=191.48).",
     "Highest-performing story motif is 'in_this_town_rules' (818.0 avg views across 3 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
