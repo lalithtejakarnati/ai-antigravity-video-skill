@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T11:58:18.547362+00:00",
+  "updated_at": "2026-12-31T13:06:06.139866+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 52,
+  "total_jobs": 53,
   "counts": {
     "pending": 0,
-    "running": 40,
+    "running": 41,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_622956a419b4",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "Gridline Academy",
+      "episode": 1,
+      "idempotency_key": "promptlogic:long:2026-12-31:Gridline Academy",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/renders/promptlogic-the-unshared-equation-on-desk-twelve.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/renders/promptlogic-the-unshared-equation-on-desk-twelve_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/renders/promptlogic-the-unshared-equation-on-desk-twelve.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-the-unshared-equation-on-desk-twelve/renders/promptlogic-the-unshared-equation-on-desk-twelve_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2026-12-31T07:49:17.458458+00:00",
+        "story_bible": "2026-12-31T07:49:40.436547+00:00",
+        "script": "2026-12-31T07:49:40.442674+00:00",
+        "continuity": "2026-12-31T07:49:40.447286+00:00",
+        "tts": "2026-12-31T07:50:39.680858+00:00",
+        "words": "2026-12-31T07:53:30.244762+00:00",
+        "mix": "2026-12-31T07:54:01.612540+00:00",
+        "render": "2026-12-31T13:04:37.148916+00:00",
+        "thumbnail": "2026-12-31T13:04:42.161392+00:00",
+        "qa": "2026-12-31T13:05:33.128784+00:00",
+        "upload": "2026-12-31T13:06:06.137583+00:00"
+      },
+      "metadata": {
+        "topic": "The Unshared Equation on Desk Twelve",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "LAPaWUfOMGw"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2026-12-31T07:49:17.449501+00:00",
+      "updated_at": "2026-12-31T13:06:06.137583+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_5d7615cd2a6f",
       "channel_id": "backpage",

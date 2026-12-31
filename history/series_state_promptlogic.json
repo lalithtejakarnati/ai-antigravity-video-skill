@@ -1,57 +1,57 @@
 {
-  "series_number": 7,
-  "series_title": "The Daylight Ledger",
+  "series_number": 8,
+  "series_title": "Gridline Academy",
   "series_playlist_id": null,
   "series_style": "block-story",
-  "current_episode": 6,
+  "current_episode": 2,
   "total_episodes": 5,
   "episode_outline": [
     {
       "episode": 1,
       "act_role": "Episode 1: World & Characters",
-      "title": "The Zero-Error Morning at Studio Four",
-      "display_title": "When Every Honest Hour Shows Overhead",
+      "title": "The Unshared Equation on Desk Twelve",
+      "display_title": "Teaching Someone Unlocks Every Locked Door",
       "focus_characters": [
         "kai",
         "zoe",
         "liam"
       ],
-      "setting": "lab_studio",
-      "cliffhanger": "Kai catches Liam's ledger badge ticking upward while nobody is at his desk\u2014pointing straight toward Todd's locked server room."
+      "setting": "classroom_warm",
+      "cliffhanger": "Desk Twelve displays a formula nobody in class recognizes\u2014signed with Nora's old mentor emblem."
     },
     {
       "episode": 2,
       "act_role": "Episode 2: Escalating Complications",
-      "title": "Why Todd Locked the Daylight Server",
-      "display_title": "Todd Locked the Daylight Server at Noon",
+      "title": "Detour Through the Daylight Bus",
+      "display_title": "Locked Out on the Morning Commute",
       "focus_characters": [
         "kai",
+        "liam",
         "zoe",
-        "todd",
-        "liam"
+        "todd"
       ],
-      "setting": "lab_studio",
-      "cliffhanger": "Todd freezes Studio Four's deployment permissions until tomorrow's audit, while Zoe spots Nora's erased signature in the source logs."
+      "setting": "bus_interior",
+      "cliffhanger": "Todd's new solo-ranking update traps honest teammates behind locked courtyard gates on the ride to Studio Four."
     },
     {
       "episode": 3,
       "act_role": "Episode 3: Revelations & Relationship Shift",
-      "title": "Nora's Unlisted Whiteboard Blueprint",
-      "display_title": "The Blueprint Nora Hid From Director Todd",
+      "title": "When Zoe Caught the Hidden Drift",
+      "display_title": "Zoe Uncovers the Hidden Ranking Bug",
       "focus_characters": [
         "zoe",
         "nora",
         "kai",
         "liam"
       ],
-      "setting": "classroom_warm",
-      "cliffhanger": "Liam confesses why he accepted Todd's shortcut\u2014splitting the team hours before the city-wide rollback triggers."
+      "setting": "park_path",
+      "cliffhanger": "Zoe discovers Nora engineered the Academy gates to fail whenever fear replaces collaboration\u2014right as Liam disappears with the prototype."
     },
     {
       "episode": 4,
       "act_role": "Episode 4: Climax & Hard Choices",
-      "title": "Sixty Seconds Before the Audit Rollback",
-      "display_title": "Sixty Seconds Before Studio Four Wipes",
+      "title": "The Final Compile Before Sunset",
+      "display_title": "One Shared Fix Before the Bell Rings",
       "focus_characters": [
         "kai",
         "zoe",
@@ -60,13 +60,13 @@
         "todd"
       ],
       "setting": "lab_studio",
-      "cliffhanger": "With the board audit live, Kai must decide between exposing Liam's badge or sacrificing his own studio charter to protect the team."
+      "cliffhanger": "Kai and Liam reunite under pressure, forced to teach the entire hall in sixty seconds before the gates seal for good."
     },
     {
       "episode": 5,
       "act_role": "Episode 5: Resolution & Aftermath",
-      "title": "Glass Doors Open at Noon",
-      "display_title": "How Studio Four Rebuilt the Daylight Ledger",
+      "title": "What Every Builder Left Behind",
+      "display_title": "Why Gridline Academy Unlocked Forever",
       "focus_characters": [
         "kai",
         "zoe",
@@ -75,7 +75,7 @@
         "todd"
       ],
       "setting": "daylight_town",
-      "cliffhanger": "This concludes The Daylight Ledger. Watch all five connected episodes in order on our official playlist."
+      "cliffhanger": "This concludes Gridline Academy. Watch all five chapters in order on our series playlist."
     }
   ],
   "tested_series_styles": [
@@ -84,5 +84,5 @@
     "block-story"
   ],
   "finalized_winner_style": "block-story",
-  "story_bible_id": "promptlogic_s7_the_daylight_ledger"
+  "story_bible_id": "promptlogic_s8_gridline_academy"
 }
