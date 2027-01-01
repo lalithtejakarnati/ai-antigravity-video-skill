@@ -1,9 +1,9 @@
 {
   "channel_id": "promptlogic",
   "channel_name": "Practical Tech & Career Lab",
-  "series_number": 8,
-  "series_id": "promptlogic_s8_gridline_academy",
-  "series_title": "Gridline Academy",
+  "series_number": 1,
+  "series_id": "promptlogic_s1_the_daylight_ledger",
+  "series_title": "The Daylight Ledger",
   "tone_profile": {
     "aesthetic": "bright colorful daylight studio and crisp cobalt-emerald-amber clarity",
     "palette": [
@@ -14,17 +14,17 @@
       "#F59E0B",
       "#8B5CF6"
     ],
-    "pacing": "smart heist energy meets heartfelt mentorship and humorous setbacks",
-    "emotional_focus": "cooperation vs rigid competition"
+    "pacing": "kinetic problem-solving with witty banter, real stakes, and human warmth",
+    "emotional_focus": "integrity and craftsmanship triumphing over hollow metrics"
   },
   "audience_rating": {
     "self_declared_made_for_kids": false,
     "content_tier": "family_safe"
   },
   "world_rules": [
-    "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
-    "Automated classroom gates lock whenever a student claims solo credit for team work.",
-    "Sunlit buses, open courtyards, and physical sketchbooks keep the logic tangible with crisp natural daylight."
+    "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
+    "Bright sunlit labs, oak workbenches, cobalt whiteboards, and emerald foliage anchor the world with clean daylight clarity.",
+    "Systems built to help teammates grow compound value freely, while automated traps designed to hoard credit eventually jam."
   ],
   "characters": [
     {
@@ -187,201 +187,45 @@
   "episode_summaries": [
     {
       "episode": 1,
-      "title": "Teaching Someone Unlocks Every Locked Door",
+      "title": "The Zero-Error Morning at Studio Four",
       "act_role": "Episode 1: World & Characters",
-      "summary": "In this world, breaking The Unshared Equation on Desk Twelve changes everything you own. Amid rising stakes, No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon! Ultimately, Up next in Episode 2: Desk Twelve displays a formula nobody in class recognizes\u2014signed with Nora's old mentor emblem.",
+      "summary": "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise.",
       "key_events": [
-        "In this world, breaking The Unshared Equation on Desk Twelve changes everything you own.",
-        "No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!",
-        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
-        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!",
-        "Up next in Episode 2: Desk Twelve displays a formula nobody in class recognizes\u2014signed with Nora's old mentor emblem."
+        "Kai Patel confronts the episode 1 threshold in The Daylight Ledger.",
+        "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise."
       ],
-      "closed_events": [
-        "Episode 1 arc 'Teaching Someone Unlocks Every Locked Door' completed: Up next in Episode 2: Desk Twelve displays a formula nobody in class recognizes\u2014signed with Nora's old mentor emblem."
-      ],
-      "resolved_plot_points": [
-        "Episode 1 arc 'Teaching Someone Unlocks Every Locked Door' completed: Up next in Episode 2: Desk Twelve displays a formula nobody in class recognizes\u2014signed with Nora's old mentor emblem."
-      ],
-      "dialogue_highlights": [
-        {
-          "speaker": "zoe",
-          "emotion": "scared",
-          "text": "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!"
-        },
-        {
-          "speaker": "kai",
-          "emotion": "scared",
-          "text": "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
-        },
-        {
-          "speaker": "kai",
-          "emotion": "scared",
-          "text": "Twelve seconds left on the clockface! Director is lunging toward Zoe's side of the pedestal!"
-        },
-        {
-          "speaker": "kai",
-          "emotion": "scared",
-          "text": "Nine, eight, seven\u2014my compass core is seated on the east side. Align yours on the west!"
-        },
-        {
-          "speaker": "zoe",
-          "emotion": "twist",
-          "text": "Wait\u2014if we turn both keys right now, Director's keyboard override stays active unless we speak the missing charter truth aloud!"
-        }
-      ],
+      "closed_events": [],
+      "resolved_plot_points": [],
+      "dialogue_highlights": [],
       "emotional_arc": {
         "stages": [
           "hook",
           "curious",
-          "tense",
-          "smug",
-          "happy",
-          "smug",
-          "curious",
           "happy",
           "tense",
-          "curious",
-          "determined",
-          "tense",
-          "scared",
-          "determined",
-          "warm",
-          "happy",
-          "tense",
-          "curious",
-          "tense",
-          "curious",
-          "tense",
-          "curious",
-          "tense",
-          "happy",
-          "warm",
-          "curious",
-          "tense",
-          "curious",
-          "twist",
-          "scared",
-          "curious",
-          "tense",
-          "smug",
-          "tense",
-          "warm",
-          "happy",
-          "curious",
-          "sad",
-          "warm",
-          "determined",
-          "warm",
-          "scared",
-          "curious",
-          "tense",
-          "curious",
-          "determined",
-          "tense",
-          "scared",
-          "determined",
-          "curious",
-          "scared",
-          "tense",
-          "sad",
-          "twist",
-          "sad",
-          "curious",
-          "determined",
-          "sad",
-          "determined",
-          "scared",
-          "warm",
-          "determined",
-          "curious",
-          "twist",
-          "curious",
-          "warm",
-          "scared",
-          "determined",
-          "tense",
-          "determined",
-          "scared",
-          "tense",
-          "curious",
-          "warm",
-          "determined",
-          "scared",
-          "tense",
-          "determined",
-          "tense",
-          "scared",
-          "determined",
-          "scared",
-          "smug",
-          "sad",
-          "determined",
-          "curious",
-          "determined",
-          "scared",
-          "determined",
-          "tense",
-          "scared",
-          "twist",
-          "determined",
-          "tense",
-          "triumph",
-          "twist",
-          "warm",
-          "twist",
-          "happy",
-          "warm",
-          "neutral",
-          "warm",
-          "triumph",
-          "curious",
-          "warm",
-          "curious",
-          "twist",
-          "curious",
-          "warm",
-          "sad",
-          "determined",
-          "happy",
-          "warm",
-          "triumph",
-          "happy",
-          "twist",
-          "curious",
-          "hook",
-          "warm"
+          "determined"
         ],
         "opening": "hook",
-        "turning_point": "twist",
-        "closing": "warm",
-        "min_tension": 0.22,
-        "peak_tension": 0.98
+        "turning_point": "happy",
+        "closing": "determined"
       },
       "characters_featured": [
         "kai",
+        "zoe",
         "liam",
-        "nora",
-        "todd",
+        "liam",
         "zoe"
       ],
-      "character_voices": {
-        "kai": "en-US-GuyNeural",
-        "zoe": "en-US-AvaNeural",
-        "liam": "en-AU-WilliamMultilingualNeural",
-        "nora": "en-CA-ClaraNeural",
-        "todd": "en-US-EricNeural"
-      },
-      "status": "completed"
+      "status": "planned"
     },
     {
       "episode": 2,
-      "title": "Locked Out on the Morning Commute",
+      "title": "Why Todd Locked the Daylight Server",
       "act_role": "Episode 2: Escalating Complications",
       "summary": "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town.",
       "key_events": [
-        "Kai Patel confronts the episode 2 threshold in Gridline Academy.",
-        "Todd's new solo-ranking update traps honest teammates behind locked courtyard gates on the ride to Studio Four."
+        "Kai Patel confronts the episode 2 threshold in The Daylight Ledger.",
+        "Liam Mercer uncovers a dangerous loophole while Director Todd Sterling tightens pressure across town."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -409,12 +253,12 @@
     },
     {
       "episode": 3,
-      "title": "Zoe Uncovers the Hidden Ranking Bug",
+      "title": "Nora's Unlisted Whiteboard Blueprint",
       "act_role": "Episode 3: Revelations & Relationship Shift",
       "summary": "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open.",
       "key_events": [
-        "Kai Patel confronts the episode 3 threshold in Gridline Academy.",
-        "Zoe discovers Nora engineered the Academy gates to fail whenever fear replaces collaboration\u2014right as Liam disappears with the prototype."
+        "Kai Patel confronts the episode 3 threshold in The Daylight Ledger.",
+        "A buried secret from Nora Vance splits trust between allies and forces hidden motives into the open."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -442,12 +286,12 @@
     },
     {
       "episode": 4,
-      "title": "One Shared Fix Before the Bell Rings",
+      "title": "Sixty Seconds Before the Audit Rollback",
       "act_role": "Episode 4: Climax & Hard Choices",
       "summary": "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety.",
       "key_events": [
-        "Kai Patel confronts the episode 4 threshold in Gridline Academy.",
-        "Kai and Liam reunite under pressure, forced to teach the entire hall in sixty seconds before the gates seal for good."
+        "Kai Patel confronts the episode 4 threshold in The Daylight Ledger.",
+        "Stakes hit breaking point at the clock's final countdown; Kai Patel must choose loyalty over safety."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -475,12 +319,12 @@
     },
     {
       "episode": 5,
-      "title": "Why Gridline Academy Unlocked Forever",
+      "title": "Glass Doors Open at Noon",
       "act_role": "Episode 5: Resolution & Aftermath",
-      "summary": "The truth behind Gridline Academy flips the opening rule upside down, healing fractured bonds and setting a new normal.",
+      "summary": "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal.",
       "key_events": [
-        "Kai Patel confronts the episode 5 threshold in Gridline Academy.",
-        "This concludes Gridline Academy. Watch all five chapters in order on our series playlist."
+        "Kai Patel confronts the episode 5 threshold in The Daylight Ledger.",
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
       "closed_events": [],
       "resolved_plot_points": [],
@@ -508,35 +352,29 @@
     }
   ],
   "unresolved_plot_points": [
-    "Why the Academy's ranking bell skipped an entire semester of transcripts",
-    "What Nora locked inside the cedar vault beneath Studio Four",
-    "Whether Liam will return the stolen prototype notes before finals",
-    "Unresolved mystery heading into Episode 2: No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!"
+    "Who swapped Liam's clean deployment script for a rigged metric multiplier",
+    "Why Nora erased her own name from Meridian Commons' founding architecture",
+    "How the city's central daylight scheduler decides whose hours count double"
   ],
   "resolved_plot_points": [],
   "timeline": [
     {
       "episode": 1,
-      "title": "Teaching Someone Unlocks Every Locked Door",
+      "title": "The Zero-Error Morning at Studio Four",
       "act_role": "Episode 1: World & Characters",
-      "status": "completed",
+      "status": "planned",
       "events": [
-        "In this world, breaking The Unshared Equation on Desk Twelve changes everything you own.",
-        "No! I swear I never gave him your names! I threw his tracker tag straight into the park fountain at noon!",
-        "Wait\u2014look at the bronze plaque! Turning the master lock requires TWO people standing ten paces apart at the exact same second!",
-        "No\u2014my sleeve won't reach across the gap, and the clock dial is already ticking down past twenty!"
+        "Kai Patel and Zoe Lin discover the core rule shaping The Daylight Ledger and make a risky promise."
       ],
       "characters_featured": [
         "kai",
-        "liam",
-        "nora",
-        "todd",
-        "zoe"
+        "zoe",
+        "liam"
       ]
     },
     {
       "episode": 2,
-      "title": "Locked Out on the Morning Commute",
+      "title": "Why Todd Locked the Daylight Server",
       "act_role": "Episode 2: Escalating Complications",
       "status": "planned",
       "events": [
@@ -550,7 +388,7 @@
     },
     {
       "episode": 3,
-      "title": "Zoe Uncovers the Hidden Ranking Bug",
+      "title": "Nora's Unlisted Whiteboard Blueprint",
       "act_role": "Episode 3: Revelations & Relationship Shift",
       "status": "planned",
       "events": [
@@ -564,7 +402,7 @@
     },
     {
       "episode": 4,
-      "title": "One Shared Fix Before the Bell Rings",
+      "title": "Sixty Seconds Before the Audit Rollback",
       "act_role": "Episode 4: Climax & Hard Choices",
       "status": "planned",
       "events": [
@@ -578,11 +416,11 @@
     },
     {
       "episode": 5,
-      "title": "Why Gridline Academy Unlocked Forever",
+      "title": "Glass Doors Open at Noon",
       "act_role": "Episode 5: Resolution & Aftermath",
       "status": "planned",
       "events": [
-        "The truth behind Gridline Academy flips the opening rule upside down, healing fractured bonds and setting a new normal."
+        "The truth behind The Daylight Ledger flips the opening rule upside down, healing fractured bonds and setting a new normal."
       ],
       "characters_featured": [
         "kai",
@@ -593,7 +431,7 @@
   ],
   "shorts_spin_offs": [
     {
-      "id": "promptlogic_s8_gridline_academy_spinoff_1",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_1",
       "title": "Kai's Sixty-Second Whiteboard Glitch",
       "topic": "In this world, erasing a teammate's credit off a whiteboard locks every studio door",
       "hook": "In this world, stealing credit locks every door.",
@@ -604,11 +442,11 @@
       "setting": "lab_studio",
       "standalone_premise": "Self-contained 50s story: Kai Patel and Zoe Lin race to restore shared credit on a sunlit studio whiteboard before lunch audit.",
       "parent_episode": 1,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Bright daylight studio colors (cobalt, emerald, amber) with crisp clean visuals and standalone clarity."
     },
     {
-      "id": "promptlogic_s8_gridline_academy_spinoff_2",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_2",
       "title": "The Honest Timer on the Morning Bus",
       "topic": "In this world, bragging about fake hours adds real bricks to your backpack",
       "hook": "In this world, fake bragging weighs down bags.",
@@ -619,11 +457,11 @@
       "setting": "bus_interior",
       "standalone_premise": "Self-contained 50s comedy-twist: Liam Mercer exaggerates his side project on the daylight bus until his backpack pins him to the seat.",
       "parent_episode": 2,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Works immediately for brand-new Shorts viewers with clear visual gag and warm lesson."
     },
     {
-      "id": "promptlogic_s8_gridline_academy_spinoff_3",
+      "id": "promptlogic_s1_the_daylight_ledger_spinoff_3",
       "title": "Two Badges on the Park Bench",
       "topic": "In this world, teaching one confused stranger unlocks a locked gate in seconds",
       "hook": "In this world, teaching strangers unlocks golden gates.",
@@ -634,30 +472,15 @@
       "setting": "park_path",
       "standalone_premise": "Self-contained 50s uplift twist: Zoe Lin stops rushing to help a lost student at the park bench and unintentionally clears the master lock.",
       "parent_episode": 3,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
+      "world_rule": "Inside Meridian Commons, every public commitment spawns a clear glass ledger card showing real hours invested\u2014never shortcuts.",
       "prompt_hint": "Daylight colors, crisp character poses, warm closing question."
-    },
-    {
-      "id": "promptlogic_s8_gridline_academy_ep1_spinoff",
-      "title": "Kai's Detour After Teaching Someone Unlocks Every",
-      "topic": "In this world, one small leftover rule from Teaching Someone Unlocks Every Locked Door catches Kai and Zoe off guard",
-      "hook": "In this world, nobody touches that rule twice.",
-      "featured_characters": [
-        "kai",
-        "zoe"
-      ],
-      "setting": "lab_studio",
-      "standalone_premise": "Standalone 50s episode spin-off: Kai and Zoe face an immediate visual rule dilemma inspired by 'Teaching Someone Unlocks Every Locked Door', playable cleanly with zero prior episode context.",
-      "parent_episode": 1,
-      "world_rule": "At Gridline Academy, every skill you genuinely teach a classmate unlocks a shared brass emblem on both desks.",
-      "prompt_hint": "Start on word 1 with the rule, animate 2 crisp visual beats, and flip the ending cleanly."
     }
   ],
   "voice_assignments": {
     "kai": {
       "channel_id": "promptlogic",
       "character_id": "kai",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Kai Patel",
       "role": "protagonist",
       "provider": "edge_tts",
@@ -688,13 +511,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     },
     "zoe": {
       "channel_id": "promptlogic",
       "character_id": "zoe",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Zoe Lin",
       "role": "co_lead",
       "provider": "edge_tts",
@@ -725,13 +548,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     },
     "liam": {
       "channel_id": "promptlogic",
       "character_id": "liam",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Liam Mercer",
       "role": "ally",
       "provider": "edge_tts",
@@ -763,13 +586,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     },
     "nora": {
       "channel_id": "promptlogic",
       "character_id": "nora",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Nora Vance",
       "role": "mentor",
       "provider": "edge_tts",
@@ -800,13 +623,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     },
     "todd": {
       "channel_id": "promptlogic",
       "character_id": "todd",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Director Todd Sterling",
       "role": "antagonist_complex",
       "provider": "edge_tts",
@@ -837,13 +660,13 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     },
     "narrator": {
       "channel_id": "promptlogic",
       "character_id": "narrator",
-      "series_id": "promptlogic_s8_gridline_academy",
+      "series_id": "promptlogic_s1_the_daylight_ledger",
       "character_name": "Story Narrator",
       "role": "narrator",
       "provider": "edge_tts",
@@ -874,8 +697,8 @@
       "license_status": "commercial_api_review",
       "youtube_monetization_ok": 1,
       "status": "active",
-      "created_at": "2026-12-31T07:49:17.443684+00:00",
-      "updated_at": "2026-12-31T07:49:17.443684+00:00"
+      "created_at": "2027-01-01T11:42:53.461623+00:00",
+      "updated_at": "2027-01-01T11:42:53.461623+00:00"
     }
   }
 }

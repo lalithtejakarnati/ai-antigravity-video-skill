@@ -1,42 +1,42 @@
 {
   "channel_id": "promptlogic",
-  "generated_at": "2026-12-31T07:49:16.481690+00:00",
-  "total_videos": 73,
-  "verified_public_count": 73,
+  "generated_at": "2027-01-01T11:42:52.678484+00:00",
+  "total_videos": 75,
+  "verified_public_count": 75,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "long": {
-      "count": 39,
-      "total_views": 366,
+      "count": 40,
+      "total_views": 371,
       "total_likes": 19,
-      "avg_views": 9.4,
-      "damped_views": 8.6,
-      "like_rate": 0.0519,
+      "avg_views": 9.3,
+      "damped_views": 8.5,
+      "like_rate": 0.0512,
       "avg_retention_pct": null,
-      "score": 13.06
+      "score": 12.85
     },
     "short": {
-      "count": 34,
-      "total_views": 8006,
-      "total_likes": 76,
-      "avg_views": 235.5,
-      "damped_views": 208.0,
-      "like_rate": 0.0095,
+      "count": 35,
+      "total_views": 8085,
+      "total_likes": 78,
+      "avg_views": 231.0,
+      "damped_views": 204.1,
+      "like_rate": 0.0096,
       "avg_retention_pct": null,
-      "score": 227.75
+      "score": 223.78
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 33,
-      "total_views": 6805,
-      "total_likes": 60,
-      "avg_views": 206.2,
-      "damped_views": 176.0,
-      "like_rate": 0.0088,
+      "count": 35,
+      "total_views": 6889,
+      "total_likes": 62,
+      "avg_views": 196.8,
+      "damped_views": 167.8,
+      "like_rate": 0.009,
       "avg_retention_pct": null,
-      "score": 191.48
+      "score": 182.95
     },
     {
       "style": "inside-out",
@@ -152,14 +152,14 @@
     },
     {
       "theme": "category_1",
-      "count": 10,
-      "total_views": 1712,
-      "total_likes": 23,
-      "avg_views": 171.2,
-      "damped_views": 106.8,
-      "like_rate": 0.0134,
+      "count": 11,
+      "total_views": 1792,
+      "total_likes": 25,
+      "avg_views": 162.9,
+      "damped_views": 103.8,
+      "like_rate": 0.014,
       "avg_retention_pct": null,
-      "score": 121.09
+      "score": 118.26
     },
     {
       "theme": "money_and_wealth",
@@ -175,9 +175,9 @@
     {
       "theme": "in_this_world_rules",
       "count": 12,
-      "total_views": 1744,
+      "total_views": 1743,
       "total_likes": 15,
-      "avg_views": 145.3,
+      "avg_views": 145.2,
       "damped_views": 67.9,
       "like_rate": 0.0086,
       "avg_retention_pct": null,
@@ -217,17 +217,6 @@
       "score": 25.58
     },
     {
-      "theme": "category_2",
-      "count": 9,
-      "total_views": 677,
-      "total_likes": 10,
-      "avg_views": 75.2,
-      "damped_views": 21.0,
-      "like_rate": 0.0148,
-      "avg_retention_pct": null,
-      "score": 24.1
-    },
-    {
       "theme": "ai_and_simulation",
       "count": 20,
       "total_views": 1471,
@@ -237,6 +226,17 @@
       "like_rate": 0.0136,
       "avg_retention_pct": null,
       "score": 23.54
+    },
+    {
+      "theme": "category_2",
+      "count": 10,
+      "total_views": 682,
+      "total_likes": 10,
+      "avg_views": 68.2,
+      "damped_views": 19.0,
+      "like_rate": 0.0147,
+      "avg_retention_pct": null,
+      "score": 21.79
     },
     {
       "theme": "in_this_city_rules",
@@ -265,13 +265,13 @@
     {
       "tag": "pays",
       "count": 2,
-      "total_views": 2415,
+      "total_views": 2414,
       "total_likes": 16,
-      "avg_views": 1207.5,
-      "damped_views": 1207.5,
+      "avg_views": 1207.0,
+      "damped_views": 1207.0,
       "like_rate": 0.0066,
       "avg_retention_pct": null,
-      "score": 1287.5
+      "score": 1287.0
     },
     {
       "tag": "person",
@@ -287,13 +287,13 @@
     {
       "tag": "saved",
       "count": 1,
-      "total_views": 1065,
+      "total_views": 1064,
       "total_likes": 9,
-      "avg_views": 1065.0,
-      "damped_views": 1065.0,
+      "avg_views": 1064.0,
+      "damped_views": 1064.0,
       "like_rate": 0.0085,
       "avg_retention_pct": null,
-      "score": 1155.0
+      "score": 1154.0
     },
     {
       "tag": "floating",
@@ -340,17 +340,6 @@
       "score": 978.0
     },
     {
-      "tag": "real",
-      "count": 2,
-      "total_views": 1441,
-      "total_likes": 10,
-      "avg_views": 720.5,
-      "damped_views": 720.5,
-      "like_rate": 0.0069,
-      "avg_retention_pct": null,
-      "score": 770.5
-    },
-    {
       "tag": "knows",
       "count": 2,
       "total_views": 1102,
@@ -364,35 +353,35 @@
     {
       "tag": "procrastination",
       "count": 1,
-      "total_views": 544,
+      "total_views": 545,
       "total_likes": 4,
-      "avg_views": 544.0,
-      "damped_views": 544.0,
-      "like_rate": 0.0074,
+      "avg_views": 545.0,
+      "damped_views": 545.0,
+      "like_rate": 0.0073,
       "avg_retention_pct": null,
-      "score": 584.0
+      "score": 585.0
     },
     {
       "tag": "spawned",
       "count": 1,
-      "total_views": 544,
+      "total_views": 545,
       "total_likes": 4,
-      "avg_views": 544.0,
-      "damped_views": 544.0,
-      "like_rate": 0.0074,
+      "avg_views": 545.0,
+      "damped_views": 545.0,
+      "like_rate": 0.0073,
       "avg_retention_pct": null,
-      "score": 584.0
+      "score": 585.0
     },
     {
       "tag": "clone",
       "count": 1,
-      "total_views": 544,
+      "total_views": 545,
       "total_likes": 4,
-      "avg_views": 544.0,
-      "damped_views": 544.0,
-      "like_rate": 0.0074,
+      "avg_views": 545.0,
+      "damped_views": 545.0,
+      "like_rate": 0.0073,
       "avg_retention_pct": null,
-      "score": 584.0
+      "score": 585.0
     },
     {
       "tag": "account",
@@ -407,6 +396,17 @@
     },
     {
       "tag": "flywheel",
+      "count": 1,
+      "total_views": 530,
+      "total_likes": 3,
+      "avg_views": 530.0,
+      "damped_views": 530.0,
+      "like_rate": 0.0057,
+      "avg_retention_pct": null,
+      "score": 560.0
+    },
+    {
+      "tag": "compounding",
       "count": 1,
       "total_views": 530,
       "total_likes": 3,
@@ -443,7 +443,7 @@
       "title": "In This World Every Hour Saved Pays Real #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 1065,
+      "views": 1064,
       "likes": 9,
       "avg_view_percentage": null,
       "verified_public": true
@@ -470,7 +470,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=176.0, score=191.48).",
+    "Top visual style is 'block-story' (damped_views=167.8, score=182.95).",
     "Highest-performing story motif is 'in_this_town_rules' (818.0 avg views across 3 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
