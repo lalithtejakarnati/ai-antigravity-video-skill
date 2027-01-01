@@ -1,42 +1,42 @@
 {
   "channel_id": "backpage",
-  "generated_at": "2026-12-31T11:28:00.249585+00:00",
-  "total_videos": 73,
-  "verified_public_count": 72,
+  "generated_at": "2027-01-01T11:42:40.572057+00:00",
+  "total_videos": 74,
+  "verified_public_count": 73,
   "analytics_api_enabled": false,
   "format_breakdown": {
     "short": {
-      "count": 39,
-      "total_views": 22608,
-      "total_likes": 250,
-      "avg_views": 579.7,
-      "damped_views": 570.6,
-      "like_rate": 0.0111,
+      "count": 40,
+      "total_views": 23617,
+      "total_likes": 259,
+      "avg_views": 590.4,
+      "damped_views": 582.1,
+      "like_rate": 0.011,
       "avg_retention_pct": null,
-      "score": 633.69
+      "score": 645.97
     },
     "long": {
       "count": 34,
-      "total_views": 1229,
+      "total_views": 1233,
       "total_likes": 21,
-      "avg_views": 36.1,
-      "damped_views": 32.3,
-      "like_rate": 0.0171,
+      "avg_views": 36.3,
+      "damped_views": 32.4,
+      "like_rate": 0.017,
       "avg_retention_pct": null,
-      "score": 37.83
+      "score": 37.96
     }
   },
   "top_styles": [
     {
       "style": "block-story",
-      "count": 44,
-      "total_views": 17256,
-      "total_likes": 160,
-      "avg_views": 392.2,
-      "damped_views": 377.5,
+      "count": 45,
+      "total_views": 18269,
+      "total_likes": 169,
+      "avg_views": 406.0,
+      "damped_views": 392.3,
       "like_rate": 0.0093,
       "avg_retention_pct": null,
-      "score": 412.55
+      "score": 428.62
     },
     {
       "style": "inside-out",
@@ -153,68 +153,68 @@
     {
       "theme": "sleep_and_midnight",
       "count": 9,
-      "total_views": 5208,
+      "total_views": 5203,
       "total_likes": 50,
-      "avg_views": 578.7,
-      "damped_views": 543.1,
+      "avg_views": 578.1,
+      "damped_views": 542.4,
       "like_rate": 0.0096,
       "avg_retention_pct": null,
-      "score": 595.29
+      "score": 594.56
     },
     {
       "theme": "in_this_world_rules",
       "count": 11,
-      "total_views": 6174,
+      "total_views": 6172,
       "total_likes": 44,
-      "avg_views": 561.3,
-      "damped_views": 530.4,
+      "avg_views": 561.1,
+      "damped_views": 530.2,
       "like_rate": 0.0071,
       "avg_retention_pct": null,
-      "score": 568.25
+      "score": 568.02
     },
     {
       "theme": "in_this_town_rules",
       "count": 14,
-      "total_views": 6485,
-      "total_likes": 64,
-      "avg_views": 463.2,
-      "damped_views": 437.2,
-      "like_rate": 0.0099,
+      "total_views": 6488,
+      "total_likes": 63,
+      "avg_views": 463.4,
+      "damped_views": 437.3,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 480.31
+      "score": 479.8
+    },
+    {
+      "theme": "forbidden_warnings",
+      "count": 11,
+      "total_views": 4260,
+      "total_likes": 50,
+      "avg_views": 387.3,
+      "damped_views": 349.0,
+      "like_rate": 0.0117,
+      "avg_retention_pct": null,
+      "score": 389.96
     },
     {
       "theme": "lies_and_truth",
       "count": 11,
-      "total_views": 3734,
+      "total_views": 3737,
       "total_likes": 34,
-      "avg_views": 339.5,
-      "damped_views": 283.8,
+      "avg_views": 339.7,
+      "damped_views": 284.1,
       "like_rate": 0.0091,
       "avg_retention_pct": null,
-      "score": 309.62
-    },
-    {
-      "theme": "forbidden_warnings",
-      "count": 10,
-      "total_views": 3251,
-      "total_likes": 40,
-      "avg_views": 325.1,
-      "damped_views": 266.5,
-      "like_rate": 0.0123,
-      "avg_retention_pct": null,
-      "score": 299.29
+      "score": 309.96
     },
     {
       "theme": "category_4",
       "count": 23,
-      "total_views": 4603,
+      "total_views": 4608,
       "total_likes": 54,
-      "avg_views": 200.1,
-      "damped_views": 159.8,
+      "avg_views": 200.3,
+      "damped_views": 160.0,
       "like_rate": 0.0117,
       "avg_retention_pct": null,
-      "score": 178.5
+      "score": 178.75
     },
     {
       "theme": "category_8",
@@ -353,35 +353,35 @@
     {
       "tag": "nobody",
       "count": 1,
-      "total_views": 1236,
-      "total_likes": 13,
-      "avg_views": 1236.0,
-      "damped_views": 1236.0,
-      "like_rate": 0.0105,
+      "total_views": 1237,
+      "total_likes": 12,
+      "avg_views": 1237.0,
+      "damped_views": 1237.0,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 1366.0
+      "score": 1357.0
     },
     {
       "tag": "make",
       "count": 1,
-      "total_views": 1236,
-      "total_likes": 13,
-      "avg_views": 1236.0,
-      "damped_views": 1236.0,
-      "like_rate": 0.0105,
+      "total_views": 1237,
+      "total_likes": 12,
+      "avg_views": 1237.0,
+      "damped_views": 1237.0,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 1366.0
+      "score": 1357.0
     },
     {
       "tag": "sound",
       "count": 1,
-      "total_views": 1236,
-      "total_likes": 13,
-      "avg_views": 1236.0,
-      "damped_views": 1236.0,
-      "like_rate": 0.0105,
+      "total_views": 1237,
+      "total_likes": 12,
+      "avg_views": 1237.0,
+      "damped_views": 1237.0,
+      "like_rate": 0.0097,
       "avg_retention_pct": null,
-      "score": 1366.0
+      "score": 1357.0
     },
     {
       "tag": "breathe",
@@ -475,8 +475,8 @@
       "title": "In This Town Nobody Can Make A Sound #shorts",
       "format": "short",
       "style": "block-story",
-      "views": 1236,
-      "likes": 13,
+      "views": 1237,
+      "likes": 12,
       "avg_view_percentage": null,
       "verified_public": true
     },
@@ -492,7 +492,7 @@
     }
   ],
   "recommendations": [
-    "Top visual style is 'block-story' (damped_views=377.5, score=412.55).",
+    "Top visual style is 'block-story' (damped_views=392.3, score=428.62).",
     "Highest-performing story motif is 'general' (673.0 avg views across 5 videos).",
     "Re-authenticate token with yt-analytics.readonly scope to unlock watch-time & retention (%) optimization."
   ]
