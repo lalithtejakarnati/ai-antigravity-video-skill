@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T12:20:59.539603+00:00",
+  "updated_at": "2027-01-01T13:07:19.165127+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,15 +14,102 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 56,
+  "total_jobs": 57,
   "counts": {
     "pending": 0,
-    "running": 44,
+    "running": 45,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
   },
   "jobs": [
+    {
+      "job_id": "job_90e14a32a65f",
+      "channel_id": "promptlogic",
+      "format": "long",
+      "series_id": "Gridline Academy",
+      "episode": 2,
+      "idempotency_key": "promptlogic:long:2027-01-01:Gridline Academy",
+      "status": "running",
+      "current_stage": "verify_public",
+      "next_stage": "verify_public",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix",
+        "render",
+        "thumbnail",
+        "qa",
+        "upload"
+      ],
+      "remaining_stages": [
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/script.json",
+        "narration_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/mix.wav",
+        "video_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/renders/promptlogic-detour-through-the-daylight-bus.mp4",
+        "thumb_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/renders/promptlogic-detour-through-the-daylight-bus_thumb.jpg"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/data/mix.wav"
+        },
+        "render": {
+          "video_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/renders/promptlogic-detour-through-the-daylight-bus.mp4"
+        },
+        "thumbnail": {
+          "thumb_path": "/home/runner/faceless-shorts/promptlogic-detour-through-the-daylight-bus/renders/promptlogic-detour-through-the-daylight-bus_thumb.jpg"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2027-01-01T07:59:49.636280+00:00",
+        "story_bible": "2027-01-01T08:00:19.952799+00:00",
+        "script": "2027-01-01T08:00:19.960078+00:00",
+        "continuity": "2027-01-01T08:00:19.966038+00:00",
+        "tts": "2027-01-01T08:01:22.583465+00:00",
+        "words": "2027-01-01T08:06:57.292762+00:00",
+        "mix": "2027-01-01T08:07:27.435113+00:00",
+        "render": "2027-01-01T13:05:37.655556+00:00",
+        "thumbnail": "2027-01-01T13:05:44.345905+00:00",
+        "qa": "2027-01-01T13:06:35.311467+00:00",
+        "upload": "2027-01-01T13:07:19.162452+00:00"
+      },
+      "metadata": {
+        "topic": "Detour Through the Daylight Bus",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        },
+        "qa_passed": true,
+        "video_id": "42lDqu44znQ"
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2027-01-01T07:59:49.624232+00:00",
+      "updated_at": "2027-01-01T13:07:19.162452+00:00",
+      "completed_at": null
+    },
     {
       "job_id": "job_23e5b80ec1d1",
       "channel_id": "backpage",
