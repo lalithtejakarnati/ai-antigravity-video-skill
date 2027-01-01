@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T13:07:19.165127+00:00",
+  "updated_at": "2027-01-01T08:08:57.409814+00:00",
   "stage_order": [
     "research",
     "story_bible",
@@ -14,10 +14,10 @@
     "upload",
     "verify_public"
   ],
-  "total_jobs": 57,
+  "total_jobs": 58,
   "counts": {
     "pending": 0,
-    "running": 45,
+    "running": 46,
     "completed": 0,
     "failed": 12,
     "dead_letter": 0
@@ -282,6 +282,79 @@
       "next_retry_at": null,
       "created_at": "2027-01-01T11:42:53.062689+00:00",
       "updated_at": "2027-01-01T12:18:39.902763+00:00",
+      "completed_at": null
+    },
+    {
+      "job_id": "job_627f15d76ad7",
+      "channel_id": "backpage",
+      "format": "long",
+      "series_id": "The Clockmaker's Ledger",
+      "episode": 5,
+      "idempotency_key": "backpage:long:2027-01-01:The Clockmaker's Ledger",
+      "status": "running",
+      "current_stage": "render",
+      "next_stage": "render",
+      "completed_stages": [
+        "research",
+        "story_bible",
+        "script",
+        "continuity",
+        "tts",
+        "words",
+        "mix"
+      ],
+      "remaining_stages": [
+        "render",
+        "thumbnail",
+        "qa",
+        "upload",
+        "verify_public"
+      ],
+      "artifacts": {
+        "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json",
+        "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav",
+        "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json",
+        "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+      },
+      "stage_artifacts": {
+        "script": {
+          "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json"
+        },
+        "tts": {
+          "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav"
+        },
+        "words": {
+          "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json"
+        },
+        "mix": {
+          "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+        }
+      },
+      "stage_timestamps": {
+        "research": "2027-01-01T08:00:14.275939+00:00",
+        "story_bible": "2027-01-01T08:00:42.224887+00:00",
+        "script": "2027-01-01T08:00:42.231230+00:00",
+        "continuity": "2027-01-01T08:00:42.236405+00:00",
+        "tts": "2027-01-01T08:02:07.869072+00:00",
+        "words": "2027-01-01T08:08:26.905536+00:00",
+        "mix": "2027-01-01T08:08:57.406750+00:00"
+      },
+      "metadata": {
+        "topic": "Before the Last Lantern Burns Out",
+        "style": "block-story",
+        "continuity": {
+          "passed": true,
+          "errors": [],
+          "warnings": []
+        }
+      },
+      "retry_count": 0,
+      "max_retries": 4,
+      "last_error": null,
+      "failed_stage": null,
+      "next_retry_at": null,
+      "created_at": "2027-01-01T08:00:14.266870+00:00",
+      "updated_at": "2027-01-01T08:08:57.406750+00:00",
       "completed_at": null
     },
     {
