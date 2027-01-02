@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T11:32:34.310405+00:00",
+  "generated_at": "2027-01-02T13:38:34.422973+00:00",
   "timezone": "Asia/Kolkata",
   "channels": {
     "backpage": {
@@ -39,7 +39,7 @@
           "next_utc": "2027-01-03T10:00:00Z",
           "next_local": "2027-01-03 03:30 PM IST",
           "today_covered": false,
-          "minutes_until": 1347.4
+          "minutes_until": 1221.4
         },
         "next_short": {
           "configured": true,
@@ -47,7 +47,7 @@
           "next_utc": "2027-01-03T11:45:00Z",
           "next_local": "2027-01-03 05:15 PM IST",
           "today_covered": true,
-          "minutes_until": 1452.4
+          "minutes_until": 1326.4
         }
       },
       "series": {
@@ -306,8 +306,8 @@
         "total_videos": 76,
         "shorts_count": 42,
         "long_count": 34,
-        "verified_public_count": 74,
-        "scheduled_waiting_count": 1,
+        "verified_public_count": 75,
+        "scheduled_waiting_count": 0,
         "stuck_private_count": 0,
         "processing_failed_count": 0,
         "total_views": 25728,
@@ -320,12 +320,12 @@
             "title": "Every Bench Remembers Every Secret Word #shorts",
             "format": "short",
             "style": "block-story",
-            "privacy": "private",
+            "privacy": "public",
             "publish_at": "2027-01-02T11:45:00Z",
             "published_at": "2027-01-02T11:31:57.111257+00:00",
-            "verified_public": false,
-            "verified_at": "2027-01-02T11:32:33.193530+00:00",
-            "verification_status": "SCHEDULED_WAITING",
+            "verified_public": true,
+            "verified_at": "2027-01-02T13:38:32.889693+00:00",
+            "verification_status": "VERIFIED_PUBLIC",
             "verification_error": null,
             "views": 0,
             "likes": 0,
@@ -1235,7 +1235,7 @@
           "next_utc": "2027-01-02T14:30:00Z",
           "next_local": "2027-01-02 08:00 PM IST",
           "today_covered": false,
-          "minutes_until": 177.4
+          "minutes_until": 51.4
         },
         "next_short": {
           "configured": true,
@@ -1243,7 +1243,7 @@
           "next_utc": "2027-01-03T17:00:00Z",
           "next_local": "2027-01-03 10:30 PM IST",
           "today_covered": true,
-          "minutes_until": 1767.4
+          "minutes_until": 1641.4
         }
       },
       "series": {
@@ -1519,7 +1519,7 @@
             "publish_at": "2027-01-02T17:00:00Z",
             "published_at": "2027-01-02T11:07:45.446555+00:00",
             "verified_public": false,
-            "verified_at": "2027-01-02T11:32:33.193530+00:00",
+            "verified_at": "2027-01-02T13:38:32.889693+00:00",
             "verification_status": "SCHEDULED_WAITING",
             "verification_error": null,
             "views": 0,
@@ -2371,8 +2371,8 @@
   },
   "uploads": {
     "total": 154,
-    "verified_public_count": 151,
-    "scheduled_waiting_count": 2,
+    "verified_public_count": 152,
+    "scheduled_waiting_count": 1,
     "stuck_private_count": 0,
     "processing_failed_count": 0,
     "scheduled_waiting": [
@@ -2387,7 +2387,7 @@
         "publish_at": "2027-01-02T17:00:00Z",
         "published_at": "2027-01-02T11:07:45.446555+00:00",
         "verified_public": false,
-        "verified_at": "2027-01-02T11:32:33.193530+00:00",
+        "verified_at": "2027-01-02T13:38:32.889693+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -2396,7 +2396,9 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/MlZQkFUYYeI",
         "studio_url": "https://studio.youtube.com/video/MlZQkFUYYeI/edit"
-      },
+      }
+    ],
+    "verified_public": [
       {
         "channel_id": "backpage",
         "channel_name": "The Back Page",
@@ -2404,12 +2406,12 @@
         "title": "Every Bench Remembers Every Secret Word #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2027-01-02T11:45:00Z",
         "published_at": "2027-01-02T11:31:57.111257+00:00",
-        "verified_public": false,
-        "verified_at": "2027-01-02T11:32:33.193530+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2027-01-02T13:38:32.889693+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -2417,9 +2419,7 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/kAH4Q5tv8YY",
         "studio_url": "https://studio.youtube.com/video/kAH4Q5tv8YY/edit"
-      }
-    ],
-    "verified_public": [
+      },
       {
         "channel_id": "promptlogic",
         "channel_name": "Practical Tech & Career Lab",
@@ -3028,27 +3028,6 @@
         "avg_view_percentage": null,
         "url": "https://youtu.be/3mQUGlO8q0A",
         "studio_url": "https://studio.youtube.com/video/3mQUGlO8q0A/edit"
-      },
-      {
-        "channel_id": "backpage",
-        "channel_name": "The Back Page",
-        "video_id": "B8Y3oU0vWRo",
-        "title": "In This World You Swap Lives Daily #shorts",
-        "format": "short",
-        "style": "block-story",
-        "privacy": "public",
-        "publish_at": "2026-12-23T11:45:00Z",
-        "published_at": "2026-12-23T10:52:44.309444+00:00",
-        "verified_public": true,
-        "verified_at": "2027-01-02T10:44:36.100902+00:00",
-        "verification_status": "VERIFIED_PUBLIC",
-        "verification_error": null,
-        "views": 1,
-        "likes": 0,
-        "comments": 0,
-        "avg_view_percentage": null,
-        "url": "https://youtu.be/B8Y3oU0vWRo",
-        "studio_url": "https://studio.youtube.com/video/B8Y3oU0vWRo/edit"
       }
     ],
     "stuck_private": [],
@@ -3065,7 +3044,7 @@
         "publish_at": "2027-01-02T17:00:00Z",
         "published_at": "2027-01-02T11:07:45.446555+00:00",
         "verified_public": false,
-        "verified_at": "2027-01-02T11:32:33.193530+00:00",
+        "verified_at": "2027-01-02T13:38:32.889693+00:00",
         "verification_status": "SCHEDULED_WAITING",
         "verification_error": null,
         "views": 0,
@@ -3082,12 +3061,12 @@
         "title": "Every Bench Remembers Every Secret Word #shorts",
         "format": "short",
         "style": "block-story",
-        "privacy": "private",
+        "privacy": "public",
         "publish_at": "2027-01-02T11:45:00Z",
         "published_at": "2027-01-02T11:31:57.111257+00:00",
-        "verified_public": false,
-        "verified_at": "2027-01-02T11:32:33.193530+00:00",
-        "verification_status": "SCHEDULED_WAITING",
+        "verified_public": true,
+        "verified_at": "2027-01-02T13:38:32.889693+00:00",
+        "verification_status": "VERIFIED_PUBLIC",
         "verification_error": null,
         "views": 0,
         "likes": 0,
@@ -4108,10 +4087,10 @@
   },
   "jobs": {
     "summary": {
-      "total": 60,
+      "total": 62,
       "succeeded": 0,
       "failed": 12,
-      "running": 48,
+      "running": 50,
       "retrying": 0
     },
     "active_job": null,
@@ -4288,6 +4267,152 @@
         "next_retry_at": null,
         "created_at": "2027-01-02T10:44:26.556980+00:00",
         "updated_at": "2027-01-02T11:07:45.427363+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_85030a142005",
+        "channel_id": "promptlogic",
+        "format": "long",
+        "series_id": "Gridline Academy",
+        "episode": 3,
+        "idempotency_key": "promptlogic:long:2027-01-02:Gridline Academy",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/script.json",
+          "narration_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/promptlogic-when-zoe-caught-the-hidden-drift/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2027-01-02T07:38:36.437367+00:00",
+          "story_bible": "2027-01-02T07:39:03.681901+00:00",
+          "script": "2027-01-02T07:39:03.690039+00:00",
+          "continuity": "2027-01-02T07:39:03.697259+00:00",
+          "tts": "2027-01-02T07:44:45.935128+00:00",
+          "words": "2027-01-02T07:51:25.790196+00:00",
+          "mix": "2027-01-02T07:52:10.801950+00:00"
+        },
+        "metadata": {
+          "topic": "When Zoe Caught the Hidden Drift",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2027-01-02T07:38:36.423162+00:00",
+        "updated_at": "2027-01-02T07:52:10.801950+00:00",
+        "completed_at": null
+      },
+      {
+        "job_id": "job_3156c9a4a40f",
+        "channel_id": "backpage",
+        "format": "long",
+        "series_id": "The Clockmaker's Ledger",
+        "episode": 5,
+        "idempotency_key": "backpage:long:2027-01-02:The Clockmaker's Ledger",
+        "status": "running",
+        "current_stage": "render",
+        "next_stage": "render",
+        "completed_stages": [
+          "research",
+          "story_bible",
+          "script",
+          "continuity",
+          "tts",
+          "words",
+          "mix"
+        ],
+        "remaining_stages": [
+          "render",
+          "thumbnail",
+          "qa",
+          "upload",
+          "verify_public"
+        ],
+        "artifacts": {
+          "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json",
+          "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav",
+          "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json",
+          "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+        },
+        "stage_artifacts": {
+          "script": {
+            "script_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/script.json"
+          },
+          "tts": {
+            "narration_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/narration.wav"
+          },
+          "words": {
+            "words_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/words.json"
+          },
+          "mix": {
+            "mix_path": "/home/runner/faceless-shorts/backpage-before-the-last-lantern-burns-out/data/mix.wav"
+          }
+        },
+        "stage_timestamps": {
+          "research": "2027-01-02T07:39:06.897327+00:00",
+          "story_bible": "2027-01-02T07:39:41.112920+00:00",
+          "script": "2027-01-02T07:39:41.120726+00:00",
+          "continuity": "2027-01-02T07:39:41.126049+00:00",
+          "tts": "2027-01-02T07:40:07.696031+00:00",
+          "words": "2027-01-02T07:43:01.172283+00:00",
+          "mix": "2027-01-02T07:43:32.287997+00:00"
+        },
+        "metadata": {
+          "topic": "Before the Last Lantern Burns Out",
+          "style": "block-story",
+          "continuity": {
+            "passed": true,
+            "errors": [],
+            "warnings": []
+          }
+        },
+        "retry_count": 0,
+        "max_retries": 4,
+        "last_error": null,
+        "failed_stage": null,
+        "next_retry_at": null,
+        "created_at": "2027-01-02T07:39:06.887406+00:00",
+        "updated_at": "2027-01-02T07:43:32.287997+00:00",
         "completed_at": null
       },
       {
@@ -6008,180 +6133,6 @@
         "created_at": "2026-12-27T10:39:53.712417+00:00",
         "updated_at": "2026-12-27T10:49:18.047783+00:00",
         "completed_at": null
-      },
-      {
-        "job_id": "job_57e8136eebc7",
-        "channel_id": "promptlogic",
-        "format": "short",
-        "series_id": "",
-        "episode": 0,
-        "idempotency_key": "promptlogic:short:2026-12-27:What If Procrastination Spawned A Clone",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/script.json",
-          "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/promptlogic-what-if-procrastination-spawned-a-clone/renders/promptlogic-what-if-procrastination-spawned-a-clone_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-27T10:40:22.654258+00:00",
-          "story_bible": "2026-12-27T10:41:49.784212+00:00",
-          "script": "2026-12-27T10:41:49.788564+00:00",
-          "continuity": "2026-12-27T10:41:49.792238+00:00",
-          "tts": "2026-12-27T10:41:52.823898+00:00",
-          "words": "2026-12-27T10:42:02.146944+00:00",
-          "mix": "2026-12-27T10:42:05.586985+00:00",
-          "render": "2026-12-27T10:46:52.788182+00:00",
-          "thumbnail": "2026-12-27T10:46:55.453462+00:00",
-          "qa": "2026-12-27T10:46:58.301786+00:00",
-          "upload": "2026-12-27T10:47:06.568096+00:00"
-        },
-        "metadata": {
-          "topic": "What If Procrastination Spawned A Clone",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "lWWczdsLCYY"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-27T10:40:22.646120+00:00",
-        "updated_at": "2026-12-27T10:47:06.568096+00:00",
-        "completed_at": null
-      },
-      {
-        "job_id": "job_41fd5f676248",
-        "channel_id": "backpage",
-        "format": "long",
-        "series_id": "The Clockmaker's Ledger",
-        "episode": 4,
-        "idempotency_key": "backpage:long:2026-12-27:The Clockmaker's Ledger",
-        "status": "running",
-        "current_stage": "verify_public",
-        "next_stage": "verify_public",
-        "completed_stages": [
-          "research",
-          "story_bible",
-          "script",
-          "continuity",
-          "tts",
-          "words",
-          "mix",
-          "render",
-          "thumbnail",
-          "qa",
-          "upload"
-        ],
-        "remaining_stages": [
-          "verify_public"
-        ],
-        "artifacts": {
-          "script_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/script.json",
-          "narration_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/narration.wav",
-          "words_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/words.json",
-          "mix_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/mix.wav",
-          "video_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza.mp4",
-          "thumb_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza_thumb.jpg"
-        },
-        "stage_artifacts": {
-          "script": {
-            "script_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/script.json"
-          },
-          "tts": {
-            "narration_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/narration.wav"
-          },
-          "words": {
-            "words_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/words.json"
-          },
-          "mix": {
-            "mix_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/data/mix.wav"
-          },
-          "render": {
-            "video_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza.mp4"
-          },
-          "thumbnail": {
-            "thumb_path": "/home/runner/faceless-shorts/backpage-midnight-strike-at-the-amber-plaza/renders/backpage-midnight-strike-at-the-amber-plaza_thumb.jpg"
-          }
-        },
-        "stage_timestamps": {
-          "research": "2026-12-27T06:58:12.514400+00:00",
-          "story_bible": "2026-12-27T06:58:50.259610+00:00",
-          "script": "2026-12-27T06:58:50.265610+00:00",
-          "continuity": "2026-12-27T06:58:50.271140+00:00",
-          "tts": "2026-12-27T07:01:22.360809+00:00",
-          "words": "2026-12-27T07:08:09.559772+00:00",
-          "mix": "2026-12-27T07:08:53.793682+00:00",
-          "render": "2026-12-27T10:38:32.496855+00:00",
-          "thumbnail": "2026-12-27T10:38:36.107713+00:00",
-          "qa": "2026-12-27T10:39:20.081260+00:00",
-          "upload": "2026-12-27T10:39:37.054581+00:00"
-        },
-        "metadata": {
-          "topic": "Midnight Strike at the Amber Plaza",
-          "style": "block-story",
-          "continuity": {
-            "passed": true,
-            "errors": [],
-            "warnings": []
-          },
-          "qa_passed": true,
-          "video_id": "aZwYWqnp4-E"
-        },
-        "retry_count": 0,
-        "max_retries": 4,
-        "last_error": null,
-        "failed_stage": null,
-        "next_retry_at": null,
-        "created_at": "2026-12-27T06:58:12.502591+00:00",
-        "updated_at": "2026-12-27T10:39:37.054581+00:00",
-        "completed_at": null
       }
     ],
     "failed": []
@@ -6493,7 +6444,7 @@
       "next_utc": "2027-01-02T14:30:00Z",
       "next_local": "2027-01-02 08:00 PM IST",
       "today_covered": false,
-      "minutes_until": 177.4
+      "minutes_until": 51.4
     },
     {
       "channel_id": "backpage",
@@ -6505,7 +6456,7 @@
       "next_utc": "2027-01-03T10:00:00Z",
       "next_local": "2027-01-03 03:30 PM IST",
       "today_covered": false,
-      "minutes_until": 1347.4
+      "minutes_until": 1221.4
     },
     {
       "channel_id": "backpage",
@@ -6517,7 +6468,7 @@
       "next_utc": "2027-01-03T11:45:00Z",
       "next_local": "2027-01-03 05:15 PM IST",
       "today_covered": true,
-      "minutes_until": 1452.4
+      "minutes_until": 1326.4
     },
     {
       "channel_id": "promptlogic",
@@ -6529,7 +6480,7 @@
       "next_utc": "2027-01-03T17:00:00Z",
       "next_local": "2027-01-03 10:30 PM IST",
       "today_covered": true,
-      "minutes_until": 1767.4
+      "minutes_until": 1641.4
     }
   ],
   "style_winners": {

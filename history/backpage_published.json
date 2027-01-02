@@ -3965,15 +3965,15 @@
     "comments": 0,
     "published_at": "2027-01-02T11:31:57.111257+00:00",
     "publish_at": "2027-01-02T11:45:00Z",
-    "privacy": "private",
-    "verified_public": false,
-    "verification_status": "SCHEDULED_WAITING",
+    "privacy": "public",
+    "verified_public": true,
+    "verification_status": "VERIFIED_PUBLIC",
     "thumbnail_uploaded": true,
     "playlist_id": null,
     "url": "https://youtu.be/kAH4Q5tv8YY",
     "studio_url": "https://studio.youtube.com/video/kAH4Q5tv8YY/edit",
     "analytics_snapshots": {},
-    "verified_at": "2027-01-02T11:32:33.193530+00:00",
+    "verified_at": "2027-01-02T13:38:32.889693+00:00",
     "upload_status": "processed"
   }
 ]
